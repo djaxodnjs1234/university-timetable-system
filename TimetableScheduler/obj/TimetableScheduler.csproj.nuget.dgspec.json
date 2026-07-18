@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\github\\university-timetable-system\\TimetableScheduler\\TimetableScheduler.csproj": {}
+    "C:\\Users\\User\\Desktop\\WorkSpace\\code\\github\\university-timetable-system\\TimetableScheduler\\TimetableScheduler.csproj": {}
   },
   "projects": {
-    "C:\\github\\university-timetable-system\\TimetableScheduler\\TimetableScheduler.csproj": {
+    "C:\\Users\\User\\Desktop\\WorkSpace\\code\\github\\university-timetable-system\\TimetableScheduler\\TimetableScheduler.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\github\\university-timetable-system\\TimetableScheduler\\TimetableScheduler.csproj",
+        "projectUniqueName": "C:\\Users\\User\\Desktop\\WorkSpace\\code\\github\\university-timetable-system\\TimetableScheduler\\TimetableScheduler.csproj",
         "projectName": "TimetableScheduler",
-        "projectPath": "C:\\github\\university-timetable-system\\TimetableScheduler\\TimetableScheduler.csproj",
-        "packagesPath": "C:\\Users\\djaxo\\.nuget\\packages\\",
-        "outputPath": "C:\\github\\university-timetable-system\\TimetableScheduler\\obj\\",
+        "projectPath": "C:\\Users\\User\\Desktop\\WorkSpace\\code\\github\\university-timetable-system\\TimetableScheduler\\TimetableScheduler.csproj",
+        "packagesPath": "C:\\Users\\User\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\User\\Desktop\\WorkSpace\\code\\github\\university-timetable-system\\TimetableScheduler\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\djaxo\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\User\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -50,6 +50,12 @@
         "net8.0-windows10.0.19041": {
           "targetAlias": "net8.0-windows10.0.19041.0",
           "dependencies": {
+            "Microsoft.NET.ILLink.Tasks": {
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[8.0.29, )",
+              "autoReferenced": true
+            },
             "Microsoft.Windows.SDK.BuildTools": {
               "target": "Package",
               "version": "[10.0.28000.2270, )"
@@ -81,6 +87,10 @@
             },
             {
               "name": "Microsoft.AspNetCore.App.Runtime.win-x86",
+              "version": "[8.0.29, 8.0.29]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Crossgen2.win-x64",
               "version": "[8.0.29, 8.0.29]"
             },
             {

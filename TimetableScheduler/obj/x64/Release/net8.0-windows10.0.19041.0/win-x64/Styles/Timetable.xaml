@@ -1,0 +1,2 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"><SolidColorBrush x:Key="ClassBlueBrush" Color="#DDEBFF"/><SolidColorBrush x:Key="ClassMintBrush" Color="#DFF7E9"/><SolidColorBrush x:Key="ClassGoldBrush" Color="#FFF0C9"/><SolidColorBrush x:Key="ClassLilacBrush" Color="#E9E1FF"/></ResourceDictionary>
+

@@ -1,0 +1,3 @@
+using System.Collections.ObjectModel;
+namespace TimetableScheduler.Mock.Models;
+public sealed class MockRoom { public string Id { get; set; } = string.Empty; public string Building { get; set; } = string.Empty; public string Number { get; set; } = string.Empty; public string DisplayName { get; set; } = string.Empty; public int Capacity { get; set; } public string RoomType { get; set; } = string.Empty; public bool IsLaboratory { get; set; } public bool IsEnabled { get; set; } public ObservableCollection<string> Equipment { get; set; } = new(); public ObservableCollection<string> AvailableSlotIds { get; set; } = new(); public string? Note { get; set; } }

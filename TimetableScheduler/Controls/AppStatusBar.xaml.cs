@@ -1,1 +1,1 @@
-using Microsoft.UI.Xaml.Controls; namespace TimetableScheduler.Controls; public sealed partial class AppStatusBar:UserControl { public AppStatusBar(){InitializeComponent();} }
+using Microsoft.UI.Xaml.Controls; using TimetableScheduler.Mock; namespace TimetableScheduler.Controls; public sealed partial class AppStatusBar:UserControl { public AppStatusBar(){InitializeComponent();DataContext=MockDataStore.Instance;} }

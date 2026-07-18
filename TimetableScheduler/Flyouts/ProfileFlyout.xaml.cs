@@ -1,1 +1,1 @@
-using Microsoft.UI.Xaml.Controls; namespace TimetableScheduler.Flyouts; public sealed partial class ProfileFlyout:UserControl { public ProfileFlyout(){InitializeComponent();} }
+using Microsoft.UI.Xaml.Controls; using TimetableScheduler.Mock; namespace TimetableScheduler.Flyouts; public sealed partial class ProfileFlyout:UserControl { public ProfileFlyout(){InitializeComponent();DataContext=MockDataStore.Instance;} }

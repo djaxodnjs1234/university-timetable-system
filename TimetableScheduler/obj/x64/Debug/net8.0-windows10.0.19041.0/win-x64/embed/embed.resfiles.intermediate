@@ -39,10 +39,12 @@ Views\Pages\ExcelImportPage.xbf
 Views\Pages\ExportPage.xbf
 Views\Pages\HelpPage.xbf
 Views\Pages\HomeDashboardPage.xbf
+Views\Pages\KeyboardShortcutsPage.xbf
 Views\Pages\LoginPage.xbf
 Views\Pages\ManualEditPage.xbf
 Views\Pages\NewProjectMethodPage.xbf
 Views\Pages\NewProjectSetupPage.xbf
+Views\Pages\NoticePage.xbf
 Views\Pages\ProfessorManagementPage.xbf
 Views\Pages\ProjectInfoPage.xbf
 Views\Pages\ProjectListPage.xbf
