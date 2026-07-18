@@ -1,1 +1,0 @@
-C:\Users\User\Desktop\WorkSpace\code\github\university-timetable-system\TimetableScheduler\TimetableScheduler.csproj;x64
