@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "TimetableScheduler (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "TimetableScheduler (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

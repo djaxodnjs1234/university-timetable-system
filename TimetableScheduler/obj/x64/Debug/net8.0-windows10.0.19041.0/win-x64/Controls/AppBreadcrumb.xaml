@@ -1,0 +1,2 @@
+﻿<UserControl x:Class="TimetableScheduler.Controls.AppBreadcrumb" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"><Border Style="{StaticResource SurfaceCardStyle}" Padding="16,10"><TextBlock Text="홈   ›   프로젝트   ›   2026-1학기 전공 시간표" Foreground="{StaticResource InkSecondaryBrush}"/></Border></UserControl>
+
