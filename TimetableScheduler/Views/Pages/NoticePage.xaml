@@ -10,7 +10,7 @@
             <Border Style="{StaticResource SurfaceCardStyle}">
                 <StackPanel Spacing="12">
                     <TextBlock Text="운영 안내" FontSize="18" FontWeight="SemiBold" />
-                    <TextBlock Text="현재는 정적 목업 안내 화면입니다. 공지사항 읽음 처리와 관리 기능은 아직 연결되지 않았습니다." TextWrapping="Wrap" />
+                    <TextBlock Text="현재는 정적 안내 화면입니다. 공지사항 읽음 처리와 관리 기능은 아직 연결되지 않았습니다." TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource SurfaceCardStyle}">

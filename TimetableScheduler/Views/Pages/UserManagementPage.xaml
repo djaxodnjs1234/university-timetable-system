@@ -1,1 +1,21 @@
-<Page x:Class="TimetableScheduler.Views.Pages.UserManagementPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:TimetableScheduler.Controls"><ScrollViewer Padding="32"><StackPanel MaxWidth="1600" Spacing="{StaticResource Space24}"><c:AppBreadcrumb/><c:PageHeader Title="사용자 및 권한 관리" Description="사용자와 역할별 권한을 관리합니다."/><StackPanel Orientation="Horizontal" Spacing="8"><AutoSuggestBox x:Name="UserSearchBox" TextChanged="Search" AutomationProperties.Name="사용자 검색"/><ComboBox x:Name="UserRoleFilterComboBox" SelectionChanged="Filter"/><ComboBox x:Name="UserUniversityFilterComboBox" SelectionChanged="Filter"/><ComboBox x:Name="UserDepartmentFilterComboBox" SelectionChanged="Filter"/><ComboBox x:Name="UserStatusFilterComboBox" SelectionChanged="Filter"/><ComboBox x:Name="UserLastLoginFilterComboBox" SelectionChanged="Filter"><ComboBoxItem Content="전체" IsSelected="True"/><ComboBoxItem Content="오늘"/><ComboBoxItem Content="최근 7일"/><ComboBoxItem Content="최근 30일"/><ComboBoxItem Content="최근 1년"/><ComboBoxItem Content="접속 기록 없음"/></ComboBox><Button x:Name="ResetUserFilterButton" Content="필터 초기화" Click="Reset"/><TextBlock x:Name="UserResultCountText"/></StackPanel><Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="400"/></Grid.ColumnDefinitions><c:DataPanel><Grid><ListView x:Name="UserListView" ItemsSource="{x:Bind FilteredUsers,Mode=OneWay}" SelectionChanged="Selected" AutomationProperties.Name="사용자 목록"><ListView.ItemTemplate><DataTemplate><StackPanel Padding="12"><TextBlock Text="{Binding Name}" FontWeight="SemiBold"/><TextBlock Text="{Binding Email}"/><TextBlock Text="{Binding Role}"/></StackPanel></DataTemplate></ListView.ItemTemplate></ListView><c:EmptyState x:Name="UserEmptyState" Visibility="Collapsed"/></Grid></c:DataPanel><Border x:Name="UserDetailPanel" Grid.Column="1" Style="{StaticResource SurfaceCardStyle}"><Grid><c:EmptyState x:Name="UserDetailSelectionEmptyState"/><StackPanel x:Name="UserDetailContentPanel" Visibility="Collapsed"><TextBlock x:Name="UserDetailName" FontWeight="SemiBold"/><TextBlock x:Name="UserDetailInfo" TextWrapping="Wrap"/></StackPanel></Grid></Border></Grid></StackPanel></ScrollViewer></Page>
+<Page
+    x:Class="TimetableScheduler.Views.Pages.UserManagementPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:TimetableScheduler.Controls">
+    <ScrollViewer Padding="32">
+        <StackPanel MaxWidth="1200" Spacing="{StaticResource Space24}" HorizontalAlignment="Center">
+            <c:AppBreadcrumb />
+            <c:PageHeader
+                Eyebrow="USERS"
+                Title="사용자 관리"
+                Description="현재 앱은 로컬 단일 사용자 작업공간으로 동작합니다." />
+            <Border Style="{StaticResource SurfaceCardStyle}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="사용자 관리 기능은 아직 실제 계정/권한 서비스가 연결되어 있지 않습니다." FontSize="{StaticResource CardTitleSize}" FontWeight="SemiBold" />
+                    <TextBlock Text="계정 기반 승인, 권한, 로그인 흐름은 WPF 마이그레이션 범위 밖이므로 가짜 사용자 목록을 표시하지 않습니다." TextWrapping="Wrap" Foreground="{StaticResource InkSecondaryBrush}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -2,7 +2,6 @@ using System;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using TimetableScheduler.Navigation;
-using TimetableScheduler.Mock;
 using Microsoft.UI.Xaml;
 
 namespace TimetableScheduler.Services;
@@ -85,8 +84,6 @@ public sealed class NavigationService
 
     private void Frame_Navigated(object sender, NavigationEventArgs e)
     {
-        if (e.Content is FrameworkElement element)
-            element.DataContext ??= MockDataStore.Instance;
         if (e.Content is not null && AppRouteRegistry.TryGetByPageType(e.Content.GetType(), out AppRouteDefinition route))
         {
             _currentRouteKey = route.Key;

@@ -1,3 +1,149 @@
-using System.Collections.ObjectModel;using System.Linq;using Microsoft.UI.Xaml.Controls;using Microsoft.UI.Xaml.Navigation;using TimetableScheduler.Mock;using TimetableScheduler.Mock.Models;using TimetableScheduler.Utilities;
+using System.Collections.ObjectModel;
+using System.Linq;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Navigation;
+using TimetableScheduler.Services;
+using TimetableScheduler.Utilities;
+
 namespace TimetableScheduler.Views.Pages;
-public sealed partial class CourseManagementPage:Page { public MockDataStore MockData{get;}=MockDataStore.Instance;public ObservableCollection<MockCourse> FilteredCourses{get;}=new();public MockCourse? SelectedCourse{get;private set;}private bool _isInitialized,_isApplyingFilters,_isRestoringSelection;public CourseManagementPage(){InitializeComponent();_isInitialized=true;ApplyFilters();}private string V(ComboBox b)=>(b.SelectedItem as ComboBoxItem)?.Content?.ToString()??"전체";private void ApplyFilters(){if(!_isInitialized||_isApplyingFilters)return;try{_isApplyingFilters=true;var previous=SelectedCourse?.Id;FilteredCourses.Clear();foreach(var x in MockData.Courses.Where(x=>MockFilterHelper.ContainsIgnoreCase($"{x.Code} {x.Name} {x.Grade} {x.Section} {x.WeeklyHours} {x.BlockStructure} {x.CourseType} {MockData.GetProfessorName(x.PrimaryProfessorId)}",CourseSearchBox.Text)&&(MockFilterHelper.IsAllOption(V(CourseGradeFilterComboBox))||x.Grade.ToString()==V(CourseGradeFilterComboBox))&&(MockFilterHelper.IsAllOption(V(CourseSectionFilterComboBox))||x.Section==V(CourseSectionFilterComboBox))&&(MockFilterHelper.IsAllOption(V(CourseHoursFilterComboBox))||x.WeeklyHours.ToString()==V(CourseHoursFilterComboBox))&&(MockFilterHelper.IsAllOption(V(CourseBlockFilterComboBox))||x.BlockStructure==V(CourseBlockFilterComboBox))&&(MockFilterHelper.IsAllOption(V(CourseTypeFilterComboBox))||x.CourseType==V(CourseTypeFilterComboBox))&&(MockFilterHelper.IsAllOption(V(CourseStatusFilterComboBox))||x.Status==V(CourseStatusFilterComboBox))&&MockFilterHelper.MatchesBooleanOption(x.CoteachProfessorIds.Count>0,V(CourseTeamTeachingFilterComboBox))&&MockFilterHelper.MatchesBooleanOption(x.IsFixed,V(CourseFixedFilterComboBox))))FilteredCourses.Add(x);CourseResultCountText.Text=$"전체 {MockData.Courses.Count}개 중 {FilteredCourses.Count}개 표시";var selected=FilteredCourses.FirstOrDefault(x=>x.Id==previous)??FilteredCourses.FirstOrDefault(x=>x.Id==MockData.AppState.SelectedCourseId)??FilteredCourses.FirstOrDefault();_isRestoringSelection=true;SelectedCourse=selected;CourseListView.SelectedItem=selected;_isRestoringSelection=false;if(selected is not null)MockData.AppState.SelectedCourseId=selected.Id;CourseListView.Visibility=FilteredCourses.Count==0?Microsoft.UI.Xaml.Visibility.Collapsed:Microsoft.UI.Xaml.Visibility.Visible;CourseEmptyState.Visibility=FilteredCourses.Count==0?Microsoft.UI.Xaml.Visibility.Visible:Microsoft.UI.Xaml.Visibility.Collapsed;UpdateDetailPanel();}finally{_isApplyingFilters=false;}}private static string Names(System.Collections.Generic.IEnumerable<string> ids,System.Func<string?,string> get)=>string.Join(", ",ids.Select(get).DefaultIfEmpty("없음"));private void UpdateDetailPanel(){var x=SelectedCourse;CourseDetailName.Text=x?.Name??"목록에서 항목을 선택하세요.";CourseDetailInfo.Text=x is null?"":$"코드: {x.Code}\n{x.Grade}학년 · {x.Section}분반 · 주 {x.WeeklyHours}시간\n블록: {x.BlockStructure} · 유형: {x.CourseType}\n담당 교수: {MockData.GetProfessorName(x.PrimaryProfessorId)}\n팀티칭: {Names(x.CoteachProfessorIds,MockData.GetProfessorName)}\n예상 수강: {x.ExpectedEnrollment}명 · 고정: {(x.IsFixed?"예":"아니오")}\n허용 강의실: {Names(x.AllowedRoomIds,MockData.GetRoomName)}\n불가 강의실: {Names(x.UnavailableRoomIds,MockData.GetRoomName)}\n고정 강의실: {Names(x.FixedRoomIds,MockData.GetRoomName)}\n상태: {x.Status}";}private void ResetFilters(){CourseSearchBox.Text="";foreach(var b in new[]{CourseGradeFilterComboBox,CourseSectionFilterComboBox,CourseHoursFilterComboBox,CourseBlockFilterComboBox,CourseTypeFilterComboBox,CourseStatusFilterComboBox,CourseTeamTeachingFilterComboBox,CourseFixedFilterComboBox})b.SelectedIndex=0;ApplyFilters();}private void CourseSearchBox_TextChanged(AutoSuggestBox s,AutoSuggestBoxTextChangedEventArgs e)=>ApplyFilters();private void Filter_SelectionChanged(object s,SelectionChangedEventArgs e)=>ApplyFilters();private void ResetCourseFiltersButton_Click(object s,Microsoft.UI.Xaml.RoutedEventArgs e)=>ResetFilters();private void CourseListView_SelectionChanged(object s,SelectionChangedEventArgs e){if(!_isApplyingFilters&&!_isRestoringSelection){SelectedCourse=CourseListView.SelectedItem as MockCourse;if(SelectedCourse is not null)MockData.AppState.SelectedCourseId=SelectedCourse.Id;UpdateDetailPanel();}}protected override void OnNavigatedTo(NavigationEventArgs e){base.OnNavigatedTo(e);ApplyFilters();}}
+
+public sealed partial class CourseManagementPage : Page
+{
+    private readonly SchedulerAppContext _context;
+    private bool _isInitialized;
+    private bool _isApplyingFilters;
+    private bool _isRestoringSelection;
+
+    public ObservableCollection<CourseDisplayRow> FilteredCourses { get; } = new();
+    public CourseDisplayRow? SelectedCourse { get; private set; }
+
+    public CourseManagementPage()
+    {
+        InitializeComponent();
+        _context = App.GetRequiredService<SchedulerAppContext>();
+        _isInitialized = true;
+        ApplyFilters();
+    }
+
+    private static string ValueOf(ComboBox comboBox) =>
+        (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "전체";
+
+    private void ApplyFilters()
+    {
+        if (!_isInitialized || _isApplyingFilters)
+            return;
+
+        try
+        {
+            _isApplyingFilters = true;
+            _context.RefreshInput();
+
+            var previousId = SelectedCourse?.Id;
+            var rows = _context.Workspace.Courses
+                .Select(course => new CourseDisplayRow(course, _context.Workspace))
+                .Where(MatchesFilters)
+                .OrderBy(row => row.Grade)
+                .ThenBy(row => row.Code)
+                .ThenBy(row => row.Section)
+                .ToList();
+
+            FilteredCourses.Clear();
+            foreach (var row in rows)
+                FilteredCourses.Add(row);
+
+            CourseResultCountText.Text = $"전체 {_context.Workspace.Courses.Count}개 중 {FilteredCourses.Count}개 표시";
+
+            var selected = FilteredCourses.FirstOrDefault(row => row.Id == previousId) ?? FilteredCourses.FirstOrDefault();
+            _isRestoringSelection = true;
+            SelectedCourse = selected;
+            CourseListView.SelectedItem = selected;
+            _isRestoringSelection = false;
+
+            CourseListView.Visibility = FilteredCourses.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+            CourseEmptyState.Visibility = FilteredCourses.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            UpdateDetailPanel();
+        }
+        finally
+        {
+            _isApplyingFilters = false;
+        }
+    }
+
+    private bool MatchesFilters(CourseDisplayRow row)
+    {
+        return MockFilterHelper.ContainsIgnoreCase(row.SearchText, CourseSearchBox.Text)
+            && (MockFilterHelper.IsAllOption(ValueOf(CourseGradeFilterComboBox)) || row.Grade.ToString() == ValueOf(CourseGradeFilterComboBox))
+            && (MockFilterHelper.IsAllOption(ValueOf(CourseSectionFilterComboBox)) || row.Section == ValueOf(CourseSectionFilterComboBox))
+            && (MockFilterHelper.IsAllOption(ValueOf(CourseHoursFilterComboBox)) || row.WeeklyHours.ToString() == ValueOf(CourseHoursFilterComboBox))
+            && (MockFilterHelper.IsAllOption(ValueOf(CourseBlockFilterComboBox)) || row.BlockStructure == ValueOf(CourseBlockFilterComboBox))
+            && (MockFilterHelper.IsAllOption(ValueOf(CourseTypeFilterComboBox)) || row.CourseType == ValueOf(CourseTypeFilterComboBox))
+            && (MockFilterHelper.IsAllOption(ValueOf(CourseStatusFilterComboBox)) || row.Status == ValueOf(CourseStatusFilterComboBox))
+            && MockFilterHelper.MatchesBooleanOption(row.HasTeamTeaching, ValueOf(CourseTeamTeachingFilterComboBox))
+            && MockFilterHelper.MatchesBooleanOption(row.IsFixed, ValueOf(CourseFixedFilterComboBox));
+    }
+
+    private void UpdateDetailPanel()
+    {
+        var row = SelectedCourse;
+        CourseDetailName.Text = row?.Name ?? "목록에서 항목을 선택하세요.";
+        if (row is null)
+        {
+            CourseDetailInfo.Text = "";
+            return;
+        }
+
+        var course = row.Source;
+        CourseDetailInfo.Text =
+            $"코드: {course.Id}\n" +
+            $"{course.Grade}학년 · {course.SectionLabel}분반 · 주 {course.HoursPerWeek}시간\n" +
+            $"블록: {row.BlockStructure} · 유형: {row.CourseType}\n" +
+            $"담당 교수: {SchedulerDisplayText.ProfessorName(_context.Workspace, course.ProfessorId)}\n" +
+            $"팀티칭: {SchedulerDisplayText.ProfessorNames(_context.Workspace, course.CoteachProfs)}\n" +
+            $"예상 수강: {course.ExpectedEnrollment?.ToString() ?? "-"}명 · 고정: {(row.IsFixed ? "예" : "아니오")}\n" +
+            $"고정 시간: {SchedulerDisplayText.FixedSlots(course.FixedSlots)}\n" +
+            $"불가 강의실: {SchedulerDisplayText.RoomNames(_context.Workspace, course.UnavailableRooms)}\n" +
+            $"고정 강의실: {SchedulerDisplayText.RoomNames(_context.Workspace, course.FixedRooms)}\n" +
+            $"상태: {row.Status}";
+    }
+
+    private void ResetFilters()
+    {
+        CourseSearchBox.Text = "";
+        foreach (var comboBox in new[]
+        {
+            CourseGradeFilterComboBox,
+            CourseSectionFilterComboBox,
+            CourseHoursFilterComboBox,
+            CourseBlockFilterComboBox,
+            CourseTypeFilterComboBox,
+            CourseStatusFilterComboBox,
+            CourseTeamTeachingFilterComboBox,
+            CourseFixedFilterComboBox
+        })
+        {
+            comboBox.SelectedIndex = 0;
+        }
+
+        ApplyFilters();
+    }
+
+    private void CourseSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) => ApplyFilters();
+    private void Filter_SelectionChanged(object sender, SelectionChangedEventArgs args) => ApplyFilters();
+    private void ResetCourseFiltersButton_Click(object sender, RoutedEventArgs args) => ResetFilters();
+
+    private void CourseListView_SelectionChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (_isApplyingFilters || _isRestoringSelection)
+            return;
+
+        SelectedCourse = CourseListView.SelectedItem as CourseDisplayRow;
+        UpdateDetailPanel();
+    }
+
+    protected override void OnNavigatedTo(NavigationEventArgs args)
+    {
+        base.OnNavigatedTo(args);
+        ApplyFilters();
+    }
+}

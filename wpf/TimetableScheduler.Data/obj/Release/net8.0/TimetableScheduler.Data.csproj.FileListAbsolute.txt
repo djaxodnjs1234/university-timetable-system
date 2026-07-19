@@ -1,0 +1,16 @@
+C:\github\major-timetable-scheduler\wpf\TimetableScheduler.Data\bin\Release\net8.0\TimetableScheduler.Data.deps.json
+C:\github\major-timetable-scheduler\wpf\TimetableScheduler.Data\bin\Release\net8.0\TimetableScheduler.Data.dll
+C:\github\major-timetable-scheduler\wpf\TimetableScheduler.Data\bin\Release\net8.0\TimetableScheduler.Data.pdb
+C:\github\major-timetable-scheduler\wpf\TimetableScheduler.Data\bin\Release\net8.0\TimetableScheduler.Domain.dll
+C:\github\major-timetable-scheduler\wpf\TimetableScheduler.Data\bin\Release\net8.0\TimetableScheduler.Domain.pdb
+C:\github\major-timetable-scheduler\wpf\TimetableScheduler.Data\obj\Release\net8.0\TimetableScheduler.Data.csproj.AssemblyReference.cache
+C:\github\major-timetable-scheduler\wpf\TimetableScheduler.Data\obj\Release\net8.0\TimetableScheduler.Data.GeneratedMSBuildEditorConfig.editorconfig
+C:\github\major-timetable-scheduler\wpf\TimetableScheduler.Data\obj\Release\net8.0\TimetableScheduler.Data.AssemblyInfoInputs.cache
+C:\github\major-timetable-scheduler\wpf\TimetableScheduler.Data\obj\Release\net8.0\TimetableScheduler.Data.AssemblyInfo.cs
+C:\github\major-timetable-scheduler\wpf\TimetableScheduler.Data\obj\Release\net8.0\TimetableScheduler.Data.csproj.CoreCompileInputs.cache
+C:\github\major-timetable-scheduler\wpf\TimetableScheduler.Data\obj\Release\net8.0\TimetableScheduler.Data.sourcelink.json
+C:\github\major-timetable-scheduler\wpf\TimetableScheduler.Data\obj\Release\net8.0\Timetabl.B40FDA0E.Up2Date
+C:\github\major-timetable-scheduler\wpf\TimetableScheduler.Data\obj\Release\net8.0\TimetableScheduler.Data.dll
+C:\github\major-timetable-scheduler\wpf\TimetableScheduler.Data\obj\Release\net8.0\refint\TimetableScheduler.Data.dll
+C:\github\major-timetable-scheduler\wpf\TimetableScheduler.Data\obj\Release\net8.0\TimetableScheduler.Data.pdb
+C:\github\major-timetable-scheduler\wpf\TimetableScheduler.Data\obj\Release\net8.0\ref\TimetableScheduler.Data.dll

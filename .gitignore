@@ -1,1 +1,20 @@
-/TimetableScheduler/.vs
+# Visual Studio / user-local state
+.vs/
+**/.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# .NET build output
+[Bb]in/
+[Oo]bj/
+**/[Bb]in/
+**/[Oo]bj/
+
+# Publish output
+[Pp]ublish/
+**/[Pp]ublish/
+
+# Legacy WPF source/workspace copy
+/wpf/
