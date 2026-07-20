@@ -3,10 +3,12 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
-        <Setter Property="Padding" Value="12,9" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusButton}" />
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="Padding" Value="{StaticResource InputPadding}" />
     </Style>
     <Style TargetType="NavigationViewItem">
-        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
         <Setter Property="Margin" Value="4,2" />
     </Style>
 </ResourceDictionary>

@@ -1,1 +1,74 @@
-<Page x:Class="TimetableScheduler.Views.Pages.TimetableViewerPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:TimetableScheduler.Controls"><ScrollViewer Padding="32"><StackPanel MaxWidth="1600" Spacing="{StaticResource Space24}" HorizontalAlignment="Center"><c:AppBreadcrumb/><c:PageHeader Eyebrow="TIMETABLE VIEWER" Title="2026-1학기 전공 시간표" Description="통합, 학년, 교수, 강의실 기준으로 시간표를 확인합니다."/><StackPanel Orientation="Horizontal" Spacing="8"><c:StatusBadge/><TextBlock Text="확정 · 검증 완료" VerticalAlignment="Center"/></StackPanel><StackPanel Orientation="Horizontal" Spacing="8"><Button x:Name="ViewerUnifiedViewButton" Content="통합" Style="{StaticResource AccentButtonStyle}"/><Button x:Name="ViewerGradeViewButton" Content="학년별" Style="{StaticResource GhostButtonStyle}"/><Button x:Name="ViewerProfessorViewButton" Content="교수별" Style="{StaticResource GhostButtonStyle}"/><Button x:Name="ViewerRoomViewButton" Content="강의실별" Style="{StaticResource GhostButtonStyle}"/><AutoSuggestBox x:Name="ViewerCourseSearchBox" PlaceholderText="교과목 검색"/><ComboBox x:Name="ViewerGradeFilterComboBox" Header="학년"/><ComboBox x:Name="ViewerProfessorFilterComboBox" Header="교수"/><ComboBox x:Name="ViewerRoomFilterComboBox" Header="강의실"/><ComboBox x:Name="ViewerSectionFilterComboBox" Header="분반"/><ComboBox x:Name="ViewerStatusFilterComboBox" Header="상태"/></StackPanel><StackPanel Orientation="Horizontal" Spacing="8"><Button x:Name="ViewerZoomInButton" Content="＋" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="확대"/><Button x:Name="ViewerZoomOutButton" Content="－" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="축소"/><Button x:Name="ViewerFitButton" Content="맞춤" Style="{StaticResource OutlineButtonStyle}"/><Button x:Name="ViewerLegendButton" Content="범례" Style="{StaticResource OutlineButtonStyle}"/><Button x:Name="ViewerMinimapButton" Content="미니맵" Style="{StaticResource OutlineButtonStyle}"/><Button x:Name="ViewerFullscreenButton" Content="전체 화면" Style="{StaticResource OutlineButtonStyle}"/><Button x:Name="ViewerPrintPreviewButton" Content="인쇄 미리보기" Style="{StaticResource SecondaryButtonStyle}"/></StackPanel><Grid ColumnSpacing="24"><Border Grid.Column="0" Style="{StaticResource SurfaceCardStyle}"><c:MockTimetableGrid/></Border><Border Grid.Column="1" Width="360" Style="{StaticResource SurfaceCardStyle}"><StackPanel Spacing="10"><TextBlock Text="시간표 요약" FontSize="{StaticResource CardTitleSize}" FontWeight="SemiBold"/><TextBlock Text="전체 교과목 124개"/><TextBlock Text="교수 35명 · 강의실 48개"/><TextBlock Text="검증 상태: 완료" Foreground="{StaticResource SuccessBrush}"/><TextBlock Text="오류 0 · 경고 2"/><TextBlock Text="마지막 수정 2026-05-28"/><TextBlock Text="현재 보기: 통합 · 확대 100%"/><TextBlock Text="표시 중 수업 152개"/></StackPanel></Border></Grid><StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8"><Button x:Name="OpenManualEditButton" Content="수동 편집" Style="{StaticResource AccentButtonStyle}"/><Button x:Name="OpenValidationReportButton" Content="검증 보고서" Style="{StaticResource OutlineButtonStyle}"/><Button x:Name="ExportViewerExcelButton" Content="Excel 내보내기" Style="{StaticResource SecondaryButtonStyle}"/></StackPanel></StackPanel></ScrollViewer></Page>
+<Page x:Class="TimetableScheduler.Views.Pages.TimetableViewerPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:c="using:TimetableScheduler.Controls">
+    <ScrollViewer Padding="{StaticResource CardPadding}">
+        <StackPanel MaxWidth="{StaticResource DesktopContentMaxWidth}" HorizontalAlignment="Center" Spacing="{StaticResource Space24}">
+            <c:AppBreadcrumb />
+            <c:PageHeader Eyebrow="TIMETABLE VIEWER" Title="2026-1학기 전공 시간표" Description="통합, 학년, 교수, 강의실 기준으로 시간표를 확인합니다." />
+            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
+                <c:StatusBadge Value="확정 · 검증 완료" Variant="Success" />
+                <TextBlock Text="현재 보기: 통합" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
+            </StackPanel>
+            <Grid ColumnSpacing="{StaticResource Space16}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <c:MetricCard Label="전체 수업" Value="152" Detail="표시 중" Variant="Info" />
+                <c:MetricCard Grid.Column="1" Label="Cross" Value="6" Detail="병렬 수업" Variant="Info" />
+                <c:MetricCard Grid.Column="2" Label="오류" Value="0" Detail="검증 완료" Variant="Success" />
+                <c:MetricCard Grid.Column="3" Label="경고" Value="2" Detail="확인 권장" Variant="Warning" />
+            </Grid>
+            <Border Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
+                <StackPanel Spacing="{StaticResource Space12}">
+                    <Grid ColumnSpacing="{StaticResource Space8}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <Button x:Name="ViewerUnifiedViewButton" Content="통합" Style="{StaticResource AccentButtonStyle}" />
+                        <Button x:Name="ViewerGradeViewButton" Grid.Column="1" Content="학년별" Style="{StaticResource GhostButtonStyle}" />
+                        <Button x:Name="ViewerProfessorViewButton" Grid.Column="2" Content="교수별" Style="{StaticResource GhostButtonStyle}" />
+                        <Button x:Name="ViewerRoomViewButton" Grid.Column="3" Content="강의실별" Style="{StaticResource GhostButtonStyle}" />
+                        <AutoSuggestBox x:Name="ViewerCourseSearchBox" Grid.Column="4" PlaceholderText="교과목 검색" />
+                        <ComboBox x:Name="ViewerGradeFilterComboBox" Grid.Column="5" Header="학년" />
+                        <ComboBox x:Name="ViewerProfessorFilterComboBox" Grid.Column="6" Header="교수" />
+                    </Grid>
+                    <Grid ColumnSpacing="{StaticResource Space8}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <ComboBox x:Name="ViewerRoomFilterComboBox" Header="강의실" />
+                        <ComboBox x:Name="ViewerSectionFilterComboBox" Grid.Column="1" Header="분반" />
+                        <ComboBox x:Name="ViewerStatusFilterComboBox" Grid.Column="2" Header="상태" />
+                        <Button x:Name="ViewerZoomInButton" Grid.Column="3" Content="＋" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="확대" />
+                        <Button x:Name="ViewerZoomOutButton" Grid.Column="4" Content="－" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="축소" />
+                        <Button x:Name="ViewerFitButton" Grid.Column="5" Content="맞춤" Style="{StaticResource OutlineButtonStyle}" />
+                        <Button x:Name="ViewerLegendButton" Grid.Column="6" Content="범례" Style="{StaticResource OutlineButtonStyle}" />
+                        <Button x:Name="ViewerMinimapButton" Grid.Column="7" Content="미니맵" Style="{StaticResource OutlineButtonStyle}" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space8}"><Button x:Name="ViewerFullscreenButton" Content="전체 화면" Style="{StaticResource OutlineButtonStyle}" /><Button x:Name="ViewerPrintPreviewButton" Content="인쇄 미리보기" Style="{StaticResource SecondaryButtonStyle}" /></StackPanel>
+                </StackPanel>
+            </Border>
+            <Grid ColumnSpacing="{StaticResource Space24}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <c:DataPanel Title="시간표" Description="점심시간 구분과 고정·Cross·경고 상태를 포함한 현재 보기입니다.">
+                    <c:MockTimetableGrid />
+                </c:DataPanel>
+                <Border Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}">
+                    <StackPanel Spacing="{StaticResource Space12}">
+                        <TextBlock Text="선택 수업 요약" Style="{StaticResource SectionTitleTextStyle}" />
+                        <TextBlock Text="교수 · 강의실 · 시간 정보는 선택한 수업 블록에서 확인합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                        <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource Space12}">
+                            <StackPanel Spacing="{StaticResource Space8}">
+                                <TextBlock Text="시간표 요약" Style="{StaticResource CaptionTextStyle}" />
+                                <TextBlock Text="전체 교과목 124개&#x0a;교수 35명 · 강의실 48개&#x0a;마지막 수정 2026-05-28" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                        <c:StatusBadge Value="오류 0" Variant="Success" />
+                        <c:StatusBadge Value="경고 2" Variant="Warning" />
+                        <TextBlock Text="선택 · 경고 · 오류 · 고정 · Cross 상태는 시간표 블록의 텍스트와 상태 표기로 함께 구분됩니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space12}">
+                <Button x:Name="OpenManualEditButton" Content="수동 편집" Style="{StaticResource AccentButtonStyle}" />
+                <Button x:Name="OpenValidationReportButton" Content="검증 보고서" Style="{StaticResource OutlineButtonStyle}" />
+                <Button x:Name="ExportViewerExcelButton" Content="Excel 내보내기" Style="{StaticResource SecondaryButtonStyle}" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

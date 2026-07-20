@@ -226,7 +226,7 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
         
         private void InitTypeTables()
         {
-            _typeNameTable = new string[148];
+            _typeNameTable = new string[155];
             _typeNameTable[0] = "Microsoft.UI.Xaml.Controls.XamlControlsResources";
             _typeNameTable[1] = "Microsoft.UI.Xaml.ResourceDictionary";
             _typeNameTable[2] = "Object";
@@ -273,110 +273,117 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
             _typeNameTable[43] = "Microsoft.UI.Xaml.Controls.Control";
             _typeNameTable[44] = "System.Collections.Generic.IList`1<Object>";
             _typeNameTable[45] = "Microsoft.UI.Xaml.CornerRadius";
-            _typeNameTable[46] = "TimetableScheduler.Views.Pages.ApprovalPage";
-            _typeNameTable[47] = "TimetableScheduler.Views.Pages.AppSettingsPage";
-            _typeNameTable[48] = "Microsoft.UI.Xaml.Controls.InfoBar";
-            _typeNameTable[49] = "Microsoft.UI.Xaml.Controls.InfoBarSeverity";
-            _typeNameTable[50] = "Microsoft.UI.Xaml.Controls.Primitives.ButtonBase";
-            _typeNameTable[51] = "System.Windows.Input.ICommand";
-            _typeNameTable[52] = "Microsoft.UI.Xaml.Style";
-            _typeNameTable[53] = "Microsoft.UI.Xaml.Controls.IconSource";
-            _typeNameTable[54] = "Microsoft.UI.Xaml.Controls.InfoBarTemplateSettings";
-            _typeNameTable[55] = "Microsoft.UI.Xaml.Controls.TabView";
-            _typeNameTable[56] = "Microsoft.UI.Xaml.Controls.TabViewCloseButtonOverlayMode";
-            _typeNameTable[57] = "Int32";
-            _typeNameTable[58] = "Microsoft.UI.Xaml.Controls.TabViewWidthMode";
-            _typeNameTable[59] = "Microsoft.UI.Xaml.Controls.TabViewItem";
-            _typeNameTable[60] = "Microsoft.UI.Xaml.Controls.ListViewItem";
-            _typeNameTable[61] = "Microsoft.UI.Xaml.Controls.TabViewItemTemplateSettings";
-            _typeNameTable[62] = "TimetableScheduler.Views.Pages.AutoScheduleFailurePage";
-            _typeNameTable[63] = "Microsoft.UI.Xaml.Controls.ProgressRing";
-            _typeNameTable[64] = "Microsoft.UI.Xaml.Controls.ProgressRingTemplateSettings";
-            _typeNameTable[65] = "Microsoft.UI.Xaml.Controls.ProgressBar";
-            _typeNameTable[66] = "Microsoft.UI.Xaml.Controls.Primitives.RangeBase";
-            _typeNameTable[67] = "Microsoft.UI.Xaml.Controls.ProgressBarTemplateSettings";
-            _typeNameTable[68] = "TimetableScheduler.Views.Pages.AutoScheduleProgressPage";
-            _typeNameTable[69] = "Microsoft.UI.Xaml.Controls.NumberBox";
-            _typeNameTable[70] = "Windows.Globalization.NumberFormatting.INumberFormatter2";
-            _typeNameTable[71] = "Microsoft.UI.Xaml.Controls.Primitives.FlyoutBase";
-            _typeNameTable[72] = "Microsoft.UI.Xaml.Media.SolidColorBrush";
-            _typeNameTable[73] = "Microsoft.UI.Xaml.Controls.NumberBoxSpinButtonPlacementMode";
-            _typeNameTable[74] = "Microsoft.UI.Xaml.TextReadingOrder";
-            _typeNameTable[75] = "Microsoft.UI.Xaml.Controls.NumberBoxValidationMode";
-            _typeNameTable[76] = "TimetableScheduler.Views.Pages.AutoScheduleSettingsPage";
-            _typeNameTable[77] = "TimetableScheduler.Views.Pages.BackupRestorePage";
-            _typeNameTable[78] = "TimetableScheduler.Views.Pages.ChangeHistoryPage";
-            _typeNameTable[79] = "TimetableScheduler.Mock.MockDataStore";
-            _typeNameTable[80] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockHistoryEntry>";
-            _typeNameTable[81] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockHistoryEntry>";
-            _typeNameTable[82] = "TimetableScheduler.Mock.Models.MockHistoryEntry";
-            _typeNameTable[83] = "System.DateTimeOffset";
-            _typeNameTable[84] = "TimetableScheduler.Views.Pages.CourseManagementPage";
-            _typeNameTable[85] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockCourse>";
-            _typeNameTable[86] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockCourse>";
-            _typeNameTable[87] = "TimetableScheduler.Mock.Models.MockCourse";
-            _typeNameTable[88] = "System.Collections.ObjectModel.ObservableCollection`1<String>";
-            _typeNameTable[89] = "System.Collections.ObjectModel.Collection`1<String>";
-            _typeNameTable[90] = "TimetableScheduler.Views.Pages.ExcelImportPage";
-            _typeNameTable[91] = "TimetableScheduler.Views.Pages.ExportPage";
-            _typeNameTable[92] = "TimetableScheduler.Views.Pages.HelpPage";
-            _typeNameTable[93] = "TimetableScheduler.Views.Pages.HomeDashboardPage";
-            _typeNameTable[94] = "TimetableScheduler.Views.Pages.KeyboardShortcutsPage";
-            _typeNameTable[95] = "TimetableScheduler.Views.Pages.LoginPage";
-            _typeNameTable[96] = "TimetableScheduler.Views.Pages.ManualEditPage";
-            _typeNameTable[97] = "TimetableScheduler.Views.Pages.NewProjectMethodPage";
-            _typeNameTable[98] = "TimetableScheduler.Views.Pages.NewProjectSetupPage";
-            _typeNameTable[99] = "TimetableScheduler.Views.Pages.NoticePage";
-            _typeNameTable[100] = "TimetableScheduler.Views.Pages.ProfessorManagementPage";
-            _typeNameTable[101] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockProfessor>";
-            _typeNameTable[102] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockProfessor>";
-            _typeNameTable[103] = "TimetableScheduler.Mock.Models.MockProfessor";
-            _typeNameTable[104] = "TimetableScheduler.Views.Pages.ProjectInfoPage";
-            _typeNameTable[105] = "TimetableScheduler.Views.Pages.ProjectListPage";
-            _typeNameTable[106] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockProject>";
-            _typeNameTable[107] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockProject>";
-            _typeNameTable[108] = "TimetableScheduler.Mock.Models.MockProject";
-            _typeNameTable[109] = "TimetableScheduler.Views.Pages.ProjectReadinessPage";
-            _typeNameTable[110] = "TimetableScheduler.Views.Pages.ReadinessIssuesPage";
-            _typeNameTable[111] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockValidationIssue>";
-            _typeNameTable[112] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockValidationIssue>";
-            _typeNameTable[113] = "TimetableScheduler.Mock.Models.MockValidationIssue";
-            _typeNameTable[114] = "TimetableScheduler.Views.Pages.RoomManagementPage";
-            _typeNameTable[115] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockRoom>";
-            _typeNameTable[116] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockRoom>";
-            _typeNameTable[117] = "TimetableScheduler.Mock.Models.MockRoom";
-            _typeNameTable[118] = "TimetableScheduler.Views.Pages.SavedTimetablePage";
-            _typeNameTable[119] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockTimetable>";
-            _typeNameTable[120] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockTimetable>";
-            _typeNameTable[121] = "TimetableScheduler.Mock.Models.MockTimetable";
-            _typeNameTable[122] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockAssignment>";
-            _typeNameTable[123] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockAssignment>";
-            _typeNameTable[124] = "TimetableScheduler.Mock.Models.MockAssignment";
-            _typeNameTable[125] = "System.Collections.Generic.IEnumerable`1<String>";
-            _typeNameTable[126] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockCrossLink>";
-            _typeNameTable[127] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockCrossLink>";
-            _typeNameTable[128] = "TimetableScheduler.Mock.Models.MockCrossLink";
-            _typeNameTable[129] = "TimetableScheduler.Views.Pages.SchedulingRulesPage";
-            _typeNameTable[130] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockScheduleRule>";
-            _typeNameTable[131] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockScheduleRule>";
-            _typeNameTable[132] = "TimetableScheduler.Mock.Models.MockScheduleRule";
-            _typeNameTable[133] = "TimetableScheduler.Views.Pages.SemesterSettingsPage";
-            _typeNameTable[134] = "TimetableScheduler.Views.Pages.SolutionComparisonPage";
-            _typeNameTable[135] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockSolution>";
-            _typeNameTable[136] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockSolution>";
-            _typeNameTable[137] = "TimetableScheduler.Mock.Models.MockSolution";
-            _typeNameTable[138] = "TimetableScheduler.Views.Pages.SolutionPreviewPage";
-            _typeNameTable[139] = "TimetableScheduler.Views.Pages.TimetableViewerPage";
-            _typeNameTable[140] = "TimetableScheduler.Views.Pages.UserManagementPage";
-            _typeNameTable[141] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockUser>";
-            _typeNameTable[142] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockUser>";
-            _typeNameTable[143] = "TimetableScheduler.Mock.Models.MockUser";
-            _typeNameTable[144] = "System.Nullable`1<System.DateTimeOffset>";
-            _typeNameTable[145] = "TimetableScheduler.Views.Pages.ValidationReportPage";
-            _typeNameTable[146] = "Microsoft.UI.Xaml.Controls.TreeViewNode";
-            _typeNameTable[147] = "System.Collections.Generic.IList`1<Microsoft.UI.Xaml.Controls.TreeViewNode>";
+            _typeNameTable[46] = "Microsoft.UI.Xaml.Thickness";
+            _typeNameTable[47] = "TimetableScheduler.Views.Pages.ApprovalPage";
+            _typeNameTable[48] = "TimetableScheduler.Views.Pages.AppSettingsPage";
+            _typeNameTable[49] = "Microsoft.UI.Xaml.Controls.InfoBar";
+            _typeNameTable[50] = "Microsoft.UI.Xaml.Controls.InfoBarSeverity";
+            _typeNameTable[51] = "Microsoft.UI.Xaml.Controls.Primitives.ButtonBase";
+            _typeNameTable[52] = "System.Windows.Input.ICommand";
+            _typeNameTable[53] = "Microsoft.UI.Xaml.Style";
+            _typeNameTable[54] = "Microsoft.UI.Xaml.Controls.IconSource";
+            _typeNameTable[55] = "Microsoft.UI.Xaml.Controls.InfoBarTemplateSettings";
+            _typeNameTable[56] = "Microsoft.UI.Xaml.Controls.TabView";
+            _typeNameTable[57] = "Microsoft.UI.Xaml.Controls.TabViewCloseButtonOverlayMode";
+            _typeNameTable[58] = "Int32";
+            _typeNameTable[59] = "Microsoft.UI.Xaml.Controls.TabViewWidthMode";
+            _typeNameTable[60] = "Microsoft.UI.Xaml.Controls.TabViewItem";
+            _typeNameTable[61] = "Microsoft.UI.Xaml.Controls.ListViewItem";
+            _typeNameTable[62] = "Microsoft.UI.Xaml.Controls.TabViewItemTemplateSettings";
+            _typeNameTable[63] = "TimetableScheduler.Views.Pages.AutoScheduleFailurePage";
+            _typeNameTable[64] = "Microsoft.UI.Xaml.Controls.ProgressRing";
+            _typeNameTable[65] = "Microsoft.UI.Xaml.Controls.ProgressRingTemplateSettings";
+            _typeNameTable[66] = "Microsoft.UI.Xaml.Controls.ProgressBar";
+            _typeNameTable[67] = "Microsoft.UI.Xaml.Controls.Primitives.RangeBase";
+            _typeNameTable[68] = "Microsoft.UI.Xaml.Controls.ProgressBarTemplateSettings";
+            _typeNameTable[69] = "TimetableScheduler.Views.Pages.AutoScheduleProgressPage";
+            _typeNameTable[70] = "Microsoft.UI.Xaml.Controls.NumberBox";
+            _typeNameTable[71] = "Windows.Globalization.NumberFormatting.INumberFormatter2";
+            _typeNameTable[72] = "Microsoft.UI.Xaml.Controls.Primitives.FlyoutBase";
+            _typeNameTable[73] = "Microsoft.UI.Xaml.Media.SolidColorBrush";
+            _typeNameTable[74] = "Microsoft.UI.Xaml.Controls.NumberBoxSpinButtonPlacementMode";
+            _typeNameTable[75] = "Microsoft.UI.Xaml.TextReadingOrder";
+            _typeNameTable[76] = "Microsoft.UI.Xaml.Controls.NumberBoxValidationMode";
+            _typeNameTable[77] = "TimetableScheduler.Views.Pages.AutoScheduleSettingsPage";
+            _typeNameTable[78] = "TimetableScheduler.Views.Pages.BackupRestorePage";
+            _typeNameTable[79] = "TimetableScheduler.Views.Pages.ChangeHistoryPage";
+            _typeNameTable[80] = "TimetableScheduler.Mock.MockDataStore";
+            _typeNameTable[81] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockHistoryEntry>";
+            _typeNameTable[82] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockHistoryEntry>";
+            _typeNameTable[83] = "TimetableScheduler.Mock.Models.MockHistoryEntry";
+            _typeNameTable[84] = "System.DateTimeOffset";
+            _typeNameTable[85] = "TimetableScheduler.Views.Pages.CourseManagementPage";
+            _typeNameTable[86] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockCourse>";
+            _typeNameTable[87] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockCourse>";
+            _typeNameTable[88] = "TimetableScheduler.Mock.Models.MockCourse";
+            _typeNameTable[89] = "System.Collections.ObjectModel.ObservableCollection`1<String>";
+            _typeNameTable[90] = "System.Collections.ObjectModel.Collection`1<String>";
+            _typeNameTable[91] = "TimetableScheduler.Views.Pages.ExcelImportPage";
+            _typeNameTable[92] = "TimetableScheduler.Views.Pages.ExportPage";
+            _typeNameTable[93] = "TimetableScheduler.Views.Pages.HelpPage";
+            _typeNameTable[94] = "TimetableScheduler.Views.Pages.HomeDashboardPage";
+            _typeNameTable[95] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Views.Pages.DashboardTimetableItem>";
+            _typeNameTable[96] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Views.Pages.DashboardTimetableItem>";
+            _typeNameTable[97] = "TimetableScheduler.Views.Pages.DashboardTimetableItem";
+            _typeNameTable[98] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Views.Pages.DashboardActivityItem>";
+            _typeNameTable[99] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Views.Pages.DashboardActivityItem>";
+            _typeNameTable[100] = "TimetableScheduler.Views.Pages.DashboardActivityItem";
+            _typeNameTable[101] = "TimetableScheduler.Views.Pages.KeyboardShortcutsPage";
+            _typeNameTable[102] = "TimetableScheduler.Views.Pages.LoginPage";
+            _typeNameTable[103] = "TimetableScheduler.Views.Pages.ManualEditPage";
+            _typeNameTable[104] = "TimetableScheduler.Views.Pages.NewProjectMethodPage";
+            _typeNameTable[105] = "TimetableScheduler.Views.Pages.NewProjectSetupPage";
+            _typeNameTable[106] = "TimetableScheduler.Views.Pages.NoticePage";
+            _typeNameTable[107] = "TimetableScheduler.Views.Pages.ProfessorManagementPage";
+            _typeNameTable[108] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockProfessor>";
+            _typeNameTable[109] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockProfessor>";
+            _typeNameTable[110] = "TimetableScheduler.Mock.Models.MockProfessor";
+            _typeNameTable[111] = "TimetableScheduler.Views.Pages.ProjectInfoPage";
+            _typeNameTable[112] = "TimetableScheduler.Views.Pages.ProjectListPage";
+            _typeNameTable[113] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockProject>";
+            _typeNameTable[114] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockProject>";
+            _typeNameTable[115] = "TimetableScheduler.Mock.Models.MockProject";
+            _typeNameTable[116] = "TimetableScheduler.Views.Pages.ProjectReadinessPage";
+            _typeNameTable[117] = "TimetableScheduler.Views.Pages.ReadinessIssuesPage";
+            _typeNameTable[118] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockValidationIssue>";
+            _typeNameTable[119] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockValidationIssue>";
+            _typeNameTable[120] = "TimetableScheduler.Mock.Models.MockValidationIssue";
+            _typeNameTable[121] = "TimetableScheduler.Views.Pages.RoomManagementPage";
+            _typeNameTable[122] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockRoom>";
+            _typeNameTable[123] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockRoom>";
+            _typeNameTable[124] = "TimetableScheduler.Mock.Models.MockRoom";
+            _typeNameTable[125] = "TimetableScheduler.Views.Pages.SavedTimetablePage";
+            _typeNameTable[126] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockTimetable>";
+            _typeNameTable[127] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockTimetable>";
+            _typeNameTable[128] = "TimetableScheduler.Mock.Models.MockTimetable";
+            _typeNameTable[129] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockAssignment>";
+            _typeNameTable[130] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockAssignment>";
+            _typeNameTable[131] = "TimetableScheduler.Mock.Models.MockAssignment";
+            _typeNameTable[132] = "System.Collections.Generic.IEnumerable`1<String>";
+            _typeNameTable[133] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockCrossLink>";
+            _typeNameTable[134] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockCrossLink>";
+            _typeNameTable[135] = "TimetableScheduler.Mock.Models.MockCrossLink";
+            _typeNameTable[136] = "TimetableScheduler.Views.Pages.SchedulingRulesPage";
+            _typeNameTable[137] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockScheduleRule>";
+            _typeNameTable[138] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockScheduleRule>";
+            _typeNameTable[139] = "TimetableScheduler.Mock.Models.MockScheduleRule";
+            _typeNameTable[140] = "TimetableScheduler.Views.Pages.SemesterSettingsPage";
+            _typeNameTable[141] = "TimetableScheduler.Views.Pages.SolutionComparisonPage";
+            _typeNameTable[142] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockSolution>";
+            _typeNameTable[143] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockSolution>";
+            _typeNameTable[144] = "TimetableScheduler.Mock.Models.MockSolution";
+            _typeNameTable[145] = "TimetableScheduler.Views.Pages.SolutionPreviewPage";
+            _typeNameTable[146] = "TimetableScheduler.Views.Pages.TimetableViewerPage";
+            _typeNameTable[147] = "TimetableScheduler.Views.Pages.UserManagementPage";
+            _typeNameTable[148] = "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockUser>";
+            _typeNameTable[149] = "System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockUser>";
+            _typeNameTable[150] = "TimetableScheduler.Mock.Models.MockUser";
+            _typeNameTable[151] = "System.Nullable`1<System.DateTimeOffset>";
+            _typeNameTable[152] = "TimetableScheduler.Views.Pages.ValidationReportPage";
+            _typeNameTable[153] = "Microsoft.UI.Xaml.Controls.TreeViewNode";
+            _typeNameTable[154] = "System.Collections.Generic.IList`1<Microsoft.UI.Xaml.Controls.TreeViewNode>";
 
-            _typeTable = new global::System.Type[148];
+            _typeTable = new global::System.Type[155];
             _typeTable[0] = typeof(global::Microsoft.UI.Xaml.Controls.XamlControlsResources);
             _typeTable[1] = typeof(global::Microsoft.UI.Xaml.ResourceDictionary);
             _typeTable[2] = typeof(global::System.Object);
@@ -423,108 +430,115 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
             _typeTable[43] = typeof(global::Microsoft.UI.Xaml.Controls.Control);
             _typeTable[44] = typeof(global::System.Collections.Generic.IList<global::System.Object>);
             _typeTable[45] = typeof(global::Microsoft.UI.Xaml.CornerRadius);
-            _typeTable[46] = typeof(global::TimetableScheduler.Views.Pages.ApprovalPage);
-            _typeTable[47] = typeof(global::TimetableScheduler.Views.Pages.AppSettingsPage);
-            _typeTable[48] = typeof(global::Microsoft.UI.Xaml.Controls.InfoBar);
-            _typeTable[49] = typeof(global::Microsoft.UI.Xaml.Controls.InfoBarSeverity);
-            _typeTable[50] = typeof(global::Microsoft.UI.Xaml.Controls.Primitives.ButtonBase);
-            _typeTable[51] = typeof(global::System.Windows.Input.ICommand);
-            _typeTable[52] = typeof(global::Microsoft.UI.Xaml.Style);
-            _typeTable[53] = typeof(global::Microsoft.UI.Xaml.Controls.IconSource);
-            _typeTable[54] = typeof(global::Microsoft.UI.Xaml.Controls.InfoBarTemplateSettings);
-            _typeTable[55] = typeof(global::Microsoft.UI.Xaml.Controls.TabView);
-            _typeTable[56] = typeof(global::Microsoft.UI.Xaml.Controls.TabViewCloseButtonOverlayMode);
-            _typeTable[57] = typeof(global::System.Int32);
-            _typeTable[58] = typeof(global::Microsoft.UI.Xaml.Controls.TabViewWidthMode);
-            _typeTable[59] = typeof(global::Microsoft.UI.Xaml.Controls.TabViewItem);
-            _typeTable[60] = typeof(global::Microsoft.UI.Xaml.Controls.ListViewItem);
-            _typeTable[61] = typeof(global::Microsoft.UI.Xaml.Controls.TabViewItemTemplateSettings);
-            _typeTable[62] = typeof(global::TimetableScheduler.Views.Pages.AutoScheduleFailurePage);
-            _typeTable[63] = typeof(global::Microsoft.UI.Xaml.Controls.ProgressRing);
-            _typeTable[64] = typeof(global::Microsoft.UI.Xaml.Controls.ProgressRingTemplateSettings);
-            _typeTable[65] = typeof(global::Microsoft.UI.Xaml.Controls.ProgressBar);
-            _typeTable[66] = typeof(global::Microsoft.UI.Xaml.Controls.Primitives.RangeBase);
-            _typeTable[67] = typeof(global::Microsoft.UI.Xaml.Controls.ProgressBarTemplateSettings);
-            _typeTable[68] = typeof(global::TimetableScheduler.Views.Pages.AutoScheduleProgressPage);
-            _typeTable[69] = typeof(global::Microsoft.UI.Xaml.Controls.NumberBox);
-            _typeTable[70] = typeof(global::Windows.Globalization.NumberFormatting.INumberFormatter2);
-            _typeTable[71] = typeof(global::Microsoft.UI.Xaml.Controls.Primitives.FlyoutBase);
-            _typeTable[72] = typeof(global::Microsoft.UI.Xaml.Media.SolidColorBrush);
-            _typeTable[73] = typeof(global::Microsoft.UI.Xaml.Controls.NumberBoxSpinButtonPlacementMode);
-            _typeTable[74] = typeof(global::Microsoft.UI.Xaml.TextReadingOrder);
-            _typeTable[75] = typeof(global::Microsoft.UI.Xaml.Controls.NumberBoxValidationMode);
-            _typeTable[76] = typeof(global::TimetableScheduler.Views.Pages.AutoScheduleSettingsPage);
-            _typeTable[77] = typeof(global::TimetableScheduler.Views.Pages.BackupRestorePage);
-            _typeTable[78] = typeof(global::TimetableScheduler.Views.Pages.ChangeHistoryPage);
-            _typeTable[79] = typeof(global::TimetableScheduler.Mock.MockDataStore);
-            _typeTable[80] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockHistoryEntry>);
-            _typeTable[81] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockHistoryEntry>);
-            _typeTable[82] = typeof(global::TimetableScheduler.Mock.Models.MockHistoryEntry);
-            _typeTable[83] = typeof(global::System.DateTimeOffset);
-            _typeTable[84] = typeof(global::TimetableScheduler.Views.Pages.CourseManagementPage);
-            _typeTable[85] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockCourse>);
-            _typeTable[86] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockCourse>);
-            _typeTable[87] = typeof(global::TimetableScheduler.Mock.Models.MockCourse);
-            _typeTable[88] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::System.String>);
-            _typeTable[89] = typeof(global::System.Collections.ObjectModel.Collection<global::System.String>);
-            _typeTable[90] = typeof(global::TimetableScheduler.Views.Pages.ExcelImportPage);
-            _typeTable[91] = typeof(global::TimetableScheduler.Views.Pages.ExportPage);
-            _typeTable[92] = typeof(global::TimetableScheduler.Views.Pages.HelpPage);
-            _typeTable[93] = typeof(global::TimetableScheduler.Views.Pages.HomeDashboardPage);
-            _typeTable[94] = typeof(global::TimetableScheduler.Views.Pages.KeyboardShortcutsPage);
-            _typeTable[95] = typeof(global::TimetableScheduler.Views.Pages.LoginPage);
-            _typeTable[96] = typeof(global::TimetableScheduler.Views.Pages.ManualEditPage);
-            _typeTable[97] = typeof(global::TimetableScheduler.Views.Pages.NewProjectMethodPage);
-            _typeTable[98] = typeof(global::TimetableScheduler.Views.Pages.NewProjectSetupPage);
-            _typeTable[99] = typeof(global::TimetableScheduler.Views.Pages.NoticePage);
-            _typeTable[100] = typeof(global::TimetableScheduler.Views.Pages.ProfessorManagementPage);
-            _typeTable[101] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockProfessor>);
-            _typeTable[102] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockProfessor>);
-            _typeTable[103] = typeof(global::TimetableScheduler.Mock.Models.MockProfessor);
-            _typeTable[104] = typeof(global::TimetableScheduler.Views.Pages.ProjectInfoPage);
-            _typeTable[105] = typeof(global::TimetableScheduler.Views.Pages.ProjectListPage);
-            _typeTable[106] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockProject>);
-            _typeTable[107] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockProject>);
-            _typeTable[108] = typeof(global::TimetableScheduler.Mock.Models.MockProject);
-            _typeTable[109] = typeof(global::TimetableScheduler.Views.Pages.ProjectReadinessPage);
-            _typeTable[110] = typeof(global::TimetableScheduler.Views.Pages.ReadinessIssuesPage);
-            _typeTable[111] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockValidationIssue>);
-            _typeTable[112] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockValidationIssue>);
-            _typeTable[113] = typeof(global::TimetableScheduler.Mock.Models.MockValidationIssue);
-            _typeTable[114] = typeof(global::TimetableScheduler.Views.Pages.RoomManagementPage);
-            _typeTable[115] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockRoom>);
-            _typeTable[116] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockRoom>);
-            _typeTable[117] = typeof(global::TimetableScheduler.Mock.Models.MockRoom);
-            _typeTable[118] = typeof(global::TimetableScheduler.Views.Pages.SavedTimetablePage);
-            _typeTable[119] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockTimetable>);
-            _typeTable[120] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockTimetable>);
-            _typeTable[121] = typeof(global::TimetableScheduler.Mock.Models.MockTimetable);
-            _typeTable[122] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockAssignment>);
-            _typeTable[123] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockAssignment>);
-            _typeTable[124] = typeof(global::TimetableScheduler.Mock.Models.MockAssignment);
-            _typeTable[125] = typeof(global::System.Collections.Generic.IEnumerable<global::System.String>);
-            _typeTable[126] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockCrossLink>);
-            _typeTable[127] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockCrossLink>);
-            _typeTable[128] = typeof(global::TimetableScheduler.Mock.Models.MockCrossLink);
-            _typeTable[129] = typeof(global::TimetableScheduler.Views.Pages.SchedulingRulesPage);
-            _typeTable[130] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockScheduleRule>);
-            _typeTable[131] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockScheduleRule>);
-            _typeTable[132] = typeof(global::TimetableScheduler.Mock.Models.MockScheduleRule);
-            _typeTable[133] = typeof(global::TimetableScheduler.Views.Pages.SemesterSettingsPage);
-            _typeTable[134] = typeof(global::TimetableScheduler.Views.Pages.SolutionComparisonPage);
-            _typeTable[135] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockSolution>);
-            _typeTable[136] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockSolution>);
-            _typeTable[137] = typeof(global::TimetableScheduler.Mock.Models.MockSolution);
-            _typeTable[138] = typeof(global::TimetableScheduler.Views.Pages.SolutionPreviewPage);
-            _typeTable[139] = typeof(global::TimetableScheduler.Views.Pages.TimetableViewerPage);
-            _typeTable[140] = typeof(global::TimetableScheduler.Views.Pages.UserManagementPage);
-            _typeTable[141] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockUser>);
-            _typeTable[142] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockUser>);
-            _typeTable[143] = typeof(global::TimetableScheduler.Mock.Models.MockUser);
-            _typeTable[144] = typeof(global::System.Nullable<global::System.DateTimeOffset>);
-            _typeTable[145] = typeof(global::TimetableScheduler.Views.Pages.ValidationReportPage);
-            _typeTable[146] = typeof(global::Microsoft.UI.Xaml.Controls.TreeViewNode);
-            _typeTable[147] = typeof(global::System.Collections.Generic.IList<global::Microsoft.UI.Xaml.Controls.TreeViewNode>);
+            _typeTable[46] = typeof(global::Microsoft.UI.Xaml.Thickness);
+            _typeTable[47] = typeof(global::TimetableScheduler.Views.Pages.ApprovalPage);
+            _typeTable[48] = typeof(global::TimetableScheduler.Views.Pages.AppSettingsPage);
+            _typeTable[49] = typeof(global::Microsoft.UI.Xaml.Controls.InfoBar);
+            _typeTable[50] = typeof(global::Microsoft.UI.Xaml.Controls.InfoBarSeverity);
+            _typeTable[51] = typeof(global::Microsoft.UI.Xaml.Controls.Primitives.ButtonBase);
+            _typeTable[52] = typeof(global::System.Windows.Input.ICommand);
+            _typeTable[53] = typeof(global::Microsoft.UI.Xaml.Style);
+            _typeTable[54] = typeof(global::Microsoft.UI.Xaml.Controls.IconSource);
+            _typeTable[55] = typeof(global::Microsoft.UI.Xaml.Controls.InfoBarTemplateSettings);
+            _typeTable[56] = typeof(global::Microsoft.UI.Xaml.Controls.TabView);
+            _typeTable[57] = typeof(global::Microsoft.UI.Xaml.Controls.TabViewCloseButtonOverlayMode);
+            _typeTable[58] = typeof(global::System.Int32);
+            _typeTable[59] = typeof(global::Microsoft.UI.Xaml.Controls.TabViewWidthMode);
+            _typeTable[60] = typeof(global::Microsoft.UI.Xaml.Controls.TabViewItem);
+            _typeTable[61] = typeof(global::Microsoft.UI.Xaml.Controls.ListViewItem);
+            _typeTable[62] = typeof(global::Microsoft.UI.Xaml.Controls.TabViewItemTemplateSettings);
+            _typeTable[63] = typeof(global::TimetableScheduler.Views.Pages.AutoScheduleFailurePage);
+            _typeTable[64] = typeof(global::Microsoft.UI.Xaml.Controls.ProgressRing);
+            _typeTable[65] = typeof(global::Microsoft.UI.Xaml.Controls.ProgressRingTemplateSettings);
+            _typeTable[66] = typeof(global::Microsoft.UI.Xaml.Controls.ProgressBar);
+            _typeTable[67] = typeof(global::Microsoft.UI.Xaml.Controls.Primitives.RangeBase);
+            _typeTable[68] = typeof(global::Microsoft.UI.Xaml.Controls.ProgressBarTemplateSettings);
+            _typeTable[69] = typeof(global::TimetableScheduler.Views.Pages.AutoScheduleProgressPage);
+            _typeTable[70] = typeof(global::Microsoft.UI.Xaml.Controls.NumberBox);
+            _typeTable[71] = typeof(global::Windows.Globalization.NumberFormatting.INumberFormatter2);
+            _typeTable[72] = typeof(global::Microsoft.UI.Xaml.Controls.Primitives.FlyoutBase);
+            _typeTable[73] = typeof(global::Microsoft.UI.Xaml.Media.SolidColorBrush);
+            _typeTable[74] = typeof(global::Microsoft.UI.Xaml.Controls.NumberBoxSpinButtonPlacementMode);
+            _typeTable[75] = typeof(global::Microsoft.UI.Xaml.TextReadingOrder);
+            _typeTable[76] = typeof(global::Microsoft.UI.Xaml.Controls.NumberBoxValidationMode);
+            _typeTable[77] = typeof(global::TimetableScheduler.Views.Pages.AutoScheduleSettingsPage);
+            _typeTable[78] = typeof(global::TimetableScheduler.Views.Pages.BackupRestorePage);
+            _typeTable[79] = typeof(global::TimetableScheduler.Views.Pages.ChangeHistoryPage);
+            _typeTable[80] = typeof(global::TimetableScheduler.Mock.MockDataStore);
+            _typeTable[81] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockHistoryEntry>);
+            _typeTable[82] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockHistoryEntry>);
+            _typeTable[83] = typeof(global::TimetableScheduler.Mock.Models.MockHistoryEntry);
+            _typeTable[84] = typeof(global::System.DateTimeOffset);
+            _typeTable[85] = typeof(global::TimetableScheduler.Views.Pages.CourseManagementPage);
+            _typeTable[86] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockCourse>);
+            _typeTable[87] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockCourse>);
+            _typeTable[88] = typeof(global::TimetableScheduler.Mock.Models.MockCourse);
+            _typeTable[89] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::System.String>);
+            _typeTable[90] = typeof(global::System.Collections.ObjectModel.Collection<global::System.String>);
+            _typeTable[91] = typeof(global::TimetableScheduler.Views.Pages.ExcelImportPage);
+            _typeTable[92] = typeof(global::TimetableScheduler.Views.Pages.ExportPage);
+            _typeTable[93] = typeof(global::TimetableScheduler.Views.Pages.HelpPage);
+            _typeTable[94] = typeof(global::TimetableScheduler.Views.Pages.HomeDashboardPage);
+            _typeTable[95] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Views.Pages.DashboardTimetableItem>);
+            _typeTable[96] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Views.Pages.DashboardTimetableItem>);
+            _typeTable[97] = typeof(global::TimetableScheduler.Views.Pages.DashboardTimetableItem);
+            _typeTable[98] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Views.Pages.DashboardActivityItem>);
+            _typeTable[99] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Views.Pages.DashboardActivityItem>);
+            _typeTable[100] = typeof(global::TimetableScheduler.Views.Pages.DashboardActivityItem);
+            _typeTable[101] = typeof(global::TimetableScheduler.Views.Pages.KeyboardShortcutsPage);
+            _typeTable[102] = typeof(global::TimetableScheduler.Views.Pages.LoginPage);
+            _typeTable[103] = typeof(global::TimetableScheduler.Views.Pages.ManualEditPage);
+            _typeTable[104] = typeof(global::TimetableScheduler.Views.Pages.NewProjectMethodPage);
+            _typeTable[105] = typeof(global::TimetableScheduler.Views.Pages.NewProjectSetupPage);
+            _typeTable[106] = typeof(global::TimetableScheduler.Views.Pages.NoticePage);
+            _typeTable[107] = typeof(global::TimetableScheduler.Views.Pages.ProfessorManagementPage);
+            _typeTable[108] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockProfessor>);
+            _typeTable[109] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockProfessor>);
+            _typeTable[110] = typeof(global::TimetableScheduler.Mock.Models.MockProfessor);
+            _typeTable[111] = typeof(global::TimetableScheduler.Views.Pages.ProjectInfoPage);
+            _typeTable[112] = typeof(global::TimetableScheduler.Views.Pages.ProjectListPage);
+            _typeTable[113] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockProject>);
+            _typeTable[114] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockProject>);
+            _typeTable[115] = typeof(global::TimetableScheduler.Mock.Models.MockProject);
+            _typeTable[116] = typeof(global::TimetableScheduler.Views.Pages.ProjectReadinessPage);
+            _typeTable[117] = typeof(global::TimetableScheduler.Views.Pages.ReadinessIssuesPage);
+            _typeTable[118] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockValidationIssue>);
+            _typeTable[119] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockValidationIssue>);
+            _typeTable[120] = typeof(global::TimetableScheduler.Mock.Models.MockValidationIssue);
+            _typeTable[121] = typeof(global::TimetableScheduler.Views.Pages.RoomManagementPage);
+            _typeTable[122] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockRoom>);
+            _typeTable[123] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockRoom>);
+            _typeTable[124] = typeof(global::TimetableScheduler.Mock.Models.MockRoom);
+            _typeTable[125] = typeof(global::TimetableScheduler.Views.Pages.SavedTimetablePage);
+            _typeTable[126] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockTimetable>);
+            _typeTable[127] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockTimetable>);
+            _typeTable[128] = typeof(global::TimetableScheduler.Mock.Models.MockTimetable);
+            _typeTable[129] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockAssignment>);
+            _typeTable[130] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockAssignment>);
+            _typeTable[131] = typeof(global::TimetableScheduler.Mock.Models.MockAssignment);
+            _typeTable[132] = typeof(global::System.Collections.Generic.IEnumerable<global::System.String>);
+            _typeTable[133] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockCrossLink>);
+            _typeTable[134] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockCrossLink>);
+            _typeTable[135] = typeof(global::TimetableScheduler.Mock.Models.MockCrossLink);
+            _typeTable[136] = typeof(global::TimetableScheduler.Views.Pages.SchedulingRulesPage);
+            _typeTable[137] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockScheduleRule>);
+            _typeTable[138] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockScheduleRule>);
+            _typeTable[139] = typeof(global::TimetableScheduler.Mock.Models.MockScheduleRule);
+            _typeTable[140] = typeof(global::TimetableScheduler.Views.Pages.SemesterSettingsPage);
+            _typeTable[141] = typeof(global::TimetableScheduler.Views.Pages.SolutionComparisonPage);
+            _typeTable[142] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockSolution>);
+            _typeTable[143] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockSolution>);
+            _typeTable[144] = typeof(global::TimetableScheduler.Mock.Models.MockSolution);
+            _typeTable[145] = typeof(global::TimetableScheduler.Views.Pages.SolutionPreviewPage);
+            _typeTable[146] = typeof(global::TimetableScheduler.Views.Pages.TimetableViewerPage);
+            _typeTable[147] = typeof(global::TimetableScheduler.Views.Pages.UserManagementPage);
+            _typeTable[148] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockUser>);
+            _typeTable[149] = typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockUser>);
+            _typeTable[150] = typeof(global::TimetableScheduler.Mock.Models.MockUser);
+            _typeTable[151] = typeof(global::System.Nullable<global::System.DateTimeOffset>);
+            _typeTable[152] = typeof(global::TimetableScheduler.Views.Pages.ValidationReportPage);
+            _typeTable[153] = typeof(global::Microsoft.UI.Xaml.Controls.TreeViewNode);
+            _typeTable[154] = typeof(global::System.Collections.Generic.IList<global::Microsoft.UI.Xaml.Controls.TreeViewNode>);
         }
 
         private int LookupTypeIndexByName(string typeName)
@@ -582,85 +596,89 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
         private object Activate_36_MainWindow() { return new global::TimetableScheduler.MainWindow(); }
         private object Activate_38_NavigationViewItem() { return new global::Microsoft.UI.Xaml.Controls.NavigationViewItem(); }
         private object Activate_42_InfoBadge() { return new global::Microsoft.UI.Xaml.Controls.InfoBadge(); }
-        private object Activate_46_ApprovalPage() { return new global::TimetableScheduler.Views.Pages.ApprovalPage(); }
-        private object Activate_47_AppSettingsPage() { return new global::TimetableScheduler.Views.Pages.AppSettingsPage(); }
-        private object Activate_48_InfoBar() { return new global::Microsoft.UI.Xaml.Controls.InfoBar(); }
-        private object Activate_54_InfoBarTemplateSettings() { return new global::Microsoft.UI.Xaml.Controls.InfoBarTemplateSettings(); }
-        private object Activate_55_TabView() { return new global::Microsoft.UI.Xaml.Controls.TabView(); }
-        private object Activate_59_TabViewItem() { return new global::Microsoft.UI.Xaml.Controls.TabViewItem(); }
-        private object Activate_61_TabViewItemTemplateSettings() { return new global::Microsoft.UI.Xaml.Controls.TabViewItemTemplateSettings(); }
-        private object Activate_62_AutoScheduleFailurePage() { return new global::TimetableScheduler.Views.Pages.AutoScheduleFailurePage(); }
-        private object Activate_63_ProgressRing() { return new global::Microsoft.UI.Xaml.Controls.ProgressRing(); }
-        private object Activate_65_ProgressBar() { return new global::Microsoft.UI.Xaml.Controls.ProgressBar(); }
-        private object Activate_68_AutoScheduleProgressPage() { return new global::TimetableScheduler.Views.Pages.AutoScheduleProgressPage(); }
-        private object Activate_69_NumberBox() { return new global::Microsoft.UI.Xaml.Controls.NumberBox(); }
-        private object Activate_76_AutoScheduleSettingsPage() { return new global::TimetableScheduler.Views.Pages.AutoScheduleSettingsPage(); }
-        private object Activate_77_BackupRestorePage() { return new global::TimetableScheduler.Views.Pages.BackupRestorePage(); }
-        private object Activate_78_ChangeHistoryPage() { return new global::TimetableScheduler.Views.Pages.ChangeHistoryPage(); }
-        private object Activate_80_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockHistoryEntry>(); }
-        private object Activate_81_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockHistoryEntry>(); }
-        private object Activate_82_MockHistoryEntry() { return new global::TimetableScheduler.Mock.Models.MockHistoryEntry(); }
-        private object Activate_84_CourseManagementPage() { return new global::TimetableScheduler.Views.Pages.CourseManagementPage(); }
-        private object Activate_85_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockCourse>(); }
-        private object Activate_86_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockCourse>(); }
-        private object Activate_87_MockCourse() { return new global::TimetableScheduler.Mock.Models.MockCourse(); }
-        private object Activate_88_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::System.String>(); }
-        private object Activate_89_Collection() { return new global::System.Collections.ObjectModel.Collection<global::System.String>(); }
-        private object Activate_90_ExcelImportPage() { return new global::TimetableScheduler.Views.Pages.ExcelImportPage(); }
-        private object Activate_91_ExportPage() { return new global::TimetableScheduler.Views.Pages.ExportPage(); }
-        private object Activate_92_HelpPage() { return new global::TimetableScheduler.Views.Pages.HelpPage(); }
-        private object Activate_93_HomeDashboardPage() { return new global::TimetableScheduler.Views.Pages.HomeDashboardPage(); }
-        private object Activate_94_KeyboardShortcutsPage() { return new global::TimetableScheduler.Views.Pages.KeyboardShortcutsPage(); }
-        private object Activate_95_LoginPage() { return new global::TimetableScheduler.Views.Pages.LoginPage(); }
-        private object Activate_96_ManualEditPage() { return new global::TimetableScheduler.Views.Pages.ManualEditPage(); }
-        private object Activate_97_NewProjectMethodPage() { return new global::TimetableScheduler.Views.Pages.NewProjectMethodPage(); }
-        private object Activate_98_NewProjectSetupPage() { return new global::TimetableScheduler.Views.Pages.NewProjectSetupPage(); }
-        private object Activate_99_NoticePage() { return new global::TimetableScheduler.Views.Pages.NoticePage(); }
-        private object Activate_100_ProfessorManagementPage() { return new global::TimetableScheduler.Views.Pages.ProfessorManagementPage(); }
-        private object Activate_101_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockProfessor>(); }
-        private object Activate_102_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockProfessor>(); }
-        private object Activate_103_MockProfessor() { return new global::TimetableScheduler.Mock.Models.MockProfessor(); }
-        private object Activate_104_ProjectInfoPage() { return new global::TimetableScheduler.Views.Pages.ProjectInfoPage(); }
-        private object Activate_105_ProjectListPage() { return new global::TimetableScheduler.Views.Pages.ProjectListPage(); }
-        private object Activate_106_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockProject>(); }
-        private object Activate_107_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockProject>(); }
-        private object Activate_108_MockProject() { return new global::TimetableScheduler.Mock.Models.MockProject(); }
-        private object Activate_109_ProjectReadinessPage() { return new global::TimetableScheduler.Views.Pages.ProjectReadinessPage(); }
-        private object Activate_110_ReadinessIssuesPage() { return new global::TimetableScheduler.Views.Pages.ReadinessIssuesPage(); }
-        private object Activate_111_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockValidationIssue>(); }
-        private object Activate_112_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockValidationIssue>(); }
-        private object Activate_113_MockValidationIssue() { return new global::TimetableScheduler.Mock.Models.MockValidationIssue(); }
-        private object Activate_114_RoomManagementPage() { return new global::TimetableScheduler.Views.Pages.RoomManagementPage(); }
-        private object Activate_115_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockRoom>(); }
-        private object Activate_116_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockRoom>(); }
-        private object Activate_117_MockRoom() { return new global::TimetableScheduler.Mock.Models.MockRoom(); }
-        private object Activate_118_SavedTimetablePage() { return new global::TimetableScheduler.Views.Pages.SavedTimetablePage(); }
-        private object Activate_119_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockTimetable>(); }
-        private object Activate_120_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockTimetable>(); }
-        private object Activate_121_MockTimetable() { return new global::TimetableScheduler.Mock.Models.MockTimetable(); }
-        private object Activate_122_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockAssignment>(); }
-        private object Activate_123_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockAssignment>(); }
-        private object Activate_124_MockAssignment() { return new global::TimetableScheduler.Mock.Models.MockAssignment(); }
-        private object Activate_126_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockCrossLink>(); }
-        private object Activate_127_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockCrossLink>(); }
-        private object Activate_128_MockCrossLink() { return new global::TimetableScheduler.Mock.Models.MockCrossLink(); }
-        private object Activate_129_SchedulingRulesPage() { return new global::TimetableScheduler.Views.Pages.SchedulingRulesPage(); }
-        private object Activate_130_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockScheduleRule>(); }
-        private object Activate_131_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockScheduleRule>(); }
-        private object Activate_132_MockScheduleRule() { return new global::TimetableScheduler.Mock.Models.MockScheduleRule(); }
-        private object Activate_133_SemesterSettingsPage() { return new global::TimetableScheduler.Views.Pages.SemesterSettingsPage(); }
-        private object Activate_134_SolutionComparisonPage() { return new global::TimetableScheduler.Views.Pages.SolutionComparisonPage(); }
-        private object Activate_135_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockSolution>(); }
-        private object Activate_136_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockSolution>(); }
-        private object Activate_137_MockSolution() { return new global::TimetableScheduler.Mock.Models.MockSolution(); }
-        private object Activate_138_SolutionPreviewPage() { return new global::TimetableScheduler.Views.Pages.SolutionPreviewPage(); }
-        private object Activate_139_TimetableViewerPage() { return new global::TimetableScheduler.Views.Pages.TimetableViewerPage(); }
-        private object Activate_140_UserManagementPage() { return new global::TimetableScheduler.Views.Pages.UserManagementPage(); }
-        private object Activate_141_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockUser>(); }
-        private object Activate_142_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockUser>(); }
-        private object Activate_143_MockUser() { return new global::TimetableScheduler.Mock.Models.MockUser(); }
-        private object Activate_145_ValidationReportPage() { return new global::TimetableScheduler.Views.Pages.ValidationReportPage(); }
-        private object Activate_146_TreeViewNode() { return new global::Microsoft.UI.Xaml.Controls.TreeViewNode(); }
+        private object Activate_47_ApprovalPage() { return new global::TimetableScheduler.Views.Pages.ApprovalPage(); }
+        private object Activate_48_AppSettingsPage() { return new global::TimetableScheduler.Views.Pages.AppSettingsPage(); }
+        private object Activate_49_InfoBar() { return new global::Microsoft.UI.Xaml.Controls.InfoBar(); }
+        private object Activate_55_InfoBarTemplateSettings() { return new global::Microsoft.UI.Xaml.Controls.InfoBarTemplateSettings(); }
+        private object Activate_56_TabView() { return new global::Microsoft.UI.Xaml.Controls.TabView(); }
+        private object Activate_60_TabViewItem() { return new global::Microsoft.UI.Xaml.Controls.TabViewItem(); }
+        private object Activate_62_TabViewItemTemplateSettings() { return new global::Microsoft.UI.Xaml.Controls.TabViewItemTemplateSettings(); }
+        private object Activate_63_AutoScheduleFailurePage() { return new global::TimetableScheduler.Views.Pages.AutoScheduleFailurePage(); }
+        private object Activate_64_ProgressRing() { return new global::Microsoft.UI.Xaml.Controls.ProgressRing(); }
+        private object Activate_66_ProgressBar() { return new global::Microsoft.UI.Xaml.Controls.ProgressBar(); }
+        private object Activate_69_AutoScheduleProgressPage() { return new global::TimetableScheduler.Views.Pages.AutoScheduleProgressPage(); }
+        private object Activate_70_NumberBox() { return new global::Microsoft.UI.Xaml.Controls.NumberBox(); }
+        private object Activate_77_AutoScheduleSettingsPage() { return new global::TimetableScheduler.Views.Pages.AutoScheduleSettingsPage(); }
+        private object Activate_78_BackupRestorePage() { return new global::TimetableScheduler.Views.Pages.BackupRestorePage(); }
+        private object Activate_79_ChangeHistoryPage() { return new global::TimetableScheduler.Views.Pages.ChangeHistoryPage(); }
+        private object Activate_81_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockHistoryEntry>(); }
+        private object Activate_82_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockHistoryEntry>(); }
+        private object Activate_83_MockHistoryEntry() { return new global::TimetableScheduler.Mock.Models.MockHistoryEntry(); }
+        private object Activate_85_CourseManagementPage() { return new global::TimetableScheduler.Views.Pages.CourseManagementPage(); }
+        private object Activate_86_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockCourse>(); }
+        private object Activate_87_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockCourse>(); }
+        private object Activate_88_MockCourse() { return new global::TimetableScheduler.Mock.Models.MockCourse(); }
+        private object Activate_89_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::System.String>(); }
+        private object Activate_90_Collection() { return new global::System.Collections.ObjectModel.Collection<global::System.String>(); }
+        private object Activate_91_ExcelImportPage() { return new global::TimetableScheduler.Views.Pages.ExcelImportPage(); }
+        private object Activate_92_ExportPage() { return new global::TimetableScheduler.Views.Pages.ExportPage(); }
+        private object Activate_93_HelpPage() { return new global::TimetableScheduler.Views.Pages.HelpPage(); }
+        private object Activate_94_HomeDashboardPage() { return new global::TimetableScheduler.Views.Pages.HomeDashboardPage(); }
+        private object Activate_95_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Views.Pages.DashboardTimetableItem>(); }
+        private object Activate_96_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Views.Pages.DashboardTimetableItem>(); }
+        private object Activate_98_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Views.Pages.DashboardActivityItem>(); }
+        private object Activate_99_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Views.Pages.DashboardActivityItem>(); }
+        private object Activate_101_KeyboardShortcutsPage() { return new global::TimetableScheduler.Views.Pages.KeyboardShortcutsPage(); }
+        private object Activate_102_LoginPage() { return new global::TimetableScheduler.Views.Pages.LoginPage(); }
+        private object Activate_103_ManualEditPage() { return new global::TimetableScheduler.Views.Pages.ManualEditPage(); }
+        private object Activate_104_NewProjectMethodPage() { return new global::TimetableScheduler.Views.Pages.NewProjectMethodPage(); }
+        private object Activate_105_NewProjectSetupPage() { return new global::TimetableScheduler.Views.Pages.NewProjectSetupPage(); }
+        private object Activate_106_NoticePage() { return new global::TimetableScheduler.Views.Pages.NoticePage(); }
+        private object Activate_107_ProfessorManagementPage() { return new global::TimetableScheduler.Views.Pages.ProfessorManagementPage(); }
+        private object Activate_108_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockProfessor>(); }
+        private object Activate_109_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockProfessor>(); }
+        private object Activate_110_MockProfessor() { return new global::TimetableScheduler.Mock.Models.MockProfessor(); }
+        private object Activate_111_ProjectInfoPage() { return new global::TimetableScheduler.Views.Pages.ProjectInfoPage(); }
+        private object Activate_112_ProjectListPage() { return new global::TimetableScheduler.Views.Pages.ProjectListPage(); }
+        private object Activate_113_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockProject>(); }
+        private object Activate_114_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockProject>(); }
+        private object Activate_115_MockProject() { return new global::TimetableScheduler.Mock.Models.MockProject(); }
+        private object Activate_116_ProjectReadinessPage() { return new global::TimetableScheduler.Views.Pages.ProjectReadinessPage(); }
+        private object Activate_117_ReadinessIssuesPage() { return new global::TimetableScheduler.Views.Pages.ReadinessIssuesPage(); }
+        private object Activate_118_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockValidationIssue>(); }
+        private object Activate_119_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockValidationIssue>(); }
+        private object Activate_120_MockValidationIssue() { return new global::TimetableScheduler.Mock.Models.MockValidationIssue(); }
+        private object Activate_121_RoomManagementPage() { return new global::TimetableScheduler.Views.Pages.RoomManagementPage(); }
+        private object Activate_122_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockRoom>(); }
+        private object Activate_123_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockRoom>(); }
+        private object Activate_124_MockRoom() { return new global::TimetableScheduler.Mock.Models.MockRoom(); }
+        private object Activate_125_SavedTimetablePage() { return new global::TimetableScheduler.Views.Pages.SavedTimetablePage(); }
+        private object Activate_126_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockTimetable>(); }
+        private object Activate_127_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockTimetable>(); }
+        private object Activate_128_MockTimetable() { return new global::TimetableScheduler.Mock.Models.MockTimetable(); }
+        private object Activate_129_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockAssignment>(); }
+        private object Activate_130_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockAssignment>(); }
+        private object Activate_131_MockAssignment() { return new global::TimetableScheduler.Mock.Models.MockAssignment(); }
+        private object Activate_133_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockCrossLink>(); }
+        private object Activate_134_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockCrossLink>(); }
+        private object Activate_135_MockCrossLink() { return new global::TimetableScheduler.Mock.Models.MockCrossLink(); }
+        private object Activate_136_SchedulingRulesPage() { return new global::TimetableScheduler.Views.Pages.SchedulingRulesPage(); }
+        private object Activate_137_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockScheduleRule>(); }
+        private object Activate_138_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockScheduleRule>(); }
+        private object Activate_139_MockScheduleRule() { return new global::TimetableScheduler.Mock.Models.MockScheduleRule(); }
+        private object Activate_140_SemesterSettingsPage() { return new global::TimetableScheduler.Views.Pages.SemesterSettingsPage(); }
+        private object Activate_141_SolutionComparisonPage() { return new global::TimetableScheduler.Views.Pages.SolutionComparisonPage(); }
+        private object Activate_142_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockSolution>(); }
+        private object Activate_143_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockSolution>(); }
+        private object Activate_144_MockSolution() { return new global::TimetableScheduler.Mock.Models.MockSolution(); }
+        private object Activate_145_SolutionPreviewPage() { return new global::TimetableScheduler.Views.Pages.SolutionPreviewPage(); }
+        private object Activate_146_TimetableViewerPage() { return new global::TimetableScheduler.Views.Pages.TimetableViewerPage(); }
+        private object Activate_147_UserManagementPage() { return new global::TimetableScheduler.Views.Pages.UserManagementPage(); }
+        private object Activate_148_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockUser>(); }
+        private object Activate_149_Collection() { return new global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockUser>(); }
+        private object Activate_150_MockUser() { return new global::TimetableScheduler.Mock.Models.MockUser(); }
+        private object Activate_152_ValidationReportPage() { return new global::TimetableScheduler.Views.Pages.ValidationReportPage(); }
+        private object Activate_153_TreeViewNode() { return new global::Microsoft.UI.Xaml.Controls.TreeViewNode(); }
         private void StaticInitializer_0_XamlControlsResources() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.XamlControlsResources).TypeHandle);
         private void StaticInitializer_4_AppBreadcrumb() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Controls.AppBreadcrumb).TypeHandle);
         private void StaticInitializer_7_AppSidebar() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Controls.AppSidebar).TypeHandle);
@@ -692,99 +710,106 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
         private void StaticInitializer_42_InfoBadge() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.InfoBadge).TypeHandle);
         private void StaticInitializer_44_IList() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.Generic.IList<global::System.Object>).TypeHandle);
         private void StaticInitializer_45_CornerRadius() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.CornerRadius).TypeHandle);
-        private void StaticInitializer_46_ApprovalPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ApprovalPage).TypeHandle);
-        private void StaticInitializer_47_AppSettingsPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.AppSettingsPage).TypeHandle);
-        private void StaticInitializer_48_InfoBar() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.InfoBar).TypeHandle);
-        private void StaticInitializer_49_InfoBarSeverity() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.InfoBarSeverity).TypeHandle);
-        private void StaticInitializer_51_ICommand() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Windows.Input.ICommand).TypeHandle);
-        private void StaticInitializer_54_InfoBarTemplateSettings() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.InfoBarTemplateSettings).TypeHandle);
-        private void StaticInitializer_55_TabView() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.TabView).TypeHandle);
-        private void StaticInitializer_56_TabViewCloseButtonOverlayMode() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.TabViewCloseButtonOverlayMode).TypeHandle);
-        private void StaticInitializer_58_TabViewWidthMode() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.TabViewWidthMode).TypeHandle);
-        private void StaticInitializer_59_TabViewItem() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.TabViewItem).TypeHandle);
-        private void StaticInitializer_61_TabViewItemTemplateSettings() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.TabViewItemTemplateSettings).TypeHandle);
-        private void StaticInitializer_62_AutoScheduleFailurePage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.AutoScheduleFailurePage).TypeHandle);
-        private void StaticInitializer_63_ProgressRing() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.ProgressRing).TypeHandle);
-        private void StaticInitializer_64_ProgressRingTemplateSettings() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.ProgressRingTemplateSettings).TypeHandle);
-        private void StaticInitializer_65_ProgressBar() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.ProgressBar).TypeHandle);
-        private void StaticInitializer_67_ProgressBarTemplateSettings() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.ProgressBarTemplateSettings).TypeHandle);
-        private void StaticInitializer_68_AutoScheduleProgressPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.AutoScheduleProgressPage).TypeHandle);
-        private void StaticInitializer_69_NumberBox() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.NumberBox).TypeHandle);
-        private void StaticInitializer_70_INumberFormatter2() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Windows.Globalization.NumberFormatting.INumberFormatter2).TypeHandle);
-        private void StaticInitializer_73_NumberBoxSpinButtonPlacementMode() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.NumberBoxSpinButtonPlacementMode).TypeHandle);
-        private void StaticInitializer_75_NumberBoxValidationMode() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.NumberBoxValidationMode).TypeHandle);
-        private void StaticInitializer_76_AutoScheduleSettingsPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.AutoScheduleSettingsPage).TypeHandle);
-        private void StaticInitializer_77_BackupRestorePage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.BackupRestorePage).TypeHandle);
-        private void StaticInitializer_78_ChangeHistoryPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ChangeHistoryPage).TypeHandle);
-        private void StaticInitializer_79_MockDataStore() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.MockDataStore).TypeHandle);
-        private void StaticInitializer_80_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockHistoryEntry>).TypeHandle);
-        private void StaticInitializer_81_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockHistoryEntry>).TypeHandle);
-        private void StaticInitializer_82_MockHistoryEntry() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockHistoryEntry).TypeHandle);
-        private void StaticInitializer_83_DateTimeOffset() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.DateTimeOffset).TypeHandle);
-        private void StaticInitializer_84_CourseManagementPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.CourseManagementPage).TypeHandle);
-        private void StaticInitializer_85_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockCourse>).TypeHandle);
-        private void StaticInitializer_86_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockCourse>).TypeHandle);
-        private void StaticInitializer_87_MockCourse() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockCourse).TypeHandle);
-        private void StaticInitializer_88_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::System.String>).TypeHandle);
-        private void StaticInitializer_89_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::System.String>).TypeHandle);
-        private void StaticInitializer_90_ExcelImportPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ExcelImportPage).TypeHandle);
-        private void StaticInitializer_91_ExportPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ExportPage).TypeHandle);
-        private void StaticInitializer_92_HelpPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.HelpPage).TypeHandle);
-        private void StaticInitializer_93_HomeDashboardPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.HomeDashboardPage).TypeHandle);
-        private void StaticInitializer_94_KeyboardShortcutsPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.KeyboardShortcutsPage).TypeHandle);
-        private void StaticInitializer_95_LoginPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.LoginPage).TypeHandle);
-        private void StaticInitializer_96_ManualEditPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ManualEditPage).TypeHandle);
-        private void StaticInitializer_97_NewProjectMethodPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.NewProjectMethodPage).TypeHandle);
-        private void StaticInitializer_98_NewProjectSetupPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.NewProjectSetupPage).TypeHandle);
-        private void StaticInitializer_99_NoticePage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.NoticePage).TypeHandle);
-        private void StaticInitializer_100_ProfessorManagementPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ProfessorManagementPage).TypeHandle);
-        private void StaticInitializer_101_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockProfessor>).TypeHandle);
-        private void StaticInitializer_102_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockProfessor>).TypeHandle);
-        private void StaticInitializer_103_MockProfessor() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockProfessor).TypeHandle);
-        private void StaticInitializer_104_ProjectInfoPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ProjectInfoPage).TypeHandle);
-        private void StaticInitializer_105_ProjectListPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ProjectListPage).TypeHandle);
-        private void StaticInitializer_106_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockProject>).TypeHandle);
-        private void StaticInitializer_107_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockProject>).TypeHandle);
-        private void StaticInitializer_108_MockProject() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockProject).TypeHandle);
-        private void StaticInitializer_109_ProjectReadinessPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ProjectReadinessPage).TypeHandle);
-        private void StaticInitializer_110_ReadinessIssuesPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ReadinessIssuesPage).TypeHandle);
-        private void StaticInitializer_111_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockValidationIssue>).TypeHandle);
-        private void StaticInitializer_112_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockValidationIssue>).TypeHandle);
-        private void StaticInitializer_113_MockValidationIssue() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockValidationIssue).TypeHandle);
-        private void StaticInitializer_114_RoomManagementPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.RoomManagementPage).TypeHandle);
-        private void StaticInitializer_115_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockRoom>).TypeHandle);
-        private void StaticInitializer_116_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockRoom>).TypeHandle);
-        private void StaticInitializer_117_MockRoom() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockRoom).TypeHandle);
-        private void StaticInitializer_118_SavedTimetablePage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.SavedTimetablePage).TypeHandle);
-        private void StaticInitializer_119_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockTimetable>).TypeHandle);
-        private void StaticInitializer_120_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockTimetable>).TypeHandle);
-        private void StaticInitializer_121_MockTimetable() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockTimetable).TypeHandle);
-        private void StaticInitializer_122_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockAssignment>).TypeHandle);
-        private void StaticInitializer_123_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockAssignment>).TypeHandle);
-        private void StaticInitializer_124_MockAssignment() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockAssignment).TypeHandle);
-        private void StaticInitializer_125_IEnumerable() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.Generic.IEnumerable<global::System.String>).TypeHandle);
-        private void StaticInitializer_126_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockCrossLink>).TypeHandle);
-        private void StaticInitializer_127_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockCrossLink>).TypeHandle);
-        private void StaticInitializer_128_MockCrossLink() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockCrossLink).TypeHandle);
-        private void StaticInitializer_129_SchedulingRulesPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.SchedulingRulesPage).TypeHandle);
-        private void StaticInitializer_130_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockScheduleRule>).TypeHandle);
-        private void StaticInitializer_131_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockScheduleRule>).TypeHandle);
-        private void StaticInitializer_132_MockScheduleRule() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockScheduleRule).TypeHandle);
-        private void StaticInitializer_133_SemesterSettingsPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.SemesterSettingsPage).TypeHandle);
-        private void StaticInitializer_134_SolutionComparisonPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.SolutionComparisonPage).TypeHandle);
-        private void StaticInitializer_135_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockSolution>).TypeHandle);
-        private void StaticInitializer_136_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockSolution>).TypeHandle);
-        private void StaticInitializer_137_MockSolution() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockSolution).TypeHandle);
-        private void StaticInitializer_138_SolutionPreviewPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.SolutionPreviewPage).TypeHandle);
-        private void StaticInitializer_139_TimetableViewerPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.TimetableViewerPage).TypeHandle);
-        private void StaticInitializer_140_UserManagementPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.UserManagementPage).TypeHandle);
-        private void StaticInitializer_141_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockUser>).TypeHandle);
-        private void StaticInitializer_142_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockUser>).TypeHandle);
-        private void StaticInitializer_143_MockUser() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockUser).TypeHandle);
-        private void StaticInitializer_144_Nullable() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Nullable<global::System.DateTimeOffset>).TypeHandle);
-        private void StaticInitializer_145_ValidationReportPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ValidationReportPage).TypeHandle);
-        private void StaticInitializer_146_TreeViewNode() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.TreeViewNode).TypeHandle);
-        private void StaticInitializer_147_IList() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.Generic.IList<global::Microsoft.UI.Xaml.Controls.TreeViewNode>).TypeHandle);
+        private void StaticInitializer_46_Thickness() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Thickness).TypeHandle);
+        private void StaticInitializer_47_ApprovalPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ApprovalPage).TypeHandle);
+        private void StaticInitializer_48_AppSettingsPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.AppSettingsPage).TypeHandle);
+        private void StaticInitializer_49_InfoBar() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.InfoBar).TypeHandle);
+        private void StaticInitializer_50_InfoBarSeverity() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.InfoBarSeverity).TypeHandle);
+        private void StaticInitializer_52_ICommand() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Windows.Input.ICommand).TypeHandle);
+        private void StaticInitializer_55_InfoBarTemplateSettings() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.InfoBarTemplateSettings).TypeHandle);
+        private void StaticInitializer_56_TabView() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.TabView).TypeHandle);
+        private void StaticInitializer_57_TabViewCloseButtonOverlayMode() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.TabViewCloseButtonOverlayMode).TypeHandle);
+        private void StaticInitializer_59_TabViewWidthMode() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.TabViewWidthMode).TypeHandle);
+        private void StaticInitializer_60_TabViewItem() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.TabViewItem).TypeHandle);
+        private void StaticInitializer_62_TabViewItemTemplateSettings() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.TabViewItemTemplateSettings).TypeHandle);
+        private void StaticInitializer_63_AutoScheduleFailurePage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.AutoScheduleFailurePage).TypeHandle);
+        private void StaticInitializer_64_ProgressRing() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.ProgressRing).TypeHandle);
+        private void StaticInitializer_65_ProgressRingTemplateSettings() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.ProgressRingTemplateSettings).TypeHandle);
+        private void StaticInitializer_66_ProgressBar() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.ProgressBar).TypeHandle);
+        private void StaticInitializer_68_ProgressBarTemplateSettings() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.ProgressBarTemplateSettings).TypeHandle);
+        private void StaticInitializer_69_AutoScheduleProgressPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.AutoScheduleProgressPage).TypeHandle);
+        private void StaticInitializer_70_NumberBox() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.NumberBox).TypeHandle);
+        private void StaticInitializer_71_INumberFormatter2() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Windows.Globalization.NumberFormatting.INumberFormatter2).TypeHandle);
+        private void StaticInitializer_74_NumberBoxSpinButtonPlacementMode() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.NumberBoxSpinButtonPlacementMode).TypeHandle);
+        private void StaticInitializer_76_NumberBoxValidationMode() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.NumberBoxValidationMode).TypeHandle);
+        private void StaticInitializer_77_AutoScheduleSettingsPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.AutoScheduleSettingsPage).TypeHandle);
+        private void StaticInitializer_78_BackupRestorePage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.BackupRestorePage).TypeHandle);
+        private void StaticInitializer_79_ChangeHistoryPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ChangeHistoryPage).TypeHandle);
+        private void StaticInitializer_80_MockDataStore() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.MockDataStore).TypeHandle);
+        private void StaticInitializer_81_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockHistoryEntry>).TypeHandle);
+        private void StaticInitializer_82_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockHistoryEntry>).TypeHandle);
+        private void StaticInitializer_83_MockHistoryEntry() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockHistoryEntry).TypeHandle);
+        private void StaticInitializer_84_DateTimeOffset() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.DateTimeOffset).TypeHandle);
+        private void StaticInitializer_85_CourseManagementPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.CourseManagementPage).TypeHandle);
+        private void StaticInitializer_86_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockCourse>).TypeHandle);
+        private void StaticInitializer_87_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockCourse>).TypeHandle);
+        private void StaticInitializer_88_MockCourse() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockCourse).TypeHandle);
+        private void StaticInitializer_89_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::System.String>).TypeHandle);
+        private void StaticInitializer_90_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::System.String>).TypeHandle);
+        private void StaticInitializer_91_ExcelImportPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ExcelImportPage).TypeHandle);
+        private void StaticInitializer_92_ExportPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ExportPage).TypeHandle);
+        private void StaticInitializer_93_HelpPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.HelpPage).TypeHandle);
+        private void StaticInitializer_94_HomeDashboardPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.HomeDashboardPage).TypeHandle);
+        private void StaticInitializer_95_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Views.Pages.DashboardTimetableItem>).TypeHandle);
+        private void StaticInitializer_96_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Views.Pages.DashboardTimetableItem>).TypeHandle);
+        private void StaticInitializer_97_DashboardTimetableItem() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.DashboardTimetableItem).TypeHandle);
+        private void StaticInitializer_98_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Views.Pages.DashboardActivityItem>).TypeHandle);
+        private void StaticInitializer_99_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Views.Pages.DashboardActivityItem>).TypeHandle);
+        private void StaticInitializer_100_DashboardActivityItem() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.DashboardActivityItem).TypeHandle);
+        private void StaticInitializer_101_KeyboardShortcutsPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.KeyboardShortcutsPage).TypeHandle);
+        private void StaticInitializer_102_LoginPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.LoginPage).TypeHandle);
+        private void StaticInitializer_103_ManualEditPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ManualEditPage).TypeHandle);
+        private void StaticInitializer_104_NewProjectMethodPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.NewProjectMethodPage).TypeHandle);
+        private void StaticInitializer_105_NewProjectSetupPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.NewProjectSetupPage).TypeHandle);
+        private void StaticInitializer_106_NoticePage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.NoticePage).TypeHandle);
+        private void StaticInitializer_107_ProfessorManagementPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ProfessorManagementPage).TypeHandle);
+        private void StaticInitializer_108_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockProfessor>).TypeHandle);
+        private void StaticInitializer_109_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockProfessor>).TypeHandle);
+        private void StaticInitializer_110_MockProfessor() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockProfessor).TypeHandle);
+        private void StaticInitializer_111_ProjectInfoPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ProjectInfoPage).TypeHandle);
+        private void StaticInitializer_112_ProjectListPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ProjectListPage).TypeHandle);
+        private void StaticInitializer_113_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockProject>).TypeHandle);
+        private void StaticInitializer_114_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockProject>).TypeHandle);
+        private void StaticInitializer_115_MockProject() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockProject).TypeHandle);
+        private void StaticInitializer_116_ProjectReadinessPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ProjectReadinessPage).TypeHandle);
+        private void StaticInitializer_117_ReadinessIssuesPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ReadinessIssuesPage).TypeHandle);
+        private void StaticInitializer_118_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockValidationIssue>).TypeHandle);
+        private void StaticInitializer_119_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockValidationIssue>).TypeHandle);
+        private void StaticInitializer_120_MockValidationIssue() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockValidationIssue).TypeHandle);
+        private void StaticInitializer_121_RoomManagementPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.RoomManagementPage).TypeHandle);
+        private void StaticInitializer_122_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockRoom>).TypeHandle);
+        private void StaticInitializer_123_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockRoom>).TypeHandle);
+        private void StaticInitializer_124_MockRoom() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockRoom).TypeHandle);
+        private void StaticInitializer_125_SavedTimetablePage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.SavedTimetablePage).TypeHandle);
+        private void StaticInitializer_126_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockTimetable>).TypeHandle);
+        private void StaticInitializer_127_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockTimetable>).TypeHandle);
+        private void StaticInitializer_128_MockTimetable() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockTimetable).TypeHandle);
+        private void StaticInitializer_129_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockAssignment>).TypeHandle);
+        private void StaticInitializer_130_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockAssignment>).TypeHandle);
+        private void StaticInitializer_131_MockAssignment() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockAssignment).TypeHandle);
+        private void StaticInitializer_132_IEnumerable() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.Generic.IEnumerable<global::System.String>).TypeHandle);
+        private void StaticInitializer_133_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockCrossLink>).TypeHandle);
+        private void StaticInitializer_134_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockCrossLink>).TypeHandle);
+        private void StaticInitializer_135_MockCrossLink() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockCrossLink).TypeHandle);
+        private void StaticInitializer_136_SchedulingRulesPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.SchedulingRulesPage).TypeHandle);
+        private void StaticInitializer_137_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockScheduleRule>).TypeHandle);
+        private void StaticInitializer_138_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockScheduleRule>).TypeHandle);
+        private void StaticInitializer_139_MockScheduleRule() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockScheduleRule).TypeHandle);
+        private void StaticInitializer_140_SemesterSettingsPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.SemesterSettingsPage).TypeHandle);
+        private void StaticInitializer_141_SolutionComparisonPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.SolutionComparisonPage).TypeHandle);
+        private void StaticInitializer_142_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockSolution>).TypeHandle);
+        private void StaticInitializer_143_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockSolution>).TypeHandle);
+        private void StaticInitializer_144_MockSolution() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockSolution).TypeHandle);
+        private void StaticInitializer_145_SolutionPreviewPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.SolutionPreviewPage).TypeHandle);
+        private void StaticInitializer_146_TimetableViewerPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.TimetableViewerPage).TypeHandle);
+        private void StaticInitializer_147_UserManagementPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.UserManagementPage).TypeHandle);
+        private void StaticInitializer_148_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockUser>).TypeHandle);
+        private void StaticInitializer_149_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::TimetableScheduler.Mock.Models.MockUser>).TypeHandle);
+        private void StaticInitializer_150_MockUser() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Mock.Models.MockUser).TypeHandle);
+        private void StaticInitializer_151_Nullable() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Nullable<global::System.DateTimeOffset>).TypeHandle);
+        private void StaticInitializer_152_ValidationReportPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ValidationReportPage).TypeHandle);
+        private void StaticInitializer_153_TreeViewNode() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.TreeViewNode).TypeHandle);
+        private void StaticInitializer_154_IList() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.Generic.IList<global::Microsoft.UI.Xaml.Controls.TreeViewNode>).TypeHandle);
         private void MapAdd_0_XamlControlsResources(object instance, object key, object item)
         {
             var collection = (global::System.Collections.Generic.IDictionary<global::System.Object, global::System.Object>)instance;
@@ -798,163 +823,187 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
             var newItem = (global::System.Object)item;
             collection.Add(newItem);
         }
-        private void VectorAdd_80_ObservableCollection(object instance, object item)
+        private void VectorAdd_81_ObservableCollection(object instance, object item)
         {
             var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockHistoryEntry>)instance;
             var newItem = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)item;
             collection.Add(newItem);
         }
-        private void VectorAdd_81_Collection(object instance, object item)
+        private void VectorAdd_82_Collection(object instance, object item)
         {
             var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockHistoryEntry>)instance;
             var newItem = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)item;
             collection.Add(newItem);
         }
-        private void VectorAdd_85_ObservableCollection(object instance, object item)
+        private void VectorAdd_86_ObservableCollection(object instance, object item)
         {
             var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockCourse>)instance;
             var newItem = (global::TimetableScheduler.Mock.Models.MockCourse)item;
             collection.Add(newItem);
         }
-        private void VectorAdd_86_Collection(object instance, object item)
+        private void VectorAdd_87_Collection(object instance, object item)
         {
             var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockCourse>)instance;
             var newItem = (global::TimetableScheduler.Mock.Models.MockCourse)item;
             collection.Add(newItem);
         }
-        private void VectorAdd_88_ObservableCollection(object instance, object item)
+        private void VectorAdd_89_ObservableCollection(object instance, object item)
         {
             var collection = (global::System.Collections.Generic.ICollection<global::System.String>)instance;
             var newItem = (global::System.String)item;
             collection.Add(newItem);
         }
-        private void VectorAdd_89_Collection(object instance, object item)
+        private void VectorAdd_90_Collection(object instance, object item)
         {
             var collection = (global::System.Collections.Generic.ICollection<global::System.String>)instance;
             var newItem = (global::System.String)item;
             collection.Add(newItem);
         }
-        private void VectorAdd_101_ObservableCollection(object instance, object item)
+        private void VectorAdd_95_ObservableCollection(object instance, object item)
+        {
+            var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Views.Pages.DashboardTimetableItem>)instance;
+            var newItem = (global::TimetableScheduler.Views.Pages.DashboardTimetableItem)item;
+            collection.Add(newItem);
+        }
+        private void VectorAdd_96_Collection(object instance, object item)
+        {
+            var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Views.Pages.DashboardTimetableItem>)instance;
+            var newItem = (global::TimetableScheduler.Views.Pages.DashboardTimetableItem)item;
+            collection.Add(newItem);
+        }
+        private void VectorAdd_98_ObservableCollection(object instance, object item)
+        {
+            var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Views.Pages.DashboardActivityItem>)instance;
+            var newItem = (global::TimetableScheduler.Views.Pages.DashboardActivityItem)item;
+            collection.Add(newItem);
+        }
+        private void VectorAdd_99_Collection(object instance, object item)
+        {
+            var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Views.Pages.DashboardActivityItem>)instance;
+            var newItem = (global::TimetableScheduler.Views.Pages.DashboardActivityItem)item;
+            collection.Add(newItem);
+        }
+        private void VectorAdd_108_ObservableCollection(object instance, object item)
         {
             var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockProfessor>)instance;
             var newItem = (global::TimetableScheduler.Mock.Models.MockProfessor)item;
             collection.Add(newItem);
         }
-        private void VectorAdd_102_Collection(object instance, object item)
+        private void VectorAdd_109_Collection(object instance, object item)
         {
             var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockProfessor>)instance;
             var newItem = (global::TimetableScheduler.Mock.Models.MockProfessor)item;
             collection.Add(newItem);
         }
-        private void VectorAdd_106_ObservableCollection(object instance, object item)
+        private void VectorAdd_113_ObservableCollection(object instance, object item)
         {
             var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockProject>)instance;
             var newItem = (global::TimetableScheduler.Mock.Models.MockProject)item;
             collection.Add(newItem);
         }
-        private void VectorAdd_107_Collection(object instance, object item)
+        private void VectorAdd_114_Collection(object instance, object item)
         {
             var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockProject>)instance;
             var newItem = (global::TimetableScheduler.Mock.Models.MockProject)item;
             collection.Add(newItem);
         }
-        private void VectorAdd_111_ObservableCollection(object instance, object item)
+        private void VectorAdd_118_ObservableCollection(object instance, object item)
         {
             var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockValidationIssue>)instance;
             var newItem = (global::TimetableScheduler.Mock.Models.MockValidationIssue)item;
             collection.Add(newItem);
         }
-        private void VectorAdd_112_Collection(object instance, object item)
+        private void VectorAdd_119_Collection(object instance, object item)
         {
             var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockValidationIssue>)instance;
             var newItem = (global::TimetableScheduler.Mock.Models.MockValidationIssue)item;
-            collection.Add(newItem);
-        }
-        private void VectorAdd_115_ObservableCollection(object instance, object item)
-        {
-            var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockRoom>)instance;
-            var newItem = (global::TimetableScheduler.Mock.Models.MockRoom)item;
-            collection.Add(newItem);
-        }
-        private void VectorAdd_116_Collection(object instance, object item)
-        {
-            var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockRoom>)instance;
-            var newItem = (global::TimetableScheduler.Mock.Models.MockRoom)item;
-            collection.Add(newItem);
-        }
-        private void VectorAdd_119_ObservableCollection(object instance, object item)
-        {
-            var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockTimetable>)instance;
-            var newItem = (global::TimetableScheduler.Mock.Models.MockTimetable)item;
-            collection.Add(newItem);
-        }
-        private void VectorAdd_120_Collection(object instance, object item)
-        {
-            var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockTimetable>)instance;
-            var newItem = (global::TimetableScheduler.Mock.Models.MockTimetable)item;
             collection.Add(newItem);
         }
         private void VectorAdd_122_ObservableCollection(object instance, object item)
         {
-            var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockAssignment>)instance;
-            var newItem = (global::TimetableScheduler.Mock.Models.MockAssignment)item;
+            var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockRoom>)instance;
+            var newItem = (global::TimetableScheduler.Mock.Models.MockRoom)item;
             collection.Add(newItem);
         }
         private void VectorAdd_123_Collection(object instance, object item)
         {
-            var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockAssignment>)instance;
-            var newItem = (global::TimetableScheduler.Mock.Models.MockAssignment)item;
+            var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockRoom>)instance;
+            var newItem = (global::TimetableScheduler.Mock.Models.MockRoom)item;
             collection.Add(newItem);
         }
         private void VectorAdd_126_ObservableCollection(object instance, object item)
         {
-            var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockCrossLink>)instance;
-            var newItem = (global::TimetableScheduler.Mock.Models.MockCrossLink)item;
+            var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockTimetable>)instance;
+            var newItem = (global::TimetableScheduler.Mock.Models.MockTimetable)item;
             collection.Add(newItem);
         }
         private void VectorAdd_127_Collection(object instance, object item)
         {
+            var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockTimetable>)instance;
+            var newItem = (global::TimetableScheduler.Mock.Models.MockTimetable)item;
+            collection.Add(newItem);
+        }
+        private void VectorAdd_129_ObservableCollection(object instance, object item)
+        {
+            var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockAssignment>)instance;
+            var newItem = (global::TimetableScheduler.Mock.Models.MockAssignment)item;
+            collection.Add(newItem);
+        }
+        private void VectorAdd_130_Collection(object instance, object item)
+        {
+            var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockAssignment>)instance;
+            var newItem = (global::TimetableScheduler.Mock.Models.MockAssignment)item;
+            collection.Add(newItem);
+        }
+        private void VectorAdd_133_ObservableCollection(object instance, object item)
+        {
             var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockCrossLink>)instance;
             var newItem = (global::TimetableScheduler.Mock.Models.MockCrossLink)item;
             collection.Add(newItem);
         }
-        private void VectorAdd_130_ObservableCollection(object instance, object item)
+        private void VectorAdd_134_Collection(object instance, object item)
+        {
+            var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockCrossLink>)instance;
+            var newItem = (global::TimetableScheduler.Mock.Models.MockCrossLink)item;
+            collection.Add(newItem);
+        }
+        private void VectorAdd_137_ObservableCollection(object instance, object item)
         {
             var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockScheduleRule>)instance;
             var newItem = (global::TimetableScheduler.Mock.Models.MockScheduleRule)item;
             collection.Add(newItem);
         }
-        private void VectorAdd_131_Collection(object instance, object item)
+        private void VectorAdd_138_Collection(object instance, object item)
         {
             var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockScheduleRule>)instance;
             var newItem = (global::TimetableScheduler.Mock.Models.MockScheduleRule)item;
             collection.Add(newItem);
         }
-        private void VectorAdd_135_ObservableCollection(object instance, object item)
+        private void VectorAdd_142_ObservableCollection(object instance, object item)
         {
             var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockSolution>)instance;
             var newItem = (global::TimetableScheduler.Mock.Models.MockSolution)item;
             collection.Add(newItem);
         }
-        private void VectorAdd_136_Collection(object instance, object item)
+        private void VectorAdd_143_Collection(object instance, object item)
         {
             var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockSolution>)instance;
             var newItem = (global::TimetableScheduler.Mock.Models.MockSolution)item;
             collection.Add(newItem);
         }
-        private void VectorAdd_141_ObservableCollection(object instance, object item)
+        private void VectorAdd_148_ObservableCollection(object instance, object item)
         {
             var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockUser>)instance;
             var newItem = (global::TimetableScheduler.Mock.Models.MockUser)item;
             collection.Add(newItem);
         }
-        private void VectorAdd_142_Collection(object instance, object item)
+        private void VectorAdd_149_Collection(object instance, object item)
         {
             var collection = (global::System.Collections.Generic.ICollection<global::TimetableScheduler.Mock.Models.MockUser>)instance;
             var newItem = (global::TimetableScheduler.Mock.Models.MockUser)item;
             collection.Add(newItem);
         }
-        private void VectorAdd_147_IList(object instance, object item)
+        private void VectorAdd_154_IList(object instance, object item)
         {
             var collection = (global::System.Collections.Generic.ICollection<global::Microsoft.UI.Xaml.Controls.TreeViewNode>)instance;
             var newItem = (global::Microsoft.UI.Xaml.Controls.TreeViewNode)item;
@@ -1155,6 +1204,7 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 userType.AddMemberName("Label");
                 userType.AddMemberName("Value");
                 userType.AddMemberName("Detail");
+                userType.AddMemberName("Variant");
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
@@ -1169,6 +1219,7 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 userType.AddMemberName("Label");
                 userType.AddMemberName("Value");
                 userType.AddMemberName("Detail");
+                userType.AddMemberName("Variant");
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
@@ -1361,26 +1412,36 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 46:   //  TimetableScheduler.Views.Pages.ApprovalPage
+            case 46:   //  Microsoft.UI.Xaml.Thickness
+                userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.ValueType"));
+                userType.StaticInitializer = StaticInitializer_46_Thickness;
+                userType.AddMemberName("Left");
+                userType.AddMemberName("Top");
+                userType.AddMemberName("Right");
+                userType.AddMemberName("Bottom");
+                xamlType = userType;
+                break;
+
+            case 47:   //  TimetableScheduler.Views.Pages.ApprovalPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_46_ApprovalPage;
-                userType.StaticInitializer = StaticInitializer_46_ApprovalPage;
+                userType.Activator = Activate_47_ApprovalPage;
+                userType.StaticInitializer = StaticInitializer_47_ApprovalPage;
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 47:   //  TimetableScheduler.Views.Pages.AppSettingsPage
+            case 48:   //  TimetableScheduler.Views.Pages.AppSettingsPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_47_AppSettingsPage;
-                userType.StaticInitializer = StaticInitializer_47_AppSettingsPage;
+                userType.Activator = Activate_48_AppSettingsPage;
+                userType.StaticInitializer = StaticInitializer_48_AppSettingsPage;
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 48:   //  Microsoft.UI.Xaml.Controls.InfoBar
+            case 49:   //  Microsoft.UI.Xaml.Controls.InfoBar
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Control"));
-                userType.Activator = Activate_48_InfoBar;
-                userType.StaticInitializer = StaticInitializer_48_InfoBar;
+                userType.Activator = Activate_49_InfoBar;
+                userType.StaticInitializer = StaticInitializer_49_InfoBar;
                 userType.SetContentPropertyName("Microsoft.UI.Xaml.Controls.InfoBar.Content");
                 userType.AddMemberName("Content");
                 userType.AddMemberName("IsOpen");
@@ -1399,9 +1460,9 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 49:   //  Microsoft.UI.Xaml.Controls.InfoBarSeverity
+            case 50:   //  Microsoft.UI.Xaml.Controls.InfoBarSeverity
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Enum"));
-                userType.StaticInitializer = StaticInitializer_49_InfoBarSeverity;
+                userType.StaticInitializer = StaticInitializer_50_InfoBarSeverity;
                 userType.AddEnumValue("Informational", global::Microsoft.UI.Xaml.Controls.InfoBarSeverity.Informational);
                 userType.AddEnumValue("Success", global::Microsoft.UI.Xaml.Controls.InfoBarSeverity.Success);
                 userType.AddEnumValue("Warning", global::Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning);
@@ -1409,36 +1470,36 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 50:   //  Microsoft.UI.Xaml.Controls.Primitives.ButtonBase
+            case 51:   //  Microsoft.UI.Xaml.Controls.Primitives.ButtonBase
                 xamlType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlSystemBaseType(typeName, type);
                 break;
 
-            case 51:   //  System.Windows.Input.ICommand
+            case 52:   //  System.Windows.Input.ICommand
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, null);
-                userType.StaticInitializer = StaticInitializer_51_ICommand;
+                userType.StaticInitializer = StaticInitializer_52_ICommand;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 52:   //  Microsoft.UI.Xaml.Style
+            case 53:   //  Microsoft.UI.Xaml.Style
                 xamlType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlSystemBaseType(typeName, type);
                 break;
 
-            case 53:   //  Microsoft.UI.Xaml.Controls.IconSource
+            case 54:   //  Microsoft.UI.Xaml.Controls.IconSource
                 xamlType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlSystemBaseType(typeName, type);
                 break;
 
-            case 54:   //  Microsoft.UI.Xaml.Controls.InfoBarTemplateSettings
+            case 55:   //  Microsoft.UI.Xaml.Controls.InfoBarTemplateSettings
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.DependencyObject"));
-                userType.StaticInitializer = StaticInitializer_54_InfoBarTemplateSettings;
+                userType.StaticInitializer = StaticInitializer_55_InfoBarTemplateSettings;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 55:   //  Microsoft.UI.Xaml.Controls.TabView
+            case 56:   //  Microsoft.UI.Xaml.Controls.TabView
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Control"));
-                userType.Activator = Activate_55_TabView;
-                userType.StaticInitializer = StaticInitializer_55_TabView;
+                userType.Activator = Activate_56_TabView;
+                userType.StaticInitializer = StaticInitializer_56_TabView;
                 userType.SetContentPropertyName("Microsoft.UI.Xaml.Controls.TabView.TabItems");
                 userType.AddMemberName("TabItems");
                 userType.AddMemberName("AddTabButtonCommand");
@@ -1462,32 +1523,32 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 56:   //  Microsoft.UI.Xaml.Controls.TabViewCloseButtonOverlayMode
+            case 57:   //  Microsoft.UI.Xaml.Controls.TabViewCloseButtonOverlayMode
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Enum"));
-                userType.StaticInitializer = StaticInitializer_56_TabViewCloseButtonOverlayMode;
+                userType.StaticInitializer = StaticInitializer_57_TabViewCloseButtonOverlayMode;
                 userType.AddEnumValue("Auto", global::Microsoft.UI.Xaml.Controls.TabViewCloseButtonOverlayMode.Auto);
                 userType.AddEnumValue("OnPointerOver", global::Microsoft.UI.Xaml.Controls.TabViewCloseButtonOverlayMode.OnPointerOver);
                 userType.AddEnumValue("Always", global::Microsoft.UI.Xaml.Controls.TabViewCloseButtonOverlayMode.Always);
                 xamlType = userType;
                 break;
 
-            case 57:   //  Int32
+            case 58:   //  Int32
                 xamlType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlSystemBaseType(typeName, type);
                 break;
 
-            case 58:   //  Microsoft.UI.Xaml.Controls.TabViewWidthMode
+            case 59:   //  Microsoft.UI.Xaml.Controls.TabViewWidthMode
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Enum"));
-                userType.StaticInitializer = StaticInitializer_58_TabViewWidthMode;
+                userType.StaticInitializer = StaticInitializer_59_TabViewWidthMode;
                 userType.AddEnumValue("Equal", global::Microsoft.UI.Xaml.Controls.TabViewWidthMode.Equal);
                 userType.AddEnumValue("SizeToContent", global::Microsoft.UI.Xaml.Controls.TabViewWidthMode.SizeToContent);
                 userType.AddEnumValue("Compact", global::Microsoft.UI.Xaml.Controls.TabViewWidthMode.Compact);
                 xamlType = userType;
                 break;
 
-            case 59:   //  Microsoft.UI.Xaml.Controls.TabViewItem
+            case 60:   //  Microsoft.UI.Xaml.Controls.TabViewItem
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.ListViewItem"));
-                userType.Activator = Activate_59_TabViewItem;
-                userType.StaticInitializer = StaticInitializer_59_TabViewItem;
+                userType.Activator = Activate_60_TabViewItem;
+                userType.StaticInitializer = StaticInitializer_60_TabViewItem;
                 userType.AddMemberName("Header");
                 userType.AddMemberName("HeaderTemplate");
                 userType.AddMemberName("IconSource");
@@ -1496,29 +1557,29 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 60:   //  Microsoft.UI.Xaml.Controls.ListViewItem
+            case 61:   //  Microsoft.UI.Xaml.Controls.ListViewItem
                 xamlType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlSystemBaseType(typeName, type);
                 break;
 
-            case 61:   //  Microsoft.UI.Xaml.Controls.TabViewItemTemplateSettings
+            case 62:   //  Microsoft.UI.Xaml.Controls.TabViewItemTemplateSettings
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.DependencyObject"));
-                userType.StaticInitializer = StaticInitializer_61_TabViewItemTemplateSettings;
+                userType.StaticInitializer = StaticInitializer_62_TabViewItemTemplateSettings;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 62:   //  TimetableScheduler.Views.Pages.AutoScheduleFailurePage
+            case 63:   //  TimetableScheduler.Views.Pages.AutoScheduleFailurePage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_62_AutoScheduleFailurePage;
-                userType.StaticInitializer = StaticInitializer_62_AutoScheduleFailurePage;
+                userType.Activator = Activate_63_AutoScheduleFailurePage;
+                userType.StaticInitializer = StaticInitializer_63_AutoScheduleFailurePage;
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 63:   //  Microsoft.UI.Xaml.Controls.ProgressRing
+            case 64:   //  Microsoft.UI.Xaml.Controls.ProgressRing
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Control"));
-                userType.Activator = Activate_63_ProgressRing;
-                userType.StaticInitializer = StaticInitializer_63_ProgressRing;
+                userType.Activator = Activate_64_ProgressRing;
+                userType.StaticInitializer = StaticInitializer_64_ProgressRing;
                 userType.AddMemberName("IsActive");
                 userType.AddMemberName("IsIndeterminate");
                 userType.AddMemberName("Maximum");
@@ -1528,17 +1589,17 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 64:   //  Microsoft.UI.Xaml.Controls.ProgressRingTemplateSettings
+            case 65:   //  Microsoft.UI.Xaml.Controls.ProgressRingTemplateSettings
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.DependencyObject"));
-                userType.StaticInitializer = StaticInitializer_64_ProgressRingTemplateSettings;
+                userType.StaticInitializer = StaticInitializer_65_ProgressRingTemplateSettings;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 65:   //  Microsoft.UI.Xaml.Controls.ProgressBar
+            case 66:   //  Microsoft.UI.Xaml.Controls.ProgressBar
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Primitives.RangeBase"));
-                userType.Activator = Activate_65_ProgressBar;
-                userType.StaticInitializer = StaticInitializer_65_ProgressBar;
+                userType.Activator = Activate_66_ProgressBar;
+                userType.StaticInitializer = StaticInitializer_66_ProgressBar;
                 userType.AddMemberName("IsIndeterminate");
                 userType.AddMemberName("ShowError");
                 userType.AddMemberName("ShowPaused");
@@ -1546,29 +1607,29 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 66:   //  Microsoft.UI.Xaml.Controls.Primitives.RangeBase
+            case 67:   //  Microsoft.UI.Xaml.Controls.Primitives.RangeBase
                 xamlType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlSystemBaseType(typeName, type);
                 break;
 
-            case 67:   //  Microsoft.UI.Xaml.Controls.ProgressBarTemplateSettings
+            case 68:   //  Microsoft.UI.Xaml.Controls.ProgressBarTemplateSettings
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.DependencyObject"));
-                userType.StaticInitializer = StaticInitializer_67_ProgressBarTemplateSettings;
+                userType.StaticInitializer = StaticInitializer_68_ProgressBarTemplateSettings;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 68:   //  TimetableScheduler.Views.Pages.AutoScheduleProgressPage
+            case 69:   //  TimetableScheduler.Views.Pages.AutoScheduleProgressPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_68_AutoScheduleProgressPage;
-                userType.StaticInitializer = StaticInitializer_68_AutoScheduleProgressPage;
+                userType.Activator = Activate_69_AutoScheduleProgressPage;
+                userType.StaticInitializer = StaticInitializer_69_AutoScheduleProgressPage;
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 69:   //  Microsoft.UI.Xaml.Controls.NumberBox
+            case 70:   //  Microsoft.UI.Xaml.Controls.NumberBox
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Control"));
-                userType.Activator = Activate_69_NumberBox;
-                userType.StaticInitializer = StaticInitializer_69_NumberBox;
+                userType.Activator = Activate_70_NumberBox;
+                userType.StaticInitializer = StaticInitializer_70_NumberBox;
                 userType.AddMemberName("Header");
                 userType.AddMemberName("Value");
                 userType.AddMemberName("AcceptsExpression");
@@ -1591,96 +1652,96 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 70:   //  Windows.Globalization.NumberFormatting.INumberFormatter2
+            case 71:   //  Windows.Globalization.NumberFormatting.INumberFormatter2
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, null);
-                userType.StaticInitializer = StaticInitializer_70_INumberFormatter2;
+                userType.StaticInitializer = StaticInitializer_71_INumberFormatter2;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 71:   //  Microsoft.UI.Xaml.Controls.Primitives.FlyoutBase
+            case 72:   //  Microsoft.UI.Xaml.Controls.Primitives.FlyoutBase
                 xamlType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlSystemBaseType(typeName, type);
                 break;
 
-            case 72:   //  Microsoft.UI.Xaml.Media.SolidColorBrush
+            case 73:   //  Microsoft.UI.Xaml.Media.SolidColorBrush
                 xamlType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlSystemBaseType(typeName, type);
                 break;
 
-            case 73:   //  Microsoft.UI.Xaml.Controls.NumberBoxSpinButtonPlacementMode
+            case 74:   //  Microsoft.UI.Xaml.Controls.NumberBoxSpinButtonPlacementMode
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Enum"));
-                userType.StaticInitializer = StaticInitializer_73_NumberBoxSpinButtonPlacementMode;
+                userType.StaticInitializer = StaticInitializer_74_NumberBoxSpinButtonPlacementMode;
                 userType.AddEnumValue("Hidden", global::Microsoft.UI.Xaml.Controls.NumberBoxSpinButtonPlacementMode.Hidden);
                 userType.AddEnumValue("Compact", global::Microsoft.UI.Xaml.Controls.NumberBoxSpinButtonPlacementMode.Compact);
                 userType.AddEnumValue("Inline", global::Microsoft.UI.Xaml.Controls.NumberBoxSpinButtonPlacementMode.Inline);
                 xamlType = userType;
                 break;
 
-            case 74:   //  Microsoft.UI.Xaml.TextReadingOrder
+            case 75:   //  Microsoft.UI.Xaml.TextReadingOrder
                 xamlType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlSystemBaseType(typeName, type);
                 break;
 
-            case 75:   //  Microsoft.UI.Xaml.Controls.NumberBoxValidationMode
+            case 76:   //  Microsoft.UI.Xaml.Controls.NumberBoxValidationMode
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Enum"));
-                userType.StaticInitializer = StaticInitializer_75_NumberBoxValidationMode;
+                userType.StaticInitializer = StaticInitializer_76_NumberBoxValidationMode;
                 userType.AddEnumValue("InvalidInputOverwritten", global::Microsoft.UI.Xaml.Controls.NumberBoxValidationMode.InvalidInputOverwritten);
                 userType.AddEnumValue("Disabled", global::Microsoft.UI.Xaml.Controls.NumberBoxValidationMode.Disabled);
                 xamlType = userType;
                 break;
 
-            case 76:   //  TimetableScheduler.Views.Pages.AutoScheduleSettingsPage
+            case 77:   //  TimetableScheduler.Views.Pages.AutoScheduleSettingsPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_76_AutoScheduleSettingsPage;
-                userType.StaticInitializer = StaticInitializer_76_AutoScheduleSettingsPage;
+                userType.Activator = Activate_77_AutoScheduleSettingsPage;
+                userType.StaticInitializer = StaticInitializer_77_AutoScheduleSettingsPage;
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 77:   //  TimetableScheduler.Views.Pages.BackupRestorePage
+            case 78:   //  TimetableScheduler.Views.Pages.BackupRestorePage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_77_BackupRestorePage;
-                userType.StaticInitializer = StaticInitializer_77_BackupRestorePage;
+                userType.Activator = Activate_78_BackupRestorePage;
+                userType.StaticInitializer = StaticInitializer_78_BackupRestorePage;
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 78:   //  TimetableScheduler.Views.Pages.ChangeHistoryPage
+            case 79:   //  TimetableScheduler.Views.Pages.ChangeHistoryPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_78_ChangeHistoryPage;
-                userType.StaticInitializer = StaticInitializer_78_ChangeHistoryPage;
+                userType.Activator = Activate_79_ChangeHistoryPage;
+                userType.StaticInitializer = StaticInitializer_79_ChangeHistoryPage;
                 userType.AddMemberName("MockData");
                 userType.AddMemberName("FilteredHistoryEntries");
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 79:   //  TimetableScheduler.Mock.MockDataStore
+            case 80:   //  TimetableScheduler.Mock.MockDataStore
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.StaticInitializer = StaticInitializer_79_MockDataStore;
+                userType.StaticInitializer = StaticInitializer_80_MockDataStore;
                 userType.SetIsReturnTypeStub();
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 80:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockHistoryEntry>
+            case 81:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockHistoryEntry>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockHistoryEntry>"));
-                userType.StaticInitializer = StaticInitializer_80_ObservableCollection;
-                userType.CollectionAdd = VectorAdd_80_ObservableCollection;
+                userType.StaticInitializer = StaticInitializer_81_ObservableCollection;
+                userType.CollectionAdd = VectorAdd_81_ObservableCollection;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 81:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockHistoryEntry>
+            case 82:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockHistoryEntry>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_81_Collection;
-                userType.StaticInitializer = StaticInitializer_81_Collection;
-                userType.CollectionAdd = VectorAdd_81_Collection;
+                userType.Activator = Activate_82_Collection;
+                userType.StaticInitializer = StaticInitializer_82_Collection;
+                userType.CollectionAdd = VectorAdd_82_Collection;
                 xamlType = userType;
                 break;
 
-            case 82:   //  TimetableScheduler.Mock.Models.MockHistoryEntry
+            case 83:   //  TimetableScheduler.Mock.Models.MockHistoryEntry
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_82_MockHistoryEntry;
-                userType.StaticInitializer = StaticInitializer_82_MockHistoryEntry;
+                userType.Activator = Activate_83_MockHistoryEntry;
+                userType.StaticInitializer = StaticInitializer_83_MockHistoryEntry;
                 userType.AddMemberName("Id");
                 userType.AddMemberName("ProjectId");
                 userType.AddMemberName("UserId");
@@ -1699,16 +1760,16 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 83:   //  System.DateTimeOffset
+            case 84:   //  System.DateTimeOffset
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.ValueType"));
-                userType.StaticInitializer = StaticInitializer_83_DateTimeOffset;
+                userType.StaticInitializer = StaticInitializer_84_DateTimeOffset;
                 xamlType = userType;
                 break;
 
-            case 84:   //  TimetableScheduler.Views.Pages.CourseManagementPage
+            case 85:   //  TimetableScheduler.Views.Pages.CourseManagementPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_84_CourseManagementPage;
-                userType.StaticInitializer = StaticInitializer_84_CourseManagementPage;
+                userType.Activator = Activate_85_CourseManagementPage;
+                userType.StaticInitializer = StaticInitializer_85_CourseManagementPage;
                 userType.AddMemberName("MockData");
                 userType.AddMemberName("FilteredCourses");
                 userType.AddMemberName("SelectedCourse");
@@ -1716,26 +1777,26 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 85:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockCourse>
+            case 86:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockCourse>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockCourse>"));
-                userType.StaticInitializer = StaticInitializer_85_ObservableCollection;
-                userType.CollectionAdd = VectorAdd_85_ObservableCollection;
+                userType.StaticInitializer = StaticInitializer_86_ObservableCollection;
+                userType.CollectionAdd = VectorAdd_86_ObservableCollection;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 86:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockCourse>
+            case 87:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockCourse>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_86_Collection;
-                userType.StaticInitializer = StaticInitializer_86_Collection;
-                userType.CollectionAdd = VectorAdd_86_Collection;
+                userType.Activator = Activate_87_Collection;
+                userType.StaticInitializer = StaticInitializer_87_Collection;
+                userType.CollectionAdd = VectorAdd_87_Collection;
                 xamlType = userType;
                 break;
 
-            case 87:   //  TimetableScheduler.Mock.Models.MockCourse
+            case 88:   //  TimetableScheduler.Mock.Models.MockCourse
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_87_MockCourse;
-                userType.StaticInitializer = StaticInitializer_87_MockCourse;
+                userType.Activator = Activate_88_MockCourse;
+                userType.StaticInitializer = StaticInitializer_88_MockCourse;
                 userType.AddMemberName("Id");
                 userType.AddMemberName("Code");
                 userType.AddMemberName("Name");
@@ -1761,106 +1822,177 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 88:   //  System.Collections.ObjectModel.ObservableCollection`1<String>
+            case 89:   //  System.Collections.ObjectModel.ObservableCollection`1<String>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Collections.ObjectModel.Collection`1<String>"));
-                userType.StaticInitializer = StaticInitializer_88_ObservableCollection;
-                userType.CollectionAdd = VectorAdd_88_ObservableCollection;
+                userType.StaticInitializer = StaticInitializer_89_ObservableCollection;
+                userType.CollectionAdd = VectorAdd_89_ObservableCollection;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 89:   //  System.Collections.ObjectModel.Collection`1<String>
+            case 90:   //  System.Collections.ObjectModel.Collection`1<String>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_89_Collection;
-                userType.StaticInitializer = StaticInitializer_89_Collection;
-                userType.CollectionAdd = VectorAdd_89_Collection;
+                userType.Activator = Activate_90_Collection;
+                userType.StaticInitializer = StaticInitializer_90_Collection;
+                userType.CollectionAdd = VectorAdd_90_Collection;
                 xamlType = userType;
                 break;
 
-            case 90:   //  TimetableScheduler.Views.Pages.ExcelImportPage
+            case 91:   //  TimetableScheduler.Views.Pages.ExcelImportPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_90_ExcelImportPage;
-                userType.StaticInitializer = StaticInitializer_90_ExcelImportPage;
+                userType.Activator = Activate_91_ExcelImportPage;
+                userType.StaticInitializer = StaticInitializer_91_ExcelImportPage;
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 91:   //  TimetableScheduler.Views.Pages.ExportPage
+            case 92:   //  TimetableScheduler.Views.Pages.ExportPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_91_ExportPage;
-                userType.StaticInitializer = StaticInitializer_91_ExportPage;
+                userType.Activator = Activate_92_ExportPage;
+                userType.StaticInitializer = StaticInitializer_92_ExportPage;
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 92:   //  TimetableScheduler.Views.Pages.HelpPage
+            case 93:   //  TimetableScheduler.Views.Pages.HelpPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_92_HelpPage;
-                userType.StaticInitializer = StaticInitializer_92_HelpPage;
+                userType.Activator = Activate_93_HelpPage;
+                userType.StaticInitializer = StaticInitializer_93_HelpPage;
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 93:   //  TimetableScheduler.Views.Pages.HomeDashboardPage
+            case 94:   //  TimetableScheduler.Views.Pages.HomeDashboardPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_93_HomeDashboardPage;
-                userType.StaticInitializer = StaticInitializer_93_HomeDashboardPage;
+                userType.Activator = Activate_94_HomeDashboardPage;
+                userType.StaticInitializer = StaticInitializer_94_HomeDashboardPage;
+                userType.AddMemberName("MockData");
+                userType.AddMemberName("RecentTimetables");
+                userType.AddMemberName("UnreadNotifications");
+                userType.AddMemberName("RecentHistoryEntries");
+                userType.AddMemberName("CurrentProjectName");
+                userType.AddMemberName("CurrentProjectContext");
+                userType.AddMemberName("CurrentProjectDescription");
+                userType.AddMemberName("CurrentProjectStatusText");
+                userType.AddMemberName("CurrentProjectProgress");
+                userType.AddMemberName("CurrentProjectProgressText");
+                userType.AddMemberName("ActiveProjectCountText");
+                userType.AddMemberName("ReviewProjectCountText");
+                userType.AddMemberName("CompletedTimetableCountText");
+                userType.AddMemberName("CurrentIssueCountText");
+                userType.AddMemberName("CourseCountText");
+                userType.AddMemberName("ProfessorCountText");
+                userType.AddMemberName("RoomCountText");
+                userType.AddMemberName("RuleCountText");
+                userType.AddMemberName("NextTaskText");
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 94:   //  TimetableScheduler.Views.Pages.KeyboardShortcutsPage
-                userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_94_KeyboardShortcutsPage;
-                userType.StaticInitializer = StaticInitializer_94_KeyboardShortcutsPage;
+            case 95:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Views.Pages.DashboardTimetableItem>
+                userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Collections.ObjectModel.Collection`1<TimetableScheduler.Views.Pages.DashboardTimetableItem>"));
+                userType.StaticInitializer = StaticInitializer_95_ObservableCollection;
+                userType.CollectionAdd = VectorAdd_95_ObservableCollection;
+                userType.SetIsReturnTypeStub();
+                xamlType = userType;
+                break;
+
+            case 96:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Views.Pages.DashboardTimetableItem>
+                userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
+                userType.Activator = Activate_96_Collection;
+                userType.StaticInitializer = StaticInitializer_96_Collection;
+                userType.CollectionAdd = VectorAdd_96_Collection;
+                xamlType = userType;
+                break;
+
+            case 97:   //  TimetableScheduler.Views.Pages.DashboardTimetableItem
+                userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
+                userType.StaticInitializer = StaticInitializer_97_DashboardTimetableItem;
+                userType.AddMemberName("Id");
+                userType.AddMemberName("Name");
+                userType.AddMemberName("Status");
+                userType.AddMemberName("Summary");
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 95:   //  TimetableScheduler.Views.Pages.LoginPage
-                userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_95_LoginPage;
-                userType.StaticInitializer = StaticInitializer_95_LoginPage;
+            case 98:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Views.Pages.DashboardActivityItem>
+                userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Collections.ObjectModel.Collection`1<TimetableScheduler.Views.Pages.DashboardActivityItem>"));
+                userType.StaticInitializer = StaticInitializer_98_ObservableCollection;
+                userType.CollectionAdd = VectorAdd_98_ObservableCollection;
+                userType.SetIsReturnTypeStub();
+                xamlType = userType;
+                break;
+
+            case 99:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Views.Pages.DashboardActivityItem>
+                userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
+                userType.Activator = Activate_99_Collection;
+                userType.StaticInitializer = StaticInitializer_99_Collection;
+                userType.CollectionAdd = VectorAdd_99_Collection;
+                xamlType = userType;
+                break;
+
+            case 100:   //  TimetableScheduler.Views.Pages.DashboardActivityItem
+                userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
+                userType.StaticInitializer = StaticInitializer_100_DashboardActivityItem;
+                userType.AddMemberName("Title");
+                userType.AddMemberName("Summary");
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 96:   //  TimetableScheduler.Views.Pages.ManualEditPage
+            case 101:   //  TimetableScheduler.Views.Pages.KeyboardShortcutsPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_96_ManualEditPage;
-                userType.StaticInitializer = StaticInitializer_96_ManualEditPage;
+                userType.Activator = Activate_101_KeyboardShortcutsPage;
+                userType.StaticInitializer = StaticInitializer_101_KeyboardShortcutsPage;
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 97:   //  TimetableScheduler.Views.Pages.NewProjectMethodPage
+            case 102:   //  TimetableScheduler.Views.Pages.LoginPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_97_NewProjectMethodPage;
-                userType.StaticInitializer = StaticInitializer_97_NewProjectMethodPage;
+                userType.Activator = Activate_102_LoginPage;
+                userType.StaticInitializer = StaticInitializer_102_LoginPage;
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 98:   //  TimetableScheduler.Views.Pages.NewProjectSetupPage
+            case 103:   //  TimetableScheduler.Views.Pages.ManualEditPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_98_NewProjectSetupPage;
-                userType.StaticInitializer = StaticInitializer_98_NewProjectSetupPage;
+                userType.Activator = Activate_103_ManualEditPage;
+                userType.StaticInitializer = StaticInitializer_103_ManualEditPage;
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 99:   //  TimetableScheduler.Views.Pages.NoticePage
+            case 104:   //  TimetableScheduler.Views.Pages.NewProjectMethodPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_99_NoticePage;
-                userType.StaticInitializer = StaticInitializer_99_NoticePage;
+                userType.Activator = Activate_104_NewProjectMethodPage;
+                userType.StaticInitializer = StaticInitializer_104_NewProjectMethodPage;
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 100:   //  TimetableScheduler.Views.Pages.ProfessorManagementPage
+            case 105:   //  TimetableScheduler.Views.Pages.NewProjectSetupPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_100_ProfessorManagementPage;
-                userType.StaticInitializer = StaticInitializer_100_ProfessorManagementPage;
+                userType.Activator = Activate_105_NewProjectSetupPage;
+                userType.StaticInitializer = StaticInitializer_105_NewProjectSetupPage;
+                userType.SetIsLocalType();
+                xamlType = userType;
+                break;
+
+            case 106:   //  TimetableScheduler.Views.Pages.NoticePage
+                userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
+                userType.Activator = Activate_106_NoticePage;
+                userType.StaticInitializer = StaticInitializer_106_NoticePage;
+                userType.SetIsLocalType();
+                xamlType = userType;
+                break;
+
+            case 107:   //  TimetableScheduler.Views.Pages.ProfessorManagementPage
+                userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
+                userType.Activator = Activate_107_ProfessorManagementPage;
+                userType.StaticInitializer = StaticInitializer_107_ProfessorManagementPage;
                 userType.AddMemberName("MockData");
                 userType.AddMemberName("FilteredProfessors");
                 userType.AddMemberName("SelectedProfessor");
@@ -1868,26 +2000,26 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 101:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockProfessor>
+            case 108:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockProfessor>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockProfessor>"));
-                userType.StaticInitializer = StaticInitializer_101_ObservableCollection;
-                userType.CollectionAdd = VectorAdd_101_ObservableCollection;
+                userType.StaticInitializer = StaticInitializer_108_ObservableCollection;
+                userType.CollectionAdd = VectorAdd_108_ObservableCollection;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 102:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockProfessor>
+            case 109:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockProfessor>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_102_Collection;
-                userType.StaticInitializer = StaticInitializer_102_Collection;
-                userType.CollectionAdd = VectorAdd_102_Collection;
+                userType.Activator = Activate_109_Collection;
+                userType.StaticInitializer = StaticInitializer_109_Collection;
+                userType.CollectionAdd = VectorAdd_109_Collection;
                 xamlType = userType;
                 break;
 
-            case 103:   //  TimetableScheduler.Mock.Models.MockProfessor
+            case 110:   //  TimetableScheduler.Mock.Models.MockProfessor
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_103_MockProfessor;
-                userType.StaticInitializer = StaticInitializer_103_MockProfessor;
+                userType.Activator = Activate_110_MockProfessor;
+                userType.StaticInitializer = StaticInitializer_110_MockProfessor;
                 userType.AddMemberName("Id");
                 userType.AddMemberName("Name");
                 userType.AddMemberName("Department");
@@ -1905,44 +2037,44 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 104:   //  TimetableScheduler.Views.Pages.ProjectInfoPage
+            case 111:   //  TimetableScheduler.Views.Pages.ProjectInfoPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_104_ProjectInfoPage;
-                userType.StaticInitializer = StaticInitializer_104_ProjectInfoPage;
+                userType.Activator = Activate_111_ProjectInfoPage;
+                userType.StaticInitializer = StaticInitializer_111_ProjectInfoPage;
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 105:   //  TimetableScheduler.Views.Pages.ProjectListPage
+            case 112:   //  TimetableScheduler.Views.Pages.ProjectListPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_105_ProjectListPage;
-                userType.StaticInitializer = StaticInitializer_105_ProjectListPage;
+                userType.Activator = Activate_112_ProjectListPage;
+                userType.StaticInitializer = StaticInitializer_112_ProjectListPage;
                 userType.AddMemberName("MockData");
                 userType.AddMemberName("FilteredProjects");
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 106:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockProject>
+            case 113:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockProject>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockProject>"));
-                userType.StaticInitializer = StaticInitializer_106_ObservableCollection;
-                userType.CollectionAdd = VectorAdd_106_ObservableCollection;
+                userType.StaticInitializer = StaticInitializer_113_ObservableCollection;
+                userType.CollectionAdd = VectorAdd_113_ObservableCollection;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 107:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockProject>
+            case 114:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockProject>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_107_Collection;
-                userType.StaticInitializer = StaticInitializer_107_Collection;
-                userType.CollectionAdd = VectorAdd_107_Collection;
+                userType.Activator = Activate_114_Collection;
+                userType.StaticInitializer = StaticInitializer_114_Collection;
+                userType.CollectionAdd = VectorAdd_114_Collection;
                 xamlType = userType;
                 break;
 
-            case 108:   //  TimetableScheduler.Mock.Models.MockProject
+            case 115:   //  TimetableScheduler.Mock.Models.MockProject
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_108_MockProject;
-                userType.StaticInitializer = StaticInitializer_108_MockProject;
+                userType.Activator = Activate_115_MockProject;
+                userType.StaticInitializer = StaticInitializer_115_MockProject;
                 userType.AddMemberName("Id");
                 userType.AddMemberName("Name");
                 userType.AddMemberName("AcademicYear");
@@ -1965,18 +2097,18 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 109:   //  TimetableScheduler.Views.Pages.ProjectReadinessPage
+            case 116:   //  TimetableScheduler.Views.Pages.ProjectReadinessPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_109_ProjectReadinessPage;
-                userType.StaticInitializer = StaticInitializer_109_ProjectReadinessPage;
+                userType.Activator = Activate_116_ProjectReadinessPage;
+                userType.StaticInitializer = StaticInitializer_116_ProjectReadinessPage;
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 110:   //  TimetableScheduler.Views.Pages.ReadinessIssuesPage
+            case 117:   //  TimetableScheduler.Views.Pages.ReadinessIssuesPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_110_ReadinessIssuesPage;
-                userType.StaticInitializer = StaticInitializer_110_ReadinessIssuesPage;
+                userType.Activator = Activate_117_ReadinessIssuesPage;
+                userType.StaticInitializer = StaticInitializer_117_ReadinessIssuesPage;
                 userType.AddMemberName("MockData");
                 userType.AddMemberName("FilteredReadinessIssues");
                 userType.AddMemberName("SelectedReadinessIssue");
@@ -1984,26 +2116,26 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 111:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockValidationIssue>
+            case 118:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockValidationIssue>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockValidationIssue>"));
-                userType.StaticInitializer = StaticInitializer_111_ObservableCollection;
-                userType.CollectionAdd = VectorAdd_111_ObservableCollection;
+                userType.StaticInitializer = StaticInitializer_118_ObservableCollection;
+                userType.CollectionAdd = VectorAdd_118_ObservableCollection;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 112:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockValidationIssue>
+            case 119:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockValidationIssue>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_112_Collection;
-                userType.StaticInitializer = StaticInitializer_112_Collection;
-                userType.CollectionAdd = VectorAdd_112_Collection;
+                userType.Activator = Activate_119_Collection;
+                userType.StaticInitializer = StaticInitializer_119_Collection;
+                userType.CollectionAdd = VectorAdd_119_Collection;
                 xamlType = userType;
                 break;
 
-            case 113:   //  TimetableScheduler.Mock.Models.MockValidationIssue
+            case 120:   //  TimetableScheduler.Mock.Models.MockValidationIssue
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_113_MockValidationIssue;
-                userType.StaticInitializer = StaticInitializer_113_MockValidationIssue;
+                userType.Activator = Activate_120_MockValidationIssue;
+                userType.StaticInitializer = StaticInitializer_120_MockValidationIssue;
                 userType.AddMemberName("Id");
                 userType.AddMemberName("ProjectId");
                 userType.AddMemberName("TimetableId");
@@ -2023,10 +2155,10 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 114:   //  TimetableScheduler.Views.Pages.RoomManagementPage
+            case 121:   //  TimetableScheduler.Views.Pages.RoomManagementPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_114_RoomManagementPage;
-                userType.StaticInitializer = StaticInitializer_114_RoomManagementPage;
+                userType.Activator = Activate_121_RoomManagementPage;
+                userType.StaticInitializer = StaticInitializer_121_RoomManagementPage;
                 userType.AddMemberName("MockData");
                 userType.AddMemberName("FilteredRooms");
                 userType.AddMemberName("SelectedRoom");
@@ -2034,26 +2166,26 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 115:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockRoom>
+            case 122:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockRoom>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockRoom>"));
-                userType.StaticInitializer = StaticInitializer_115_ObservableCollection;
-                userType.CollectionAdd = VectorAdd_115_ObservableCollection;
+                userType.StaticInitializer = StaticInitializer_122_ObservableCollection;
+                userType.CollectionAdd = VectorAdd_122_ObservableCollection;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 116:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockRoom>
+            case 123:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockRoom>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_116_Collection;
-                userType.StaticInitializer = StaticInitializer_116_Collection;
-                userType.CollectionAdd = VectorAdd_116_Collection;
+                userType.Activator = Activate_123_Collection;
+                userType.StaticInitializer = StaticInitializer_123_Collection;
+                userType.CollectionAdd = VectorAdd_123_Collection;
                 xamlType = userType;
                 break;
 
-            case 117:   //  TimetableScheduler.Mock.Models.MockRoom
+            case 124:   //  TimetableScheduler.Mock.Models.MockRoom
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_117_MockRoom;
-                userType.StaticInitializer = StaticInitializer_117_MockRoom;
+                userType.Activator = Activate_124_MockRoom;
+                userType.StaticInitializer = StaticInitializer_124_MockRoom;
                 userType.AddMemberName("Id");
                 userType.AddMemberName("Building");
                 userType.AddMemberName("Number");
@@ -2069,10 +2201,10 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 118:   //  TimetableScheduler.Views.Pages.SavedTimetablePage
+            case 125:   //  TimetableScheduler.Views.Pages.SavedTimetablePage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_118_SavedTimetablePage;
-                userType.StaticInitializer = StaticInitializer_118_SavedTimetablePage;
+                userType.Activator = Activate_125_SavedTimetablePage;
+                userType.StaticInitializer = StaticInitializer_125_SavedTimetablePage;
                 userType.AddMemberName("MockData");
                 userType.AddMemberName("FilteredTimetables");
                 userType.AddMemberName("SelectedTimetable");
@@ -2080,26 +2212,26 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 119:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockTimetable>
+            case 126:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockTimetable>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockTimetable>"));
-                userType.StaticInitializer = StaticInitializer_119_ObservableCollection;
-                userType.CollectionAdd = VectorAdd_119_ObservableCollection;
+                userType.StaticInitializer = StaticInitializer_126_ObservableCollection;
+                userType.CollectionAdd = VectorAdd_126_ObservableCollection;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 120:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockTimetable>
+            case 127:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockTimetable>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_120_Collection;
-                userType.StaticInitializer = StaticInitializer_120_Collection;
-                userType.CollectionAdd = VectorAdd_120_Collection;
+                userType.Activator = Activate_127_Collection;
+                userType.StaticInitializer = StaticInitializer_127_Collection;
+                userType.CollectionAdd = VectorAdd_127_Collection;
                 xamlType = userType;
                 break;
 
-            case 121:   //  TimetableScheduler.Mock.Models.MockTimetable
+            case 128:   //  TimetableScheduler.Mock.Models.MockTimetable
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_121_MockTimetable;
-                userType.StaticInitializer = StaticInitializer_121_MockTimetable;
+                userType.Activator = Activate_128_MockTimetable;
+                userType.StaticInitializer = StaticInitializer_128_MockTimetable;
                 userType.AddMemberName("Id");
                 userType.AddMemberName("ProjectId");
                 userType.AddMemberName("Name");
@@ -2118,26 +2250,26 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 122:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockAssignment>
+            case 129:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockAssignment>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockAssignment>"));
-                userType.StaticInitializer = StaticInitializer_122_ObservableCollection;
-                userType.CollectionAdd = VectorAdd_122_ObservableCollection;
+                userType.StaticInitializer = StaticInitializer_129_ObservableCollection;
+                userType.CollectionAdd = VectorAdd_129_ObservableCollection;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 123:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockAssignment>
+            case 130:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockAssignment>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_123_Collection;
-                userType.StaticInitializer = StaticInitializer_123_Collection;
-                userType.CollectionAdd = VectorAdd_123_Collection;
+                userType.Activator = Activate_130_Collection;
+                userType.StaticInitializer = StaticInitializer_130_Collection;
+                userType.CollectionAdd = VectorAdd_130_Collection;
                 xamlType = userType;
                 break;
 
-            case 124:   //  TimetableScheduler.Mock.Models.MockAssignment
+            case 131:   //  TimetableScheduler.Mock.Models.MockAssignment
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_124_MockAssignment;
-                userType.StaticInitializer = StaticInitializer_124_MockAssignment;
+                userType.Activator = Activate_131_MockAssignment;
+                userType.StaticInitializer = StaticInitializer_131_MockAssignment;
                 userType.AddMemberName("Id");
                 userType.AddMemberName("TimetableId");
                 userType.AddMemberName("CourseId");
@@ -2160,33 +2292,33 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 125:   //  System.Collections.Generic.IEnumerable`1<String>
+            case 132:   //  System.Collections.Generic.IEnumerable`1<String>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, null);
-                userType.StaticInitializer = StaticInitializer_125_IEnumerable;
+                userType.StaticInitializer = StaticInitializer_132_IEnumerable;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 126:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockCrossLink>
+            case 133:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockCrossLink>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockCrossLink>"));
-                userType.StaticInitializer = StaticInitializer_126_ObservableCollection;
-                userType.CollectionAdd = VectorAdd_126_ObservableCollection;
+                userType.StaticInitializer = StaticInitializer_133_ObservableCollection;
+                userType.CollectionAdd = VectorAdd_133_ObservableCollection;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 127:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockCrossLink>
+            case 134:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockCrossLink>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_127_Collection;
-                userType.StaticInitializer = StaticInitializer_127_Collection;
-                userType.CollectionAdd = VectorAdd_127_Collection;
+                userType.Activator = Activate_134_Collection;
+                userType.StaticInitializer = StaticInitializer_134_Collection;
+                userType.CollectionAdd = VectorAdd_134_Collection;
                 xamlType = userType;
                 break;
 
-            case 128:   //  TimetableScheduler.Mock.Models.MockCrossLink
+            case 135:   //  TimetableScheduler.Mock.Models.MockCrossLink
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_128_MockCrossLink;
-                userType.StaticInitializer = StaticInitializer_128_MockCrossLink;
+                userType.Activator = Activate_135_MockCrossLink;
+                userType.StaticInitializer = StaticInitializer_135_MockCrossLink;
                 userType.AddMemberName("Id");
                 userType.AddMemberName("TimetableId");
                 userType.AddMemberName("FirstAssignmentId");
@@ -2196,10 +2328,10 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 129:   //  TimetableScheduler.Views.Pages.SchedulingRulesPage
+            case 136:   //  TimetableScheduler.Views.Pages.SchedulingRulesPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_129_SchedulingRulesPage;
-                userType.StaticInitializer = StaticInitializer_129_SchedulingRulesPage;
+                userType.Activator = Activate_136_SchedulingRulesPage;
+                userType.StaticInitializer = StaticInitializer_136_SchedulingRulesPage;
                 userType.AddMemberName("MockData");
                 userType.AddMemberName("FilteredRules");
                 userType.AddMemberName("SelectedRule");
@@ -2207,26 +2339,26 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 130:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockScheduleRule>
+            case 137:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockScheduleRule>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockScheduleRule>"));
-                userType.StaticInitializer = StaticInitializer_130_ObservableCollection;
-                userType.CollectionAdd = VectorAdd_130_ObservableCollection;
+                userType.StaticInitializer = StaticInitializer_137_ObservableCollection;
+                userType.CollectionAdd = VectorAdd_137_ObservableCollection;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 131:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockScheduleRule>
+            case 138:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockScheduleRule>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_131_Collection;
-                userType.StaticInitializer = StaticInitializer_131_Collection;
-                userType.CollectionAdd = VectorAdd_131_Collection;
+                userType.Activator = Activate_138_Collection;
+                userType.StaticInitializer = StaticInitializer_138_Collection;
+                userType.CollectionAdd = VectorAdd_138_Collection;
                 xamlType = userType;
                 break;
 
-            case 132:   //  TimetableScheduler.Mock.Models.MockScheduleRule
+            case 139:   //  TimetableScheduler.Mock.Models.MockScheduleRule
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_132_MockScheduleRule;
-                userType.StaticInitializer = StaticInitializer_132_MockScheduleRule;
+                userType.Activator = Activate_139_MockScheduleRule;
+                userType.StaticInitializer = StaticInitializer_139_MockScheduleRule;
                 userType.AddMemberName("Id");
                 userType.AddMemberName("Code");
                 userType.AddMemberName("Name");
@@ -2241,18 +2373,18 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 133:   //  TimetableScheduler.Views.Pages.SemesterSettingsPage
+            case 140:   //  TimetableScheduler.Views.Pages.SemesterSettingsPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_133_SemesterSettingsPage;
-                userType.StaticInitializer = StaticInitializer_133_SemesterSettingsPage;
+                userType.Activator = Activate_140_SemesterSettingsPage;
+                userType.StaticInitializer = StaticInitializer_140_SemesterSettingsPage;
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 134:   //  TimetableScheduler.Views.Pages.SolutionComparisonPage
+            case 141:   //  TimetableScheduler.Views.Pages.SolutionComparisonPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_134_SolutionComparisonPage;
-                userType.StaticInitializer = StaticInitializer_134_SolutionComparisonPage;
+                userType.Activator = Activate_141_SolutionComparisonPage;
+                userType.StaticInitializer = StaticInitializer_141_SolutionComparisonPage;
                 userType.AddMemberName("MockData");
                 userType.AddMemberName("FilteredSolutions");
                 userType.AddMemberName("SelectedSolution");
@@ -2260,26 +2392,26 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 135:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockSolution>
+            case 142:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockSolution>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockSolution>"));
-                userType.StaticInitializer = StaticInitializer_135_ObservableCollection;
-                userType.CollectionAdd = VectorAdd_135_ObservableCollection;
+                userType.StaticInitializer = StaticInitializer_142_ObservableCollection;
+                userType.CollectionAdd = VectorAdd_142_ObservableCollection;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 136:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockSolution>
+            case 143:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockSolution>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_136_Collection;
-                userType.StaticInitializer = StaticInitializer_136_Collection;
-                userType.CollectionAdd = VectorAdd_136_Collection;
+                userType.Activator = Activate_143_Collection;
+                userType.StaticInitializer = StaticInitializer_143_Collection;
+                userType.CollectionAdd = VectorAdd_143_Collection;
                 xamlType = userType;
                 break;
 
-            case 137:   //  TimetableScheduler.Mock.Models.MockSolution
+            case 144:   //  TimetableScheduler.Mock.Models.MockSolution
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_137_MockSolution;
-                userType.StaticInitializer = StaticInitializer_137_MockSolution;
+                userType.Activator = Activate_144_MockSolution;
+                userType.StaticInitializer = StaticInitializer_144_MockSolution;
                 userType.AddMemberName("Id");
                 userType.AddMemberName("ProjectId");
                 userType.AddMemberName("TimetableId");
@@ -2300,26 +2432,26 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 138:   //  TimetableScheduler.Views.Pages.SolutionPreviewPage
+            case 145:   //  TimetableScheduler.Views.Pages.SolutionPreviewPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_138_SolutionPreviewPage;
-                userType.StaticInitializer = StaticInitializer_138_SolutionPreviewPage;
+                userType.Activator = Activate_145_SolutionPreviewPage;
+                userType.StaticInitializer = StaticInitializer_145_SolutionPreviewPage;
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 139:   //  TimetableScheduler.Views.Pages.TimetableViewerPage
+            case 146:   //  TimetableScheduler.Views.Pages.TimetableViewerPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_139_TimetableViewerPage;
-                userType.StaticInitializer = StaticInitializer_139_TimetableViewerPage;
+                userType.Activator = Activate_146_TimetableViewerPage;
+                userType.StaticInitializer = StaticInitializer_146_TimetableViewerPage;
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 140:   //  TimetableScheduler.Views.Pages.UserManagementPage
+            case 147:   //  TimetableScheduler.Views.Pages.UserManagementPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_140_UserManagementPage;
-                userType.StaticInitializer = StaticInitializer_140_UserManagementPage;
+                userType.Activator = Activate_147_UserManagementPage;
+                userType.StaticInitializer = StaticInitializer_147_UserManagementPage;
                 userType.AddMemberName("MockData");
                 userType.AddMemberName("FilteredUsers");
                 userType.AddMemberName("SelectedUser");
@@ -2327,26 +2459,26 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 141:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockUser>
+            case 148:   //  System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockUser>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockUser>"));
-                userType.StaticInitializer = StaticInitializer_141_ObservableCollection;
-                userType.CollectionAdd = VectorAdd_141_ObservableCollection;
+                userType.StaticInitializer = StaticInitializer_148_ObservableCollection;
+                userType.CollectionAdd = VectorAdd_148_ObservableCollection;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 142:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockUser>
+            case 149:   //  System.Collections.ObjectModel.Collection`1<TimetableScheduler.Mock.Models.MockUser>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_142_Collection;
-                userType.StaticInitializer = StaticInitializer_142_Collection;
-                userType.CollectionAdd = VectorAdd_142_Collection;
+                userType.Activator = Activate_149_Collection;
+                userType.StaticInitializer = StaticInitializer_149_Collection;
+                userType.CollectionAdd = VectorAdd_149_Collection;
                 xamlType = userType;
                 break;
 
-            case 143:   //  TimetableScheduler.Mock.Models.MockUser
+            case 150:   //  TimetableScheduler.Mock.Models.MockUser
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_143_MockUser;
-                userType.StaticInitializer = StaticInitializer_143_MockUser;
+                userType.Activator = Activate_150_MockUser;
+                userType.StaticInitializer = StaticInitializer_150_MockUser;
                 userType.AddMemberName("Id");
                 userType.AddMemberName("Name");
                 userType.AddMemberName("Email");
@@ -2362,19 +2494,19 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 144:   //  System.Nullable`1<System.DateTimeOffset>
+            case 151:   //  System.Nullable`1<System.DateTimeOffset>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.ValueType"));
                 userType.SetBoxedType(GetXamlTypeByName("System.DateTimeOffset"));
                 userType.BoxInstance = userType.BoxType<global::System.DateTimeOffset>;
-                userType.StaticInitializer = StaticInitializer_144_Nullable;
+                userType.StaticInitializer = StaticInitializer_151_Nullable;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 145:   //  TimetableScheduler.Views.Pages.ValidationReportPage
+            case 152:   //  TimetableScheduler.Views.Pages.ValidationReportPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_145_ValidationReportPage;
-                userType.StaticInitializer = StaticInitializer_145_ValidationReportPage;
+                userType.Activator = Activate_152_ValidationReportPage;
+                userType.StaticInitializer = StaticInitializer_152_ValidationReportPage;
                 userType.AddMemberName("MockData");
                 userType.AddMemberName("FilteredValidationIssues");
                 userType.AddMemberName("SelectedValidationIssue");
@@ -2382,10 +2514,10 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 146:   //  Microsoft.UI.Xaml.Controls.TreeViewNode
+            case 153:   //  Microsoft.UI.Xaml.Controls.TreeViewNode
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.DependencyObject"));
-                userType.Activator = Activate_146_TreeViewNode;
-                userType.StaticInitializer = StaticInitializer_146_TreeViewNode;
+                userType.Activator = Activate_153_TreeViewNode;
+                userType.StaticInitializer = StaticInitializer_153_TreeViewNode;
                 userType.AddMemberName("Children");
                 userType.AddMemberName("Content");
                 userType.AddMemberName("Depth");
@@ -2397,10 +2529,10 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 147:   //  System.Collections.Generic.IList`1<Microsoft.UI.Xaml.Controls.TreeViewNode>
+            case 154:   //  System.Collections.Generic.IList`1<Microsoft.UI.Xaml.Controls.TreeViewNode>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, null);
-                userType.StaticInitializer = StaticInitializer_147_IList;
-                userType.CollectionAdd = VectorAdd_147_IList;
+                userType.StaticInitializer = StaticInitializer_154_IList;
+                userType.CollectionAdd = VectorAdd_154_IList;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
@@ -2833,3007 +2965,3192 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
             var that = (global::TimetableScheduler.Controls.MetricCard)instance;
             that.Detail = (global::System.String)Value;
         }
-        private object get_38_StatusBadge_Eyebrow(object instance)
+        private object get_38_MetricCard_Variant(object instance)
+        {
+            var that = (global::TimetableScheduler.Controls.MetricCard)instance;
+            return that.Variant;
+        }
+        private void set_38_MetricCard_Variant(object instance, object Value)
+        {
+            var that = (global::TimetableScheduler.Controls.MetricCard)instance;
+            that.Variant = (global::System.String)Value;
+        }
+        private object get_39_StatusBadge_Eyebrow(object instance)
         {
             var that = (global::TimetableScheduler.Controls.StatusBadge)instance;
             return that.Eyebrow;
         }
-        private void set_38_StatusBadge_Eyebrow(object instance, object Value)
+        private void set_39_StatusBadge_Eyebrow(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.StatusBadge)instance;
             that.Eyebrow = (global::System.String)Value;
         }
-        private object get_39_StatusBadge_Title(object instance)
+        private object get_40_StatusBadge_Title(object instance)
         {
             var that = (global::TimetableScheduler.Controls.StatusBadge)instance;
             return that.Title;
         }
-        private void set_39_StatusBadge_Title(object instance, object Value)
+        private void set_40_StatusBadge_Title(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.StatusBadge)instance;
             that.Title = (global::System.String)Value;
         }
-        private object get_40_StatusBadge_Description(object instance)
+        private object get_41_StatusBadge_Description(object instance)
         {
             var that = (global::TimetableScheduler.Controls.StatusBadge)instance;
             return that.Description;
         }
-        private void set_40_StatusBadge_Description(object instance, object Value)
+        private void set_41_StatusBadge_Description(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.StatusBadge)instance;
             that.Description = (global::System.String)Value;
         }
-        private object get_41_StatusBadge_Label(object instance)
+        private object get_42_StatusBadge_Label(object instance)
         {
             var that = (global::TimetableScheduler.Controls.StatusBadge)instance;
             return that.Label;
         }
-        private void set_41_StatusBadge_Label(object instance, object Value)
+        private void set_42_StatusBadge_Label(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.StatusBadge)instance;
             that.Label = (global::System.String)Value;
         }
-        private object get_42_StatusBadge_Value(object instance)
+        private object get_43_StatusBadge_Value(object instance)
         {
             var that = (global::TimetableScheduler.Controls.StatusBadge)instance;
             return that.Value;
         }
-        private void set_42_StatusBadge_Value(object instance, object Value)
+        private void set_43_StatusBadge_Value(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.StatusBadge)instance;
             that.Value = (global::System.String)Value;
         }
-        private object get_43_StatusBadge_Detail(object instance)
+        private object get_44_StatusBadge_Detail(object instance)
         {
             var that = (global::TimetableScheduler.Controls.StatusBadge)instance;
             return that.Detail;
         }
-        private void set_43_StatusBadge_Detail(object instance, object Value)
+        private void set_44_StatusBadge_Detail(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.StatusBadge)instance;
             that.Detail = (global::System.String)Value;
         }
-        private object get_44_MockDataTable_Eyebrow(object instance)
+        private object get_45_StatusBadge_Variant(object instance)
+        {
+            var that = (global::TimetableScheduler.Controls.StatusBadge)instance;
+            return that.Variant;
+        }
+        private void set_45_StatusBadge_Variant(object instance, object Value)
+        {
+            var that = (global::TimetableScheduler.Controls.StatusBadge)instance;
+            that.Variant = (global::System.String)Value;
+        }
+        private object get_46_MockDataTable_Eyebrow(object instance)
         {
             var that = (global::TimetableScheduler.Controls.MockDataTable)instance;
             return that.Eyebrow;
         }
-        private void set_44_MockDataTable_Eyebrow(object instance, object Value)
+        private void set_46_MockDataTable_Eyebrow(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.MockDataTable)instance;
             that.Eyebrow = (global::System.String)Value;
         }
-        private object get_45_MockDataTable_Title(object instance)
+        private object get_47_MockDataTable_Title(object instance)
         {
             var that = (global::TimetableScheduler.Controls.MockDataTable)instance;
             return that.Title;
         }
-        private void set_45_MockDataTable_Title(object instance, object Value)
+        private void set_47_MockDataTable_Title(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.MockDataTable)instance;
             that.Title = (global::System.String)Value;
         }
-        private object get_46_MockDataTable_Description(object instance)
+        private object get_48_MockDataTable_Description(object instance)
         {
             var that = (global::TimetableScheduler.Controls.MockDataTable)instance;
             return that.Description;
         }
-        private void set_46_MockDataTable_Description(object instance, object Value)
+        private void set_48_MockDataTable_Description(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.MockDataTable)instance;
             that.Description = (global::System.String)Value;
         }
-        private object get_47_MockDataTable_Label(object instance)
+        private object get_49_MockDataTable_Label(object instance)
         {
             var that = (global::TimetableScheduler.Controls.MockDataTable)instance;
             return that.Label;
         }
-        private void set_47_MockDataTable_Label(object instance, object Value)
+        private void set_49_MockDataTable_Label(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.MockDataTable)instance;
             that.Label = (global::System.String)Value;
         }
-        private object get_48_MockDataTable_Value(object instance)
+        private object get_50_MockDataTable_Value(object instance)
         {
             var that = (global::TimetableScheduler.Controls.MockDataTable)instance;
             return that.Value;
         }
-        private void set_48_MockDataTable_Value(object instance, object Value)
+        private void set_50_MockDataTable_Value(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.MockDataTable)instance;
             that.Value = (global::System.String)Value;
         }
-        private object get_49_MockDataTable_Detail(object instance)
+        private object get_51_MockDataTable_Detail(object instance)
         {
             var that = (global::TimetableScheduler.Controls.MockDataTable)instance;
             return that.Detail;
         }
-        private void set_49_MockDataTable_Detail(object instance, object Value)
+        private void set_51_MockDataTable_Detail(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.MockDataTable)instance;
             that.Detail = (global::System.String)Value;
         }
-        private object get_50_MockTimetableGrid_Eyebrow(object instance)
+        private object get_52_MockTimetableGrid_Eyebrow(object instance)
         {
             var that = (global::TimetableScheduler.Controls.MockTimetableGrid)instance;
             return that.Eyebrow;
         }
-        private void set_50_MockTimetableGrid_Eyebrow(object instance, object Value)
+        private void set_52_MockTimetableGrid_Eyebrow(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.MockTimetableGrid)instance;
             that.Eyebrow = (global::System.String)Value;
         }
-        private object get_51_MockTimetableGrid_Title(object instance)
+        private object get_53_MockTimetableGrid_Title(object instance)
         {
             var that = (global::TimetableScheduler.Controls.MockTimetableGrid)instance;
             return that.Title;
         }
-        private void set_51_MockTimetableGrid_Title(object instance, object Value)
+        private void set_53_MockTimetableGrid_Title(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.MockTimetableGrid)instance;
             that.Title = (global::System.String)Value;
         }
-        private object get_52_MockTimetableGrid_Description(object instance)
+        private object get_54_MockTimetableGrid_Description(object instance)
         {
             var that = (global::TimetableScheduler.Controls.MockTimetableGrid)instance;
             return that.Description;
         }
-        private void set_52_MockTimetableGrid_Description(object instance, object Value)
+        private void set_54_MockTimetableGrid_Description(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.MockTimetableGrid)instance;
             that.Description = (global::System.String)Value;
         }
-        private object get_53_MockTimetableGrid_Label(object instance)
+        private object get_55_MockTimetableGrid_Label(object instance)
         {
             var that = (global::TimetableScheduler.Controls.MockTimetableGrid)instance;
             return that.Label;
         }
-        private void set_53_MockTimetableGrid_Label(object instance, object Value)
+        private void set_55_MockTimetableGrid_Label(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.MockTimetableGrid)instance;
             that.Label = (global::System.String)Value;
         }
-        private object get_54_MockTimetableGrid_Value(object instance)
+        private object get_56_MockTimetableGrid_Value(object instance)
         {
             var that = (global::TimetableScheduler.Controls.MockTimetableGrid)instance;
             return that.Value;
         }
-        private void set_54_MockTimetableGrid_Value(object instance, object Value)
+        private void set_56_MockTimetableGrid_Value(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.MockTimetableGrid)instance;
             that.Value = (global::System.String)Value;
         }
-        private object get_55_MockTimetableGrid_Detail(object instance)
+        private object get_57_MockTimetableGrid_Detail(object instance)
         {
             var that = (global::TimetableScheduler.Controls.MockTimetableGrid)instance;
             return that.Detail;
         }
-        private void set_55_MockTimetableGrid_Detail(object instance, object Value)
+        private void set_57_MockTimetableGrid_Detail(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.MockTimetableGrid)instance;
             that.Detail = (global::System.String)Value;
         }
-        private object get_56_NotificationPanel_Eyebrow(object instance)
+        private object get_58_NotificationPanel_Eyebrow(object instance)
         {
             var that = (global::TimetableScheduler.Controls.NotificationPanel)instance;
             return that.Eyebrow;
         }
-        private void set_56_NotificationPanel_Eyebrow(object instance, object Value)
+        private void set_58_NotificationPanel_Eyebrow(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.NotificationPanel)instance;
             that.Eyebrow = (global::System.String)Value;
         }
-        private object get_57_NotificationPanel_Title(object instance)
+        private object get_59_NotificationPanel_Title(object instance)
         {
             var that = (global::TimetableScheduler.Controls.NotificationPanel)instance;
             return that.Title;
         }
-        private void set_57_NotificationPanel_Title(object instance, object Value)
+        private void set_59_NotificationPanel_Title(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.NotificationPanel)instance;
             that.Title = (global::System.String)Value;
         }
-        private object get_58_NotificationPanel_Description(object instance)
+        private object get_60_NotificationPanel_Description(object instance)
         {
             var that = (global::TimetableScheduler.Controls.NotificationPanel)instance;
             return that.Description;
         }
-        private void set_58_NotificationPanel_Description(object instance, object Value)
+        private void set_60_NotificationPanel_Description(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.NotificationPanel)instance;
             that.Description = (global::System.String)Value;
         }
-        private object get_59_NotificationPanel_Label(object instance)
+        private object get_61_NotificationPanel_Label(object instance)
         {
             var that = (global::TimetableScheduler.Controls.NotificationPanel)instance;
             return that.Label;
         }
-        private void set_59_NotificationPanel_Label(object instance, object Value)
+        private void set_61_NotificationPanel_Label(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.NotificationPanel)instance;
             that.Label = (global::System.String)Value;
         }
-        private object get_60_NotificationPanel_Value(object instance)
+        private object get_62_NotificationPanel_Value(object instance)
         {
             var that = (global::TimetableScheduler.Controls.NotificationPanel)instance;
             return that.Value;
         }
-        private void set_60_NotificationPanel_Value(object instance, object Value)
+        private void set_62_NotificationPanel_Value(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.NotificationPanel)instance;
             that.Value = (global::System.String)Value;
         }
-        private object get_61_NotificationPanel_Detail(object instance)
+        private object get_63_NotificationPanel_Detail(object instance)
         {
             var that = (global::TimetableScheduler.Controls.NotificationPanel)instance;
             return that.Detail;
         }
-        private void set_61_NotificationPanel_Detail(object instance, object Value)
+        private void set_63_NotificationPanel_Detail(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.NotificationPanel)instance;
             that.Detail = (global::System.String)Value;
         }
-        private object get_62_PageHeader_Eyebrow(object instance)
+        private object get_64_PageHeader_Eyebrow(object instance)
         {
             var that = (global::TimetableScheduler.Controls.PageHeader)instance;
             return that.Eyebrow;
         }
-        private void set_62_PageHeader_Eyebrow(object instance, object Value)
+        private void set_64_PageHeader_Eyebrow(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.PageHeader)instance;
             that.Eyebrow = (global::System.String)Value;
         }
-        private object get_63_PageHeader_Title(object instance)
+        private object get_65_PageHeader_Title(object instance)
         {
             var that = (global::TimetableScheduler.Controls.PageHeader)instance;
             return that.Title;
         }
-        private void set_63_PageHeader_Title(object instance, object Value)
+        private void set_65_PageHeader_Title(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.PageHeader)instance;
             that.Title = (global::System.String)Value;
         }
-        private object get_64_PageHeader_Description(object instance)
+        private object get_66_PageHeader_Description(object instance)
         {
             var that = (global::TimetableScheduler.Controls.PageHeader)instance;
             return that.Description;
         }
-        private void set_64_PageHeader_Description(object instance, object Value)
+        private void set_66_PageHeader_Description(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.PageHeader)instance;
             that.Description = (global::System.String)Value;
         }
-        private object get_65_PageHeader_Label(object instance)
+        private object get_67_PageHeader_Label(object instance)
         {
             var that = (global::TimetableScheduler.Controls.PageHeader)instance;
             return that.Label;
         }
-        private void set_65_PageHeader_Label(object instance, object Value)
+        private void set_67_PageHeader_Label(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.PageHeader)instance;
             that.Label = (global::System.String)Value;
         }
-        private object get_66_PageHeader_Value(object instance)
+        private object get_68_PageHeader_Value(object instance)
         {
             var that = (global::TimetableScheduler.Controls.PageHeader)instance;
             return that.Value;
         }
-        private void set_66_PageHeader_Value(object instance, object Value)
+        private void set_68_PageHeader_Value(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.PageHeader)instance;
             that.Value = (global::System.String)Value;
         }
-        private object get_67_PageHeader_Detail(object instance)
+        private object get_69_PageHeader_Detail(object instance)
         {
             var that = (global::TimetableScheduler.Controls.PageHeader)instance;
             return that.Detail;
         }
-        private void set_67_PageHeader_Detail(object instance, object Value)
+        private void set_69_PageHeader_Detail(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.PageHeader)instance;
             that.Detail = (global::System.String)Value;
         }
-        private object get_68_SearchFilterBar_Eyebrow(object instance)
+        private object get_70_SearchFilterBar_Eyebrow(object instance)
         {
             var that = (global::TimetableScheduler.Controls.SearchFilterBar)instance;
             return that.Eyebrow;
         }
-        private void set_68_SearchFilterBar_Eyebrow(object instance, object Value)
+        private void set_70_SearchFilterBar_Eyebrow(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.SearchFilterBar)instance;
             that.Eyebrow = (global::System.String)Value;
         }
-        private object get_69_SearchFilterBar_Title(object instance)
+        private object get_71_SearchFilterBar_Title(object instance)
         {
             var that = (global::TimetableScheduler.Controls.SearchFilterBar)instance;
             return that.Title;
         }
-        private void set_69_SearchFilterBar_Title(object instance, object Value)
+        private void set_71_SearchFilterBar_Title(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.SearchFilterBar)instance;
             that.Title = (global::System.String)Value;
         }
-        private object get_70_SearchFilterBar_Description(object instance)
+        private object get_72_SearchFilterBar_Description(object instance)
         {
             var that = (global::TimetableScheduler.Controls.SearchFilterBar)instance;
             return that.Description;
         }
-        private void set_70_SearchFilterBar_Description(object instance, object Value)
+        private void set_72_SearchFilterBar_Description(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.SearchFilterBar)instance;
             that.Description = (global::System.String)Value;
         }
-        private object get_71_SearchFilterBar_Label(object instance)
+        private object get_73_SearchFilterBar_Label(object instance)
         {
             var that = (global::TimetableScheduler.Controls.SearchFilterBar)instance;
             return that.Label;
         }
-        private void set_71_SearchFilterBar_Label(object instance, object Value)
+        private void set_73_SearchFilterBar_Label(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.SearchFilterBar)instance;
             that.Label = (global::System.String)Value;
         }
-        private object get_72_SearchFilterBar_Value(object instance)
+        private object get_74_SearchFilterBar_Value(object instance)
         {
             var that = (global::TimetableScheduler.Controls.SearchFilterBar)instance;
             return that.Value;
         }
-        private void set_72_SearchFilterBar_Value(object instance, object Value)
+        private void set_74_SearchFilterBar_Value(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.SearchFilterBar)instance;
             that.Value = (global::System.String)Value;
         }
-        private object get_73_SearchFilterBar_Detail(object instance)
+        private object get_75_SearchFilterBar_Detail(object instance)
         {
             var that = (global::TimetableScheduler.Controls.SearchFilterBar)instance;
             return that.Detail;
         }
-        private void set_73_SearchFilterBar_Detail(object instance, object Value)
+        private void set_75_SearchFilterBar_Detail(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.SearchFilterBar)instance;
             that.Detail = (global::System.String)Value;
         }
-        private object get_74_StepIndicator_Eyebrow(object instance)
+        private object get_76_StepIndicator_Eyebrow(object instance)
         {
             var that = (global::TimetableScheduler.Controls.StepIndicator)instance;
             return that.Eyebrow;
         }
-        private void set_74_StepIndicator_Eyebrow(object instance, object Value)
+        private void set_76_StepIndicator_Eyebrow(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.StepIndicator)instance;
             that.Eyebrow = (global::System.String)Value;
         }
-        private object get_75_StepIndicator_Title(object instance)
+        private object get_77_StepIndicator_Title(object instance)
         {
             var that = (global::TimetableScheduler.Controls.StepIndicator)instance;
             return that.Title;
         }
-        private void set_75_StepIndicator_Title(object instance, object Value)
+        private void set_77_StepIndicator_Title(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.StepIndicator)instance;
             that.Title = (global::System.String)Value;
         }
-        private object get_76_StepIndicator_Description(object instance)
+        private object get_78_StepIndicator_Description(object instance)
         {
             var that = (global::TimetableScheduler.Controls.StepIndicator)instance;
             return that.Description;
         }
-        private void set_76_StepIndicator_Description(object instance, object Value)
+        private void set_78_StepIndicator_Description(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.StepIndicator)instance;
             that.Description = (global::System.String)Value;
         }
-        private object get_77_StepIndicator_Label(object instance)
+        private object get_79_StepIndicator_Label(object instance)
         {
             var that = (global::TimetableScheduler.Controls.StepIndicator)instance;
             return that.Label;
         }
-        private void set_77_StepIndicator_Label(object instance, object Value)
+        private void set_79_StepIndicator_Label(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.StepIndicator)instance;
             that.Label = (global::System.String)Value;
         }
-        private object get_78_StepIndicator_Value(object instance)
+        private object get_80_StepIndicator_Value(object instance)
         {
             var that = (global::TimetableScheduler.Controls.StepIndicator)instance;
             return that.Value;
         }
-        private void set_78_StepIndicator_Value(object instance, object Value)
+        private void set_80_StepIndicator_Value(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.StepIndicator)instance;
             that.Value = (global::System.String)Value;
         }
-        private object get_79_StepIndicator_Detail(object instance)
+        private object get_81_StepIndicator_Detail(object instance)
         {
             var that = (global::TimetableScheduler.Controls.StepIndicator)instance;
             return that.Detail;
         }
-        private void set_79_StepIndicator_Detail(object instance, object Value)
+        private void set_81_StepIndicator_Detail(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Controls.StepIndicator)instance;
             that.Detail = (global::System.String)Value;
         }
-        private object get_80_MicaBackdrop_Kind(object instance)
+        private object get_82_MicaBackdrop_Kind(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Media.MicaBackdrop)instance;
             return that.Kind;
         }
-        private void set_80_MicaBackdrop_Kind(object instance, object Value)
+        private void set_82_MicaBackdrop_Kind(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Media.MicaBackdrop)instance;
             that.Kind = (global::Microsoft.UI.Composition.SystemBackdrops.MicaKind)Value;
         }
-        private object get_81_NavigationViewItem_CompactPaneLength(object instance)
+        private object get_83_NavigationViewItem_CompactPaneLength(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
             return that.CompactPaneLength;
         }
-        private object get_82_NavigationViewItem_HasUnrealizedChildren(object instance)
+        private object get_84_NavigationViewItem_HasUnrealizedChildren(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
             return that.HasUnrealizedChildren;
         }
-        private void set_82_NavigationViewItem_HasUnrealizedChildren(object instance, object Value)
+        private void set_84_NavigationViewItem_HasUnrealizedChildren(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
             that.HasUnrealizedChildren = (global::System.Boolean)Value;
         }
-        private object get_83_NavigationViewItem_Icon(object instance)
+        private object get_85_NavigationViewItem_Icon(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
             return that.Icon;
         }
-        private void set_83_NavigationViewItem_Icon(object instance, object Value)
+        private void set_85_NavigationViewItem_Icon(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
             that.Icon = (global::Microsoft.UI.Xaml.Controls.IconElement)Value;
         }
-        private object get_84_NavigationViewItem_InfoBadge(object instance)
+        private object get_86_NavigationViewItem_InfoBadge(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
             return that.InfoBadge;
         }
-        private void set_84_NavigationViewItem_InfoBadge(object instance, object Value)
+        private void set_86_NavigationViewItem_InfoBadge(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
             that.InfoBadge = (global::Microsoft.UI.Xaml.Controls.InfoBadge)Value;
         }
-        private object get_85_NavigationViewItem_IsChildSelected(object instance)
+        private object get_87_NavigationViewItem_IsChildSelected(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
             return that.IsChildSelected;
         }
-        private void set_85_NavigationViewItem_IsChildSelected(object instance, object Value)
+        private void set_87_NavigationViewItem_IsChildSelected(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
             that.IsChildSelected = (global::System.Boolean)Value;
         }
-        private object get_86_NavigationViewItem_IsExpanded(object instance)
+        private object get_88_NavigationViewItem_IsExpanded(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
             return that.IsExpanded;
         }
-        private void set_86_NavigationViewItem_IsExpanded(object instance, object Value)
+        private void set_88_NavigationViewItem_IsExpanded(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
             that.IsExpanded = (global::System.Boolean)Value;
         }
-        private object get_87_NavigationViewItem_MenuItems(object instance)
+        private object get_89_NavigationViewItem_MenuItems(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
             return that.MenuItems;
         }
-        private object get_88_NavigationViewItem_MenuItemsSource(object instance)
+        private object get_90_NavigationViewItem_MenuItemsSource(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
             return that.MenuItemsSource;
         }
-        private void set_88_NavigationViewItem_MenuItemsSource(object instance, object Value)
+        private void set_90_NavigationViewItem_MenuItemsSource(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
             that.MenuItemsSource = (global::System.Object)Value;
         }
-        private object get_89_NavigationViewItem_SelectsOnInvoked(object instance)
+        private object get_91_NavigationViewItem_SelectsOnInvoked(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
             return that.SelectsOnInvoked;
         }
-        private void set_89_NavigationViewItem_SelectsOnInvoked(object instance, object Value)
+        private void set_91_NavigationViewItem_SelectsOnInvoked(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
             that.SelectsOnInvoked = (global::System.Boolean)Value;
         }
-        private object get_90_NavigationViewItemBase_IsSelected(object instance)
+        private object get_92_NavigationViewItemBase_IsSelected(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItemBase)instance;
             return that.IsSelected;
         }
-        private void set_90_NavigationViewItemBase_IsSelected(object instance, object Value)
+        private void set_92_NavigationViewItemBase_IsSelected(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItemBase)instance;
             that.IsSelected = (global::System.Boolean)Value;
         }
-        private object get_91_CornerRadius_TopLeft(object instance)
+        private object get_93_CornerRadius_TopLeft(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
             return that.TopLeft;
         }
-        private void set_91_CornerRadius_TopLeft(object instance, object Value)
+        private void set_93_CornerRadius_TopLeft(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
             that.TopLeft = (global::System.Double)Value;
         }
-        private object get_92_CornerRadius_TopRight(object instance)
+        private object get_94_CornerRadius_TopRight(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
             return that.TopRight;
         }
-        private void set_92_CornerRadius_TopRight(object instance, object Value)
+        private void set_94_CornerRadius_TopRight(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
             that.TopRight = (global::System.Double)Value;
         }
-        private object get_93_CornerRadius_BottomRight(object instance)
+        private object get_95_CornerRadius_BottomRight(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
             return that.BottomRight;
         }
-        private void set_93_CornerRadius_BottomRight(object instance, object Value)
+        private void set_95_CornerRadius_BottomRight(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
             that.BottomRight = (global::System.Double)Value;
         }
-        private object get_94_CornerRadius_BottomLeft(object instance)
+        private object get_96_CornerRadius_BottomLeft(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
             return that.BottomLeft;
         }
-        private void set_94_CornerRadius_BottomLeft(object instance, object Value)
+        private void set_96_CornerRadius_BottomLeft(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
             that.BottomLeft = (global::System.Double)Value;
         }
-        private object get_95_InfoBar_Content(object instance)
+        private object get_97_Thickness_Left(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
+            return that.Left;
+        }
+        private void set_97_Thickness_Left(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
+            that.Left = (global::System.Double)Value;
+        }
+        private object get_98_Thickness_Top(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
+            return that.Top;
+        }
+        private void set_98_Thickness_Top(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
+            that.Top = (global::System.Double)Value;
+        }
+        private object get_99_Thickness_Right(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
+            return that.Right;
+        }
+        private void set_99_Thickness_Right(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
+            that.Right = (global::System.Double)Value;
+        }
+        private object get_100_Thickness_Bottom(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
+            return that.Bottom;
+        }
+        private void set_100_Thickness_Bottom(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
+            that.Bottom = (global::System.Double)Value;
+        }
+        private object get_101_InfoBar_Content(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             return that.Content;
         }
-        private void set_95_InfoBar_Content(object instance, object Value)
+        private void set_101_InfoBar_Content(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             that.Content = (global::System.Object)Value;
         }
-        private object get_96_InfoBar_IsOpen(object instance)
+        private object get_102_InfoBar_IsOpen(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             return that.IsOpen;
         }
-        private void set_96_InfoBar_IsOpen(object instance, object Value)
+        private void set_102_InfoBar_IsOpen(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             that.IsOpen = (global::System.Boolean)Value;
         }
-        private object get_97_InfoBar_Severity(object instance)
+        private object get_103_InfoBar_Severity(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             return that.Severity;
         }
-        private void set_97_InfoBar_Severity(object instance, object Value)
+        private void set_103_InfoBar_Severity(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             that.Severity = (global::Microsoft.UI.Xaml.Controls.InfoBarSeverity)Value;
         }
-        private object get_98_InfoBar_Message(object instance)
+        private object get_104_InfoBar_Message(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             return that.Message;
         }
-        private void set_98_InfoBar_Message(object instance, object Value)
+        private void set_104_InfoBar_Message(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             that.Message = (global::System.String)Value;
         }
-        private object get_99_InfoBar_ActionButton(object instance)
+        private object get_105_InfoBar_ActionButton(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             return that.ActionButton;
         }
-        private void set_99_InfoBar_ActionButton(object instance, object Value)
+        private void set_105_InfoBar_ActionButton(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             that.ActionButton = (global::Microsoft.UI.Xaml.Controls.Primitives.ButtonBase)Value;
         }
-        private object get_100_InfoBar_CloseButtonCommand(object instance)
+        private object get_106_InfoBar_CloseButtonCommand(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             return that.CloseButtonCommand;
         }
-        private void set_100_InfoBar_CloseButtonCommand(object instance, object Value)
+        private void set_106_InfoBar_CloseButtonCommand(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             that.CloseButtonCommand = (global::System.Windows.Input.ICommand)Value;
         }
-        private object get_101_InfoBar_CloseButtonCommandParameter(object instance)
+        private object get_107_InfoBar_CloseButtonCommandParameter(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             return that.CloseButtonCommandParameter;
         }
-        private void set_101_InfoBar_CloseButtonCommandParameter(object instance, object Value)
+        private void set_107_InfoBar_CloseButtonCommandParameter(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             that.CloseButtonCommandParameter = (global::System.Object)Value;
         }
-        private object get_102_InfoBar_CloseButtonStyle(object instance)
+        private object get_108_InfoBar_CloseButtonStyle(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             return that.CloseButtonStyle;
         }
-        private void set_102_InfoBar_CloseButtonStyle(object instance, object Value)
+        private void set_108_InfoBar_CloseButtonStyle(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             that.CloseButtonStyle = (global::Microsoft.UI.Xaml.Style)Value;
         }
-        private object get_103_InfoBar_ContentTemplate(object instance)
+        private object get_109_InfoBar_ContentTemplate(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             return that.ContentTemplate;
         }
-        private void set_103_InfoBar_ContentTemplate(object instance, object Value)
+        private void set_109_InfoBar_ContentTemplate(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             that.ContentTemplate = (global::Microsoft.UI.Xaml.DataTemplate)Value;
         }
-        private object get_104_InfoBar_IconSource(object instance)
+        private object get_110_InfoBar_IconSource(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             return that.IconSource;
         }
-        private void set_104_InfoBar_IconSource(object instance, object Value)
+        private void set_110_InfoBar_IconSource(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             that.IconSource = (global::Microsoft.UI.Xaml.Controls.IconSource)Value;
         }
-        private object get_105_InfoBar_IsClosable(object instance)
+        private object get_111_InfoBar_IsClosable(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             return that.IsClosable;
         }
-        private void set_105_InfoBar_IsClosable(object instance, object Value)
+        private void set_111_InfoBar_IsClosable(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             that.IsClosable = (global::System.Boolean)Value;
         }
-        private object get_106_InfoBar_IsIconVisible(object instance)
+        private object get_112_InfoBar_IsIconVisible(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             return that.IsIconVisible;
         }
-        private void set_106_InfoBar_IsIconVisible(object instance, object Value)
+        private void set_112_InfoBar_IsIconVisible(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             that.IsIconVisible = (global::System.Boolean)Value;
         }
-        private object get_107_InfoBar_TemplateSettings(object instance)
+        private object get_113_InfoBar_TemplateSettings(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             return that.TemplateSettings;
         }
-        private object get_108_InfoBar_Title(object instance)
+        private object get_114_InfoBar_Title(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             return that.Title;
         }
-        private void set_108_InfoBar_Title(object instance, object Value)
+        private void set_114_InfoBar_Title(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             that.Title = (global::System.String)Value;
         }
-        private object get_109_TabView_TabItems(object instance)
+        private object get_115_TabView_TabItems(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             return that.TabItems;
         }
-        private object get_110_TabView_AddTabButtonCommand(object instance)
+        private object get_116_TabView_AddTabButtonCommand(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             return that.AddTabButtonCommand;
         }
-        private void set_110_TabView_AddTabButtonCommand(object instance, object Value)
+        private void set_116_TabView_AddTabButtonCommand(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             that.AddTabButtonCommand = (global::System.Windows.Input.ICommand)Value;
         }
-        private object get_111_TabView_AddTabButtonCommandParameter(object instance)
+        private object get_117_TabView_AddTabButtonCommandParameter(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             return that.AddTabButtonCommandParameter;
         }
-        private void set_111_TabView_AddTabButtonCommandParameter(object instance, object Value)
+        private void set_117_TabView_AddTabButtonCommandParameter(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             that.AddTabButtonCommandParameter = (global::System.Object)Value;
         }
-        private object get_112_TabView_AllowDropTabs(object instance)
+        private object get_118_TabView_AllowDropTabs(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             return that.AllowDropTabs;
         }
-        private void set_112_TabView_AllowDropTabs(object instance, object Value)
+        private void set_118_TabView_AllowDropTabs(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             that.AllowDropTabs = (global::System.Boolean)Value;
         }
-        private object get_113_TabView_CanDragTabs(object instance)
+        private object get_119_TabView_CanDragTabs(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             return that.CanDragTabs;
         }
-        private void set_113_TabView_CanDragTabs(object instance, object Value)
+        private void set_119_TabView_CanDragTabs(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             that.CanDragTabs = (global::System.Boolean)Value;
         }
-        private object get_114_TabView_CanReorderTabs(object instance)
+        private object get_120_TabView_CanReorderTabs(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             return that.CanReorderTabs;
         }
-        private void set_114_TabView_CanReorderTabs(object instance, object Value)
+        private void set_120_TabView_CanReorderTabs(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             that.CanReorderTabs = (global::System.Boolean)Value;
         }
-        private object get_115_TabView_CanTearOutTabs(object instance)
+        private object get_121_TabView_CanTearOutTabs(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             return that.CanTearOutTabs;
         }
-        private void set_115_TabView_CanTearOutTabs(object instance, object Value)
+        private void set_121_TabView_CanTearOutTabs(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             that.CanTearOutTabs = (global::System.Boolean)Value;
         }
-        private object get_116_TabView_CloseButtonOverlayMode(object instance)
+        private object get_122_TabView_CloseButtonOverlayMode(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             return that.CloseButtonOverlayMode;
         }
-        private void set_116_TabView_CloseButtonOverlayMode(object instance, object Value)
+        private void set_122_TabView_CloseButtonOverlayMode(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             that.CloseButtonOverlayMode = (global::Microsoft.UI.Xaml.Controls.TabViewCloseButtonOverlayMode)Value;
         }
-        private object get_117_TabView_IsAddTabButtonVisible(object instance)
+        private object get_123_TabView_IsAddTabButtonVisible(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             return that.IsAddTabButtonVisible;
         }
-        private void set_117_TabView_IsAddTabButtonVisible(object instance, object Value)
+        private void set_123_TabView_IsAddTabButtonVisible(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             that.IsAddTabButtonVisible = (global::System.Boolean)Value;
         }
-        private object get_118_TabView_SelectedIndex(object instance)
+        private object get_124_TabView_SelectedIndex(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             return that.SelectedIndex;
         }
-        private void set_118_TabView_SelectedIndex(object instance, object Value)
+        private void set_124_TabView_SelectedIndex(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             that.SelectedIndex = (global::System.Int32)Value;
         }
-        private object get_119_TabView_SelectedItem(object instance)
+        private object get_125_TabView_SelectedItem(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             return that.SelectedItem;
         }
-        private void set_119_TabView_SelectedItem(object instance, object Value)
+        private void set_125_TabView_SelectedItem(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             that.SelectedItem = (global::System.Object)Value;
         }
-        private object get_120_TabView_TabItemTemplate(object instance)
+        private object get_126_TabView_TabItemTemplate(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             return that.TabItemTemplate;
         }
-        private void set_120_TabView_TabItemTemplate(object instance, object Value)
+        private void set_126_TabView_TabItemTemplate(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             that.TabItemTemplate = (global::Microsoft.UI.Xaml.DataTemplate)Value;
         }
-        private object get_121_TabView_TabItemTemplateSelector(object instance)
+        private object get_127_TabView_TabItemTemplateSelector(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             return that.TabItemTemplateSelector;
         }
-        private void set_121_TabView_TabItemTemplateSelector(object instance, object Value)
+        private void set_127_TabView_TabItemTemplateSelector(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             that.TabItemTemplateSelector = (global::Microsoft.UI.Xaml.Controls.DataTemplateSelector)Value;
         }
-        private object get_122_TabView_TabItemsSource(object instance)
+        private object get_128_TabView_TabItemsSource(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             return that.TabItemsSource;
         }
-        private void set_122_TabView_TabItemsSource(object instance, object Value)
+        private void set_128_TabView_TabItemsSource(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             that.TabItemsSource = (global::System.Object)Value;
         }
-        private object get_123_TabView_TabStripFooter(object instance)
+        private object get_129_TabView_TabStripFooter(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             return that.TabStripFooter;
         }
-        private void set_123_TabView_TabStripFooter(object instance, object Value)
+        private void set_129_TabView_TabStripFooter(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             that.TabStripFooter = (global::System.Object)Value;
         }
-        private object get_124_TabView_TabStripFooterTemplate(object instance)
+        private object get_130_TabView_TabStripFooterTemplate(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             return that.TabStripFooterTemplate;
         }
-        private void set_124_TabView_TabStripFooterTemplate(object instance, object Value)
+        private void set_130_TabView_TabStripFooterTemplate(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             that.TabStripFooterTemplate = (global::Microsoft.UI.Xaml.DataTemplate)Value;
         }
-        private object get_125_TabView_TabStripHeader(object instance)
+        private object get_131_TabView_TabStripHeader(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             return that.TabStripHeader;
         }
-        private void set_125_TabView_TabStripHeader(object instance, object Value)
+        private void set_131_TabView_TabStripHeader(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             that.TabStripHeader = (global::System.Object)Value;
         }
-        private object get_126_TabView_TabStripHeaderTemplate(object instance)
+        private object get_132_TabView_TabStripHeaderTemplate(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             return that.TabStripHeaderTemplate;
         }
-        private void set_126_TabView_TabStripHeaderTemplate(object instance, object Value)
+        private void set_132_TabView_TabStripHeaderTemplate(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             that.TabStripHeaderTemplate = (global::Microsoft.UI.Xaml.DataTemplate)Value;
         }
-        private object get_127_TabView_TabWidthMode(object instance)
+        private object get_133_TabView_TabWidthMode(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             return that.TabWidthMode;
         }
-        private void set_127_TabView_TabWidthMode(object instance, object Value)
+        private void set_133_TabView_TabWidthMode(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabView)instance;
             that.TabWidthMode = (global::Microsoft.UI.Xaml.Controls.TabViewWidthMode)Value;
         }
-        private object get_128_TabViewItem_Header(object instance)
+        private object get_134_TabViewItem_Header(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabViewItem)instance;
             return that.Header;
         }
-        private void set_128_TabViewItem_Header(object instance, object Value)
+        private void set_134_TabViewItem_Header(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabViewItem)instance;
             that.Header = (global::System.Object)Value;
         }
-        private object get_129_TabViewItem_HeaderTemplate(object instance)
+        private object get_135_TabViewItem_HeaderTemplate(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabViewItem)instance;
             return that.HeaderTemplate;
         }
-        private void set_129_TabViewItem_HeaderTemplate(object instance, object Value)
+        private void set_135_TabViewItem_HeaderTemplate(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabViewItem)instance;
             that.HeaderTemplate = (global::Microsoft.UI.Xaml.DataTemplate)Value;
         }
-        private object get_130_TabViewItem_IconSource(object instance)
+        private object get_136_TabViewItem_IconSource(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabViewItem)instance;
             return that.IconSource;
         }
-        private void set_130_TabViewItem_IconSource(object instance, object Value)
+        private void set_136_TabViewItem_IconSource(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabViewItem)instance;
             that.IconSource = (global::Microsoft.UI.Xaml.Controls.IconSource)Value;
         }
-        private object get_131_TabViewItem_IsClosable(object instance)
+        private object get_137_TabViewItem_IsClosable(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabViewItem)instance;
             return that.IsClosable;
         }
-        private void set_131_TabViewItem_IsClosable(object instance, object Value)
+        private void set_137_TabViewItem_IsClosable(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabViewItem)instance;
             that.IsClosable = (global::System.Boolean)Value;
         }
-        private object get_132_TabViewItem_TabViewTemplateSettings(object instance)
+        private object get_138_TabViewItem_TabViewTemplateSettings(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TabViewItem)instance;
             return that.TabViewTemplateSettings;
         }
-        private object get_133_ProgressRing_IsActive(object instance)
+        private object get_139_ProgressRing_IsActive(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.ProgressRing)instance;
             return that.IsActive;
         }
-        private void set_133_ProgressRing_IsActive(object instance, object Value)
+        private void set_139_ProgressRing_IsActive(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.ProgressRing)instance;
             that.IsActive = (global::System.Boolean)Value;
         }
-        private object get_134_ProgressRing_IsIndeterminate(object instance)
+        private object get_140_ProgressRing_IsIndeterminate(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.ProgressRing)instance;
             return that.IsIndeterminate;
         }
-        private void set_134_ProgressRing_IsIndeterminate(object instance, object Value)
+        private void set_140_ProgressRing_IsIndeterminate(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.ProgressRing)instance;
             that.IsIndeterminate = (global::System.Boolean)Value;
         }
-        private object get_135_ProgressRing_Maximum(object instance)
+        private object get_141_ProgressRing_Maximum(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.ProgressRing)instance;
             return that.Maximum;
         }
-        private void set_135_ProgressRing_Maximum(object instance, object Value)
+        private void set_141_ProgressRing_Maximum(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.ProgressRing)instance;
             that.Maximum = (global::System.Double)Value;
         }
-        private object get_136_ProgressRing_Minimum(object instance)
+        private object get_142_ProgressRing_Minimum(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.ProgressRing)instance;
             return that.Minimum;
         }
-        private void set_136_ProgressRing_Minimum(object instance, object Value)
+        private void set_142_ProgressRing_Minimum(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.ProgressRing)instance;
             that.Minimum = (global::System.Double)Value;
         }
-        private object get_137_ProgressRing_TemplateSettings(object instance)
+        private object get_143_ProgressRing_TemplateSettings(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.ProgressRing)instance;
             return that.TemplateSettings;
         }
-        private object get_138_ProgressRing_Value(object instance)
+        private object get_144_ProgressRing_Value(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.ProgressRing)instance;
             return that.Value;
         }
-        private void set_138_ProgressRing_Value(object instance, object Value)
+        private void set_144_ProgressRing_Value(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.ProgressRing)instance;
             that.Value = (global::System.Double)Value;
         }
-        private object get_139_ProgressBar_IsIndeterminate(object instance)
+        private object get_145_ProgressBar_IsIndeterminate(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.ProgressBar)instance;
             return that.IsIndeterminate;
         }
-        private void set_139_ProgressBar_IsIndeterminate(object instance, object Value)
+        private void set_145_ProgressBar_IsIndeterminate(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.ProgressBar)instance;
             that.IsIndeterminate = (global::System.Boolean)Value;
         }
-        private object get_140_ProgressBar_ShowError(object instance)
+        private object get_146_ProgressBar_ShowError(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.ProgressBar)instance;
             return that.ShowError;
         }
-        private void set_140_ProgressBar_ShowError(object instance, object Value)
+        private void set_146_ProgressBar_ShowError(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.ProgressBar)instance;
             that.ShowError = (global::System.Boolean)Value;
         }
-        private object get_141_ProgressBar_ShowPaused(object instance)
+        private object get_147_ProgressBar_ShowPaused(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.ProgressBar)instance;
             return that.ShowPaused;
         }
-        private void set_141_ProgressBar_ShowPaused(object instance, object Value)
+        private void set_147_ProgressBar_ShowPaused(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.ProgressBar)instance;
             that.ShowPaused = (global::System.Boolean)Value;
         }
-        private object get_142_ProgressBar_TemplateSettings(object instance)
+        private object get_148_ProgressBar_TemplateSettings(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.ProgressBar)instance;
             return that.TemplateSettings;
         }
-        private object get_143_NumberBox_Header(object instance)
+        private object get_149_NumberBox_Header(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             return that.Header;
         }
-        private void set_143_NumberBox_Header(object instance, object Value)
+        private void set_149_NumberBox_Header(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             that.Header = (global::System.Object)Value;
         }
-        private object get_144_NumberBox_Value(object instance)
+        private object get_150_NumberBox_Value(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             return that.Value;
         }
-        private void set_144_NumberBox_Value(object instance, object Value)
+        private void set_150_NumberBox_Value(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             that.Value = (global::System.Double)Value;
         }
-        private object get_145_NumberBox_AcceptsExpression(object instance)
+        private object get_151_NumberBox_AcceptsExpression(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             return that.AcceptsExpression;
         }
-        private void set_145_NumberBox_AcceptsExpression(object instance, object Value)
+        private void set_151_NumberBox_AcceptsExpression(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             that.AcceptsExpression = (global::System.Boolean)Value;
         }
-        private object get_146_NumberBox_Description(object instance)
+        private object get_152_NumberBox_Description(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             return that.Description;
         }
-        private void set_146_NumberBox_Description(object instance, object Value)
+        private void set_152_NumberBox_Description(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             that.Description = (global::System.Object)Value;
         }
-        private object get_147_NumberBox_HeaderTemplate(object instance)
+        private object get_153_NumberBox_HeaderTemplate(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             return that.HeaderTemplate;
         }
-        private void set_147_NumberBox_HeaderTemplate(object instance, object Value)
+        private void set_153_NumberBox_HeaderTemplate(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             that.HeaderTemplate = (global::Microsoft.UI.Xaml.DataTemplate)Value;
         }
-        private object get_148_NumberBox_IsWrapEnabled(object instance)
+        private object get_154_NumberBox_IsWrapEnabled(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             return that.IsWrapEnabled;
         }
-        private void set_148_NumberBox_IsWrapEnabled(object instance, object Value)
+        private void set_154_NumberBox_IsWrapEnabled(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             that.IsWrapEnabled = (global::System.Boolean)Value;
         }
-        private object get_149_NumberBox_LargeChange(object instance)
+        private object get_155_NumberBox_LargeChange(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             return that.LargeChange;
         }
-        private void set_149_NumberBox_LargeChange(object instance, object Value)
+        private void set_155_NumberBox_LargeChange(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             that.LargeChange = (global::System.Double)Value;
         }
-        private object get_150_NumberBox_Maximum(object instance)
+        private object get_156_NumberBox_Maximum(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             return that.Maximum;
         }
-        private void set_150_NumberBox_Maximum(object instance, object Value)
+        private void set_156_NumberBox_Maximum(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             that.Maximum = (global::System.Double)Value;
         }
-        private object get_151_NumberBox_Minimum(object instance)
+        private object get_157_NumberBox_Minimum(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             return that.Minimum;
         }
-        private void set_151_NumberBox_Minimum(object instance, object Value)
+        private void set_157_NumberBox_Minimum(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             that.Minimum = (global::System.Double)Value;
         }
-        private object get_152_NumberBox_NumberFormatter(object instance)
+        private object get_158_NumberBox_NumberFormatter(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             return that.NumberFormatter;
         }
-        private void set_152_NumberBox_NumberFormatter(object instance, object Value)
+        private void set_158_NumberBox_NumberFormatter(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             that.NumberFormatter = (global::Windows.Globalization.NumberFormatting.INumberFormatter2)Value;
         }
-        private object get_153_NumberBox_PlaceholderText(object instance)
+        private object get_159_NumberBox_PlaceholderText(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             return that.PlaceholderText;
         }
-        private void set_153_NumberBox_PlaceholderText(object instance, object Value)
+        private void set_159_NumberBox_PlaceholderText(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             that.PlaceholderText = (global::System.String)Value;
         }
-        private object get_154_NumberBox_PreventKeyboardDisplayOnProgrammaticFocus(object instance)
+        private object get_160_NumberBox_PreventKeyboardDisplayOnProgrammaticFocus(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             return that.PreventKeyboardDisplayOnProgrammaticFocus;
         }
-        private void set_154_NumberBox_PreventKeyboardDisplayOnProgrammaticFocus(object instance, object Value)
+        private void set_160_NumberBox_PreventKeyboardDisplayOnProgrammaticFocus(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             that.PreventKeyboardDisplayOnProgrammaticFocus = (global::System.Boolean)Value;
         }
-        private object get_155_NumberBox_SelectionFlyout(object instance)
+        private object get_161_NumberBox_SelectionFlyout(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             return that.SelectionFlyout;
         }
-        private void set_155_NumberBox_SelectionFlyout(object instance, object Value)
+        private void set_161_NumberBox_SelectionFlyout(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             that.SelectionFlyout = (global::Microsoft.UI.Xaml.Controls.Primitives.FlyoutBase)Value;
         }
-        private object get_156_NumberBox_SelectionHighlightColor(object instance)
+        private object get_162_NumberBox_SelectionHighlightColor(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             return that.SelectionHighlightColor;
         }
-        private void set_156_NumberBox_SelectionHighlightColor(object instance, object Value)
+        private void set_162_NumberBox_SelectionHighlightColor(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             that.SelectionHighlightColor = (global::Microsoft.UI.Xaml.Media.SolidColorBrush)Value;
         }
-        private object get_157_NumberBox_SmallChange(object instance)
+        private object get_163_NumberBox_SmallChange(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             return that.SmallChange;
         }
-        private void set_157_NumberBox_SmallChange(object instance, object Value)
+        private void set_163_NumberBox_SmallChange(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             that.SmallChange = (global::System.Double)Value;
         }
-        private object get_158_NumberBox_SpinButtonPlacementMode(object instance)
+        private object get_164_NumberBox_SpinButtonPlacementMode(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             return that.SpinButtonPlacementMode;
         }
-        private void set_158_NumberBox_SpinButtonPlacementMode(object instance, object Value)
+        private void set_164_NumberBox_SpinButtonPlacementMode(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             that.SpinButtonPlacementMode = (global::Microsoft.UI.Xaml.Controls.NumberBoxSpinButtonPlacementMode)Value;
         }
-        private object get_159_NumberBox_Text(object instance)
+        private object get_165_NumberBox_Text(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             return that.Text;
         }
-        private void set_159_NumberBox_Text(object instance, object Value)
+        private void set_165_NumberBox_Text(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             that.Text = (global::System.String)Value;
         }
-        private object get_160_NumberBox_TextReadingOrder(object instance)
+        private object get_166_NumberBox_TextReadingOrder(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             return that.TextReadingOrder;
         }
-        private void set_160_NumberBox_TextReadingOrder(object instance, object Value)
+        private void set_166_NumberBox_TextReadingOrder(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             that.TextReadingOrder = (global::Microsoft.UI.Xaml.TextReadingOrder)Value;
         }
-        private object get_161_NumberBox_ValidationMode(object instance)
+        private object get_167_NumberBox_ValidationMode(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             return that.ValidationMode;
         }
-        private void set_161_NumberBox_ValidationMode(object instance, object Value)
+        private void set_167_NumberBox_ValidationMode(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.NumberBox)instance;
             that.ValidationMode = (global::Microsoft.UI.Xaml.Controls.NumberBoxValidationMode)Value;
         }
-        private object get_162_ChangeHistoryPage_MockData(object instance)
+        private object get_168_ChangeHistoryPage_MockData(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.ChangeHistoryPage)instance;
             return that.MockData;
         }
-        private object get_163_ChangeHistoryPage_FilteredHistoryEntries(object instance)
+        private object get_169_ChangeHistoryPage_FilteredHistoryEntries(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.ChangeHistoryPage)instance;
             return that.FilteredHistoryEntries;
         }
-        private object get_164_MockHistoryEntry_Id(object instance)
+        private object get_170_MockHistoryEntry_Id(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             return that.Id;
         }
-        private void set_164_MockHistoryEntry_Id(object instance, object Value)
+        private void set_170_MockHistoryEntry_Id(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             that.Id = (global::System.String)Value;
         }
-        private object get_165_MockHistoryEntry_ProjectId(object instance)
+        private object get_171_MockHistoryEntry_ProjectId(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             return that.ProjectId;
         }
-        private void set_165_MockHistoryEntry_ProjectId(object instance, object Value)
+        private void set_171_MockHistoryEntry_ProjectId(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             that.ProjectId = (global::System.String)Value;
         }
-        private object get_166_MockHistoryEntry_UserId(object instance)
+        private object get_172_MockHistoryEntry_UserId(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             return that.UserId;
         }
-        private void set_166_MockHistoryEntry_UserId(object instance, object Value)
+        private void set_172_MockHistoryEntry_UserId(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             that.UserId = (global::System.String)Value;
         }
-        private object get_167_MockHistoryEntry_ChangedAt(object instance)
+        private object get_173_MockHistoryEntry_ChangedAt(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             return that.ChangedAt;
         }
-        private void set_167_MockHistoryEntry_ChangedAt(object instance, object Value)
+        private void set_173_MockHistoryEntry_ChangedAt(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             that.ChangedAt = (global::System.DateTimeOffset)Value;
         }
-        private object get_168_MockHistoryEntry_TargetType(object instance)
+        private object get_174_MockHistoryEntry_TargetType(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             return that.TargetType;
         }
-        private void set_168_MockHistoryEntry_TargetType(object instance, object Value)
+        private void set_174_MockHistoryEntry_TargetType(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             that.TargetType = (global::System.String)Value;
         }
-        private object get_169_MockHistoryEntry_TargetId(object instance)
+        private object get_175_MockHistoryEntry_TargetId(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             return that.TargetId;
         }
-        private void set_169_MockHistoryEntry_TargetId(object instance, object Value)
+        private void set_175_MockHistoryEntry_TargetId(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             that.TargetId = (global::System.String)Value;
         }
-        private object get_170_MockHistoryEntry_TargetDisplay(object instance)
+        private object get_176_MockHistoryEntry_TargetDisplay(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             return that.TargetDisplay;
         }
-        private void set_170_MockHistoryEntry_TargetDisplay(object instance, object Value)
+        private void set_176_MockHistoryEntry_TargetDisplay(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             that.TargetDisplay = (global::System.String)Value;
         }
-        private object get_171_MockHistoryEntry_Action(object instance)
+        private object get_177_MockHistoryEntry_Action(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             return that.Action;
         }
-        private void set_171_MockHistoryEntry_Action(object instance, object Value)
+        private void set_177_MockHistoryEntry_Action(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             that.Action = (global::System.String)Value;
         }
-        private object get_172_MockHistoryEntry_Summary(object instance)
+        private object get_178_MockHistoryEntry_Summary(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             return that.Summary;
         }
-        private void set_172_MockHistoryEntry_Summary(object instance, object Value)
+        private void set_178_MockHistoryEntry_Summary(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             that.Summary = (global::System.String)Value;
         }
-        private object get_173_MockHistoryEntry_BeforeValue(object instance)
+        private object get_179_MockHistoryEntry_BeforeValue(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             return that.BeforeValue;
         }
-        private void set_173_MockHistoryEntry_BeforeValue(object instance, object Value)
+        private void set_179_MockHistoryEntry_BeforeValue(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             that.BeforeValue = (global::System.String)Value;
         }
-        private object get_174_MockHistoryEntry_AfterValue(object instance)
+        private object get_180_MockHistoryEntry_AfterValue(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             return that.AfterValue;
         }
-        private void set_174_MockHistoryEntry_AfterValue(object instance, object Value)
+        private void set_180_MockHistoryEntry_AfterValue(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             that.AfterValue = (global::System.String)Value;
         }
-        private object get_175_MockHistoryEntry_Version(object instance)
+        private object get_181_MockHistoryEntry_Version(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             return that.Version;
         }
-        private void set_175_MockHistoryEntry_Version(object instance, object Value)
+        private void set_181_MockHistoryEntry_Version(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             that.Version = (global::System.String)Value;
         }
-        private object get_176_MockHistoryEntry_Status(object instance)
+        private object get_182_MockHistoryEntry_Status(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             return that.Status;
         }
-        private void set_176_MockHistoryEntry_Status(object instance, object Value)
+        private void set_182_MockHistoryEntry_Status(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             that.Status = (global::System.String)Value;
         }
-        private object get_177_MockHistoryEntry_CanRestore(object instance)
+        private object get_183_MockHistoryEntry_CanRestore(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             return that.CanRestore;
         }
-        private void set_177_MockHistoryEntry_CanRestore(object instance, object Value)
+        private void set_183_MockHistoryEntry_CanRestore(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockHistoryEntry)instance;
             that.CanRestore = (global::System.Boolean)Value;
         }
-        private object get_178_CourseManagementPage_MockData(object instance)
+        private object get_184_CourseManagementPage_MockData(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.CourseManagementPage)instance;
             return that.MockData;
         }
-        private object get_179_CourseManagementPage_FilteredCourses(object instance)
+        private object get_185_CourseManagementPage_FilteredCourses(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.CourseManagementPage)instance;
             return that.FilteredCourses;
         }
-        private object get_180_MockCourse_Id(object instance)
+        private object get_186_MockCourse_Id(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             return that.Id;
         }
-        private void set_180_MockCourse_Id(object instance, object Value)
+        private void set_186_MockCourse_Id(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             that.Id = (global::System.String)Value;
         }
-        private object get_181_MockCourse_Code(object instance)
+        private object get_187_MockCourse_Code(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             return that.Code;
         }
-        private void set_181_MockCourse_Code(object instance, object Value)
+        private void set_187_MockCourse_Code(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             that.Code = (global::System.String)Value;
         }
-        private object get_182_MockCourse_Name(object instance)
+        private object get_188_MockCourse_Name(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             return that.Name;
         }
-        private void set_182_MockCourse_Name(object instance, object Value)
+        private void set_188_MockCourse_Name(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             that.Name = (global::System.String)Value;
         }
-        private object get_183_MockCourse_Grade(object instance)
+        private object get_189_MockCourse_Grade(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             return that.Grade;
         }
-        private void set_183_MockCourse_Grade(object instance, object Value)
+        private void set_189_MockCourse_Grade(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             that.Grade = (global::System.Int32)Value;
         }
-        private object get_184_MockCourse_Section(object instance)
+        private object get_190_MockCourse_Section(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             return that.Section;
         }
-        private void set_184_MockCourse_Section(object instance, object Value)
+        private void set_190_MockCourse_Section(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             that.Section = (global::System.String)Value;
         }
-        private object get_185_MockCourse_WeeklyHours(object instance)
+        private object get_191_MockCourse_WeeklyHours(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             return that.WeeklyHours;
         }
-        private void set_185_MockCourse_WeeklyHours(object instance, object Value)
+        private void set_191_MockCourse_WeeklyHours(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             that.WeeklyHours = (global::System.Int32)Value;
         }
-        private object get_186_MockCourse_BlockStructure(object instance)
+        private object get_192_MockCourse_BlockStructure(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             return that.BlockStructure;
         }
-        private void set_186_MockCourse_BlockStructure(object instance, object Value)
+        private void set_192_MockCourse_BlockStructure(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             that.BlockStructure = (global::System.String)Value;
         }
-        private object get_187_MockCourse_CourseType(object instance)
+        private object get_193_MockCourse_CourseType(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             return that.CourseType;
         }
-        private void set_187_MockCourse_CourseType(object instance, object Value)
+        private void set_193_MockCourse_CourseType(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             that.CourseType = (global::System.String)Value;
         }
-        private object get_188_MockCourse_Department(object instance)
+        private object get_194_MockCourse_Department(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             return that.Department;
         }
-        private void set_188_MockCourse_Department(object instance, object Value)
+        private void set_194_MockCourse_Department(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             that.Department = (global::System.String)Value;
         }
-        private object get_189_MockCourse_PrimaryProfessorId(object instance)
+        private object get_195_MockCourse_PrimaryProfessorId(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             return that.PrimaryProfessorId;
         }
-        private void set_189_MockCourse_PrimaryProfessorId(object instance, object Value)
+        private void set_195_MockCourse_PrimaryProfessorId(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             that.PrimaryProfessorId = (global::System.String)Value;
         }
-        private object get_190_MockCourse_CoteachProfessorIds(object instance)
+        private object get_196_MockCourse_CoteachProfessorIds(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             return that.CoteachProfessorIds;
         }
-        private void set_190_MockCourse_CoteachProfessorIds(object instance, object Value)
+        private void set_196_MockCourse_CoteachProfessorIds(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             that.CoteachProfessorIds = (global::System.Collections.ObjectModel.ObservableCollection<global::System.String>)Value;
         }
-        private object get_191_MockCourse_ExpectedEnrollment(object instance)
+        private object get_197_MockCourse_ExpectedEnrollment(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             return that.ExpectedEnrollment;
         }
-        private void set_191_MockCourse_ExpectedEnrollment(object instance, object Value)
+        private void set_197_MockCourse_ExpectedEnrollment(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             that.ExpectedEnrollment = (global::System.Int32)Value;
         }
-        private object get_192_MockCourse_IsFixed(object instance)
+        private object get_198_MockCourse_IsFixed(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             return that.IsFixed;
         }
-        private void set_192_MockCourse_IsFixed(object instance, object Value)
+        private void set_198_MockCourse_IsFixed(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             that.IsFixed = (global::System.Boolean)Value;
         }
-        private object get_193_MockCourse_FixedRoomIds(object instance)
+        private object get_199_MockCourse_FixedRoomIds(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             return that.FixedRoomIds;
         }
-        private void set_193_MockCourse_FixedRoomIds(object instance, object Value)
+        private void set_199_MockCourse_FixedRoomIds(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             that.FixedRoomIds = (global::System.Collections.ObjectModel.ObservableCollection<global::System.String>)Value;
         }
-        private object get_194_MockCourse_UnavailableRoomIds(object instance)
+        private object get_200_MockCourse_UnavailableRoomIds(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             return that.UnavailableRoomIds;
         }
-        private void set_194_MockCourse_UnavailableRoomIds(object instance, object Value)
+        private void set_200_MockCourse_UnavailableRoomIds(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             that.UnavailableRoomIds = (global::System.Collections.ObjectModel.ObservableCollection<global::System.String>)Value;
         }
-        private object get_195_MockCourse_AllowedRoomIds(object instance)
+        private object get_201_MockCourse_AllowedRoomIds(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             return that.AllowedRoomIds;
         }
-        private void set_195_MockCourse_AllowedRoomIds(object instance, object Value)
+        private void set_201_MockCourse_AllowedRoomIds(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             that.AllowedRoomIds = (global::System.Collections.ObjectModel.ObservableCollection<global::System.String>)Value;
         }
-        private object get_196_MockCourse_Status(object instance)
+        private object get_202_MockCourse_Status(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             return that.Status;
         }
-        private void set_196_MockCourse_Status(object instance, object Value)
+        private void set_202_MockCourse_Status(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             that.Status = (global::System.String)Value;
         }
-        private object get_197_MockCourse_GradeSectionDisplay(object instance)
+        private object get_203_MockCourse_GradeSectionDisplay(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             return that.GradeSectionDisplay;
         }
-        private object get_198_MockCourse_HoursDisplay(object instance)
+        private object get_204_MockCourse_HoursDisplay(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             return that.HoursDisplay;
         }
-        private object get_199_MockCourse_TeamTeachingDisplay(object instance)
+        private object get_205_MockCourse_TeamTeachingDisplay(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             return that.TeamTeachingDisplay;
         }
-        private object get_200_MockCourse_FixedStatusDisplay(object instance)
+        private object get_206_MockCourse_FixedStatusDisplay(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCourse)instance;
             return that.FixedStatusDisplay;
         }
-        private object get_201_CourseManagementPage_SelectedCourse(object instance)
+        private object get_207_CourseManagementPage_SelectedCourse(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.CourseManagementPage)instance;
             return that.SelectedCourse;
         }
-        private object get_202_ProfessorManagementPage_MockData(object instance)
+        private object get_208_HomeDashboardPage_MockData(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.HomeDashboardPage)instance;
+            return that.MockData;
+        }
+        private object get_209_HomeDashboardPage_RecentTimetables(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.HomeDashboardPage)instance;
+            return that.RecentTimetables;
+        }
+        private object get_210_DashboardTimetableItem_Id(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.DashboardTimetableItem)instance;
+            return that.Id;
+        }
+        private object get_211_DashboardTimetableItem_Name(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.DashboardTimetableItem)instance;
+            return that.Name;
+        }
+        private object get_212_DashboardTimetableItem_Status(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.DashboardTimetableItem)instance;
+            return that.Status;
+        }
+        private object get_213_DashboardTimetableItem_Summary(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.DashboardTimetableItem)instance;
+            return that.Summary;
+        }
+        private object get_214_HomeDashboardPage_UnreadNotifications(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.HomeDashboardPage)instance;
+            return that.UnreadNotifications;
+        }
+        private object get_215_DashboardActivityItem_Title(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.DashboardActivityItem)instance;
+            return that.Title;
+        }
+        private object get_216_DashboardActivityItem_Summary(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.DashboardActivityItem)instance;
+            return that.Summary;
+        }
+        private object get_217_HomeDashboardPage_RecentHistoryEntries(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.HomeDashboardPage)instance;
+            return that.RecentHistoryEntries;
+        }
+        private object get_218_HomeDashboardPage_CurrentProjectName(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.HomeDashboardPage)instance;
+            return that.CurrentProjectName;
+        }
+        private object get_219_HomeDashboardPage_CurrentProjectContext(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.HomeDashboardPage)instance;
+            return that.CurrentProjectContext;
+        }
+        private object get_220_HomeDashboardPage_CurrentProjectDescription(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.HomeDashboardPage)instance;
+            return that.CurrentProjectDescription;
+        }
+        private object get_221_HomeDashboardPage_CurrentProjectStatusText(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.HomeDashboardPage)instance;
+            return that.CurrentProjectStatusText;
+        }
+        private object get_222_HomeDashboardPage_CurrentProjectProgress(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.HomeDashboardPage)instance;
+            return that.CurrentProjectProgress;
+        }
+        private object get_223_HomeDashboardPage_CurrentProjectProgressText(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.HomeDashboardPage)instance;
+            return that.CurrentProjectProgressText;
+        }
+        private object get_224_HomeDashboardPage_ActiveProjectCountText(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.HomeDashboardPage)instance;
+            return that.ActiveProjectCountText;
+        }
+        private object get_225_HomeDashboardPage_ReviewProjectCountText(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.HomeDashboardPage)instance;
+            return that.ReviewProjectCountText;
+        }
+        private object get_226_HomeDashboardPage_CompletedTimetableCountText(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.HomeDashboardPage)instance;
+            return that.CompletedTimetableCountText;
+        }
+        private object get_227_HomeDashboardPage_CurrentIssueCountText(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.HomeDashboardPage)instance;
+            return that.CurrentIssueCountText;
+        }
+        private object get_228_HomeDashboardPage_CourseCountText(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.HomeDashboardPage)instance;
+            return that.CourseCountText;
+        }
+        private object get_229_HomeDashboardPage_ProfessorCountText(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.HomeDashboardPage)instance;
+            return that.ProfessorCountText;
+        }
+        private object get_230_HomeDashboardPage_RoomCountText(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.HomeDashboardPage)instance;
+            return that.RoomCountText;
+        }
+        private object get_231_HomeDashboardPage_RuleCountText(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.HomeDashboardPage)instance;
+            return that.RuleCountText;
+        }
+        private object get_232_HomeDashboardPage_NextTaskText(object instance)
+        {
+            var that = (global::TimetableScheduler.Views.Pages.HomeDashboardPage)instance;
+            return that.NextTaskText;
+        }
+        private object get_233_ProfessorManagementPage_MockData(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.ProfessorManagementPage)instance;
             return that.MockData;
         }
-        private object get_203_ProfessorManagementPage_FilteredProfessors(object instance)
+        private object get_234_ProfessorManagementPage_FilteredProfessors(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.ProfessorManagementPage)instance;
             return that.FilteredProfessors;
         }
-        private object get_204_MockProfessor_Id(object instance)
+        private object get_235_MockProfessor_Id(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             return that.Id;
         }
-        private void set_204_MockProfessor_Id(object instance, object Value)
+        private void set_235_MockProfessor_Id(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             that.Id = (global::System.String)Value;
         }
-        private object get_205_MockProfessor_Name(object instance)
+        private object get_236_MockProfessor_Name(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             return that.Name;
         }
-        private void set_205_MockProfessor_Name(object instance, object Value)
+        private void set_236_MockProfessor_Name(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             that.Name = (global::System.String)Value;
         }
-        private object get_206_MockProfessor_Department(object instance)
+        private object get_237_MockProfessor_Department(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             return that.Department;
         }
-        private void set_206_MockProfessor_Department(object instance, object Value)
+        private void set_237_MockProfessor_Department(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             that.Department = (global::System.String)Value;
         }
-        private object get_207_MockProfessor_ProfessorType(object instance)
+        private object get_238_MockProfessor_ProfessorType(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             return that.ProfessorType;
         }
-        private void set_207_MockProfessor_ProfessorType(object instance, object Value)
+        private void set_238_MockProfessor_ProfessorType(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             that.ProfessorType = (global::System.String)Value;
         }
-        private object get_208_MockProfessor_Email(object instance)
+        private object get_239_MockProfessor_Email(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             return that.Email;
         }
-        private void set_208_MockProfessor_Email(object instance, object Value)
+        private void set_239_MockProfessor_Email(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             that.Email = (global::System.String)Value;
         }
-        private object get_209_MockProfessor_Phone(object instance)
+        private object get_240_MockProfessor_Phone(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             return that.Phone;
         }
-        private void set_209_MockProfessor_Phone(object instance, object Value)
+        private void set_240_MockProfessor_Phone(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             that.Phone = (global::System.String)Value;
         }
-        private object get_210_MockProfessor_IsVisiting(object instance)
+        private object get_241_MockProfessor_IsVisiting(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             return that.IsVisiting;
         }
-        private void set_210_MockProfessor_IsVisiting(object instance, object Value)
+        private void set_241_MockProfessor_IsVisiting(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             that.IsVisiting = (global::System.Boolean)Value;
         }
-        private object get_211_MockProfessor_MaxTeachingDays(object instance)
+        private object get_242_MockProfessor_MaxTeachingDays(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             return that.MaxTeachingDays;
         }
-        private void set_211_MockProfessor_MaxTeachingDays(object instance, object Value)
+        private void set_242_MockProfessor_MaxTeachingDays(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             that.MaxTeachingDays = (global::System.Int32)Value;
         }
-        private object get_212_MockProfessor_MaxConsecutiveClasses(object instance)
+        private object get_243_MockProfessor_MaxConsecutiveClasses(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             return that.MaxConsecutiveClasses;
         }
-        private void set_212_MockProfessor_MaxConsecutiveClasses(object instance, object Value)
+        private void set_243_MockProfessor_MaxConsecutiveClasses(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             that.MaxConsecutiveClasses = (global::System.Int32)Value;
         }
-        private object get_213_MockProfessor_UnavailableSlotIds(object instance)
+        private object get_244_MockProfessor_UnavailableSlotIds(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             return that.UnavailableSlotIds;
         }
-        private void set_213_MockProfessor_UnavailableSlotIds(object instance, object Value)
+        private void set_244_MockProfessor_UnavailableSlotIds(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             that.UnavailableSlotIds = (global::System.Collections.ObjectModel.ObservableCollection<global::System.String>)Value;
         }
-        private object get_214_MockProfessor_PreferredSlotIds(object instance)
+        private object get_245_MockProfessor_PreferredSlotIds(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             return that.PreferredSlotIds;
         }
-        private void set_214_MockProfessor_PreferredSlotIds(object instance, object Value)
+        private void set_245_MockProfessor_PreferredSlotIds(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             that.PreferredSlotIds = (global::System.Collections.ObjectModel.ObservableCollection<global::System.String>)Value;
         }
-        private object get_215_MockProfessor_UnavailableRoomIds(object instance)
+        private object get_246_MockProfessor_UnavailableRoomIds(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             return that.UnavailableRoomIds;
         }
-        private void set_215_MockProfessor_UnavailableRoomIds(object instance, object Value)
+        private void set_246_MockProfessor_UnavailableRoomIds(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             that.UnavailableRoomIds = (global::System.Collections.ObjectModel.ObservableCollection<global::System.String>)Value;
         }
-        private object get_216_MockProfessor_Status(object instance)
+        private object get_247_MockProfessor_Status(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             return that.Status;
         }
-        private void set_216_MockProfessor_Status(object instance, object Value)
+        private void set_247_MockProfessor_Status(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProfessor)instance;
             that.Status = (global::System.String)Value;
         }
-        private object get_217_ProfessorManagementPage_SelectedProfessor(object instance)
+        private object get_248_ProfessorManagementPage_SelectedProfessor(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.ProfessorManagementPage)instance;
             return that.SelectedProfessor;
         }
-        private object get_218_ProjectListPage_MockData(object instance)
+        private object get_249_ProjectListPage_MockData(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.ProjectListPage)instance;
             return that.MockData;
         }
-        private object get_219_ProjectListPage_FilteredProjects(object instance)
+        private object get_250_ProjectListPage_FilteredProjects(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.ProjectListPage)instance;
             return that.FilteredProjects;
         }
-        private object get_220_MockProject_Id(object instance)
+        private object get_251_MockProject_Id(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             return that.Id;
         }
-        private void set_220_MockProject_Id(object instance, object Value)
+        private void set_251_MockProject_Id(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             that.Id = (global::System.String)Value;
         }
-        private object get_221_MockProject_Name(object instance)
+        private object get_252_MockProject_Name(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             return that.Name;
         }
-        private void set_221_MockProject_Name(object instance, object Value)
+        private void set_252_MockProject_Name(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             that.Name = (global::System.String)Value;
         }
-        private object get_222_MockProject_AcademicYear(object instance)
+        private object get_253_MockProject_AcademicYear(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             return that.AcademicYear;
         }
-        private void set_222_MockProject_AcademicYear(object instance, object Value)
+        private void set_253_MockProject_AcademicYear(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             that.AcademicYear = (global::System.Int32)Value;
         }
-        private object get_223_MockProject_Semester(object instance)
+        private object get_254_MockProject_Semester(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             return that.Semester;
         }
-        private void set_223_MockProject_Semester(object instance, object Value)
+        private void set_254_MockProject_Semester(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             that.Semester = (global::System.String)Value;
         }
-        private object get_224_MockProject_University(object instance)
+        private object get_255_MockProject_University(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             return that.University;
         }
-        private void set_224_MockProject_University(object instance, object Value)
+        private void set_255_MockProject_University(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             that.University = (global::System.String)Value;
         }
-        private object get_225_MockProject_Department(object instance)
+        private object get_256_MockProject_Department(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             return that.Department;
         }
-        private void set_225_MockProject_Department(object instance, object Value)
+        private void set_256_MockProject_Department(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             that.Department = (global::System.String)Value;
         }
-        private object get_226_MockProject_OwnerUserId(object instance)
+        private object get_257_MockProject_OwnerUserId(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             return that.OwnerUserId;
         }
-        private void set_226_MockProject_OwnerUserId(object instance, object Value)
+        private void set_257_MockProject_OwnerUserId(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             that.OwnerUserId = (global::System.String)Value;
         }
-        private object get_227_MockProject_Status(object instance)
+        private object get_258_MockProject_Status(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             return that.Status;
         }
-        private void set_227_MockProject_Status(object instance, object Value)
+        private void set_258_MockProject_Status(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             that.Status = (global::System.String)Value;
         }
-        private object get_228_MockProject_ProgressPercent(object instance)
+        private object get_259_MockProject_ProgressPercent(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             return that.ProgressPercent;
         }
-        private void set_228_MockProject_ProgressPercent(object instance, object Value)
+        private void set_259_MockProject_ProgressPercent(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             that.ProgressPercent = (global::System.Int32)Value;
         }
-        private object get_229_MockProject_ErrorCount(object instance)
+        private object get_260_MockProject_ErrorCount(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             return that.ErrorCount;
         }
-        private void set_229_MockProject_ErrorCount(object instance, object Value)
+        private void set_260_MockProject_ErrorCount(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             that.ErrorCount = (global::System.Int32)Value;
         }
-        private object get_230_MockProject_WarningCount(object instance)
+        private object get_261_MockProject_WarningCount(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             return that.WarningCount;
         }
-        private void set_230_MockProject_WarningCount(object instance, object Value)
+        private void set_261_MockProject_WarningCount(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             that.WarningCount = (global::System.Int32)Value;
         }
-        private object get_231_MockProject_CreatedAt(object instance)
+        private object get_262_MockProject_CreatedAt(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             return that.CreatedAt;
         }
-        private void set_231_MockProject_CreatedAt(object instance, object Value)
+        private void set_262_MockProject_CreatedAt(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             that.CreatedAt = (global::System.DateTimeOffset)Value;
         }
-        private object get_232_MockProject_UpdatedAt(object instance)
+        private object get_263_MockProject_UpdatedAt(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             return that.UpdatedAt;
         }
-        private void set_232_MockProject_UpdatedAt(object instance, object Value)
+        private void set_263_MockProject_UpdatedAt(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             that.UpdatedAt = (global::System.DateTimeOffset)Value;
         }
-        private object get_233_MockProject_Description(object instance)
+        private object get_264_MockProject_Description(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             return that.Description;
         }
-        private void set_233_MockProject_Description(object instance, object Value)
+        private void set_264_MockProject_Description(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             that.Description = (global::System.String)Value;
         }
-        private object get_234_MockProject_AcademicTermDisplay(object instance)
+        private object get_265_MockProject_AcademicTermDisplay(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             return that.AcademicTermDisplay;
         }
-        private object get_235_MockProject_StatusDisplay(object instance)
+        private object get_266_MockProject_StatusDisplay(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             return that.StatusDisplay;
         }
-        private object get_236_MockProject_IssueCountDisplay(object instance)
+        private object get_267_MockProject_IssueCountDisplay(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             return that.IssueCountDisplay;
         }
-        private object get_237_MockProject_UpdatedAtDisplay(object instance)
+        private object get_268_MockProject_UpdatedAtDisplay(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockProject)instance;
             return that.UpdatedAtDisplay;
         }
-        private object get_238_ReadinessIssuesPage_MockData(object instance)
+        private object get_269_ReadinessIssuesPage_MockData(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.ReadinessIssuesPage)instance;
             return that.MockData;
         }
-        private object get_239_ReadinessIssuesPage_FilteredReadinessIssues(object instance)
+        private object get_270_ReadinessIssuesPage_FilteredReadinessIssues(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.ReadinessIssuesPage)instance;
             return that.FilteredReadinessIssues;
         }
-        private object get_240_MockValidationIssue_Id(object instance)
+        private object get_271_MockValidationIssue_Id(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             return that.Id;
         }
-        private void set_240_MockValidationIssue_Id(object instance, object Value)
+        private void set_271_MockValidationIssue_Id(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             that.Id = (global::System.String)Value;
         }
-        private object get_241_MockValidationIssue_ProjectId(object instance)
+        private object get_272_MockValidationIssue_ProjectId(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             return that.ProjectId;
         }
-        private void set_241_MockValidationIssue_ProjectId(object instance, object Value)
+        private void set_272_MockValidationIssue_ProjectId(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             that.ProjectId = (global::System.String)Value;
         }
-        private object get_242_MockValidationIssue_TimetableId(object instance)
+        private object get_273_MockValidationIssue_TimetableId(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             return that.TimetableId;
         }
-        private void set_242_MockValidationIssue_TimetableId(object instance, object Value)
+        private void set_273_MockValidationIssue_TimetableId(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             that.TimetableId = (global::System.String)Value;
         }
-        private object get_243_MockValidationIssue_AssignmentId(object instance)
+        private object get_274_MockValidationIssue_AssignmentId(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             return that.AssignmentId;
         }
-        private void set_243_MockValidationIssue_AssignmentId(object instance, object Value)
+        private void set_274_MockValidationIssue_AssignmentId(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             that.AssignmentId = (global::System.String)Value;
         }
-        private object get_244_MockValidationIssue_RuleCode(object instance)
+        private object get_275_MockValidationIssue_RuleCode(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             return that.RuleCode;
         }
-        private void set_244_MockValidationIssue_RuleCode(object instance, object Value)
+        private void set_275_MockValidationIssue_RuleCode(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             that.RuleCode = (global::System.String)Value;
         }
-        private object get_245_MockValidationIssue_Severity(object instance)
+        private object get_276_MockValidationIssue_Severity(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             return that.Severity;
         }
-        private void set_245_MockValidationIssue_Severity(object instance, object Value)
+        private void set_276_MockValidationIssue_Severity(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             that.Severity = (global::System.String)Value;
         }
-        private object get_246_MockValidationIssue_Title(object instance)
+        private object get_277_MockValidationIssue_Title(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             return that.Title;
         }
-        private void set_246_MockValidationIssue_Title(object instance, object Value)
+        private void set_277_MockValidationIssue_Title(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             that.Title = (global::System.String)Value;
         }
-        private object get_247_MockValidationIssue_TargetType(object instance)
+        private object get_278_MockValidationIssue_TargetType(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             return that.TargetType;
         }
-        private void set_247_MockValidationIssue_TargetType(object instance, object Value)
+        private void set_278_MockValidationIssue_TargetType(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             that.TargetType = (global::System.String)Value;
         }
-        private object get_248_MockValidationIssue_TargetId(object instance)
+        private object get_279_MockValidationIssue_TargetId(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             return that.TargetId;
         }
-        private void set_248_MockValidationIssue_TargetId(object instance, object Value)
+        private void set_279_MockValidationIssue_TargetId(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             that.TargetId = (global::System.String)Value;
         }
-        private object get_249_MockValidationIssue_TargetDisplay(object instance)
+        private object get_280_MockValidationIssue_TargetDisplay(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             return that.TargetDisplay;
         }
-        private void set_249_MockValidationIssue_TargetDisplay(object instance, object Value)
+        private void set_280_MockValidationIssue_TargetDisplay(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             that.TargetDisplay = (global::System.String)Value;
         }
-        private object get_250_MockValidationIssue_LocationDisplay(object instance)
+        private object get_281_MockValidationIssue_LocationDisplay(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             return that.LocationDisplay;
         }
-        private void set_250_MockValidationIssue_LocationDisplay(object instance, object Value)
+        private void set_281_MockValidationIssue_LocationDisplay(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             that.LocationDisplay = (global::System.String)Value;
         }
-        private object get_251_MockValidationIssue_Description(object instance)
+        private object get_282_MockValidationIssue_Description(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             return that.Description;
         }
-        private void set_251_MockValidationIssue_Description(object instance, object Value)
+        private void set_282_MockValidationIssue_Description(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             that.Description = (global::System.String)Value;
         }
-        private object get_252_MockValidationIssue_ResolutionHint(object instance)
+        private object get_283_MockValidationIssue_ResolutionHint(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             return that.ResolutionHint;
         }
-        private void set_252_MockValidationIssue_ResolutionHint(object instance, object Value)
+        private void set_283_MockValidationIssue_ResolutionHint(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             that.ResolutionHint = (global::System.String)Value;
         }
-        private object get_253_MockValidationIssue_Status(object instance)
+        private object get_284_MockValidationIssue_Status(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             return that.Status;
         }
-        private void set_253_MockValidationIssue_Status(object instance, object Value)
+        private void set_284_MockValidationIssue_Status(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             that.Status = (global::System.String)Value;
         }
-        private object get_254_MockValidationIssue_BlocksSave(object instance)
+        private object get_285_MockValidationIssue_BlocksSave(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             return that.BlocksSave;
         }
-        private void set_254_MockValidationIssue_BlocksSave(object instance, object Value)
+        private void set_285_MockValidationIssue_BlocksSave(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockValidationIssue)instance;
             that.BlocksSave = (global::System.Boolean)Value;
         }
-        private object get_255_ReadinessIssuesPage_SelectedReadinessIssue(object instance)
+        private object get_286_ReadinessIssuesPage_SelectedReadinessIssue(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.ReadinessIssuesPage)instance;
             return that.SelectedReadinessIssue;
         }
-        private object get_256_RoomManagementPage_MockData(object instance)
+        private object get_287_RoomManagementPage_MockData(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.RoomManagementPage)instance;
             return that.MockData;
         }
-        private object get_257_RoomManagementPage_FilteredRooms(object instance)
+        private object get_288_RoomManagementPage_FilteredRooms(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.RoomManagementPage)instance;
             return that.FilteredRooms;
         }
-        private object get_258_MockRoom_Id(object instance)
+        private object get_289_MockRoom_Id(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockRoom)instance;
             return that.Id;
         }
-        private void set_258_MockRoom_Id(object instance, object Value)
+        private void set_289_MockRoom_Id(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockRoom)instance;
             that.Id = (global::System.String)Value;
         }
-        private object get_259_MockRoom_Building(object instance)
+        private object get_290_MockRoom_Building(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockRoom)instance;
             return that.Building;
         }
-        private void set_259_MockRoom_Building(object instance, object Value)
+        private void set_290_MockRoom_Building(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockRoom)instance;
             that.Building = (global::System.String)Value;
         }
-        private object get_260_MockRoom_Number(object instance)
+        private object get_291_MockRoom_Number(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockRoom)instance;
             return that.Number;
         }
-        private void set_260_MockRoom_Number(object instance, object Value)
+        private void set_291_MockRoom_Number(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockRoom)instance;
             that.Number = (global::System.String)Value;
         }
-        private object get_261_MockRoom_DisplayName(object instance)
+        private object get_292_MockRoom_DisplayName(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockRoom)instance;
             return that.DisplayName;
         }
-        private void set_261_MockRoom_DisplayName(object instance, object Value)
+        private void set_292_MockRoom_DisplayName(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockRoom)instance;
             that.DisplayName = (global::System.String)Value;
         }
-        private object get_262_MockRoom_Capacity(object instance)
+        private object get_293_MockRoom_Capacity(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockRoom)instance;
             return that.Capacity;
         }
-        private void set_262_MockRoom_Capacity(object instance, object Value)
+        private void set_293_MockRoom_Capacity(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockRoom)instance;
             that.Capacity = (global::System.Int32)Value;
         }
-        private object get_263_MockRoom_RoomType(object instance)
+        private object get_294_MockRoom_RoomType(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockRoom)instance;
             return that.RoomType;
         }
-        private void set_263_MockRoom_RoomType(object instance, object Value)
+        private void set_294_MockRoom_RoomType(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockRoom)instance;
             that.RoomType = (global::System.String)Value;
         }
-        private object get_264_MockRoom_IsLaboratory(object instance)
+        private object get_295_MockRoom_IsLaboratory(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockRoom)instance;
             return that.IsLaboratory;
         }
-        private void set_264_MockRoom_IsLaboratory(object instance, object Value)
+        private void set_295_MockRoom_IsLaboratory(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockRoom)instance;
             that.IsLaboratory = (global::System.Boolean)Value;
         }
-        private object get_265_MockRoom_IsEnabled(object instance)
+        private object get_296_MockRoom_IsEnabled(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockRoom)instance;
             return that.IsEnabled;
         }
-        private void set_265_MockRoom_IsEnabled(object instance, object Value)
+        private void set_296_MockRoom_IsEnabled(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockRoom)instance;
             that.IsEnabled = (global::System.Boolean)Value;
         }
-        private object get_266_MockRoom_Equipment(object instance)
+        private object get_297_MockRoom_Equipment(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockRoom)instance;
             return that.Equipment;
         }
-        private void set_266_MockRoom_Equipment(object instance, object Value)
+        private void set_297_MockRoom_Equipment(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockRoom)instance;
             that.Equipment = (global::System.Collections.ObjectModel.ObservableCollection<global::System.String>)Value;
         }
-        private object get_267_MockRoom_AvailableSlotIds(object instance)
+        private object get_298_MockRoom_AvailableSlotIds(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockRoom)instance;
             return that.AvailableSlotIds;
         }
-        private void set_267_MockRoom_AvailableSlotIds(object instance, object Value)
+        private void set_298_MockRoom_AvailableSlotIds(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockRoom)instance;
             that.AvailableSlotIds = (global::System.Collections.ObjectModel.ObservableCollection<global::System.String>)Value;
         }
-        private object get_268_MockRoom_Note(object instance)
+        private object get_299_MockRoom_Note(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockRoom)instance;
             return that.Note;
         }
-        private void set_268_MockRoom_Note(object instance, object Value)
+        private void set_299_MockRoom_Note(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockRoom)instance;
             that.Note = (global::System.String)Value;
         }
-        private object get_269_RoomManagementPage_SelectedRoom(object instance)
+        private object get_300_RoomManagementPage_SelectedRoom(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.RoomManagementPage)instance;
             return that.SelectedRoom;
         }
-        private object get_270_SavedTimetablePage_MockData(object instance)
+        private object get_301_SavedTimetablePage_MockData(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.SavedTimetablePage)instance;
             return that.MockData;
         }
-        private object get_271_SavedTimetablePage_FilteredTimetables(object instance)
+        private object get_302_SavedTimetablePage_FilteredTimetables(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.SavedTimetablePage)instance;
             return that.FilteredTimetables;
         }
-        private object get_272_MockTimetable_Id(object instance)
+        private object get_303_MockTimetable_Id(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             return that.Id;
         }
-        private void set_272_MockTimetable_Id(object instance, object Value)
+        private void set_303_MockTimetable_Id(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             that.Id = (global::System.String)Value;
         }
-        private object get_273_MockTimetable_ProjectId(object instance)
+        private object get_304_MockTimetable_ProjectId(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             return that.ProjectId;
         }
-        private void set_273_MockTimetable_ProjectId(object instance, object Value)
+        private void set_304_MockTimetable_ProjectId(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             that.ProjectId = (global::System.String)Value;
         }
-        private object get_274_MockTimetable_Name(object instance)
+        private object get_305_MockTimetable_Name(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             return that.Name;
         }
-        private void set_274_MockTimetable_Name(object instance, object Value)
+        private void set_305_MockTimetable_Name(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             that.Name = (global::System.String)Value;
         }
-        private object get_275_MockTimetable_Status(object instance)
+        private object get_306_MockTimetable_Status(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             return that.Status;
         }
-        private void set_275_MockTimetable_Status(object instance, object Value)
+        private void set_306_MockTimetable_Status(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             that.Status = (global::System.String)Value;
         }
-        private object get_276_MockTimetable_AcademicYear(object instance)
+        private object get_307_MockTimetable_AcademicYear(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             return that.AcademicYear;
         }
-        private void set_276_MockTimetable_AcademicYear(object instance, object Value)
+        private void set_307_MockTimetable_AcademicYear(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             that.AcademicYear = (global::System.Int32)Value;
         }
-        private object get_277_MockTimetable_Semester(object instance)
+        private object get_308_MockTimetable_Semester(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             return that.Semester;
         }
-        private void set_277_MockTimetable_Semester(object instance, object Value)
+        private void set_308_MockTimetable_Semester(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             that.Semester = (global::System.String)Value;
         }
-        private object get_278_MockTimetable_Department(object instance)
+        private object get_309_MockTimetable_Department(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             return that.Department;
         }
-        private void set_278_MockTimetable_Department(object instance, object Value)
+        private void set_309_MockTimetable_Department(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             that.Department = (global::System.String)Value;
         }
-        private object get_279_MockTimetable_CreatedAt(object instance)
+        private object get_310_MockTimetable_CreatedAt(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             return that.CreatedAt;
         }
-        private void set_279_MockTimetable_CreatedAt(object instance, object Value)
+        private void set_310_MockTimetable_CreatedAt(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             that.CreatedAt = (global::System.DateTimeOffset)Value;
         }
-        private object get_280_MockTimetable_UpdatedAt(object instance)
+        private object get_311_MockTimetable_UpdatedAt(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             return that.UpdatedAt;
         }
-        private void set_280_MockTimetable_UpdatedAt(object instance, object Value)
+        private void set_311_MockTimetable_UpdatedAt(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             that.UpdatedAt = (global::System.DateTimeOffset)Value;
         }
-        private object get_281_MockTimetable_AuthorUserId(object instance)
+        private object get_312_MockTimetable_AuthorUserId(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             return that.AuthorUserId;
         }
-        private void set_281_MockTimetable_AuthorUserId(object instance, object Value)
+        private void set_312_MockTimetable_AuthorUserId(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             that.AuthorUserId = (global::System.String)Value;
         }
-        private object get_282_MockTimetable_ErrorCount(object instance)
+        private object get_313_MockTimetable_ErrorCount(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             return that.ErrorCount;
         }
-        private void set_282_MockTimetable_ErrorCount(object instance, object Value)
+        private void set_313_MockTimetable_ErrorCount(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             that.ErrorCount = (global::System.Int32)Value;
         }
-        private object get_283_MockTimetable_WarningCount(object instance)
+        private object get_314_MockTimetable_WarningCount(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             return that.WarningCount;
         }
-        private void set_283_MockTimetable_WarningCount(object instance, object Value)
+        private void set_314_MockTimetable_WarningCount(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             that.WarningCount = (global::System.Int32)Value;
         }
-        private object get_284_MockTimetable_Assignments(object instance)
+        private object get_315_MockTimetable_Assignments(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             return that.Assignments;
         }
-        private void set_284_MockTimetable_Assignments(object instance, object Value)
+        private void set_315_MockTimetable_Assignments(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             that.Assignments = (global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockAssignment>)Value;
         }
-        private object get_285_MockAssignment_Id(object instance)
+        private object get_316_MockAssignment_Id(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             return that.Id;
         }
-        private void set_285_MockAssignment_Id(object instance, object Value)
+        private void set_316_MockAssignment_Id(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             that.Id = (global::System.String)Value;
         }
-        private object get_286_MockAssignment_TimetableId(object instance)
+        private object get_317_MockAssignment_TimetableId(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             return that.TimetableId;
         }
-        private void set_286_MockAssignment_TimetableId(object instance, object Value)
+        private void set_317_MockAssignment_TimetableId(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             that.TimetableId = (global::System.String)Value;
         }
-        private object get_287_MockAssignment_CourseId(object instance)
+        private object get_318_MockAssignment_CourseId(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             return that.CourseId;
         }
-        private void set_287_MockAssignment_CourseId(object instance, object Value)
+        private void set_318_MockAssignment_CourseId(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             that.CourseId = (global::System.String)Value;
         }
-        private object get_288_MockAssignment_Day(object instance)
+        private object get_319_MockAssignment_Day(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             return that.Day;
         }
-        private void set_288_MockAssignment_Day(object instance, object Value)
+        private void set_319_MockAssignment_Day(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             that.Day = (global::System.String)Value;
         }
-        private object get_289_MockAssignment_StartPeriod(object instance)
+        private object get_320_MockAssignment_StartPeriod(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             return that.StartPeriod;
         }
-        private void set_289_MockAssignment_StartPeriod(object instance, object Value)
+        private void set_320_MockAssignment_StartPeriod(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             that.StartPeriod = (global::System.Int32)Value;
         }
-        private object get_290_MockAssignment_Duration(object instance)
+        private object get_321_MockAssignment_Duration(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             return that.Duration;
         }
-        private void set_290_MockAssignment_Duration(object instance, object Value)
+        private void set_321_MockAssignment_Duration(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             that.Duration = (global::System.Int32)Value;
         }
-        private object get_291_MockAssignment_RoomIds(object instance)
+        private object get_322_MockAssignment_RoomIds(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             return that.RoomIds;
         }
-        private void set_291_MockAssignment_RoomIds(object instance, object Value)
+        private void set_322_MockAssignment_RoomIds(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             that.RoomIds = (global::System.Collections.ObjectModel.ObservableCollection<global::System.String>)Value;
         }
-        private object get_292_MockAssignment_PrimaryProfessorId(object instance)
+        private object get_323_MockAssignment_PrimaryProfessorId(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             return that.PrimaryProfessorId;
         }
-        private void set_292_MockAssignment_PrimaryProfessorId(object instance, object Value)
+        private void set_323_MockAssignment_PrimaryProfessorId(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             that.PrimaryProfessorId = (global::System.String)Value;
         }
-        private object get_293_MockAssignment_CoteachProfessorIds(object instance)
+        private object get_324_MockAssignment_CoteachProfessorIds(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             return that.CoteachProfessorIds;
         }
-        private void set_293_MockAssignment_CoteachProfessorIds(object instance, object Value)
+        private void set_324_MockAssignment_CoteachProfessorIds(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             that.CoteachProfessorIds = (global::System.Collections.ObjectModel.ObservableCollection<global::System.String>)Value;
         }
-        private object get_294_MockAssignment_IsFixed(object instance)
+        private object get_325_MockAssignment_IsFixed(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             return that.IsFixed;
         }
-        private void set_294_MockAssignment_IsFixed(object instance, object Value)
+        private void set_325_MockAssignment_IsFixed(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             that.IsFixed = (global::System.Boolean)Value;
         }
-        private object get_295_MockAssignment_HasWarning(object instance)
+        private object get_326_MockAssignment_HasWarning(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             return that.HasWarning;
         }
-        private void set_295_MockAssignment_HasWarning(object instance, object Value)
+        private void set_326_MockAssignment_HasWarning(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             that.HasWarning = (global::System.Boolean)Value;
         }
-        private object get_296_MockAssignment_HasError(object instance)
+        private object get_327_MockAssignment_HasError(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             return that.HasError;
         }
-        private void set_296_MockAssignment_HasError(object instance, object Value)
+        private void set_327_MockAssignment_HasError(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             that.HasError = (global::System.Boolean)Value;
         }
-        private object get_297_MockAssignment_WarningCode(object instance)
+        private object get_328_MockAssignment_WarningCode(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             return that.WarningCode;
         }
-        private void set_297_MockAssignment_WarningCode(object instance, object Value)
+        private void set_328_MockAssignment_WarningCode(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             that.WarningCode = (global::System.String)Value;
         }
-        private object get_298_MockAssignment_EndPeriod(object instance)
+        private object get_329_MockAssignment_EndPeriod(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             return that.EndPeriod;
         }
-        private object get_299_MockAssignment_PeriodDisplay(object instance)
+        private object get_330_MockAssignment_PeriodDisplay(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             return that.PeriodDisplay;
         }
-        private object get_300_MockAssignment_SlotIds(object instance)
+        private object get_331_MockAssignment_SlotIds(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             return that.SlotIds;
         }
-        private object get_301_MockAssignment_IsMultiRoom(object instance)
+        private object get_332_MockAssignment_IsMultiRoom(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             return that.IsMultiRoom;
         }
-        private object get_302_MockAssignment_IsTeamTeaching(object instance)
+        private object get_333_MockAssignment_IsTeamTeaching(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockAssignment)instance;
             return that.IsTeamTeaching;
         }
-        private object get_303_MockTimetable_CrossLinks(object instance)
+        private object get_334_MockTimetable_CrossLinks(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             return that.CrossLinks;
         }
-        private void set_303_MockTimetable_CrossLinks(object instance, object Value)
+        private void set_334_MockTimetable_CrossLinks(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockTimetable)instance;
             that.CrossLinks = (global::System.Collections.ObjectModel.ObservableCollection<global::TimetableScheduler.Mock.Models.MockCrossLink>)Value;
         }
-        private object get_304_MockCrossLink_Id(object instance)
+        private object get_335_MockCrossLink_Id(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCrossLink)instance;
             return that.Id;
         }
-        private void set_304_MockCrossLink_Id(object instance, object Value)
+        private void set_335_MockCrossLink_Id(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCrossLink)instance;
             that.Id = (global::System.String)Value;
         }
-        private object get_305_MockCrossLink_TimetableId(object instance)
+        private object get_336_MockCrossLink_TimetableId(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCrossLink)instance;
             return that.TimetableId;
         }
-        private void set_305_MockCrossLink_TimetableId(object instance, object Value)
+        private void set_336_MockCrossLink_TimetableId(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCrossLink)instance;
             that.TimetableId = (global::System.String)Value;
         }
-        private object get_306_MockCrossLink_FirstAssignmentId(object instance)
+        private object get_337_MockCrossLink_FirstAssignmentId(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCrossLink)instance;
             return that.FirstAssignmentId;
         }
-        private void set_306_MockCrossLink_FirstAssignmentId(object instance, object Value)
+        private void set_337_MockCrossLink_FirstAssignmentId(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCrossLink)instance;
             that.FirstAssignmentId = (global::System.String)Value;
         }
-        private object get_307_MockCrossLink_SecondAssignmentId(object instance)
+        private object get_338_MockCrossLink_SecondAssignmentId(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCrossLink)instance;
             return that.SecondAssignmentId;
         }
-        private void set_307_MockCrossLink_SecondAssignmentId(object instance, object Value)
+        private void set_338_MockCrossLink_SecondAssignmentId(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCrossLink)instance;
             that.SecondAssignmentId = (global::System.String)Value;
         }
-        private object get_308_MockCrossLink_Status(object instance)
+        private object get_339_MockCrossLink_Status(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCrossLink)instance;
             return that.Status;
         }
-        private void set_308_MockCrossLink_Status(object instance, object Value)
+        private void set_339_MockCrossLink_Status(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockCrossLink)instance;
             that.Status = (global::System.String)Value;
         }
-        private object get_309_SavedTimetablePage_SelectedTimetable(object instance)
+        private object get_340_SavedTimetablePage_SelectedTimetable(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.SavedTimetablePage)instance;
             return that.SelectedTimetable;
         }
-        private object get_310_SchedulingRulesPage_MockData(object instance)
+        private object get_341_SchedulingRulesPage_MockData(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.SchedulingRulesPage)instance;
             return that.MockData;
         }
-        private object get_311_SchedulingRulesPage_FilteredRules(object instance)
+        private object get_342_SchedulingRulesPage_FilteredRules(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.SchedulingRulesPage)instance;
             return that.FilteredRules;
         }
-        private object get_312_MockScheduleRule_Id(object instance)
+        private object get_343_MockScheduleRule_Id(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockScheduleRule)instance;
             return that.Id;
         }
-        private void set_312_MockScheduleRule_Id(object instance, object Value)
+        private void set_343_MockScheduleRule_Id(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockScheduleRule)instance;
             that.Id = (global::System.String)Value;
         }
-        private object get_313_MockScheduleRule_Code(object instance)
+        private object get_344_MockScheduleRule_Code(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockScheduleRule)instance;
             return that.Code;
         }
-        private void set_313_MockScheduleRule_Code(object instance, object Value)
+        private void set_344_MockScheduleRule_Code(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockScheduleRule)instance;
             that.Code = (global::System.String)Value;
         }
-        private object get_314_MockScheduleRule_Name(object instance)
+        private object get_345_MockScheduleRule_Name(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockScheduleRule)instance;
             return that.Name;
         }
-        private void set_314_MockScheduleRule_Name(object instance, object Value)
+        private void set_345_MockScheduleRule_Name(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockScheduleRule)instance;
             that.Name = (global::System.String)Value;
         }
-        private object get_315_MockScheduleRule_Category(object instance)
+        private object get_346_MockScheduleRule_Category(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockScheduleRule)instance;
             return that.Category;
         }
-        private void set_315_MockScheduleRule_Category(object instance, object Value)
+        private void set_346_MockScheduleRule_Category(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockScheduleRule)instance;
             that.Category = (global::System.String)Value;
         }
-        private object get_316_MockScheduleRule_Severity(object instance)
+        private object get_347_MockScheduleRule_Severity(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockScheduleRule)instance;
             return that.Severity;
         }
-        private void set_316_MockScheduleRule_Severity(object instance, object Value)
+        private void set_347_MockScheduleRule_Severity(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockScheduleRule)instance;
             that.Severity = (global::System.String)Value;
         }
-        private object get_317_MockScheduleRule_Description(object instance)
+        private object get_348_MockScheduleRule_Description(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockScheduleRule)instance;
             return that.Description;
         }
-        private void set_317_MockScheduleRule_Description(object instance, object Value)
+        private void set_348_MockScheduleRule_Description(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockScheduleRule)instance;
             that.Description = (global::System.String)Value;
         }
-        private object get_318_MockScheduleRule_IsEnabled(object instance)
+        private object get_349_MockScheduleRule_IsEnabled(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockScheduleRule)instance;
             return that.IsEnabled;
         }
-        private void set_318_MockScheduleRule_IsEnabled(object instance, object Value)
+        private void set_349_MockScheduleRule_IsEnabled(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockScheduleRule)instance;
             that.IsEnabled = (global::System.Boolean)Value;
         }
-        private object get_319_MockScheduleRule_IsRequired(object instance)
+        private object get_350_MockScheduleRule_IsRequired(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockScheduleRule)instance;
             return that.IsRequired;
         }
-        private void set_319_MockScheduleRule_IsRequired(object instance, object Value)
+        private void set_350_MockScheduleRule_IsRequired(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockScheduleRule)instance;
             that.IsRequired = (global::System.Boolean)Value;
         }
-        private object get_320_MockScheduleRule_Weight(object instance)
+        private object get_351_MockScheduleRule_Weight(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockScheduleRule)instance;
             return that.Weight;
         }
-        private void set_320_MockScheduleRule_Weight(object instance, object Value)
+        private void set_351_MockScheduleRule_Weight(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockScheduleRule)instance;
             that.Weight = (global::System.Int32)Value;
         }
-        private object get_321_MockScheduleRule_Status(object instance)
+        private object get_352_MockScheduleRule_Status(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockScheduleRule)instance;
             return that.Status;
         }
-        private void set_321_MockScheduleRule_Status(object instance, object Value)
+        private void set_352_MockScheduleRule_Status(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockScheduleRule)instance;
             that.Status = (global::System.String)Value;
         }
-        private object get_322_SchedulingRulesPage_SelectedRule(object instance)
+        private object get_353_SchedulingRulesPage_SelectedRule(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.SchedulingRulesPage)instance;
             return that.SelectedRule;
         }
-        private object get_323_SolutionComparisonPage_MockData(object instance)
+        private object get_354_SolutionComparisonPage_MockData(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.SolutionComparisonPage)instance;
             return that.MockData;
         }
-        private object get_324_SolutionComparisonPage_FilteredSolutions(object instance)
+        private object get_355_SolutionComparisonPage_FilteredSolutions(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.SolutionComparisonPage)instance;
             return that.FilteredSolutions;
         }
-        private object get_325_MockSolution_Id(object instance)
+        private object get_356_MockSolution_Id(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             return that.Id;
         }
-        private void set_325_MockSolution_Id(object instance, object Value)
+        private void set_356_MockSolution_Id(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             that.Id = (global::System.String)Value;
         }
-        private object get_326_MockSolution_ProjectId(object instance)
+        private object get_357_MockSolution_ProjectId(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             return that.ProjectId;
         }
-        private void set_326_MockSolution_ProjectId(object instance, object Value)
+        private void set_357_MockSolution_ProjectId(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             that.ProjectId = (global::System.String)Value;
         }
-        private object get_327_MockSolution_TimetableId(object instance)
+        private object get_358_MockSolution_TimetableId(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             return that.TimetableId;
         }
-        private void set_327_MockSolution_TimetableId(object instance, object Value)
+        private void set_358_MockSolution_TimetableId(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             that.TimetableId = (global::System.String)Value;
         }
-        private object get_328_MockSolution_Rank(object instance)
+        private object get_359_MockSolution_Rank(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             return that.Rank;
         }
-        private void set_328_MockSolution_Rank(object instance, object Value)
+        private void set_359_MockSolution_Rank(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             that.Rank = (global::System.Int32)Value;
         }
-        private object get_329_MockSolution_TotalScore(object instance)
+        private object get_360_MockSolution_TotalScore(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             return that.TotalScore;
         }
-        private void set_329_MockSolution_TotalScore(object instance, object Value)
+        private void set_360_MockSolution_TotalScore(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             that.TotalScore = (global::System.Double)Value;
         }
-        private object get_330_MockSolution_HardErrorCount(object instance)
+        private object get_361_MockSolution_HardErrorCount(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             return that.HardErrorCount;
         }
-        private void set_330_MockSolution_HardErrorCount(object instance, object Value)
+        private void set_361_MockSolution_HardErrorCount(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             that.HardErrorCount = (global::System.Int32)Value;
         }
-        private object get_331_MockSolution_WarningCount(object instance)
+        private object get_362_MockSolution_WarningCount(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             return that.WarningCount;
         }
-        private void set_331_MockSolution_WarningCount(object instance, object Value)
+        private void set_362_MockSolution_WarningCount(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             that.WarningCount = (global::System.Int32)Value;
         }
-        private object get_332_MockSolution_ProfessorGapHours(object instance)
+        private object get_363_MockSolution_ProfessorGapHours(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             return that.ProfessorGapHours;
         }
-        private void set_332_MockSolution_ProfessorGapHours(object instance, object Value)
+        private void set_363_MockSolution_ProfessorGapHours(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             that.ProfessorGapHours = (global::System.Int32)Value;
         }
-        private object get_333_MockSolution_RoomUtilizationPercent(object instance)
+        private object get_364_MockSolution_RoomUtilizationPercent(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             return that.RoomUtilizationPercent;
         }
-        private void set_333_MockSolution_RoomUtilizationPercent(object instance, object Value)
+        private void set_364_MockSolution_RoomUtilizationPercent(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             that.RoomUtilizationPercent = (global::System.Int32)Value;
         }
-        private object get_334_MockSolution_ChangePercent(object instance)
+        private object get_365_MockSolution_ChangePercent(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             return that.ChangePercent;
         }
-        private void set_334_MockSolution_ChangePercent(object instance, object Value)
+        private void set_365_MockSolution_ChangePercent(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             that.ChangePercent = (global::System.Int32)Value;
         }
-        private object get_335_MockSolution_MondayMorningCount(object instance)
+        private object get_366_MockSolution_MondayMorningCount(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             return that.MondayMorningCount;
         }
-        private void set_335_MockSolution_MondayMorningCount(object instance, object Value)
+        private void set_366_MockSolution_MondayMorningCount(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             that.MondayMorningCount = (global::System.Int32)Value;
         }
-        private object get_336_MockSolution_FridayAfternoonCount(object instance)
+        private object get_367_MockSolution_FridayAfternoonCount(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             return that.FridayAfternoonCount;
         }
-        private void set_336_MockSolution_FridayAfternoonCount(object instance, object Value)
+        private void set_367_MockSolution_FridayAfternoonCount(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             that.FridayAfternoonCount = (global::System.Int32)Value;
         }
-        private object get_337_MockSolution_IsRecommended(object instance)
+        private object get_368_MockSolution_IsRecommended(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             return that.IsRecommended;
         }
-        private void set_337_MockSolution_IsRecommended(object instance, object Value)
+        private void set_368_MockSolution_IsRecommended(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             that.IsRecommended = (global::System.Boolean)Value;
         }
-        private object get_338_MockSolution_IsKept(object instance)
+        private object get_369_MockSolution_IsKept(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             return that.IsKept;
         }
-        private void set_338_MockSolution_IsKept(object instance, object Value)
+        private void set_369_MockSolution_IsKept(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             that.IsKept = (global::System.Boolean)Value;
         }
-        private object get_339_MockSolution_IsSelected(object instance)
+        private object get_370_MockSolution_IsSelected(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             return that.IsSelected;
         }
-        private void set_339_MockSolution_IsSelected(object instance, object Value)
+        private void set_370_MockSolution_IsSelected(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             that.IsSelected = (global::System.Boolean)Value;
         }
-        private object get_340_MockSolution_Summary(object instance)
+        private object get_371_MockSolution_Summary(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             return that.Summary;
         }
-        private void set_340_MockSolution_Summary(object instance, object Value)
+        private void set_371_MockSolution_Summary(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockSolution)instance;
             that.Summary = (global::System.String)Value;
         }
-        private object get_341_SolutionComparisonPage_SelectedSolution(object instance)
+        private object get_372_SolutionComparisonPage_SelectedSolution(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.SolutionComparisonPage)instance;
             return that.SelectedSolution;
         }
-        private object get_342_UserManagementPage_MockData(object instance)
+        private object get_373_UserManagementPage_MockData(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.UserManagementPage)instance;
             return that.MockData;
         }
-        private object get_343_UserManagementPage_FilteredUsers(object instance)
+        private object get_374_UserManagementPage_FilteredUsers(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.UserManagementPage)instance;
             return that.FilteredUsers;
         }
-        private object get_344_MockUser_Id(object instance)
+        private object get_375_MockUser_Id(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockUser)instance;
             return that.Id;
         }
-        private void set_344_MockUser_Id(object instance, object Value)
+        private void set_375_MockUser_Id(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockUser)instance;
             that.Id = (global::System.String)Value;
         }
-        private object get_345_MockUser_Name(object instance)
+        private object get_376_MockUser_Name(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockUser)instance;
             return that.Name;
         }
-        private void set_345_MockUser_Name(object instance, object Value)
+        private void set_376_MockUser_Name(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockUser)instance;
             that.Name = (global::System.String)Value;
         }
-        private object get_346_MockUser_Email(object instance)
+        private object get_377_MockUser_Email(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockUser)instance;
             return that.Email;
         }
-        private void set_346_MockUser_Email(object instance, object Value)
+        private void set_377_MockUser_Email(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockUser)instance;
             that.Email = (global::System.String)Value;
         }
-        private object get_347_MockUser_University(object instance)
+        private object get_378_MockUser_University(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockUser)instance;
             return that.University;
         }
-        private void set_347_MockUser_University(object instance, object Value)
+        private void set_378_MockUser_University(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockUser)instance;
             that.University = (global::System.String)Value;
         }
-        private object get_348_MockUser_Department(object instance)
+        private object get_379_MockUser_Department(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockUser)instance;
             return that.Department;
         }
-        private void set_348_MockUser_Department(object instance, object Value)
+        private void set_379_MockUser_Department(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockUser)instance;
             that.Department = (global::System.String)Value;
         }
-        private object get_349_MockUser_Position(object instance)
+        private object get_380_MockUser_Position(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockUser)instance;
             return that.Position;
         }
-        private void set_349_MockUser_Position(object instance, object Value)
+        private void set_380_MockUser_Position(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockUser)instance;
             that.Position = (global::System.String)Value;
         }
-        private object get_350_MockUser_Role(object instance)
+        private object get_381_MockUser_Role(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockUser)instance;
             return that.Role;
         }
-        private void set_350_MockUser_Role(object instance, object Value)
+        private void set_381_MockUser_Role(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockUser)instance;
             that.Role = (global::System.String)Value;
         }
-        private object get_351_MockUser_Status(object instance)
+        private object get_382_MockUser_Status(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockUser)instance;
             return that.Status;
         }
-        private void set_351_MockUser_Status(object instance, object Value)
+        private void set_382_MockUser_Status(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockUser)instance;
             that.Status = (global::System.String)Value;
         }
-        private object get_352_MockUser_CreatedAt(object instance)
+        private object get_383_MockUser_CreatedAt(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockUser)instance;
             return that.CreatedAt;
         }
-        private void set_352_MockUser_CreatedAt(object instance, object Value)
+        private void set_383_MockUser_CreatedAt(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockUser)instance;
             that.CreatedAt = (global::System.DateTimeOffset)Value;
         }
-        private object get_353_MockUser_LastLoginAt(object instance)
+        private object get_384_MockUser_LastLoginAt(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockUser)instance;
             return that.LastLoginAt;
         }
-        private void set_353_MockUser_LastLoginAt(object instance, object Value)
+        private void set_384_MockUser_LastLoginAt(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockUser)instance;
             that.LastLoginAt = (global::System.Nullable<global::System.DateTimeOffset>)Value;
         }
-        private object get_354_MockUser_ProjectCount(object instance)
+        private object get_385_MockUser_ProjectCount(object instance)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockUser)instance;
             return that.ProjectCount;
         }
-        private void set_354_MockUser_ProjectCount(object instance, object Value)
+        private void set_385_MockUser_ProjectCount(object instance, object Value)
         {
             var that = (global::TimetableScheduler.Mock.Models.MockUser)instance;
             that.ProjectCount = (global::System.Int32)Value;
         }
-        private object get_355_UserManagementPage_SelectedUser(object instance)
+        private object get_386_UserManagementPage_SelectedUser(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.UserManagementPage)instance;
             return that.SelectedUser;
         }
-        private object get_356_ValidationReportPage_MockData(object instance)
+        private object get_387_ValidationReportPage_MockData(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.ValidationReportPage)instance;
             return that.MockData;
         }
-        private object get_357_ValidationReportPage_FilteredValidationIssues(object instance)
+        private object get_388_ValidationReportPage_FilteredValidationIssues(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.ValidationReportPage)instance;
             return that.FilteredValidationIssues;
         }
-        private object get_358_ValidationReportPage_SelectedValidationIssue(object instance)
+        private object get_389_ValidationReportPage_SelectedValidationIssue(object instance)
         {
             var that = (global::TimetableScheduler.Views.Pages.ValidationReportPage)instance;
             return that.SelectedValidationIssue;
         }
-        private object get_359_TreeViewNode_Children(object instance)
+        private object get_390_TreeViewNode_Children(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TreeViewNode)instance;
             return that.Children;
         }
-        private object get_360_TreeViewNode_Content(object instance)
+        private object get_391_TreeViewNode_Content(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TreeViewNode)instance;
             return that.Content;
         }
-        private void set_360_TreeViewNode_Content(object instance, object Value)
+        private void set_391_TreeViewNode_Content(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TreeViewNode)instance;
             that.Content = (global::System.Object)Value;
         }
-        private object get_361_TreeViewNode_Depth(object instance)
+        private object get_392_TreeViewNode_Depth(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TreeViewNode)instance;
             return that.Depth;
         }
-        private object get_362_TreeViewNode_HasChildren(object instance)
+        private object get_393_TreeViewNode_HasChildren(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TreeViewNode)instance;
             return that.HasChildren;
         }
-        private object get_363_TreeViewNode_HasUnrealizedChildren(object instance)
+        private object get_394_TreeViewNode_HasUnrealizedChildren(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TreeViewNode)instance;
             return that.HasUnrealizedChildren;
         }
-        private void set_363_TreeViewNode_HasUnrealizedChildren(object instance, object Value)
+        private void set_394_TreeViewNode_HasUnrealizedChildren(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TreeViewNode)instance;
             that.HasUnrealizedChildren = (global::System.Boolean)Value;
         }
-        private object get_364_TreeViewNode_IsExpanded(object instance)
+        private object get_395_TreeViewNode_IsExpanded(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TreeViewNode)instance;
             return that.IsExpanded;
         }
-        private void set_364_TreeViewNode_IsExpanded(object instance, object Value)
+        private void set_395_TreeViewNode_IsExpanded(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TreeViewNode)instance;
             that.IsExpanded = (global::System.Boolean)Value;
         }
-        private object get_365_TreeViewNode_Parent(object instance)
+        private object get_396_TreeViewNode_Parent(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TreeViewNode)instance;
             return that.Parent;
@@ -6080,2052 +6397,2240 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlMember.Getter = get_37_MetricCard_Detail;
                 xamlMember.Setter = set_37_MetricCard_Detail;
                 break;
+            case "TimetableScheduler.Controls.MetricCard.Variant":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.MetricCard");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Variant", "String");
+                xamlMember.SetIsDependencyProperty();
+                xamlMember.Getter = get_38_MetricCard_Variant;
+                xamlMember.Setter = set_38_MetricCard_Variant;
+                break;
             case "TimetableScheduler.Controls.StatusBadge.Eyebrow":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.StatusBadge");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Eyebrow", "String");
-                xamlMember.Getter = get_38_StatusBadge_Eyebrow;
-                xamlMember.Setter = set_38_StatusBadge_Eyebrow;
+                xamlMember.Getter = get_39_StatusBadge_Eyebrow;
+                xamlMember.Setter = set_39_StatusBadge_Eyebrow;
                 break;
             case "TimetableScheduler.Controls.StatusBadge.Title":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.StatusBadge");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Title", "String");
-                xamlMember.Getter = get_39_StatusBadge_Title;
-                xamlMember.Setter = set_39_StatusBadge_Title;
+                xamlMember.Getter = get_40_StatusBadge_Title;
+                xamlMember.Setter = set_40_StatusBadge_Title;
                 break;
             case "TimetableScheduler.Controls.StatusBadge.Description":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.StatusBadge");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Description", "String");
-                xamlMember.Getter = get_40_StatusBadge_Description;
-                xamlMember.Setter = set_40_StatusBadge_Description;
+                xamlMember.Getter = get_41_StatusBadge_Description;
+                xamlMember.Setter = set_41_StatusBadge_Description;
                 break;
             case "TimetableScheduler.Controls.StatusBadge.Label":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.StatusBadge");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Label", "String");
-                xamlMember.Getter = get_41_StatusBadge_Label;
-                xamlMember.Setter = set_41_StatusBadge_Label;
+                xamlMember.Getter = get_42_StatusBadge_Label;
+                xamlMember.Setter = set_42_StatusBadge_Label;
                 break;
             case "TimetableScheduler.Controls.StatusBadge.Value":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.StatusBadge");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Value", "String");
-                xamlMember.Getter = get_42_StatusBadge_Value;
-                xamlMember.Setter = set_42_StatusBadge_Value;
+                xamlMember.Getter = get_43_StatusBadge_Value;
+                xamlMember.Setter = set_43_StatusBadge_Value;
                 break;
             case "TimetableScheduler.Controls.StatusBadge.Detail":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.StatusBadge");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Detail", "String");
-                xamlMember.Getter = get_43_StatusBadge_Detail;
-                xamlMember.Setter = set_43_StatusBadge_Detail;
+                xamlMember.Getter = get_44_StatusBadge_Detail;
+                xamlMember.Setter = set_44_StatusBadge_Detail;
+                break;
+            case "TimetableScheduler.Controls.StatusBadge.Variant":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.StatusBadge");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Variant", "String");
+                xamlMember.SetIsDependencyProperty();
+                xamlMember.Getter = get_45_StatusBadge_Variant;
+                xamlMember.Setter = set_45_StatusBadge_Variant;
                 break;
             case "TimetableScheduler.Controls.MockDataTable.Eyebrow":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.MockDataTable");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Eyebrow", "String");
-                xamlMember.Getter = get_44_MockDataTable_Eyebrow;
-                xamlMember.Setter = set_44_MockDataTable_Eyebrow;
+                xamlMember.Getter = get_46_MockDataTable_Eyebrow;
+                xamlMember.Setter = set_46_MockDataTable_Eyebrow;
                 break;
             case "TimetableScheduler.Controls.MockDataTable.Title":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.MockDataTable");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Title", "String");
-                xamlMember.Getter = get_45_MockDataTable_Title;
-                xamlMember.Setter = set_45_MockDataTable_Title;
+                xamlMember.Getter = get_47_MockDataTable_Title;
+                xamlMember.Setter = set_47_MockDataTable_Title;
                 break;
             case "TimetableScheduler.Controls.MockDataTable.Description":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.MockDataTable");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Description", "String");
-                xamlMember.Getter = get_46_MockDataTable_Description;
-                xamlMember.Setter = set_46_MockDataTable_Description;
+                xamlMember.Getter = get_48_MockDataTable_Description;
+                xamlMember.Setter = set_48_MockDataTable_Description;
                 break;
             case "TimetableScheduler.Controls.MockDataTable.Label":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.MockDataTable");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Label", "String");
-                xamlMember.Getter = get_47_MockDataTable_Label;
-                xamlMember.Setter = set_47_MockDataTable_Label;
+                xamlMember.Getter = get_49_MockDataTable_Label;
+                xamlMember.Setter = set_49_MockDataTable_Label;
                 break;
             case "TimetableScheduler.Controls.MockDataTable.Value":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.MockDataTable");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Value", "String");
-                xamlMember.Getter = get_48_MockDataTable_Value;
-                xamlMember.Setter = set_48_MockDataTable_Value;
+                xamlMember.Getter = get_50_MockDataTable_Value;
+                xamlMember.Setter = set_50_MockDataTable_Value;
                 break;
             case "TimetableScheduler.Controls.MockDataTable.Detail":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.MockDataTable");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Detail", "String");
-                xamlMember.Getter = get_49_MockDataTable_Detail;
-                xamlMember.Setter = set_49_MockDataTable_Detail;
+                xamlMember.Getter = get_51_MockDataTable_Detail;
+                xamlMember.Setter = set_51_MockDataTable_Detail;
                 break;
             case "TimetableScheduler.Controls.MockTimetableGrid.Eyebrow":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.MockTimetableGrid");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Eyebrow", "String");
-                xamlMember.Getter = get_50_MockTimetableGrid_Eyebrow;
-                xamlMember.Setter = set_50_MockTimetableGrid_Eyebrow;
+                xamlMember.Getter = get_52_MockTimetableGrid_Eyebrow;
+                xamlMember.Setter = set_52_MockTimetableGrid_Eyebrow;
                 break;
             case "TimetableScheduler.Controls.MockTimetableGrid.Title":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.MockTimetableGrid");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Title", "String");
-                xamlMember.Getter = get_51_MockTimetableGrid_Title;
-                xamlMember.Setter = set_51_MockTimetableGrid_Title;
+                xamlMember.Getter = get_53_MockTimetableGrid_Title;
+                xamlMember.Setter = set_53_MockTimetableGrid_Title;
                 break;
             case "TimetableScheduler.Controls.MockTimetableGrid.Description":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.MockTimetableGrid");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Description", "String");
-                xamlMember.Getter = get_52_MockTimetableGrid_Description;
-                xamlMember.Setter = set_52_MockTimetableGrid_Description;
+                xamlMember.Getter = get_54_MockTimetableGrid_Description;
+                xamlMember.Setter = set_54_MockTimetableGrid_Description;
                 break;
             case "TimetableScheduler.Controls.MockTimetableGrid.Label":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.MockTimetableGrid");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Label", "String");
-                xamlMember.Getter = get_53_MockTimetableGrid_Label;
-                xamlMember.Setter = set_53_MockTimetableGrid_Label;
+                xamlMember.Getter = get_55_MockTimetableGrid_Label;
+                xamlMember.Setter = set_55_MockTimetableGrid_Label;
                 break;
             case "TimetableScheduler.Controls.MockTimetableGrid.Value":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.MockTimetableGrid");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Value", "String");
-                xamlMember.Getter = get_54_MockTimetableGrid_Value;
-                xamlMember.Setter = set_54_MockTimetableGrid_Value;
+                xamlMember.Getter = get_56_MockTimetableGrid_Value;
+                xamlMember.Setter = set_56_MockTimetableGrid_Value;
                 break;
             case "TimetableScheduler.Controls.MockTimetableGrid.Detail":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.MockTimetableGrid");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Detail", "String");
-                xamlMember.Getter = get_55_MockTimetableGrid_Detail;
-                xamlMember.Setter = set_55_MockTimetableGrid_Detail;
+                xamlMember.Getter = get_57_MockTimetableGrid_Detail;
+                xamlMember.Setter = set_57_MockTimetableGrid_Detail;
                 break;
             case "TimetableScheduler.Controls.NotificationPanel.Eyebrow":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.NotificationPanel");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Eyebrow", "String");
-                xamlMember.Getter = get_56_NotificationPanel_Eyebrow;
-                xamlMember.Setter = set_56_NotificationPanel_Eyebrow;
+                xamlMember.Getter = get_58_NotificationPanel_Eyebrow;
+                xamlMember.Setter = set_58_NotificationPanel_Eyebrow;
                 break;
             case "TimetableScheduler.Controls.NotificationPanel.Title":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.NotificationPanel");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Title", "String");
-                xamlMember.Getter = get_57_NotificationPanel_Title;
-                xamlMember.Setter = set_57_NotificationPanel_Title;
+                xamlMember.Getter = get_59_NotificationPanel_Title;
+                xamlMember.Setter = set_59_NotificationPanel_Title;
                 break;
             case "TimetableScheduler.Controls.NotificationPanel.Description":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.NotificationPanel");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Description", "String");
-                xamlMember.Getter = get_58_NotificationPanel_Description;
-                xamlMember.Setter = set_58_NotificationPanel_Description;
+                xamlMember.Getter = get_60_NotificationPanel_Description;
+                xamlMember.Setter = set_60_NotificationPanel_Description;
                 break;
             case "TimetableScheduler.Controls.NotificationPanel.Label":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.NotificationPanel");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Label", "String");
-                xamlMember.Getter = get_59_NotificationPanel_Label;
-                xamlMember.Setter = set_59_NotificationPanel_Label;
+                xamlMember.Getter = get_61_NotificationPanel_Label;
+                xamlMember.Setter = set_61_NotificationPanel_Label;
                 break;
             case "TimetableScheduler.Controls.NotificationPanel.Value":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.NotificationPanel");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Value", "String");
-                xamlMember.Getter = get_60_NotificationPanel_Value;
-                xamlMember.Setter = set_60_NotificationPanel_Value;
+                xamlMember.Getter = get_62_NotificationPanel_Value;
+                xamlMember.Setter = set_62_NotificationPanel_Value;
                 break;
             case "TimetableScheduler.Controls.NotificationPanel.Detail":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.NotificationPanel");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Detail", "String");
-                xamlMember.Getter = get_61_NotificationPanel_Detail;
-                xamlMember.Setter = set_61_NotificationPanel_Detail;
+                xamlMember.Getter = get_63_NotificationPanel_Detail;
+                xamlMember.Setter = set_63_NotificationPanel_Detail;
                 break;
             case "TimetableScheduler.Controls.PageHeader.Eyebrow":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.PageHeader");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Eyebrow", "String");
-                xamlMember.Getter = get_62_PageHeader_Eyebrow;
-                xamlMember.Setter = set_62_PageHeader_Eyebrow;
+                xamlMember.Getter = get_64_PageHeader_Eyebrow;
+                xamlMember.Setter = set_64_PageHeader_Eyebrow;
                 break;
             case "TimetableScheduler.Controls.PageHeader.Title":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.PageHeader");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Title", "String");
-                xamlMember.Getter = get_63_PageHeader_Title;
-                xamlMember.Setter = set_63_PageHeader_Title;
+                xamlMember.Getter = get_65_PageHeader_Title;
+                xamlMember.Setter = set_65_PageHeader_Title;
                 break;
             case "TimetableScheduler.Controls.PageHeader.Description":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.PageHeader");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Description", "String");
-                xamlMember.Getter = get_64_PageHeader_Description;
-                xamlMember.Setter = set_64_PageHeader_Description;
+                xamlMember.Getter = get_66_PageHeader_Description;
+                xamlMember.Setter = set_66_PageHeader_Description;
                 break;
             case "TimetableScheduler.Controls.PageHeader.Label":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.PageHeader");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Label", "String");
-                xamlMember.Getter = get_65_PageHeader_Label;
-                xamlMember.Setter = set_65_PageHeader_Label;
+                xamlMember.Getter = get_67_PageHeader_Label;
+                xamlMember.Setter = set_67_PageHeader_Label;
                 break;
             case "TimetableScheduler.Controls.PageHeader.Value":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.PageHeader");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Value", "String");
-                xamlMember.Getter = get_66_PageHeader_Value;
-                xamlMember.Setter = set_66_PageHeader_Value;
+                xamlMember.Getter = get_68_PageHeader_Value;
+                xamlMember.Setter = set_68_PageHeader_Value;
                 break;
             case "TimetableScheduler.Controls.PageHeader.Detail":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.PageHeader");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Detail", "String");
-                xamlMember.Getter = get_67_PageHeader_Detail;
-                xamlMember.Setter = set_67_PageHeader_Detail;
+                xamlMember.Getter = get_69_PageHeader_Detail;
+                xamlMember.Setter = set_69_PageHeader_Detail;
                 break;
             case "TimetableScheduler.Controls.SearchFilterBar.Eyebrow":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.SearchFilterBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Eyebrow", "String");
-                xamlMember.Getter = get_68_SearchFilterBar_Eyebrow;
-                xamlMember.Setter = set_68_SearchFilterBar_Eyebrow;
+                xamlMember.Getter = get_70_SearchFilterBar_Eyebrow;
+                xamlMember.Setter = set_70_SearchFilterBar_Eyebrow;
                 break;
             case "TimetableScheduler.Controls.SearchFilterBar.Title":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.SearchFilterBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Title", "String");
-                xamlMember.Getter = get_69_SearchFilterBar_Title;
-                xamlMember.Setter = set_69_SearchFilterBar_Title;
+                xamlMember.Getter = get_71_SearchFilterBar_Title;
+                xamlMember.Setter = set_71_SearchFilterBar_Title;
                 break;
             case "TimetableScheduler.Controls.SearchFilterBar.Description":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.SearchFilterBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Description", "String");
-                xamlMember.Getter = get_70_SearchFilterBar_Description;
-                xamlMember.Setter = set_70_SearchFilterBar_Description;
+                xamlMember.Getter = get_72_SearchFilterBar_Description;
+                xamlMember.Setter = set_72_SearchFilterBar_Description;
                 break;
             case "TimetableScheduler.Controls.SearchFilterBar.Label":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.SearchFilterBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Label", "String");
-                xamlMember.Getter = get_71_SearchFilterBar_Label;
-                xamlMember.Setter = set_71_SearchFilterBar_Label;
+                xamlMember.Getter = get_73_SearchFilterBar_Label;
+                xamlMember.Setter = set_73_SearchFilterBar_Label;
                 break;
             case "TimetableScheduler.Controls.SearchFilterBar.Value":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.SearchFilterBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Value", "String");
-                xamlMember.Getter = get_72_SearchFilterBar_Value;
-                xamlMember.Setter = set_72_SearchFilterBar_Value;
+                xamlMember.Getter = get_74_SearchFilterBar_Value;
+                xamlMember.Setter = set_74_SearchFilterBar_Value;
                 break;
             case "TimetableScheduler.Controls.SearchFilterBar.Detail":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.SearchFilterBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Detail", "String");
-                xamlMember.Getter = get_73_SearchFilterBar_Detail;
-                xamlMember.Setter = set_73_SearchFilterBar_Detail;
+                xamlMember.Getter = get_75_SearchFilterBar_Detail;
+                xamlMember.Setter = set_75_SearchFilterBar_Detail;
                 break;
             case "TimetableScheduler.Controls.StepIndicator.Eyebrow":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.StepIndicator");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Eyebrow", "String");
-                xamlMember.Getter = get_74_StepIndicator_Eyebrow;
-                xamlMember.Setter = set_74_StepIndicator_Eyebrow;
+                xamlMember.Getter = get_76_StepIndicator_Eyebrow;
+                xamlMember.Setter = set_76_StepIndicator_Eyebrow;
                 break;
             case "TimetableScheduler.Controls.StepIndicator.Title":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.StepIndicator");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Title", "String");
-                xamlMember.Getter = get_75_StepIndicator_Title;
-                xamlMember.Setter = set_75_StepIndicator_Title;
+                xamlMember.Getter = get_77_StepIndicator_Title;
+                xamlMember.Setter = set_77_StepIndicator_Title;
                 break;
             case "TimetableScheduler.Controls.StepIndicator.Description":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.StepIndicator");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Description", "String");
-                xamlMember.Getter = get_76_StepIndicator_Description;
-                xamlMember.Setter = set_76_StepIndicator_Description;
+                xamlMember.Getter = get_78_StepIndicator_Description;
+                xamlMember.Setter = set_78_StepIndicator_Description;
                 break;
             case "TimetableScheduler.Controls.StepIndicator.Label":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.StepIndicator");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Label", "String");
-                xamlMember.Getter = get_77_StepIndicator_Label;
-                xamlMember.Setter = set_77_StepIndicator_Label;
+                xamlMember.Getter = get_79_StepIndicator_Label;
+                xamlMember.Setter = set_79_StepIndicator_Label;
                 break;
             case "TimetableScheduler.Controls.StepIndicator.Value":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.StepIndicator");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Value", "String");
-                xamlMember.Getter = get_78_StepIndicator_Value;
-                xamlMember.Setter = set_78_StepIndicator_Value;
+                xamlMember.Getter = get_80_StepIndicator_Value;
+                xamlMember.Setter = set_80_StepIndicator_Value;
                 break;
             case "TimetableScheduler.Controls.StepIndicator.Detail":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Controls.StepIndicator");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Detail", "String");
-                xamlMember.Getter = get_79_StepIndicator_Detail;
-                xamlMember.Setter = set_79_StepIndicator_Detail;
+                xamlMember.Getter = get_81_StepIndicator_Detail;
+                xamlMember.Setter = set_81_StepIndicator_Detail;
                 break;
             case "Microsoft.UI.Xaml.Media.MicaBackdrop.Kind":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Media.MicaBackdrop");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Kind", "Microsoft.UI.Composition.SystemBackdrops.MicaKind");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_80_MicaBackdrop_Kind;
-                xamlMember.Setter = set_80_MicaBackdrop_Kind;
+                xamlMember.Getter = get_82_MicaBackdrop_Kind;
+                xamlMember.Setter = set_82_MicaBackdrop_Kind;
                 break;
             case "Microsoft.UI.Xaml.Controls.NavigationViewItem.CompactPaneLength":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CompactPaneLength", "Double");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_81_NavigationViewItem_CompactPaneLength;
+                xamlMember.Getter = get_83_NavigationViewItem_CompactPaneLength;
                 xamlMember.SetIsReadOnly();
                 break;
             case "Microsoft.UI.Xaml.Controls.NavigationViewItem.HasUnrealizedChildren":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "HasUnrealizedChildren", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_82_NavigationViewItem_HasUnrealizedChildren;
-                xamlMember.Setter = set_82_NavigationViewItem_HasUnrealizedChildren;
+                xamlMember.Getter = get_84_NavigationViewItem_HasUnrealizedChildren;
+                xamlMember.Setter = set_84_NavigationViewItem_HasUnrealizedChildren;
                 break;
             case "Microsoft.UI.Xaml.Controls.NavigationViewItem.Icon":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Icon", "Microsoft.UI.Xaml.Controls.IconElement");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_83_NavigationViewItem_Icon;
-                xamlMember.Setter = set_83_NavigationViewItem_Icon;
+                xamlMember.Getter = get_85_NavigationViewItem_Icon;
+                xamlMember.Setter = set_85_NavigationViewItem_Icon;
                 break;
             case "Microsoft.UI.Xaml.Controls.NavigationViewItem.InfoBadge":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "InfoBadge", "Microsoft.UI.Xaml.Controls.InfoBadge");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_84_NavigationViewItem_InfoBadge;
-                xamlMember.Setter = set_84_NavigationViewItem_InfoBadge;
+                xamlMember.Getter = get_86_NavigationViewItem_InfoBadge;
+                xamlMember.Setter = set_86_NavigationViewItem_InfoBadge;
                 break;
             case "Microsoft.UI.Xaml.Controls.NavigationViewItem.IsChildSelected":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsChildSelected", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_85_NavigationViewItem_IsChildSelected;
-                xamlMember.Setter = set_85_NavigationViewItem_IsChildSelected;
+                xamlMember.Getter = get_87_NavigationViewItem_IsChildSelected;
+                xamlMember.Setter = set_87_NavigationViewItem_IsChildSelected;
                 break;
             case "Microsoft.UI.Xaml.Controls.NavigationViewItem.IsExpanded":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsExpanded", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_86_NavigationViewItem_IsExpanded;
-                xamlMember.Setter = set_86_NavigationViewItem_IsExpanded;
+                xamlMember.Getter = get_88_NavigationViewItem_IsExpanded;
+                xamlMember.Setter = set_88_NavigationViewItem_IsExpanded;
                 break;
             case "Microsoft.UI.Xaml.Controls.NavigationViewItem.MenuItems":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "MenuItems", "System.Collections.Generic.IList`1<Object>");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_87_NavigationViewItem_MenuItems;
+                xamlMember.Getter = get_89_NavigationViewItem_MenuItems;
                 xamlMember.SetIsReadOnly();
                 break;
             case "Microsoft.UI.Xaml.Controls.NavigationViewItem.MenuItemsSource":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "MenuItemsSource", "Object");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_88_NavigationViewItem_MenuItemsSource;
-                xamlMember.Setter = set_88_NavigationViewItem_MenuItemsSource;
+                xamlMember.Getter = get_90_NavigationViewItem_MenuItemsSource;
+                xamlMember.Setter = set_90_NavigationViewItem_MenuItemsSource;
                 break;
             case "Microsoft.UI.Xaml.Controls.NavigationViewItem.SelectsOnInvoked":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "SelectsOnInvoked", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_89_NavigationViewItem_SelectsOnInvoked;
-                xamlMember.Setter = set_89_NavigationViewItem_SelectsOnInvoked;
+                xamlMember.Getter = get_91_NavigationViewItem_SelectsOnInvoked;
+                xamlMember.Setter = set_91_NavigationViewItem_SelectsOnInvoked;
                 break;
             case "Microsoft.UI.Xaml.Controls.NavigationViewItemBase.IsSelected":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItemBase");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsSelected", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_90_NavigationViewItemBase_IsSelected;
-                xamlMember.Setter = set_90_NavigationViewItemBase_IsSelected;
+                xamlMember.Getter = get_92_NavigationViewItemBase_IsSelected;
+                xamlMember.Setter = set_92_NavigationViewItemBase_IsSelected;
                 break;
             case "Microsoft.UI.Xaml.CornerRadius.TopLeft":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.CornerRadius");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TopLeft", "Double");
-                xamlMember.Getter = get_91_CornerRadius_TopLeft;
-                xamlMember.Setter = set_91_CornerRadius_TopLeft;
+                xamlMember.Getter = get_93_CornerRadius_TopLeft;
+                xamlMember.Setter = set_93_CornerRadius_TopLeft;
                 break;
             case "Microsoft.UI.Xaml.CornerRadius.TopRight":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.CornerRadius");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TopRight", "Double");
-                xamlMember.Getter = get_92_CornerRadius_TopRight;
-                xamlMember.Setter = set_92_CornerRadius_TopRight;
+                xamlMember.Getter = get_94_CornerRadius_TopRight;
+                xamlMember.Setter = set_94_CornerRadius_TopRight;
                 break;
             case "Microsoft.UI.Xaml.CornerRadius.BottomRight":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.CornerRadius");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "BottomRight", "Double");
-                xamlMember.Getter = get_93_CornerRadius_BottomRight;
-                xamlMember.Setter = set_93_CornerRadius_BottomRight;
+                xamlMember.Getter = get_95_CornerRadius_BottomRight;
+                xamlMember.Setter = set_95_CornerRadius_BottomRight;
                 break;
             case "Microsoft.UI.Xaml.CornerRadius.BottomLeft":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.CornerRadius");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "BottomLeft", "Double");
-                xamlMember.Getter = get_94_CornerRadius_BottomLeft;
-                xamlMember.Setter = set_94_CornerRadius_BottomLeft;
+                xamlMember.Getter = get_96_CornerRadius_BottomLeft;
+                xamlMember.Setter = set_96_CornerRadius_BottomLeft;
+                break;
+            case "Microsoft.UI.Xaml.Thickness.Left":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Thickness");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Left", "Double");
+                xamlMember.Getter = get_97_Thickness_Left;
+                xamlMember.Setter = set_97_Thickness_Left;
+                break;
+            case "Microsoft.UI.Xaml.Thickness.Top":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Thickness");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Top", "Double");
+                xamlMember.Getter = get_98_Thickness_Top;
+                xamlMember.Setter = set_98_Thickness_Top;
+                break;
+            case "Microsoft.UI.Xaml.Thickness.Right":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Thickness");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Right", "Double");
+                xamlMember.Getter = get_99_Thickness_Right;
+                xamlMember.Setter = set_99_Thickness_Right;
+                break;
+            case "Microsoft.UI.Xaml.Thickness.Bottom":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Thickness");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Bottom", "Double");
+                xamlMember.Getter = get_100_Thickness_Bottom;
+                xamlMember.Setter = set_100_Thickness_Bottom;
                 break;
             case "Microsoft.UI.Xaml.Controls.InfoBar.Content":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Content", "Object");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_95_InfoBar_Content;
-                xamlMember.Setter = set_95_InfoBar_Content;
+                xamlMember.Getter = get_101_InfoBar_Content;
+                xamlMember.Setter = set_101_InfoBar_Content;
                 break;
             case "Microsoft.UI.Xaml.Controls.InfoBar.IsOpen":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsOpen", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_96_InfoBar_IsOpen;
-                xamlMember.Setter = set_96_InfoBar_IsOpen;
+                xamlMember.Getter = get_102_InfoBar_IsOpen;
+                xamlMember.Setter = set_102_InfoBar_IsOpen;
                 break;
             case "Microsoft.UI.Xaml.Controls.InfoBar.Severity":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Severity", "Microsoft.UI.Xaml.Controls.InfoBarSeverity");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_97_InfoBar_Severity;
-                xamlMember.Setter = set_97_InfoBar_Severity;
+                xamlMember.Getter = get_103_InfoBar_Severity;
+                xamlMember.Setter = set_103_InfoBar_Severity;
                 break;
             case "Microsoft.UI.Xaml.Controls.InfoBar.Message":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Message", "String");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_98_InfoBar_Message;
-                xamlMember.Setter = set_98_InfoBar_Message;
+                xamlMember.Getter = get_104_InfoBar_Message;
+                xamlMember.Setter = set_104_InfoBar_Message;
                 break;
             case "Microsoft.UI.Xaml.Controls.InfoBar.ActionButton":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ActionButton", "Microsoft.UI.Xaml.Controls.Primitives.ButtonBase");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_99_InfoBar_ActionButton;
-                xamlMember.Setter = set_99_InfoBar_ActionButton;
+                xamlMember.Getter = get_105_InfoBar_ActionButton;
+                xamlMember.Setter = set_105_InfoBar_ActionButton;
                 break;
             case "Microsoft.UI.Xaml.Controls.InfoBar.CloseButtonCommand":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CloseButtonCommand", "System.Windows.Input.ICommand");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_100_InfoBar_CloseButtonCommand;
-                xamlMember.Setter = set_100_InfoBar_CloseButtonCommand;
+                xamlMember.Getter = get_106_InfoBar_CloseButtonCommand;
+                xamlMember.Setter = set_106_InfoBar_CloseButtonCommand;
                 break;
             case "Microsoft.UI.Xaml.Controls.InfoBar.CloseButtonCommandParameter":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CloseButtonCommandParameter", "Object");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_101_InfoBar_CloseButtonCommandParameter;
-                xamlMember.Setter = set_101_InfoBar_CloseButtonCommandParameter;
+                xamlMember.Getter = get_107_InfoBar_CloseButtonCommandParameter;
+                xamlMember.Setter = set_107_InfoBar_CloseButtonCommandParameter;
                 break;
             case "Microsoft.UI.Xaml.Controls.InfoBar.CloseButtonStyle":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CloseButtonStyle", "Microsoft.UI.Xaml.Style");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_102_InfoBar_CloseButtonStyle;
-                xamlMember.Setter = set_102_InfoBar_CloseButtonStyle;
+                xamlMember.Getter = get_108_InfoBar_CloseButtonStyle;
+                xamlMember.Setter = set_108_InfoBar_CloseButtonStyle;
                 break;
             case "Microsoft.UI.Xaml.Controls.InfoBar.ContentTemplate":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ContentTemplate", "Microsoft.UI.Xaml.DataTemplate");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_103_InfoBar_ContentTemplate;
-                xamlMember.Setter = set_103_InfoBar_ContentTemplate;
+                xamlMember.Getter = get_109_InfoBar_ContentTemplate;
+                xamlMember.Setter = set_109_InfoBar_ContentTemplate;
                 break;
             case "Microsoft.UI.Xaml.Controls.InfoBar.IconSource":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IconSource", "Microsoft.UI.Xaml.Controls.IconSource");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_104_InfoBar_IconSource;
-                xamlMember.Setter = set_104_InfoBar_IconSource;
+                xamlMember.Getter = get_110_InfoBar_IconSource;
+                xamlMember.Setter = set_110_InfoBar_IconSource;
                 break;
             case "Microsoft.UI.Xaml.Controls.InfoBar.IsClosable":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsClosable", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_105_InfoBar_IsClosable;
-                xamlMember.Setter = set_105_InfoBar_IsClosable;
+                xamlMember.Getter = get_111_InfoBar_IsClosable;
+                xamlMember.Setter = set_111_InfoBar_IsClosable;
                 break;
             case "Microsoft.UI.Xaml.Controls.InfoBar.IsIconVisible":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsIconVisible", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_106_InfoBar_IsIconVisible;
-                xamlMember.Setter = set_106_InfoBar_IsIconVisible;
+                xamlMember.Getter = get_112_InfoBar_IsIconVisible;
+                xamlMember.Setter = set_112_InfoBar_IsIconVisible;
                 break;
             case "Microsoft.UI.Xaml.Controls.InfoBar.TemplateSettings":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TemplateSettings", "Microsoft.UI.Xaml.Controls.InfoBarTemplateSettings");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_107_InfoBar_TemplateSettings;
+                xamlMember.Getter = get_113_InfoBar_TemplateSettings;
                 xamlMember.SetIsReadOnly();
                 break;
             case "Microsoft.UI.Xaml.Controls.InfoBar.Title":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Title", "String");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_108_InfoBar_Title;
-                xamlMember.Setter = set_108_InfoBar_Title;
+                xamlMember.Getter = get_114_InfoBar_Title;
+                xamlMember.Setter = set_114_InfoBar_Title;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabView.TabItems":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabView");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TabItems", "System.Collections.Generic.IList`1<Object>");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_109_TabView_TabItems;
+                xamlMember.Getter = get_115_TabView_TabItems;
                 xamlMember.SetIsReadOnly();
                 break;
             case "Microsoft.UI.Xaml.Controls.TabView.AddTabButtonCommand":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabView");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "AddTabButtonCommand", "System.Windows.Input.ICommand");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_110_TabView_AddTabButtonCommand;
-                xamlMember.Setter = set_110_TabView_AddTabButtonCommand;
+                xamlMember.Getter = get_116_TabView_AddTabButtonCommand;
+                xamlMember.Setter = set_116_TabView_AddTabButtonCommand;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabView.AddTabButtonCommandParameter":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabView");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "AddTabButtonCommandParameter", "Object");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_111_TabView_AddTabButtonCommandParameter;
-                xamlMember.Setter = set_111_TabView_AddTabButtonCommandParameter;
+                xamlMember.Getter = get_117_TabView_AddTabButtonCommandParameter;
+                xamlMember.Setter = set_117_TabView_AddTabButtonCommandParameter;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabView.AllowDropTabs":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabView");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "AllowDropTabs", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_112_TabView_AllowDropTabs;
-                xamlMember.Setter = set_112_TabView_AllowDropTabs;
+                xamlMember.Getter = get_118_TabView_AllowDropTabs;
+                xamlMember.Setter = set_118_TabView_AllowDropTabs;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabView.CanDragTabs":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabView");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CanDragTabs", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_113_TabView_CanDragTabs;
-                xamlMember.Setter = set_113_TabView_CanDragTabs;
+                xamlMember.Getter = get_119_TabView_CanDragTabs;
+                xamlMember.Setter = set_119_TabView_CanDragTabs;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabView.CanReorderTabs":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabView");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CanReorderTabs", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_114_TabView_CanReorderTabs;
-                xamlMember.Setter = set_114_TabView_CanReorderTabs;
+                xamlMember.Getter = get_120_TabView_CanReorderTabs;
+                xamlMember.Setter = set_120_TabView_CanReorderTabs;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabView.CanTearOutTabs":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabView");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CanTearOutTabs", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_115_TabView_CanTearOutTabs;
-                xamlMember.Setter = set_115_TabView_CanTearOutTabs;
+                xamlMember.Getter = get_121_TabView_CanTearOutTabs;
+                xamlMember.Setter = set_121_TabView_CanTearOutTabs;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabView.CloseButtonOverlayMode":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabView");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CloseButtonOverlayMode", "Microsoft.UI.Xaml.Controls.TabViewCloseButtonOverlayMode");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_116_TabView_CloseButtonOverlayMode;
-                xamlMember.Setter = set_116_TabView_CloseButtonOverlayMode;
+                xamlMember.Getter = get_122_TabView_CloseButtonOverlayMode;
+                xamlMember.Setter = set_122_TabView_CloseButtonOverlayMode;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabView.IsAddTabButtonVisible":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabView");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsAddTabButtonVisible", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_117_TabView_IsAddTabButtonVisible;
-                xamlMember.Setter = set_117_TabView_IsAddTabButtonVisible;
+                xamlMember.Getter = get_123_TabView_IsAddTabButtonVisible;
+                xamlMember.Setter = set_123_TabView_IsAddTabButtonVisible;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabView.SelectedIndex":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabView");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "SelectedIndex", "Int32");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_118_TabView_SelectedIndex;
-                xamlMember.Setter = set_118_TabView_SelectedIndex;
+                xamlMember.Getter = get_124_TabView_SelectedIndex;
+                xamlMember.Setter = set_124_TabView_SelectedIndex;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabView.SelectedItem":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabView");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "SelectedItem", "Object");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_119_TabView_SelectedItem;
-                xamlMember.Setter = set_119_TabView_SelectedItem;
+                xamlMember.Getter = get_125_TabView_SelectedItem;
+                xamlMember.Setter = set_125_TabView_SelectedItem;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabView.TabItemTemplate":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabView");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TabItemTemplate", "Microsoft.UI.Xaml.DataTemplate");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_120_TabView_TabItemTemplate;
-                xamlMember.Setter = set_120_TabView_TabItemTemplate;
+                xamlMember.Getter = get_126_TabView_TabItemTemplate;
+                xamlMember.Setter = set_126_TabView_TabItemTemplate;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabView.TabItemTemplateSelector":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabView");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TabItemTemplateSelector", "Microsoft.UI.Xaml.Controls.DataTemplateSelector");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_121_TabView_TabItemTemplateSelector;
-                xamlMember.Setter = set_121_TabView_TabItemTemplateSelector;
+                xamlMember.Getter = get_127_TabView_TabItemTemplateSelector;
+                xamlMember.Setter = set_127_TabView_TabItemTemplateSelector;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabView.TabItemsSource":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabView");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TabItemsSource", "Object");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_122_TabView_TabItemsSource;
-                xamlMember.Setter = set_122_TabView_TabItemsSource;
+                xamlMember.Getter = get_128_TabView_TabItemsSource;
+                xamlMember.Setter = set_128_TabView_TabItemsSource;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabView.TabStripFooter":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabView");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TabStripFooter", "Object");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_123_TabView_TabStripFooter;
-                xamlMember.Setter = set_123_TabView_TabStripFooter;
+                xamlMember.Getter = get_129_TabView_TabStripFooter;
+                xamlMember.Setter = set_129_TabView_TabStripFooter;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabView.TabStripFooterTemplate":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabView");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TabStripFooterTemplate", "Microsoft.UI.Xaml.DataTemplate");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_124_TabView_TabStripFooterTemplate;
-                xamlMember.Setter = set_124_TabView_TabStripFooterTemplate;
+                xamlMember.Getter = get_130_TabView_TabStripFooterTemplate;
+                xamlMember.Setter = set_130_TabView_TabStripFooterTemplate;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabView.TabStripHeader":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabView");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TabStripHeader", "Object");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_125_TabView_TabStripHeader;
-                xamlMember.Setter = set_125_TabView_TabStripHeader;
+                xamlMember.Getter = get_131_TabView_TabStripHeader;
+                xamlMember.Setter = set_131_TabView_TabStripHeader;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabView.TabStripHeaderTemplate":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabView");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TabStripHeaderTemplate", "Microsoft.UI.Xaml.DataTemplate");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_126_TabView_TabStripHeaderTemplate;
-                xamlMember.Setter = set_126_TabView_TabStripHeaderTemplate;
+                xamlMember.Getter = get_132_TabView_TabStripHeaderTemplate;
+                xamlMember.Setter = set_132_TabView_TabStripHeaderTemplate;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabView.TabWidthMode":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabView");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TabWidthMode", "Microsoft.UI.Xaml.Controls.TabViewWidthMode");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_127_TabView_TabWidthMode;
-                xamlMember.Setter = set_127_TabView_TabWidthMode;
+                xamlMember.Getter = get_133_TabView_TabWidthMode;
+                xamlMember.Setter = set_133_TabView_TabWidthMode;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabViewItem.Header":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabViewItem");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Header", "Object");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_128_TabViewItem_Header;
-                xamlMember.Setter = set_128_TabViewItem_Header;
+                xamlMember.Getter = get_134_TabViewItem_Header;
+                xamlMember.Setter = set_134_TabViewItem_Header;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabViewItem.HeaderTemplate":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabViewItem");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "HeaderTemplate", "Microsoft.UI.Xaml.DataTemplate");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_129_TabViewItem_HeaderTemplate;
-                xamlMember.Setter = set_129_TabViewItem_HeaderTemplate;
+                xamlMember.Getter = get_135_TabViewItem_HeaderTemplate;
+                xamlMember.Setter = set_135_TabViewItem_HeaderTemplate;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabViewItem.IconSource":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabViewItem");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IconSource", "Microsoft.UI.Xaml.Controls.IconSource");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_130_TabViewItem_IconSource;
-                xamlMember.Setter = set_130_TabViewItem_IconSource;
+                xamlMember.Getter = get_136_TabViewItem_IconSource;
+                xamlMember.Setter = set_136_TabViewItem_IconSource;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabViewItem.IsClosable":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabViewItem");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsClosable", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_131_TabViewItem_IsClosable;
-                xamlMember.Setter = set_131_TabViewItem_IsClosable;
+                xamlMember.Getter = get_137_TabViewItem_IsClosable;
+                xamlMember.Setter = set_137_TabViewItem_IsClosable;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabViewItem.TabViewTemplateSettings":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabViewItem");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TabViewTemplateSettings", "Microsoft.UI.Xaml.Controls.TabViewItemTemplateSettings");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_132_TabViewItem_TabViewTemplateSettings;
+                xamlMember.Getter = get_138_TabViewItem_TabViewTemplateSettings;
                 xamlMember.SetIsReadOnly();
                 break;
             case "Microsoft.UI.Xaml.Controls.ProgressRing.IsActive":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.ProgressRing");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsActive", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_133_ProgressRing_IsActive;
-                xamlMember.Setter = set_133_ProgressRing_IsActive;
+                xamlMember.Getter = get_139_ProgressRing_IsActive;
+                xamlMember.Setter = set_139_ProgressRing_IsActive;
                 break;
             case "Microsoft.UI.Xaml.Controls.ProgressRing.IsIndeterminate":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.ProgressRing");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsIndeterminate", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_134_ProgressRing_IsIndeterminate;
-                xamlMember.Setter = set_134_ProgressRing_IsIndeterminate;
+                xamlMember.Getter = get_140_ProgressRing_IsIndeterminate;
+                xamlMember.Setter = set_140_ProgressRing_IsIndeterminate;
                 break;
             case "Microsoft.UI.Xaml.Controls.ProgressRing.Maximum":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.ProgressRing");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Maximum", "Double");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_135_ProgressRing_Maximum;
-                xamlMember.Setter = set_135_ProgressRing_Maximum;
+                xamlMember.Getter = get_141_ProgressRing_Maximum;
+                xamlMember.Setter = set_141_ProgressRing_Maximum;
                 break;
             case "Microsoft.UI.Xaml.Controls.ProgressRing.Minimum":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.ProgressRing");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Minimum", "Double");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_136_ProgressRing_Minimum;
-                xamlMember.Setter = set_136_ProgressRing_Minimum;
+                xamlMember.Getter = get_142_ProgressRing_Minimum;
+                xamlMember.Setter = set_142_ProgressRing_Minimum;
                 break;
             case "Microsoft.UI.Xaml.Controls.ProgressRing.TemplateSettings":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.ProgressRing");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TemplateSettings", "Microsoft.UI.Xaml.Controls.ProgressRingTemplateSettings");
-                xamlMember.Getter = get_137_ProgressRing_TemplateSettings;
+                xamlMember.Getter = get_143_ProgressRing_TemplateSettings;
                 xamlMember.SetIsReadOnly();
                 break;
             case "Microsoft.UI.Xaml.Controls.ProgressRing.Value":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.ProgressRing");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Value", "Double");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_138_ProgressRing_Value;
-                xamlMember.Setter = set_138_ProgressRing_Value;
+                xamlMember.Getter = get_144_ProgressRing_Value;
+                xamlMember.Setter = set_144_ProgressRing_Value;
                 break;
             case "Microsoft.UI.Xaml.Controls.ProgressBar.IsIndeterminate":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.ProgressBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsIndeterminate", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_139_ProgressBar_IsIndeterminate;
-                xamlMember.Setter = set_139_ProgressBar_IsIndeterminate;
+                xamlMember.Getter = get_145_ProgressBar_IsIndeterminate;
+                xamlMember.Setter = set_145_ProgressBar_IsIndeterminate;
                 break;
             case "Microsoft.UI.Xaml.Controls.ProgressBar.ShowError":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.ProgressBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ShowError", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_140_ProgressBar_ShowError;
-                xamlMember.Setter = set_140_ProgressBar_ShowError;
+                xamlMember.Getter = get_146_ProgressBar_ShowError;
+                xamlMember.Setter = set_146_ProgressBar_ShowError;
                 break;
             case "Microsoft.UI.Xaml.Controls.ProgressBar.ShowPaused":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.ProgressBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ShowPaused", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_141_ProgressBar_ShowPaused;
-                xamlMember.Setter = set_141_ProgressBar_ShowPaused;
+                xamlMember.Getter = get_147_ProgressBar_ShowPaused;
+                xamlMember.Setter = set_147_ProgressBar_ShowPaused;
                 break;
             case "Microsoft.UI.Xaml.Controls.ProgressBar.TemplateSettings":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.ProgressBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TemplateSettings", "Microsoft.UI.Xaml.Controls.ProgressBarTemplateSettings");
-                xamlMember.Getter = get_142_ProgressBar_TemplateSettings;
+                xamlMember.Getter = get_148_ProgressBar_TemplateSettings;
                 xamlMember.SetIsReadOnly();
                 break;
             case "Microsoft.UI.Xaml.Controls.NumberBox.Header":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NumberBox");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Header", "Object");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_143_NumberBox_Header;
-                xamlMember.Setter = set_143_NumberBox_Header;
+                xamlMember.Getter = get_149_NumberBox_Header;
+                xamlMember.Setter = set_149_NumberBox_Header;
                 break;
             case "Microsoft.UI.Xaml.Controls.NumberBox.Value":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NumberBox");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Value", "Double");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_144_NumberBox_Value;
-                xamlMember.Setter = set_144_NumberBox_Value;
+                xamlMember.Getter = get_150_NumberBox_Value;
+                xamlMember.Setter = set_150_NumberBox_Value;
                 break;
             case "Microsoft.UI.Xaml.Controls.NumberBox.AcceptsExpression":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NumberBox");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "AcceptsExpression", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_145_NumberBox_AcceptsExpression;
-                xamlMember.Setter = set_145_NumberBox_AcceptsExpression;
+                xamlMember.Getter = get_151_NumberBox_AcceptsExpression;
+                xamlMember.Setter = set_151_NumberBox_AcceptsExpression;
                 break;
             case "Microsoft.UI.Xaml.Controls.NumberBox.Description":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NumberBox");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Description", "Object");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_146_NumberBox_Description;
-                xamlMember.Setter = set_146_NumberBox_Description;
+                xamlMember.Getter = get_152_NumberBox_Description;
+                xamlMember.Setter = set_152_NumberBox_Description;
                 break;
             case "Microsoft.UI.Xaml.Controls.NumberBox.HeaderTemplate":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NumberBox");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "HeaderTemplate", "Microsoft.UI.Xaml.DataTemplate");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_147_NumberBox_HeaderTemplate;
-                xamlMember.Setter = set_147_NumberBox_HeaderTemplate;
+                xamlMember.Getter = get_153_NumberBox_HeaderTemplate;
+                xamlMember.Setter = set_153_NumberBox_HeaderTemplate;
                 break;
             case "Microsoft.UI.Xaml.Controls.NumberBox.IsWrapEnabled":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NumberBox");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsWrapEnabled", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_148_NumberBox_IsWrapEnabled;
-                xamlMember.Setter = set_148_NumberBox_IsWrapEnabled;
+                xamlMember.Getter = get_154_NumberBox_IsWrapEnabled;
+                xamlMember.Setter = set_154_NumberBox_IsWrapEnabled;
                 break;
             case "Microsoft.UI.Xaml.Controls.NumberBox.LargeChange":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NumberBox");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "LargeChange", "Double");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_149_NumberBox_LargeChange;
-                xamlMember.Setter = set_149_NumberBox_LargeChange;
+                xamlMember.Getter = get_155_NumberBox_LargeChange;
+                xamlMember.Setter = set_155_NumberBox_LargeChange;
                 break;
             case "Microsoft.UI.Xaml.Controls.NumberBox.Maximum":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NumberBox");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Maximum", "Double");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_150_NumberBox_Maximum;
-                xamlMember.Setter = set_150_NumberBox_Maximum;
+                xamlMember.Getter = get_156_NumberBox_Maximum;
+                xamlMember.Setter = set_156_NumberBox_Maximum;
                 break;
             case "Microsoft.UI.Xaml.Controls.NumberBox.Minimum":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NumberBox");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Minimum", "Double");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_151_NumberBox_Minimum;
-                xamlMember.Setter = set_151_NumberBox_Minimum;
+                xamlMember.Getter = get_157_NumberBox_Minimum;
+                xamlMember.Setter = set_157_NumberBox_Minimum;
                 break;
             case "Microsoft.UI.Xaml.Controls.NumberBox.NumberFormatter":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NumberBox");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "NumberFormatter", "Windows.Globalization.NumberFormatting.INumberFormatter2");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_152_NumberBox_NumberFormatter;
-                xamlMember.Setter = set_152_NumberBox_NumberFormatter;
+                xamlMember.Getter = get_158_NumberBox_NumberFormatter;
+                xamlMember.Setter = set_158_NumberBox_NumberFormatter;
                 break;
             case "Microsoft.UI.Xaml.Controls.NumberBox.PlaceholderText":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NumberBox");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "PlaceholderText", "String");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_153_NumberBox_PlaceholderText;
-                xamlMember.Setter = set_153_NumberBox_PlaceholderText;
+                xamlMember.Getter = get_159_NumberBox_PlaceholderText;
+                xamlMember.Setter = set_159_NumberBox_PlaceholderText;
                 break;
             case "Microsoft.UI.Xaml.Controls.NumberBox.PreventKeyboardDisplayOnProgrammaticFocus":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NumberBox");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "PreventKeyboardDisplayOnProgrammaticFocus", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_154_NumberBox_PreventKeyboardDisplayOnProgrammaticFocus;
-                xamlMember.Setter = set_154_NumberBox_PreventKeyboardDisplayOnProgrammaticFocus;
+                xamlMember.Getter = get_160_NumberBox_PreventKeyboardDisplayOnProgrammaticFocus;
+                xamlMember.Setter = set_160_NumberBox_PreventKeyboardDisplayOnProgrammaticFocus;
                 break;
             case "Microsoft.UI.Xaml.Controls.NumberBox.SelectionFlyout":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NumberBox");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "SelectionFlyout", "Microsoft.UI.Xaml.Controls.Primitives.FlyoutBase");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_155_NumberBox_SelectionFlyout;
-                xamlMember.Setter = set_155_NumberBox_SelectionFlyout;
+                xamlMember.Getter = get_161_NumberBox_SelectionFlyout;
+                xamlMember.Setter = set_161_NumberBox_SelectionFlyout;
                 break;
             case "Microsoft.UI.Xaml.Controls.NumberBox.SelectionHighlightColor":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NumberBox");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "SelectionHighlightColor", "Microsoft.UI.Xaml.Media.SolidColorBrush");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_156_NumberBox_SelectionHighlightColor;
-                xamlMember.Setter = set_156_NumberBox_SelectionHighlightColor;
+                xamlMember.Getter = get_162_NumberBox_SelectionHighlightColor;
+                xamlMember.Setter = set_162_NumberBox_SelectionHighlightColor;
                 break;
             case "Microsoft.UI.Xaml.Controls.NumberBox.SmallChange":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NumberBox");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "SmallChange", "Double");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_157_NumberBox_SmallChange;
-                xamlMember.Setter = set_157_NumberBox_SmallChange;
+                xamlMember.Getter = get_163_NumberBox_SmallChange;
+                xamlMember.Setter = set_163_NumberBox_SmallChange;
                 break;
             case "Microsoft.UI.Xaml.Controls.NumberBox.SpinButtonPlacementMode":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NumberBox");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "SpinButtonPlacementMode", "Microsoft.UI.Xaml.Controls.NumberBoxSpinButtonPlacementMode");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_158_NumberBox_SpinButtonPlacementMode;
-                xamlMember.Setter = set_158_NumberBox_SpinButtonPlacementMode;
+                xamlMember.Getter = get_164_NumberBox_SpinButtonPlacementMode;
+                xamlMember.Setter = set_164_NumberBox_SpinButtonPlacementMode;
                 break;
             case "Microsoft.UI.Xaml.Controls.NumberBox.Text":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NumberBox");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Text", "String");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_159_NumberBox_Text;
-                xamlMember.Setter = set_159_NumberBox_Text;
+                xamlMember.Getter = get_165_NumberBox_Text;
+                xamlMember.Setter = set_165_NumberBox_Text;
                 break;
             case "Microsoft.UI.Xaml.Controls.NumberBox.TextReadingOrder":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NumberBox");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TextReadingOrder", "Microsoft.UI.Xaml.TextReadingOrder");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_160_NumberBox_TextReadingOrder;
-                xamlMember.Setter = set_160_NumberBox_TextReadingOrder;
+                xamlMember.Getter = get_166_NumberBox_TextReadingOrder;
+                xamlMember.Setter = set_166_NumberBox_TextReadingOrder;
                 break;
             case "Microsoft.UI.Xaml.Controls.NumberBox.ValidationMode":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NumberBox");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ValidationMode", "Microsoft.UI.Xaml.Controls.NumberBoxValidationMode");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_161_NumberBox_ValidationMode;
-                xamlMember.Setter = set_161_NumberBox_ValidationMode;
+                xamlMember.Getter = get_167_NumberBox_ValidationMode;
+                xamlMember.Setter = set_167_NumberBox_ValidationMode;
                 break;
             case "TimetableScheduler.Views.Pages.ChangeHistoryPage.MockData":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.ChangeHistoryPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "MockData", "TimetableScheduler.Mock.MockDataStore");
-                xamlMember.Getter = get_162_ChangeHistoryPage_MockData;
+                xamlMember.Getter = get_168_ChangeHistoryPage_MockData;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Views.Pages.ChangeHistoryPage.FilteredHistoryEntries":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.ChangeHistoryPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "FilteredHistoryEntries", "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockHistoryEntry>");
-                xamlMember.Getter = get_163_ChangeHistoryPage_FilteredHistoryEntries;
+                xamlMember.Getter = get_169_ChangeHistoryPage_FilteredHistoryEntries;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Mock.Models.MockHistoryEntry.Id":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockHistoryEntry");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Id", "String");
-                xamlMember.Getter = get_164_MockHistoryEntry_Id;
-                xamlMember.Setter = set_164_MockHistoryEntry_Id;
+                xamlMember.Getter = get_170_MockHistoryEntry_Id;
+                xamlMember.Setter = set_170_MockHistoryEntry_Id;
                 break;
             case "TimetableScheduler.Mock.Models.MockHistoryEntry.ProjectId":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockHistoryEntry");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ProjectId", "String");
-                xamlMember.Getter = get_165_MockHistoryEntry_ProjectId;
-                xamlMember.Setter = set_165_MockHistoryEntry_ProjectId;
+                xamlMember.Getter = get_171_MockHistoryEntry_ProjectId;
+                xamlMember.Setter = set_171_MockHistoryEntry_ProjectId;
                 break;
             case "TimetableScheduler.Mock.Models.MockHistoryEntry.UserId":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockHistoryEntry");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "UserId", "String");
-                xamlMember.Getter = get_166_MockHistoryEntry_UserId;
-                xamlMember.Setter = set_166_MockHistoryEntry_UserId;
+                xamlMember.Getter = get_172_MockHistoryEntry_UserId;
+                xamlMember.Setter = set_172_MockHistoryEntry_UserId;
                 break;
             case "TimetableScheduler.Mock.Models.MockHistoryEntry.ChangedAt":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockHistoryEntry");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ChangedAt", "System.DateTimeOffset");
-                xamlMember.Getter = get_167_MockHistoryEntry_ChangedAt;
-                xamlMember.Setter = set_167_MockHistoryEntry_ChangedAt;
+                xamlMember.Getter = get_173_MockHistoryEntry_ChangedAt;
+                xamlMember.Setter = set_173_MockHistoryEntry_ChangedAt;
                 break;
             case "TimetableScheduler.Mock.Models.MockHistoryEntry.TargetType":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockHistoryEntry");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TargetType", "String");
-                xamlMember.Getter = get_168_MockHistoryEntry_TargetType;
-                xamlMember.Setter = set_168_MockHistoryEntry_TargetType;
+                xamlMember.Getter = get_174_MockHistoryEntry_TargetType;
+                xamlMember.Setter = set_174_MockHistoryEntry_TargetType;
                 break;
             case "TimetableScheduler.Mock.Models.MockHistoryEntry.TargetId":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockHistoryEntry");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TargetId", "String");
-                xamlMember.Getter = get_169_MockHistoryEntry_TargetId;
-                xamlMember.Setter = set_169_MockHistoryEntry_TargetId;
+                xamlMember.Getter = get_175_MockHistoryEntry_TargetId;
+                xamlMember.Setter = set_175_MockHistoryEntry_TargetId;
                 break;
             case "TimetableScheduler.Mock.Models.MockHistoryEntry.TargetDisplay":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockHistoryEntry");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TargetDisplay", "String");
-                xamlMember.Getter = get_170_MockHistoryEntry_TargetDisplay;
-                xamlMember.Setter = set_170_MockHistoryEntry_TargetDisplay;
+                xamlMember.Getter = get_176_MockHistoryEntry_TargetDisplay;
+                xamlMember.Setter = set_176_MockHistoryEntry_TargetDisplay;
                 break;
             case "TimetableScheduler.Mock.Models.MockHistoryEntry.Action":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockHistoryEntry");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Action", "String");
-                xamlMember.Getter = get_171_MockHistoryEntry_Action;
-                xamlMember.Setter = set_171_MockHistoryEntry_Action;
+                xamlMember.Getter = get_177_MockHistoryEntry_Action;
+                xamlMember.Setter = set_177_MockHistoryEntry_Action;
                 break;
             case "TimetableScheduler.Mock.Models.MockHistoryEntry.Summary":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockHistoryEntry");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Summary", "String");
-                xamlMember.Getter = get_172_MockHistoryEntry_Summary;
-                xamlMember.Setter = set_172_MockHistoryEntry_Summary;
+                xamlMember.Getter = get_178_MockHistoryEntry_Summary;
+                xamlMember.Setter = set_178_MockHistoryEntry_Summary;
                 break;
             case "TimetableScheduler.Mock.Models.MockHistoryEntry.BeforeValue":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockHistoryEntry");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "BeforeValue", "String");
-                xamlMember.Getter = get_173_MockHistoryEntry_BeforeValue;
-                xamlMember.Setter = set_173_MockHistoryEntry_BeforeValue;
+                xamlMember.Getter = get_179_MockHistoryEntry_BeforeValue;
+                xamlMember.Setter = set_179_MockHistoryEntry_BeforeValue;
                 break;
             case "TimetableScheduler.Mock.Models.MockHistoryEntry.AfterValue":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockHistoryEntry");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "AfterValue", "String");
-                xamlMember.Getter = get_174_MockHistoryEntry_AfterValue;
-                xamlMember.Setter = set_174_MockHistoryEntry_AfterValue;
+                xamlMember.Getter = get_180_MockHistoryEntry_AfterValue;
+                xamlMember.Setter = set_180_MockHistoryEntry_AfterValue;
                 break;
             case "TimetableScheduler.Mock.Models.MockHistoryEntry.Version":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockHistoryEntry");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Version", "String");
-                xamlMember.Getter = get_175_MockHistoryEntry_Version;
-                xamlMember.Setter = set_175_MockHistoryEntry_Version;
+                xamlMember.Getter = get_181_MockHistoryEntry_Version;
+                xamlMember.Setter = set_181_MockHistoryEntry_Version;
                 break;
             case "TimetableScheduler.Mock.Models.MockHistoryEntry.Status":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockHistoryEntry");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Status", "String");
-                xamlMember.Getter = get_176_MockHistoryEntry_Status;
-                xamlMember.Setter = set_176_MockHistoryEntry_Status;
+                xamlMember.Getter = get_182_MockHistoryEntry_Status;
+                xamlMember.Setter = set_182_MockHistoryEntry_Status;
                 break;
             case "TimetableScheduler.Mock.Models.MockHistoryEntry.CanRestore":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockHistoryEntry");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CanRestore", "Boolean");
-                xamlMember.Getter = get_177_MockHistoryEntry_CanRestore;
-                xamlMember.Setter = set_177_MockHistoryEntry_CanRestore;
+                xamlMember.Getter = get_183_MockHistoryEntry_CanRestore;
+                xamlMember.Setter = set_183_MockHistoryEntry_CanRestore;
                 break;
             case "TimetableScheduler.Views.Pages.CourseManagementPage.MockData":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.CourseManagementPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "MockData", "TimetableScheduler.Mock.MockDataStore");
-                xamlMember.Getter = get_178_CourseManagementPage_MockData;
+                xamlMember.Getter = get_184_CourseManagementPage_MockData;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Views.Pages.CourseManagementPage.FilteredCourses":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.CourseManagementPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "FilteredCourses", "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockCourse>");
-                xamlMember.Getter = get_179_CourseManagementPage_FilteredCourses;
+                xamlMember.Getter = get_185_CourseManagementPage_FilteredCourses;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Mock.Models.MockCourse.Id":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCourse");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Id", "String");
-                xamlMember.Getter = get_180_MockCourse_Id;
-                xamlMember.Setter = set_180_MockCourse_Id;
+                xamlMember.Getter = get_186_MockCourse_Id;
+                xamlMember.Setter = set_186_MockCourse_Id;
                 break;
             case "TimetableScheduler.Mock.Models.MockCourse.Code":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCourse");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Code", "String");
-                xamlMember.Getter = get_181_MockCourse_Code;
-                xamlMember.Setter = set_181_MockCourse_Code;
+                xamlMember.Getter = get_187_MockCourse_Code;
+                xamlMember.Setter = set_187_MockCourse_Code;
                 break;
             case "TimetableScheduler.Mock.Models.MockCourse.Name":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCourse");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Name", "String");
-                xamlMember.Getter = get_182_MockCourse_Name;
-                xamlMember.Setter = set_182_MockCourse_Name;
+                xamlMember.Getter = get_188_MockCourse_Name;
+                xamlMember.Setter = set_188_MockCourse_Name;
                 break;
             case "TimetableScheduler.Mock.Models.MockCourse.Grade":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCourse");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Grade", "Int32");
-                xamlMember.Getter = get_183_MockCourse_Grade;
-                xamlMember.Setter = set_183_MockCourse_Grade;
+                xamlMember.Getter = get_189_MockCourse_Grade;
+                xamlMember.Setter = set_189_MockCourse_Grade;
                 break;
             case "TimetableScheduler.Mock.Models.MockCourse.Section":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCourse");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Section", "String");
-                xamlMember.Getter = get_184_MockCourse_Section;
-                xamlMember.Setter = set_184_MockCourse_Section;
+                xamlMember.Getter = get_190_MockCourse_Section;
+                xamlMember.Setter = set_190_MockCourse_Section;
                 break;
             case "TimetableScheduler.Mock.Models.MockCourse.WeeklyHours":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCourse");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "WeeklyHours", "Int32");
-                xamlMember.Getter = get_185_MockCourse_WeeklyHours;
-                xamlMember.Setter = set_185_MockCourse_WeeklyHours;
+                xamlMember.Getter = get_191_MockCourse_WeeklyHours;
+                xamlMember.Setter = set_191_MockCourse_WeeklyHours;
                 break;
             case "TimetableScheduler.Mock.Models.MockCourse.BlockStructure":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCourse");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "BlockStructure", "String");
-                xamlMember.Getter = get_186_MockCourse_BlockStructure;
-                xamlMember.Setter = set_186_MockCourse_BlockStructure;
+                xamlMember.Getter = get_192_MockCourse_BlockStructure;
+                xamlMember.Setter = set_192_MockCourse_BlockStructure;
                 break;
             case "TimetableScheduler.Mock.Models.MockCourse.CourseType":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCourse");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CourseType", "String");
-                xamlMember.Getter = get_187_MockCourse_CourseType;
-                xamlMember.Setter = set_187_MockCourse_CourseType;
+                xamlMember.Getter = get_193_MockCourse_CourseType;
+                xamlMember.Setter = set_193_MockCourse_CourseType;
                 break;
             case "TimetableScheduler.Mock.Models.MockCourse.Department":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCourse");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Department", "String");
-                xamlMember.Getter = get_188_MockCourse_Department;
-                xamlMember.Setter = set_188_MockCourse_Department;
+                xamlMember.Getter = get_194_MockCourse_Department;
+                xamlMember.Setter = set_194_MockCourse_Department;
                 break;
             case "TimetableScheduler.Mock.Models.MockCourse.PrimaryProfessorId":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCourse");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "PrimaryProfessorId", "String");
-                xamlMember.Getter = get_189_MockCourse_PrimaryProfessorId;
-                xamlMember.Setter = set_189_MockCourse_PrimaryProfessorId;
+                xamlMember.Getter = get_195_MockCourse_PrimaryProfessorId;
+                xamlMember.Setter = set_195_MockCourse_PrimaryProfessorId;
                 break;
             case "TimetableScheduler.Mock.Models.MockCourse.CoteachProfessorIds":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCourse");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CoteachProfessorIds", "System.Collections.ObjectModel.ObservableCollection`1<String>");
-                xamlMember.Getter = get_190_MockCourse_CoteachProfessorIds;
-                xamlMember.Setter = set_190_MockCourse_CoteachProfessorIds;
+                xamlMember.Getter = get_196_MockCourse_CoteachProfessorIds;
+                xamlMember.Setter = set_196_MockCourse_CoteachProfessorIds;
                 break;
             case "TimetableScheduler.Mock.Models.MockCourse.ExpectedEnrollment":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCourse");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ExpectedEnrollment", "Int32");
-                xamlMember.Getter = get_191_MockCourse_ExpectedEnrollment;
-                xamlMember.Setter = set_191_MockCourse_ExpectedEnrollment;
+                xamlMember.Getter = get_197_MockCourse_ExpectedEnrollment;
+                xamlMember.Setter = set_197_MockCourse_ExpectedEnrollment;
                 break;
             case "TimetableScheduler.Mock.Models.MockCourse.IsFixed":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCourse");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsFixed", "Boolean");
-                xamlMember.Getter = get_192_MockCourse_IsFixed;
-                xamlMember.Setter = set_192_MockCourse_IsFixed;
+                xamlMember.Getter = get_198_MockCourse_IsFixed;
+                xamlMember.Setter = set_198_MockCourse_IsFixed;
                 break;
             case "TimetableScheduler.Mock.Models.MockCourse.FixedRoomIds":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCourse");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "FixedRoomIds", "System.Collections.ObjectModel.ObservableCollection`1<String>");
-                xamlMember.Getter = get_193_MockCourse_FixedRoomIds;
-                xamlMember.Setter = set_193_MockCourse_FixedRoomIds;
+                xamlMember.Getter = get_199_MockCourse_FixedRoomIds;
+                xamlMember.Setter = set_199_MockCourse_FixedRoomIds;
                 break;
             case "TimetableScheduler.Mock.Models.MockCourse.UnavailableRoomIds":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCourse");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "UnavailableRoomIds", "System.Collections.ObjectModel.ObservableCollection`1<String>");
-                xamlMember.Getter = get_194_MockCourse_UnavailableRoomIds;
-                xamlMember.Setter = set_194_MockCourse_UnavailableRoomIds;
+                xamlMember.Getter = get_200_MockCourse_UnavailableRoomIds;
+                xamlMember.Setter = set_200_MockCourse_UnavailableRoomIds;
                 break;
             case "TimetableScheduler.Mock.Models.MockCourse.AllowedRoomIds":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCourse");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "AllowedRoomIds", "System.Collections.ObjectModel.ObservableCollection`1<String>");
-                xamlMember.Getter = get_195_MockCourse_AllowedRoomIds;
-                xamlMember.Setter = set_195_MockCourse_AllowedRoomIds;
+                xamlMember.Getter = get_201_MockCourse_AllowedRoomIds;
+                xamlMember.Setter = set_201_MockCourse_AllowedRoomIds;
                 break;
             case "TimetableScheduler.Mock.Models.MockCourse.Status":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCourse");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Status", "String");
-                xamlMember.Getter = get_196_MockCourse_Status;
-                xamlMember.Setter = set_196_MockCourse_Status;
+                xamlMember.Getter = get_202_MockCourse_Status;
+                xamlMember.Setter = set_202_MockCourse_Status;
                 break;
             case "TimetableScheduler.Mock.Models.MockCourse.GradeSectionDisplay":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCourse");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "GradeSectionDisplay", "String");
-                xamlMember.Getter = get_197_MockCourse_GradeSectionDisplay;
+                xamlMember.Getter = get_203_MockCourse_GradeSectionDisplay;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Mock.Models.MockCourse.HoursDisplay":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCourse");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "HoursDisplay", "String");
-                xamlMember.Getter = get_198_MockCourse_HoursDisplay;
+                xamlMember.Getter = get_204_MockCourse_HoursDisplay;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Mock.Models.MockCourse.TeamTeachingDisplay":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCourse");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TeamTeachingDisplay", "String");
-                xamlMember.Getter = get_199_MockCourse_TeamTeachingDisplay;
+                xamlMember.Getter = get_205_MockCourse_TeamTeachingDisplay;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Mock.Models.MockCourse.FixedStatusDisplay":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCourse");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "FixedStatusDisplay", "String");
-                xamlMember.Getter = get_200_MockCourse_FixedStatusDisplay;
+                xamlMember.Getter = get_206_MockCourse_FixedStatusDisplay;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Views.Pages.CourseManagementPage.SelectedCourse":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.CourseManagementPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "SelectedCourse", "TimetableScheduler.Mock.Models.MockCourse");
-                xamlMember.Getter = get_201_CourseManagementPage_SelectedCourse;
+                xamlMember.Getter = get_207_CourseManagementPage_SelectedCourse;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.HomeDashboardPage.MockData":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.HomeDashboardPage");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "MockData", "TimetableScheduler.Mock.MockDataStore");
+                xamlMember.Getter = get_208_HomeDashboardPage_MockData;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.HomeDashboardPage.RecentTimetables":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.HomeDashboardPage");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "RecentTimetables", "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Views.Pages.DashboardTimetableItem>");
+                xamlMember.Getter = get_209_HomeDashboardPage_RecentTimetables;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.DashboardTimetableItem.Id":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.DashboardTimetableItem");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Id", "String");
+                xamlMember.Getter = get_210_DashboardTimetableItem_Id;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.DashboardTimetableItem.Name":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.DashboardTimetableItem");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Name", "String");
+                xamlMember.Getter = get_211_DashboardTimetableItem_Name;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.DashboardTimetableItem.Status":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.DashboardTimetableItem");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Status", "String");
+                xamlMember.Getter = get_212_DashboardTimetableItem_Status;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.DashboardTimetableItem.Summary":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.DashboardTimetableItem");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Summary", "String");
+                xamlMember.Getter = get_213_DashboardTimetableItem_Summary;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.HomeDashboardPage.UnreadNotifications":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.HomeDashboardPage");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "UnreadNotifications", "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Views.Pages.DashboardActivityItem>");
+                xamlMember.Getter = get_214_HomeDashboardPage_UnreadNotifications;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.DashboardActivityItem.Title":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.DashboardActivityItem");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Title", "String");
+                xamlMember.Getter = get_215_DashboardActivityItem_Title;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.DashboardActivityItem.Summary":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.DashboardActivityItem");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Summary", "String");
+                xamlMember.Getter = get_216_DashboardActivityItem_Summary;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.HomeDashboardPage.RecentHistoryEntries":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.HomeDashboardPage");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "RecentHistoryEntries", "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Views.Pages.DashboardActivityItem>");
+                xamlMember.Getter = get_217_HomeDashboardPage_RecentHistoryEntries;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.HomeDashboardPage.CurrentProjectName":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.HomeDashboardPage");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CurrentProjectName", "String");
+                xamlMember.Getter = get_218_HomeDashboardPage_CurrentProjectName;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.HomeDashboardPage.CurrentProjectContext":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.HomeDashboardPage");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CurrentProjectContext", "String");
+                xamlMember.Getter = get_219_HomeDashboardPage_CurrentProjectContext;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.HomeDashboardPage.CurrentProjectDescription":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.HomeDashboardPage");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CurrentProjectDescription", "String");
+                xamlMember.Getter = get_220_HomeDashboardPage_CurrentProjectDescription;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.HomeDashboardPage.CurrentProjectStatusText":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.HomeDashboardPage");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CurrentProjectStatusText", "String");
+                xamlMember.Getter = get_221_HomeDashboardPage_CurrentProjectStatusText;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.HomeDashboardPage.CurrentProjectProgress":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.HomeDashboardPage");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CurrentProjectProgress", "Double");
+                xamlMember.Getter = get_222_HomeDashboardPage_CurrentProjectProgress;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.HomeDashboardPage.CurrentProjectProgressText":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.HomeDashboardPage");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CurrentProjectProgressText", "String");
+                xamlMember.Getter = get_223_HomeDashboardPage_CurrentProjectProgressText;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.HomeDashboardPage.ActiveProjectCountText":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.HomeDashboardPage");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ActiveProjectCountText", "String");
+                xamlMember.Getter = get_224_HomeDashboardPage_ActiveProjectCountText;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.HomeDashboardPage.ReviewProjectCountText":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.HomeDashboardPage");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ReviewProjectCountText", "String");
+                xamlMember.Getter = get_225_HomeDashboardPage_ReviewProjectCountText;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.HomeDashboardPage.CompletedTimetableCountText":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.HomeDashboardPage");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CompletedTimetableCountText", "String");
+                xamlMember.Getter = get_226_HomeDashboardPage_CompletedTimetableCountText;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.HomeDashboardPage.CurrentIssueCountText":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.HomeDashboardPage");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CurrentIssueCountText", "String");
+                xamlMember.Getter = get_227_HomeDashboardPage_CurrentIssueCountText;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.HomeDashboardPage.CourseCountText":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.HomeDashboardPage");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CourseCountText", "String");
+                xamlMember.Getter = get_228_HomeDashboardPage_CourseCountText;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.HomeDashboardPage.ProfessorCountText":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.HomeDashboardPage");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ProfessorCountText", "String");
+                xamlMember.Getter = get_229_HomeDashboardPage_ProfessorCountText;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.HomeDashboardPage.RoomCountText":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.HomeDashboardPage");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "RoomCountText", "String");
+                xamlMember.Getter = get_230_HomeDashboardPage_RoomCountText;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.HomeDashboardPage.RuleCountText":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.HomeDashboardPage");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "RuleCountText", "String");
+                xamlMember.Getter = get_231_HomeDashboardPage_RuleCountText;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "TimetableScheduler.Views.Pages.HomeDashboardPage.NextTaskText":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.HomeDashboardPage");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "NextTaskText", "String");
+                xamlMember.Getter = get_232_HomeDashboardPage_NextTaskText;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Views.Pages.ProfessorManagementPage.MockData":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.ProfessorManagementPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "MockData", "TimetableScheduler.Mock.MockDataStore");
-                xamlMember.Getter = get_202_ProfessorManagementPage_MockData;
+                xamlMember.Getter = get_233_ProfessorManagementPage_MockData;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Views.Pages.ProfessorManagementPage.FilteredProfessors":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.ProfessorManagementPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "FilteredProfessors", "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockProfessor>");
-                xamlMember.Getter = get_203_ProfessorManagementPage_FilteredProfessors;
+                xamlMember.Getter = get_234_ProfessorManagementPage_FilteredProfessors;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Mock.Models.MockProfessor.Id":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProfessor");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Id", "String");
-                xamlMember.Getter = get_204_MockProfessor_Id;
-                xamlMember.Setter = set_204_MockProfessor_Id;
+                xamlMember.Getter = get_235_MockProfessor_Id;
+                xamlMember.Setter = set_235_MockProfessor_Id;
                 break;
             case "TimetableScheduler.Mock.Models.MockProfessor.Name":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProfessor");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Name", "String");
-                xamlMember.Getter = get_205_MockProfessor_Name;
-                xamlMember.Setter = set_205_MockProfessor_Name;
+                xamlMember.Getter = get_236_MockProfessor_Name;
+                xamlMember.Setter = set_236_MockProfessor_Name;
                 break;
             case "TimetableScheduler.Mock.Models.MockProfessor.Department":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProfessor");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Department", "String");
-                xamlMember.Getter = get_206_MockProfessor_Department;
-                xamlMember.Setter = set_206_MockProfessor_Department;
+                xamlMember.Getter = get_237_MockProfessor_Department;
+                xamlMember.Setter = set_237_MockProfessor_Department;
                 break;
             case "TimetableScheduler.Mock.Models.MockProfessor.ProfessorType":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProfessor");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ProfessorType", "String");
-                xamlMember.Getter = get_207_MockProfessor_ProfessorType;
-                xamlMember.Setter = set_207_MockProfessor_ProfessorType;
+                xamlMember.Getter = get_238_MockProfessor_ProfessorType;
+                xamlMember.Setter = set_238_MockProfessor_ProfessorType;
                 break;
             case "TimetableScheduler.Mock.Models.MockProfessor.Email":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProfessor");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Email", "String");
-                xamlMember.Getter = get_208_MockProfessor_Email;
-                xamlMember.Setter = set_208_MockProfessor_Email;
+                xamlMember.Getter = get_239_MockProfessor_Email;
+                xamlMember.Setter = set_239_MockProfessor_Email;
                 break;
             case "TimetableScheduler.Mock.Models.MockProfessor.Phone":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProfessor");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Phone", "String");
-                xamlMember.Getter = get_209_MockProfessor_Phone;
-                xamlMember.Setter = set_209_MockProfessor_Phone;
+                xamlMember.Getter = get_240_MockProfessor_Phone;
+                xamlMember.Setter = set_240_MockProfessor_Phone;
                 break;
             case "TimetableScheduler.Mock.Models.MockProfessor.IsVisiting":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProfessor");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsVisiting", "Boolean");
-                xamlMember.Getter = get_210_MockProfessor_IsVisiting;
-                xamlMember.Setter = set_210_MockProfessor_IsVisiting;
+                xamlMember.Getter = get_241_MockProfessor_IsVisiting;
+                xamlMember.Setter = set_241_MockProfessor_IsVisiting;
                 break;
             case "TimetableScheduler.Mock.Models.MockProfessor.MaxTeachingDays":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProfessor");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "MaxTeachingDays", "Int32");
-                xamlMember.Getter = get_211_MockProfessor_MaxTeachingDays;
-                xamlMember.Setter = set_211_MockProfessor_MaxTeachingDays;
+                xamlMember.Getter = get_242_MockProfessor_MaxTeachingDays;
+                xamlMember.Setter = set_242_MockProfessor_MaxTeachingDays;
                 break;
             case "TimetableScheduler.Mock.Models.MockProfessor.MaxConsecutiveClasses":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProfessor");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "MaxConsecutiveClasses", "Int32");
-                xamlMember.Getter = get_212_MockProfessor_MaxConsecutiveClasses;
-                xamlMember.Setter = set_212_MockProfessor_MaxConsecutiveClasses;
+                xamlMember.Getter = get_243_MockProfessor_MaxConsecutiveClasses;
+                xamlMember.Setter = set_243_MockProfessor_MaxConsecutiveClasses;
                 break;
             case "TimetableScheduler.Mock.Models.MockProfessor.UnavailableSlotIds":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProfessor");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "UnavailableSlotIds", "System.Collections.ObjectModel.ObservableCollection`1<String>");
-                xamlMember.Getter = get_213_MockProfessor_UnavailableSlotIds;
-                xamlMember.Setter = set_213_MockProfessor_UnavailableSlotIds;
+                xamlMember.Getter = get_244_MockProfessor_UnavailableSlotIds;
+                xamlMember.Setter = set_244_MockProfessor_UnavailableSlotIds;
                 break;
             case "TimetableScheduler.Mock.Models.MockProfessor.PreferredSlotIds":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProfessor");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "PreferredSlotIds", "System.Collections.ObjectModel.ObservableCollection`1<String>");
-                xamlMember.Getter = get_214_MockProfessor_PreferredSlotIds;
-                xamlMember.Setter = set_214_MockProfessor_PreferredSlotIds;
+                xamlMember.Getter = get_245_MockProfessor_PreferredSlotIds;
+                xamlMember.Setter = set_245_MockProfessor_PreferredSlotIds;
                 break;
             case "TimetableScheduler.Mock.Models.MockProfessor.UnavailableRoomIds":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProfessor");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "UnavailableRoomIds", "System.Collections.ObjectModel.ObservableCollection`1<String>");
-                xamlMember.Getter = get_215_MockProfessor_UnavailableRoomIds;
-                xamlMember.Setter = set_215_MockProfessor_UnavailableRoomIds;
+                xamlMember.Getter = get_246_MockProfessor_UnavailableRoomIds;
+                xamlMember.Setter = set_246_MockProfessor_UnavailableRoomIds;
                 break;
             case "TimetableScheduler.Mock.Models.MockProfessor.Status":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProfessor");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Status", "String");
-                xamlMember.Getter = get_216_MockProfessor_Status;
-                xamlMember.Setter = set_216_MockProfessor_Status;
+                xamlMember.Getter = get_247_MockProfessor_Status;
+                xamlMember.Setter = set_247_MockProfessor_Status;
                 break;
             case "TimetableScheduler.Views.Pages.ProfessorManagementPage.SelectedProfessor":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.ProfessorManagementPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "SelectedProfessor", "TimetableScheduler.Mock.Models.MockProfessor");
-                xamlMember.Getter = get_217_ProfessorManagementPage_SelectedProfessor;
+                xamlMember.Getter = get_248_ProfessorManagementPage_SelectedProfessor;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Views.Pages.ProjectListPage.MockData":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.ProjectListPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "MockData", "TimetableScheduler.Mock.MockDataStore");
-                xamlMember.Getter = get_218_ProjectListPage_MockData;
+                xamlMember.Getter = get_249_ProjectListPage_MockData;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Views.Pages.ProjectListPage.FilteredProjects":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.ProjectListPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "FilteredProjects", "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockProject>");
-                xamlMember.Getter = get_219_ProjectListPage_FilteredProjects;
+                xamlMember.Getter = get_250_ProjectListPage_FilteredProjects;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Mock.Models.MockProject.Id":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProject");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Id", "String");
-                xamlMember.Getter = get_220_MockProject_Id;
-                xamlMember.Setter = set_220_MockProject_Id;
+                xamlMember.Getter = get_251_MockProject_Id;
+                xamlMember.Setter = set_251_MockProject_Id;
                 break;
             case "TimetableScheduler.Mock.Models.MockProject.Name":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProject");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Name", "String");
-                xamlMember.Getter = get_221_MockProject_Name;
-                xamlMember.Setter = set_221_MockProject_Name;
+                xamlMember.Getter = get_252_MockProject_Name;
+                xamlMember.Setter = set_252_MockProject_Name;
                 break;
             case "TimetableScheduler.Mock.Models.MockProject.AcademicYear":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProject");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "AcademicYear", "Int32");
-                xamlMember.Getter = get_222_MockProject_AcademicYear;
-                xamlMember.Setter = set_222_MockProject_AcademicYear;
+                xamlMember.Getter = get_253_MockProject_AcademicYear;
+                xamlMember.Setter = set_253_MockProject_AcademicYear;
                 break;
             case "TimetableScheduler.Mock.Models.MockProject.Semester":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProject");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Semester", "String");
-                xamlMember.Getter = get_223_MockProject_Semester;
-                xamlMember.Setter = set_223_MockProject_Semester;
+                xamlMember.Getter = get_254_MockProject_Semester;
+                xamlMember.Setter = set_254_MockProject_Semester;
                 break;
             case "TimetableScheduler.Mock.Models.MockProject.University":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProject");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "University", "String");
-                xamlMember.Getter = get_224_MockProject_University;
-                xamlMember.Setter = set_224_MockProject_University;
+                xamlMember.Getter = get_255_MockProject_University;
+                xamlMember.Setter = set_255_MockProject_University;
                 break;
             case "TimetableScheduler.Mock.Models.MockProject.Department":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProject");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Department", "String");
-                xamlMember.Getter = get_225_MockProject_Department;
-                xamlMember.Setter = set_225_MockProject_Department;
+                xamlMember.Getter = get_256_MockProject_Department;
+                xamlMember.Setter = set_256_MockProject_Department;
                 break;
             case "TimetableScheduler.Mock.Models.MockProject.OwnerUserId":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProject");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "OwnerUserId", "String");
-                xamlMember.Getter = get_226_MockProject_OwnerUserId;
-                xamlMember.Setter = set_226_MockProject_OwnerUserId;
+                xamlMember.Getter = get_257_MockProject_OwnerUserId;
+                xamlMember.Setter = set_257_MockProject_OwnerUserId;
                 break;
             case "TimetableScheduler.Mock.Models.MockProject.Status":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProject");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Status", "String");
-                xamlMember.Getter = get_227_MockProject_Status;
-                xamlMember.Setter = set_227_MockProject_Status;
+                xamlMember.Getter = get_258_MockProject_Status;
+                xamlMember.Setter = set_258_MockProject_Status;
                 break;
             case "TimetableScheduler.Mock.Models.MockProject.ProgressPercent":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProject");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ProgressPercent", "Int32");
-                xamlMember.Getter = get_228_MockProject_ProgressPercent;
-                xamlMember.Setter = set_228_MockProject_ProgressPercent;
+                xamlMember.Getter = get_259_MockProject_ProgressPercent;
+                xamlMember.Setter = set_259_MockProject_ProgressPercent;
                 break;
             case "TimetableScheduler.Mock.Models.MockProject.ErrorCount":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProject");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ErrorCount", "Int32");
-                xamlMember.Getter = get_229_MockProject_ErrorCount;
-                xamlMember.Setter = set_229_MockProject_ErrorCount;
+                xamlMember.Getter = get_260_MockProject_ErrorCount;
+                xamlMember.Setter = set_260_MockProject_ErrorCount;
                 break;
             case "TimetableScheduler.Mock.Models.MockProject.WarningCount":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProject");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "WarningCount", "Int32");
-                xamlMember.Getter = get_230_MockProject_WarningCount;
-                xamlMember.Setter = set_230_MockProject_WarningCount;
+                xamlMember.Getter = get_261_MockProject_WarningCount;
+                xamlMember.Setter = set_261_MockProject_WarningCount;
                 break;
             case "TimetableScheduler.Mock.Models.MockProject.CreatedAt":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProject");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CreatedAt", "System.DateTimeOffset");
-                xamlMember.Getter = get_231_MockProject_CreatedAt;
-                xamlMember.Setter = set_231_MockProject_CreatedAt;
+                xamlMember.Getter = get_262_MockProject_CreatedAt;
+                xamlMember.Setter = set_262_MockProject_CreatedAt;
                 break;
             case "TimetableScheduler.Mock.Models.MockProject.UpdatedAt":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProject");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "UpdatedAt", "System.DateTimeOffset");
-                xamlMember.Getter = get_232_MockProject_UpdatedAt;
-                xamlMember.Setter = set_232_MockProject_UpdatedAt;
+                xamlMember.Getter = get_263_MockProject_UpdatedAt;
+                xamlMember.Setter = set_263_MockProject_UpdatedAt;
                 break;
             case "TimetableScheduler.Mock.Models.MockProject.Description":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProject");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Description", "String");
-                xamlMember.Getter = get_233_MockProject_Description;
-                xamlMember.Setter = set_233_MockProject_Description;
+                xamlMember.Getter = get_264_MockProject_Description;
+                xamlMember.Setter = set_264_MockProject_Description;
                 break;
             case "TimetableScheduler.Mock.Models.MockProject.AcademicTermDisplay":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProject");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "AcademicTermDisplay", "String");
-                xamlMember.Getter = get_234_MockProject_AcademicTermDisplay;
+                xamlMember.Getter = get_265_MockProject_AcademicTermDisplay;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Mock.Models.MockProject.StatusDisplay":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProject");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "StatusDisplay", "String");
-                xamlMember.Getter = get_235_MockProject_StatusDisplay;
+                xamlMember.Getter = get_266_MockProject_StatusDisplay;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Mock.Models.MockProject.IssueCountDisplay":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProject");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IssueCountDisplay", "String");
-                xamlMember.Getter = get_236_MockProject_IssueCountDisplay;
+                xamlMember.Getter = get_267_MockProject_IssueCountDisplay;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Mock.Models.MockProject.UpdatedAtDisplay":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockProject");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "UpdatedAtDisplay", "String");
-                xamlMember.Getter = get_237_MockProject_UpdatedAtDisplay;
+                xamlMember.Getter = get_268_MockProject_UpdatedAtDisplay;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Views.Pages.ReadinessIssuesPage.MockData":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.ReadinessIssuesPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "MockData", "TimetableScheduler.Mock.MockDataStore");
-                xamlMember.Getter = get_238_ReadinessIssuesPage_MockData;
+                xamlMember.Getter = get_269_ReadinessIssuesPage_MockData;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Views.Pages.ReadinessIssuesPage.FilteredReadinessIssues":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.ReadinessIssuesPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "FilteredReadinessIssues", "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockValidationIssue>");
-                xamlMember.Getter = get_239_ReadinessIssuesPage_FilteredReadinessIssues;
+                xamlMember.Getter = get_270_ReadinessIssuesPage_FilteredReadinessIssues;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Mock.Models.MockValidationIssue.Id":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockValidationIssue");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Id", "String");
-                xamlMember.Getter = get_240_MockValidationIssue_Id;
-                xamlMember.Setter = set_240_MockValidationIssue_Id;
+                xamlMember.Getter = get_271_MockValidationIssue_Id;
+                xamlMember.Setter = set_271_MockValidationIssue_Id;
                 break;
             case "TimetableScheduler.Mock.Models.MockValidationIssue.ProjectId":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockValidationIssue");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ProjectId", "String");
-                xamlMember.Getter = get_241_MockValidationIssue_ProjectId;
-                xamlMember.Setter = set_241_MockValidationIssue_ProjectId;
+                xamlMember.Getter = get_272_MockValidationIssue_ProjectId;
+                xamlMember.Setter = set_272_MockValidationIssue_ProjectId;
                 break;
             case "TimetableScheduler.Mock.Models.MockValidationIssue.TimetableId":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockValidationIssue");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TimetableId", "String");
-                xamlMember.Getter = get_242_MockValidationIssue_TimetableId;
-                xamlMember.Setter = set_242_MockValidationIssue_TimetableId;
+                xamlMember.Getter = get_273_MockValidationIssue_TimetableId;
+                xamlMember.Setter = set_273_MockValidationIssue_TimetableId;
                 break;
             case "TimetableScheduler.Mock.Models.MockValidationIssue.AssignmentId":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockValidationIssue");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "AssignmentId", "String");
-                xamlMember.Getter = get_243_MockValidationIssue_AssignmentId;
-                xamlMember.Setter = set_243_MockValidationIssue_AssignmentId;
+                xamlMember.Getter = get_274_MockValidationIssue_AssignmentId;
+                xamlMember.Setter = set_274_MockValidationIssue_AssignmentId;
                 break;
             case "TimetableScheduler.Mock.Models.MockValidationIssue.RuleCode":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockValidationIssue");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "RuleCode", "String");
-                xamlMember.Getter = get_244_MockValidationIssue_RuleCode;
-                xamlMember.Setter = set_244_MockValidationIssue_RuleCode;
+                xamlMember.Getter = get_275_MockValidationIssue_RuleCode;
+                xamlMember.Setter = set_275_MockValidationIssue_RuleCode;
                 break;
             case "TimetableScheduler.Mock.Models.MockValidationIssue.Severity":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockValidationIssue");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Severity", "String");
-                xamlMember.Getter = get_245_MockValidationIssue_Severity;
-                xamlMember.Setter = set_245_MockValidationIssue_Severity;
+                xamlMember.Getter = get_276_MockValidationIssue_Severity;
+                xamlMember.Setter = set_276_MockValidationIssue_Severity;
                 break;
             case "TimetableScheduler.Mock.Models.MockValidationIssue.Title":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockValidationIssue");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Title", "String");
-                xamlMember.Getter = get_246_MockValidationIssue_Title;
-                xamlMember.Setter = set_246_MockValidationIssue_Title;
+                xamlMember.Getter = get_277_MockValidationIssue_Title;
+                xamlMember.Setter = set_277_MockValidationIssue_Title;
                 break;
             case "TimetableScheduler.Mock.Models.MockValidationIssue.TargetType":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockValidationIssue");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TargetType", "String");
-                xamlMember.Getter = get_247_MockValidationIssue_TargetType;
-                xamlMember.Setter = set_247_MockValidationIssue_TargetType;
+                xamlMember.Getter = get_278_MockValidationIssue_TargetType;
+                xamlMember.Setter = set_278_MockValidationIssue_TargetType;
                 break;
             case "TimetableScheduler.Mock.Models.MockValidationIssue.TargetId":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockValidationIssue");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TargetId", "String");
-                xamlMember.Getter = get_248_MockValidationIssue_TargetId;
-                xamlMember.Setter = set_248_MockValidationIssue_TargetId;
+                xamlMember.Getter = get_279_MockValidationIssue_TargetId;
+                xamlMember.Setter = set_279_MockValidationIssue_TargetId;
                 break;
             case "TimetableScheduler.Mock.Models.MockValidationIssue.TargetDisplay":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockValidationIssue");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TargetDisplay", "String");
-                xamlMember.Getter = get_249_MockValidationIssue_TargetDisplay;
-                xamlMember.Setter = set_249_MockValidationIssue_TargetDisplay;
+                xamlMember.Getter = get_280_MockValidationIssue_TargetDisplay;
+                xamlMember.Setter = set_280_MockValidationIssue_TargetDisplay;
                 break;
             case "TimetableScheduler.Mock.Models.MockValidationIssue.LocationDisplay":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockValidationIssue");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "LocationDisplay", "String");
-                xamlMember.Getter = get_250_MockValidationIssue_LocationDisplay;
-                xamlMember.Setter = set_250_MockValidationIssue_LocationDisplay;
+                xamlMember.Getter = get_281_MockValidationIssue_LocationDisplay;
+                xamlMember.Setter = set_281_MockValidationIssue_LocationDisplay;
                 break;
             case "TimetableScheduler.Mock.Models.MockValidationIssue.Description":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockValidationIssue");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Description", "String");
-                xamlMember.Getter = get_251_MockValidationIssue_Description;
-                xamlMember.Setter = set_251_MockValidationIssue_Description;
+                xamlMember.Getter = get_282_MockValidationIssue_Description;
+                xamlMember.Setter = set_282_MockValidationIssue_Description;
                 break;
             case "TimetableScheduler.Mock.Models.MockValidationIssue.ResolutionHint":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockValidationIssue");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ResolutionHint", "String");
-                xamlMember.Getter = get_252_MockValidationIssue_ResolutionHint;
-                xamlMember.Setter = set_252_MockValidationIssue_ResolutionHint;
+                xamlMember.Getter = get_283_MockValidationIssue_ResolutionHint;
+                xamlMember.Setter = set_283_MockValidationIssue_ResolutionHint;
                 break;
             case "TimetableScheduler.Mock.Models.MockValidationIssue.Status":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockValidationIssue");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Status", "String");
-                xamlMember.Getter = get_253_MockValidationIssue_Status;
-                xamlMember.Setter = set_253_MockValidationIssue_Status;
+                xamlMember.Getter = get_284_MockValidationIssue_Status;
+                xamlMember.Setter = set_284_MockValidationIssue_Status;
                 break;
             case "TimetableScheduler.Mock.Models.MockValidationIssue.BlocksSave":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockValidationIssue");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "BlocksSave", "Boolean");
-                xamlMember.Getter = get_254_MockValidationIssue_BlocksSave;
-                xamlMember.Setter = set_254_MockValidationIssue_BlocksSave;
+                xamlMember.Getter = get_285_MockValidationIssue_BlocksSave;
+                xamlMember.Setter = set_285_MockValidationIssue_BlocksSave;
                 break;
             case "TimetableScheduler.Views.Pages.ReadinessIssuesPage.SelectedReadinessIssue":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.ReadinessIssuesPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "SelectedReadinessIssue", "TimetableScheduler.Mock.Models.MockValidationIssue");
-                xamlMember.Getter = get_255_ReadinessIssuesPage_SelectedReadinessIssue;
+                xamlMember.Getter = get_286_ReadinessIssuesPage_SelectedReadinessIssue;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Views.Pages.RoomManagementPage.MockData":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.RoomManagementPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "MockData", "TimetableScheduler.Mock.MockDataStore");
-                xamlMember.Getter = get_256_RoomManagementPage_MockData;
+                xamlMember.Getter = get_287_RoomManagementPage_MockData;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Views.Pages.RoomManagementPage.FilteredRooms":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.RoomManagementPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "FilteredRooms", "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockRoom>");
-                xamlMember.Getter = get_257_RoomManagementPage_FilteredRooms;
+                xamlMember.Getter = get_288_RoomManagementPage_FilteredRooms;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Mock.Models.MockRoom.Id":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockRoom");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Id", "String");
-                xamlMember.Getter = get_258_MockRoom_Id;
-                xamlMember.Setter = set_258_MockRoom_Id;
+                xamlMember.Getter = get_289_MockRoom_Id;
+                xamlMember.Setter = set_289_MockRoom_Id;
                 break;
             case "TimetableScheduler.Mock.Models.MockRoom.Building":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockRoom");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Building", "String");
-                xamlMember.Getter = get_259_MockRoom_Building;
-                xamlMember.Setter = set_259_MockRoom_Building;
+                xamlMember.Getter = get_290_MockRoom_Building;
+                xamlMember.Setter = set_290_MockRoom_Building;
                 break;
             case "TimetableScheduler.Mock.Models.MockRoom.Number":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockRoom");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Number", "String");
-                xamlMember.Getter = get_260_MockRoom_Number;
-                xamlMember.Setter = set_260_MockRoom_Number;
+                xamlMember.Getter = get_291_MockRoom_Number;
+                xamlMember.Setter = set_291_MockRoom_Number;
                 break;
             case "TimetableScheduler.Mock.Models.MockRoom.DisplayName":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockRoom");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "DisplayName", "String");
-                xamlMember.Getter = get_261_MockRoom_DisplayName;
-                xamlMember.Setter = set_261_MockRoom_DisplayName;
+                xamlMember.Getter = get_292_MockRoom_DisplayName;
+                xamlMember.Setter = set_292_MockRoom_DisplayName;
                 break;
             case "TimetableScheduler.Mock.Models.MockRoom.Capacity":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockRoom");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Capacity", "Int32");
-                xamlMember.Getter = get_262_MockRoom_Capacity;
-                xamlMember.Setter = set_262_MockRoom_Capacity;
+                xamlMember.Getter = get_293_MockRoom_Capacity;
+                xamlMember.Setter = set_293_MockRoom_Capacity;
                 break;
             case "TimetableScheduler.Mock.Models.MockRoom.RoomType":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockRoom");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "RoomType", "String");
-                xamlMember.Getter = get_263_MockRoom_RoomType;
-                xamlMember.Setter = set_263_MockRoom_RoomType;
+                xamlMember.Getter = get_294_MockRoom_RoomType;
+                xamlMember.Setter = set_294_MockRoom_RoomType;
                 break;
             case "TimetableScheduler.Mock.Models.MockRoom.IsLaboratory":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockRoom");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsLaboratory", "Boolean");
-                xamlMember.Getter = get_264_MockRoom_IsLaboratory;
-                xamlMember.Setter = set_264_MockRoom_IsLaboratory;
+                xamlMember.Getter = get_295_MockRoom_IsLaboratory;
+                xamlMember.Setter = set_295_MockRoom_IsLaboratory;
                 break;
             case "TimetableScheduler.Mock.Models.MockRoom.IsEnabled":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockRoom");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsEnabled", "Boolean");
-                xamlMember.Getter = get_265_MockRoom_IsEnabled;
-                xamlMember.Setter = set_265_MockRoom_IsEnabled;
+                xamlMember.Getter = get_296_MockRoom_IsEnabled;
+                xamlMember.Setter = set_296_MockRoom_IsEnabled;
                 break;
             case "TimetableScheduler.Mock.Models.MockRoom.Equipment":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockRoom");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Equipment", "System.Collections.ObjectModel.ObservableCollection`1<String>");
-                xamlMember.Getter = get_266_MockRoom_Equipment;
-                xamlMember.Setter = set_266_MockRoom_Equipment;
+                xamlMember.Getter = get_297_MockRoom_Equipment;
+                xamlMember.Setter = set_297_MockRoom_Equipment;
                 break;
             case "TimetableScheduler.Mock.Models.MockRoom.AvailableSlotIds":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockRoom");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "AvailableSlotIds", "System.Collections.ObjectModel.ObservableCollection`1<String>");
-                xamlMember.Getter = get_267_MockRoom_AvailableSlotIds;
-                xamlMember.Setter = set_267_MockRoom_AvailableSlotIds;
+                xamlMember.Getter = get_298_MockRoom_AvailableSlotIds;
+                xamlMember.Setter = set_298_MockRoom_AvailableSlotIds;
                 break;
             case "TimetableScheduler.Mock.Models.MockRoom.Note":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockRoom");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Note", "String");
-                xamlMember.Getter = get_268_MockRoom_Note;
-                xamlMember.Setter = set_268_MockRoom_Note;
+                xamlMember.Getter = get_299_MockRoom_Note;
+                xamlMember.Setter = set_299_MockRoom_Note;
                 break;
             case "TimetableScheduler.Views.Pages.RoomManagementPage.SelectedRoom":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.RoomManagementPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "SelectedRoom", "TimetableScheduler.Mock.Models.MockRoom");
-                xamlMember.Getter = get_269_RoomManagementPage_SelectedRoom;
+                xamlMember.Getter = get_300_RoomManagementPage_SelectedRoom;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Views.Pages.SavedTimetablePage.MockData":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.SavedTimetablePage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "MockData", "TimetableScheduler.Mock.MockDataStore");
-                xamlMember.Getter = get_270_SavedTimetablePage_MockData;
+                xamlMember.Getter = get_301_SavedTimetablePage_MockData;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Views.Pages.SavedTimetablePage.FilteredTimetables":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.SavedTimetablePage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "FilteredTimetables", "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockTimetable>");
-                xamlMember.Getter = get_271_SavedTimetablePage_FilteredTimetables;
+                xamlMember.Getter = get_302_SavedTimetablePage_FilteredTimetables;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Mock.Models.MockTimetable.Id":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockTimetable");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Id", "String");
-                xamlMember.Getter = get_272_MockTimetable_Id;
-                xamlMember.Setter = set_272_MockTimetable_Id;
+                xamlMember.Getter = get_303_MockTimetable_Id;
+                xamlMember.Setter = set_303_MockTimetable_Id;
                 break;
             case "TimetableScheduler.Mock.Models.MockTimetable.ProjectId":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockTimetable");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ProjectId", "String");
-                xamlMember.Getter = get_273_MockTimetable_ProjectId;
-                xamlMember.Setter = set_273_MockTimetable_ProjectId;
+                xamlMember.Getter = get_304_MockTimetable_ProjectId;
+                xamlMember.Setter = set_304_MockTimetable_ProjectId;
                 break;
             case "TimetableScheduler.Mock.Models.MockTimetable.Name":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockTimetable");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Name", "String");
-                xamlMember.Getter = get_274_MockTimetable_Name;
-                xamlMember.Setter = set_274_MockTimetable_Name;
+                xamlMember.Getter = get_305_MockTimetable_Name;
+                xamlMember.Setter = set_305_MockTimetable_Name;
                 break;
             case "TimetableScheduler.Mock.Models.MockTimetable.Status":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockTimetable");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Status", "String");
-                xamlMember.Getter = get_275_MockTimetable_Status;
-                xamlMember.Setter = set_275_MockTimetable_Status;
+                xamlMember.Getter = get_306_MockTimetable_Status;
+                xamlMember.Setter = set_306_MockTimetable_Status;
                 break;
             case "TimetableScheduler.Mock.Models.MockTimetable.AcademicYear":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockTimetable");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "AcademicYear", "Int32");
-                xamlMember.Getter = get_276_MockTimetable_AcademicYear;
-                xamlMember.Setter = set_276_MockTimetable_AcademicYear;
+                xamlMember.Getter = get_307_MockTimetable_AcademicYear;
+                xamlMember.Setter = set_307_MockTimetable_AcademicYear;
                 break;
             case "TimetableScheduler.Mock.Models.MockTimetable.Semester":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockTimetable");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Semester", "String");
-                xamlMember.Getter = get_277_MockTimetable_Semester;
-                xamlMember.Setter = set_277_MockTimetable_Semester;
+                xamlMember.Getter = get_308_MockTimetable_Semester;
+                xamlMember.Setter = set_308_MockTimetable_Semester;
                 break;
             case "TimetableScheduler.Mock.Models.MockTimetable.Department":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockTimetable");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Department", "String");
-                xamlMember.Getter = get_278_MockTimetable_Department;
-                xamlMember.Setter = set_278_MockTimetable_Department;
+                xamlMember.Getter = get_309_MockTimetable_Department;
+                xamlMember.Setter = set_309_MockTimetable_Department;
                 break;
             case "TimetableScheduler.Mock.Models.MockTimetable.CreatedAt":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockTimetable");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CreatedAt", "System.DateTimeOffset");
-                xamlMember.Getter = get_279_MockTimetable_CreatedAt;
-                xamlMember.Setter = set_279_MockTimetable_CreatedAt;
+                xamlMember.Getter = get_310_MockTimetable_CreatedAt;
+                xamlMember.Setter = set_310_MockTimetable_CreatedAt;
                 break;
             case "TimetableScheduler.Mock.Models.MockTimetable.UpdatedAt":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockTimetable");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "UpdatedAt", "System.DateTimeOffset");
-                xamlMember.Getter = get_280_MockTimetable_UpdatedAt;
-                xamlMember.Setter = set_280_MockTimetable_UpdatedAt;
+                xamlMember.Getter = get_311_MockTimetable_UpdatedAt;
+                xamlMember.Setter = set_311_MockTimetable_UpdatedAt;
                 break;
             case "TimetableScheduler.Mock.Models.MockTimetable.AuthorUserId":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockTimetable");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "AuthorUserId", "String");
-                xamlMember.Getter = get_281_MockTimetable_AuthorUserId;
-                xamlMember.Setter = set_281_MockTimetable_AuthorUserId;
+                xamlMember.Getter = get_312_MockTimetable_AuthorUserId;
+                xamlMember.Setter = set_312_MockTimetable_AuthorUserId;
                 break;
             case "TimetableScheduler.Mock.Models.MockTimetable.ErrorCount":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockTimetable");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ErrorCount", "Int32");
-                xamlMember.Getter = get_282_MockTimetable_ErrorCount;
-                xamlMember.Setter = set_282_MockTimetable_ErrorCount;
+                xamlMember.Getter = get_313_MockTimetable_ErrorCount;
+                xamlMember.Setter = set_313_MockTimetable_ErrorCount;
                 break;
             case "TimetableScheduler.Mock.Models.MockTimetable.WarningCount":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockTimetable");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "WarningCount", "Int32");
-                xamlMember.Getter = get_283_MockTimetable_WarningCount;
-                xamlMember.Setter = set_283_MockTimetable_WarningCount;
+                xamlMember.Getter = get_314_MockTimetable_WarningCount;
+                xamlMember.Setter = set_314_MockTimetable_WarningCount;
                 break;
             case "TimetableScheduler.Mock.Models.MockTimetable.Assignments":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockTimetable");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Assignments", "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockAssignment>");
-                xamlMember.Getter = get_284_MockTimetable_Assignments;
-                xamlMember.Setter = set_284_MockTimetable_Assignments;
+                xamlMember.Getter = get_315_MockTimetable_Assignments;
+                xamlMember.Setter = set_315_MockTimetable_Assignments;
                 break;
             case "TimetableScheduler.Mock.Models.MockAssignment.Id":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockAssignment");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Id", "String");
-                xamlMember.Getter = get_285_MockAssignment_Id;
-                xamlMember.Setter = set_285_MockAssignment_Id;
+                xamlMember.Getter = get_316_MockAssignment_Id;
+                xamlMember.Setter = set_316_MockAssignment_Id;
                 break;
             case "TimetableScheduler.Mock.Models.MockAssignment.TimetableId":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockAssignment");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TimetableId", "String");
-                xamlMember.Getter = get_286_MockAssignment_TimetableId;
-                xamlMember.Setter = set_286_MockAssignment_TimetableId;
+                xamlMember.Getter = get_317_MockAssignment_TimetableId;
+                xamlMember.Setter = set_317_MockAssignment_TimetableId;
                 break;
             case "TimetableScheduler.Mock.Models.MockAssignment.CourseId":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockAssignment");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CourseId", "String");
-                xamlMember.Getter = get_287_MockAssignment_CourseId;
-                xamlMember.Setter = set_287_MockAssignment_CourseId;
+                xamlMember.Getter = get_318_MockAssignment_CourseId;
+                xamlMember.Setter = set_318_MockAssignment_CourseId;
                 break;
             case "TimetableScheduler.Mock.Models.MockAssignment.Day":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockAssignment");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Day", "String");
-                xamlMember.Getter = get_288_MockAssignment_Day;
-                xamlMember.Setter = set_288_MockAssignment_Day;
+                xamlMember.Getter = get_319_MockAssignment_Day;
+                xamlMember.Setter = set_319_MockAssignment_Day;
                 break;
             case "TimetableScheduler.Mock.Models.MockAssignment.StartPeriod":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockAssignment");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "StartPeriod", "Int32");
-                xamlMember.Getter = get_289_MockAssignment_StartPeriod;
-                xamlMember.Setter = set_289_MockAssignment_StartPeriod;
+                xamlMember.Getter = get_320_MockAssignment_StartPeriod;
+                xamlMember.Setter = set_320_MockAssignment_StartPeriod;
                 break;
             case "TimetableScheduler.Mock.Models.MockAssignment.Duration":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockAssignment");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Duration", "Int32");
-                xamlMember.Getter = get_290_MockAssignment_Duration;
-                xamlMember.Setter = set_290_MockAssignment_Duration;
+                xamlMember.Getter = get_321_MockAssignment_Duration;
+                xamlMember.Setter = set_321_MockAssignment_Duration;
                 break;
             case "TimetableScheduler.Mock.Models.MockAssignment.RoomIds":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockAssignment");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "RoomIds", "System.Collections.ObjectModel.ObservableCollection`1<String>");
-                xamlMember.Getter = get_291_MockAssignment_RoomIds;
-                xamlMember.Setter = set_291_MockAssignment_RoomIds;
+                xamlMember.Getter = get_322_MockAssignment_RoomIds;
+                xamlMember.Setter = set_322_MockAssignment_RoomIds;
                 break;
             case "TimetableScheduler.Mock.Models.MockAssignment.PrimaryProfessorId":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockAssignment");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "PrimaryProfessorId", "String");
-                xamlMember.Getter = get_292_MockAssignment_PrimaryProfessorId;
-                xamlMember.Setter = set_292_MockAssignment_PrimaryProfessorId;
+                xamlMember.Getter = get_323_MockAssignment_PrimaryProfessorId;
+                xamlMember.Setter = set_323_MockAssignment_PrimaryProfessorId;
                 break;
             case "TimetableScheduler.Mock.Models.MockAssignment.CoteachProfessorIds":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockAssignment");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CoteachProfessorIds", "System.Collections.ObjectModel.ObservableCollection`1<String>");
-                xamlMember.Getter = get_293_MockAssignment_CoteachProfessorIds;
-                xamlMember.Setter = set_293_MockAssignment_CoteachProfessorIds;
+                xamlMember.Getter = get_324_MockAssignment_CoteachProfessorIds;
+                xamlMember.Setter = set_324_MockAssignment_CoteachProfessorIds;
                 break;
             case "TimetableScheduler.Mock.Models.MockAssignment.IsFixed":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockAssignment");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsFixed", "Boolean");
-                xamlMember.Getter = get_294_MockAssignment_IsFixed;
-                xamlMember.Setter = set_294_MockAssignment_IsFixed;
+                xamlMember.Getter = get_325_MockAssignment_IsFixed;
+                xamlMember.Setter = set_325_MockAssignment_IsFixed;
                 break;
             case "TimetableScheduler.Mock.Models.MockAssignment.HasWarning":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockAssignment");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "HasWarning", "Boolean");
-                xamlMember.Getter = get_295_MockAssignment_HasWarning;
-                xamlMember.Setter = set_295_MockAssignment_HasWarning;
+                xamlMember.Getter = get_326_MockAssignment_HasWarning;
+                xamlMember.Setter = set_326_MockAssignment_HasWarning;
                 break;
             case "TimetableScheduler.Mock.Models.MockAssignment.HasError":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockAssignment");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "HasError", "Boolean");
-                xamlMember.Getter = get_296_MockAssignment_HasError;
-                xamlMember.Setter = set_296_MockAssignment_HasError;
+                xamlMember.Getter = get_327_MockAssignment_HasError;
+                xamlMember.Setter = set_327_MockAssignment_HasError;
                 break;
             case "TimetableScheduler.Mock.Models.MockAssignment.WarningCode":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockAssignment");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "WarningCode", "String");
-                xamlMember.Getter = get_297_MockAssignment_WarningCode;
-                xamlMember.Setter = set_297_MockAssignment_WarningCode;
+                xamlMember.Getter = get_328_MockAssignment_WarningCode;
+                xamlMember.Setter = set_328_MockAssignment_WarningCode;
                 break;
             case "TimetableScheduler.Mock.Models.MockAssignment.EndPeriod":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockAssignment");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "EndPeriod", "Int32");
-                xamlMember.Getter = get_298_MockAssignment_EndPeriod;
+                xamlMember.Getter = get_329_MockAssignment_EndPeriod;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Mock.Models.MockAssignment.PeriodDisplay":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockAssignment");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "PeriodDisplay", "String");
-                xamlMember.Getter = get_299_MockAssignment_PeriodDisplay;
+                xamlMember.Getter = get_330_MockAssignment_PeriodDisplay;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Mock.Models.MockAssignment.SlotIds":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockAssignment");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "SlotIds", "System.Collections.Generic.IEnumerable`1<String>");
-                xamlMember.Getter = get_300_MockAssignment_SlotIds;
+                xamlMember.Getter = get_331_MockAssignment_SlotIds;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Mock.Models.MockAssignment.IsMultiRoom":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockAssignment");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsMultiRoom", "Boolean");
-                xamlMember.Getter = get_301_MockAssignment_IsMultiRoom;
+                xamlMember.Getter = get_332_MockAssignment_IsMultiRoom;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Mock.Models.MockAssignment.IsTeamTeaching":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockAssignment");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsTeamTeaching", "Boolean");
-                xamlMember.Getter = get_302_MockAssignment_IsTeamTeaching;
+                xamlMember.Getter = get_333_MockAssignment_IsTeamTeaching;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Mock.Models.MockTimetable.CrossLinks":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockTimetable");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CrossLinks", "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockCrossLink>");
-                xamlMember.Getter = get_303_MockTimetable_CrossLinks;
-                xamlMember.Setter = set_303_MockTimetable_CrossLinks;
+                xamlMember.Getter = get_334_MockTimetable_CrossLinks;
+                xamlMember.Setter = set_334_MockTimetable_CrossLinks;
                 break;
             case "TimetableScheduler.Mock.Models.MockCrossLink.Id":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCrossLink");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Id", "String");
-                xamlMember.Getter = get_304_MockCrossLink_Id;
-                xamlMember.Setter = set_304_MockCrossLink_Id;
+                xamlMember.Getter = get_335_MockCrossLink_Id;
+                xamlMember.Setter = set_335_MockCrossLink_Id;
                 break;
             case "TimetableScheduler.Mock.Models.MockCrossLink.TimetableId":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCrossLink");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TimetableId", "String");
-                xamlMember.Getter = get_305_MockCrossLink_TimetableId;
-                xamlMember.Setter = set_305_MockCrossLink_TimetableId;
+                xamlMember.Getter = get_336_MockCrossLink_TimetableId;
+                xamlMember.Setter = set_336_MockCrossLink_TimetableId;
                 break;
             case "TimetableScheduler.Mock.Models.MockCrossLink.FirstAssignmentId":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCrossLink");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "FirstAssignmentId", "String");
-                xamlMember.Getter = get_306_MockCrossLink_FirstAssignmentId;
-                xamlMember.Setter = set_306_MockCrossLink_FirstAssignmentId;
+                xamlMember.Getter = get_337_MockCrossLink_FirstAssignmentId;
+                xamlMember.Setter = set_337_MockCrossLink_FirstAssignmentId;
                 break;
             case "TimetableScheduler.Mock.Models.MockCrossLink.SecondAssignmentId":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCrossLink");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "SecondAssignmentId", "String");
-                xamlMember.Getter = get_307_MockCrossLink_SecondAssignmentId;
-                xamlMember.Setter = set_307_MockCrossLink_SecondAssignmentId;
+                xamlMember.Getter = get_338_MockCrossLink_SecondAssignmentId;
+                xamlMember.Setter = set_338_MockCrossLink_SecondAssignmentId;
                 break;
             case "TimetableScheduler.Mock.Models.MockCrossLink.Status":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockCrossLink");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Status", "String");
-                xamlMember.Getter = get_308_MockCrossLink_Status;
-                xamlMember.Setter = set_308_MockCrossLink_Status;
+                xamlMember.Getter = get_339_MockCrossLink_Status;
+                xamlMember.Setter = set_339_MockCrossLink_Status;
                 break;
             case "TimetableScheduler.Views.Pages.SavedTimetablePage.SelectedTimetable":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.SavedTimetablePage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "SelectedTimetable", "TimetableScheduler.Mock.Models.MockTimetable");
-                xamlMember.Getter = get_309_SavedTimetablePage_SelectedTimetable;
+                xamlMember.Getter = get_340_SavedTimetablePage_SelectedTimetable;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Views.Pages.SchedulingRulesPage.MockData":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.SchedulingRulesPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "MockData", "TimetableScheduler.Mock.MockDataStore");
-                xamlMember.Getter = get_310_SchedulingRulesPage_MockData;
+                xamlMember.Getter = get_341_SchedulingRulesPage_MockData;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Views.Pages.SchedulingRulesPage.FilteredRules":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.SchedulingRulesPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "FilteredRules", "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockScheduleRule>");
-                xamlMember.Getter = get_311_SchedulingRulesPage_FilteredRules;
+                xamlMember.Getter = get_342_SchedulingRulesPage_FilteredRules;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Mock.Models.MockScheduleRule.Id":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockScheduleRule");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Id", "String");
-                xamlMember.Getter = get_312_MockScheduleRule_Id;
-                xamlMember.Setter = set_312_MockScheduleRule_Id;
+                xamlMember.Getter = get_343_MockScheduleRule_Id;
+                xamlMember.Setter = set_343_MockScheduleRule_Id;
                 break;
             case "TimetableScheduler.Mock.Models.MockScheduleRule.Code":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockScheduleRule");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Code", "String");
-                xamlMember.Getter = get_313_MockScheduleRule_Code;
-                xamlMember.Setter = set_313_MockScheduleRule_Code;
+                xamlMember.Getter = get_344_MockScheduleRule_Code;
+                xamlMember.Setter = set_344_MockScheduleRule_Code;
                 break;
             case "TimetableScheduler.Mock.Models.MockScheduleRule.Name":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockScheduleRule");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Name", "String");
-                xamlMember.Getter = get_314_MockScheduleRule_Name;
-                xamlMember.Setter = set_314_MockScheduleRule_Name;
+                xamlMember.Getter = get_345_MockScheduleRule_Name;
+                xamlMember.Setter = set_345_MockScheduleRule_Name;
                 break;
             case "TimetableScheduler.Mock.Models.MockScheduleRule.Category":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockScheduleRule");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Category", "String");
-                xamlMember.Getter = get_315_MockScheduleRule_Category;
-                xamlMember.Setter = set_315_MockScheduleRule_Category;
+                xamlMember.Getter = get_346_MockScheduleRule_Category;
+                xamlMember.Setter = set_346_MockScheduleRule_Category;
                 break;
             case "TimetableScheduler.Mock.Models.MockScheduleRule.Severity":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockScheduleRule");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Severity", "String");
-                xamlMember.Getter = get_316_MockScheduleRule_Severity;
-                xamlMember.Setter = set_316_MockScheduleRule_Severity;
+                xamlMember.Getter = get_347_MockScheduleRule_Severity;
+                xamlMember.Setter = set_347_MockScheduleRule_Severity;
                 break;
             case "TimetableScheduler.Mock.Models.MockScheduleRule.Description":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockScheduleRule");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Description", "String");
-                xamlMember.Getter = get_317_MockScheduleRule_Description;
-                xamlMember.Setter = set_317_MockScheduleRule_Description;
+                xamlMember.Getter = get_348_MockScheduleRule_Description;
+                xamlMember.Setter = set_348_MockScheduleRule_Description;
                 break;
             case "TimetableScheduler.Mock.Models.MockScheduleRule.IsEnabled":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockScheduleRule");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsEnabled", "Boolean");
-                xamlMember.Getter = get_318_MockScheduleRule_IsEnabled;
-                xamlMember.Setter = set_318_MockScheduleRule_IsEnabled;
+                xamlMember.Getter = get_349_MockScheduleRule_IsEnabled;
+                xamlMember.Setter = set_349_MockScheduleRule_IsEnabled;
                 break;
             case "TimetableScheduler.Mock.Models.MockScheduleRule.IsRequired":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockScheduleRule");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsRequired", "Boolean");
-                xamlMember.Getter = get_319_MockScheduleRule_IsRequired;
-                xamlMember.Setter = set_319_MockScheduleRule_IsRequired;
+                xamlMember.Getter = get_350_MockScheduleRule_IsRequired;
+                xamlMember.Setter = set_350_MockScheduleRule_IsRequired;
                 break;
             case "TimetableScheduler.Mock.Models.MockScheduleRule.Weight":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockScheduleRule");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Weight", "Int32");
-                xamlMember.Getter = get_320_MockScheduleRule_Weight;
-                xamlMember.Setter = set_320_MockScheduleRule_Weight;
+                xamlMember.Getter = get_351_MockScheduleRule_Weight;
+                xamlMember.Setter = set_351_MockScheduleRule_Weight;
                 break;
             case "TimetableScheduler.Mock.Models.MockScheduleRule.Status":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockScheduleRule");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Status", "String");
-                xamlMember.Getter = get_321_MockScheduleRule_Status;
-                xamlMember.Setter = set_321_MockScheduleRule_Status;
+                xamlMember.Getter = get_352_MockScheduleRule_Status;
+                xamlMember.Setter = set_352_MockScheduleRule_Status;
                 break;
             case "TimetableScheduler.Views.Pages.SchedulingRulesPage.SelectedRule":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.SchedulingRulesPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "SelectedRule", "TimetableScheduler.Mock.Models.MockScheduleRule");
-                xamlMember.Getter = get_322_SchedulingRulesPage_SelectedRule;
+                xamlMember.Getter = get_353_SchedulingRulesPage_SelectedRule;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Views.Pages.SolutionComparisonPage.MockData":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.SolutionComparisonPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "MockData", "TimetableScheduler.Mock.MockDataStore");
-                xamlMember.Getter = get_323_SolutionComparisonPage_MockData;
+                xamlMember.Getter = get_354_SolutionComparisonPage_MockData;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Views.Pages.SolutionComparisonPage.FilteredSolutions":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.SolutionComparisonPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "FilteredSolutions", "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockSolution>");
-                xamlMember.Getter = get_324_SolutionComparisonPage_FilteredSolutions;
+                xamlMember.Getter = get_355_SolutionComparisonPage_FilteredSolutions;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Mock.Models.MockSolution.Id":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockSolution");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Id", "String");
-                xamlMember.Getter = get_325_MockSolution_Id;
-                xamlMember.Setter = set_325_MockSolution_Id;
+                xamlMember.Getter = get_356_MockSolution_Id;
+                xamlMember.Setter = set_356_MockSolution_Id;
                 break;
             case "TimetableScheduler.Mock.Models.MockSolution.ProjectId":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockSolution");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ProjectId", "String");
-                xamlMember.Getter = get_326_MockSolution_ProjectId;
-                xamlMember.Setter = set_326_MockSolution_ProjectId;
+                xamlMember.Getter = get_357_MockSolution_ProjectId;
+                xamlMember.Setter = set_357_MockSolution_ProjectId;
                 break;
             case "TimetableScheduler.Mock.Models.MockSolution.TimetableId":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockSolution");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TimetableId", "String");
-                xamlMember.Getter = get_327_MockSolution_TimetableId;
-                xamlMember.Setter = set_327_MockSolution_TimetableId;
+                xamlMember.Getter = get_358_MockSolution_TimetableId;
+                xamlMember.Setter = set_358_MockSolution_TimetableId;
                 break;
             case "TimetableScheduler.Mock.Models.MockSolution.Rank":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockSolution");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Rank", "Int32");
-                xamlMember.Getter = get_328_MockSolution_Rank;
-                xamlMember.Setter = set_328_MockSolution_Rank;
+                xamlMember.Getter = get_359_MockSolution_Rank;
+                xamlMember.Setter = set_359_MockSolution_Rank;
                 break;
             case "TimetableScheduler.Mock.Models.MockSolution.TotalScore":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockSolution");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TotalScore", "Double");
-                xamlMember.Getter = get_329_MockSolution_TotalScore;
-                xamlMember.Setter = set_329_MockSolution_TotalScore;
+                xamlMember.Getter = get_360_MockSolution_TotalScore;
+                xamlMember.Setter = set_360_MockSolution_TotalScore;
                 break;
             case "TimetableScheduler.Mock.Models.MockSolution.HardErrorCount":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockSolution");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "HardErrorCount", "Int32");
-                xamlMember.Getter = get_330_MockSolution_HardErrorCount;
-                xamlMember.Setter = set_330_MockSolution_HardErrorCount;
+                xamlMember.Getter = get_361_MockSolution_HardErrorCount;
+                xamlMember.Setter = set_361_MockSolution_HardErrorCount;
                 break;
             case "TimetableScheduler.Mock.Models.MockSolution.WarningCount":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockSolution");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "WarningCount", "Int32");
-                xamlMember.Getter = get_331_MockSolution_WarningCount;
-                xamlMember.Setter = set_331_MockSolution_WarningCount;
+                xamlMember.Getter = get_362_MockSolution_WarningCount;
+                xamlMember.Setter = set_362_MockSolution_WarningCount;
                 break;
             case "TimetableScheduler.Mock.Models.MockSolution.ProfessorGapHours":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockSolution");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ProfessorGapHours", "Int32");
-                xamlMember.Getter = get_332_MockSolution_ProfessorGapHours;
-                xamlMember.Setter = set_332_MockSolution_ProfessorGapHours;
+                xamlMember.Getter = get_363_MockSolution_ProfessorGapHours;
+                xamlMember.Setter = set_363_MockSolution_ProfessorGapHours;
                 break;
             case "TimetableScheduler.Mock.Models.MockSolution.RoomUtilizationPercent":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockSolution");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "RoomUtilizationPercent", "Int32");
-                xamlMember.Getter = get_333_MockSolution_RoomUtilizationPercent;
-                xamlMember.Setter = set_333_MockSolution_RoomUtilizationPercent;
+                xamlMember.Getter = get_364_MockSolution_RoomUtilizationPercent;
+                xamlMember.Setter = set_364_MockSolution_RoomUtilizationPercent;
                 break;
             case "TimetableScheduler.Mock.Models.MockSolution.ChangePercent":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockSolution");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ChangePercent", "Int32");
-                xamlMember.Getter = get_334_MockSolution_ChangePercent;
-                xamlMember.Setter = set_334_MockSolution_ChangePercent;
+                xamlMember.Getter = get_365_MockSolution_ChangePercent;
+                xamlMember.Setter = set_365_MockSolution_ChangePercent;
                 break;
             case "TimetableScheduler.Mock.Models.MockSolution.MondayMorningCount":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockSolution");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "MondayMorningCount", "Int32");
-                xamlMember.Getter = get_335_MockSolution_MondayMorningCount;
-                xamlMember.Setter = set_335_MockSolution_MondayMorningCount;
+                xamlMember.Getter = get_366_MockSolution_MondayMorningCount;
+                xamlMember.Setter = set_366_MockSolution_MondayMorningCount;
                 break;
             case "TimetableScheduler.Mock.Models.MockSolution.FridayAfternoonCount":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockSolution");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "FridayAfternoonCount", "Int32");
-                xamlMember.Getter = get_336_MockSolution_FridayAfternoonCount;
-                xamlMember.Setter = set_336_MockSolution_FridayAfternoonCount;
+                xamlMember.Getter = get_367_MockSolution_FridayAfternoonCount;
+                xamlMember.Setter = set_367_MockSolution_FridayAfternoonCount;
                 break;
             case "TimetableScheduler.Mock.Models.MockSolution.IsRecommended":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockSolution");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsRecommended", "Boolean");
-                xamlMember.Getter = get_337_MockSolution_IsRecommended;
-                xamlMember.Setter = set_337_MockSolution_IsRecommended;
+                xamlMember.Getter = get_368_MockSolution_IsRecommended;
+                xamlMember.Setter = set_368_MockSolution_IsRecommended;
                 break;
             case "TimetableScheduler.Mock.Models.MockSolution.IsKept":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockSolution");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsKept", "Boolean");
-                xamlMember.Getter = get_338_MockSolution_IsKept;
-                xamlMember.Setter = set_338_MockSolution_IsKept;
+                xamlMember.Getter = get_369_MockSolution_IsKept;
+                xamlMember.Setter = set_369_MockSolution_IsKept;
                 break;
             case "TimetableScheduler.Mock.Models.MockSolution.IsSelected":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockSolution");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsSelected", "Boolean");
-                xamlMember.Getter = get_339_MockSolution_IsSelected;
-                xamlMember.Setter = set_339_MockSolution_IsSelected;
+                xamlMember.Getter = get_370_MockSolution_IsSelected;
+                xamlMember.Setter = set_370_MockSolution_IsSelected;
                 break;
             case "TimetableScheduler.Mock.Models.MockSolution.Summary":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockSolution");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Summary", "String");
-                xamlMember.Getter = get_340_MockSolution_Summary;
-                xamlMember.Setter = set_340_MockSolution_Summary;
+                xamlMember.Getter = get_371_MockSolution_Summary;
+                xamlMember.Setter = set_371_MockSolution_Summary;
                 break;
             case "TimetableScheduler.Views.Pages.SolutionComparisonPage.SelectedSolution":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.SolutionComparisonPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "SelectedSolution", "TimetableScheduler.Mock.Models.MockSolution");
-                xamlMember.Getter = get_341_SolutionComparisonPage_SelectedSolution;
+                xamlMember.Getter = get_372_SolutionComparisonPage_SelectedSolution;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Views.Pages.UserManagementPage.MockData":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.UserManagementPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "MockData", "TimetableScheduler.Mock.MockDataStore");
-                xamlMember.Getter = get_342_UserManagementPage_MockData;
+                xamlMember.Getter = get_373_UserManagementPage_MockData;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Views.Pages.UserManagementPage.FilteredUsers":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.UserManagementPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "FilteredUsers", "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockUser>");
-                xamlMember.Getter = get_343_UserManagementPage_FilteredUsers;
+                xamlMember.Getter = get_374_UserManagementPage_FilteredUsers;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Mock.Models.MockUser.Id":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockUser");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Id", "String");
-                xamlMember.Getter = get_344_MockUser_Id;
-                xamlMember.Setter = set_344_MockUser_Id;
+                xamlMember.Getter = get_375_MockUser_Id;
+                xamlMember.Setter = set_375_MockUser_Id;
                 break;
             case "TimetableScheduler.Mock.Models.MockUser.Name":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockUser");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Name", "String");
-                xamlMember.Getter = get_345_MockUser_Name;
-                xamlMember.Setter = set_345_MockUser_Name;
+                xamlMember.Getter = get_376_MockUser_Name;
+                xamlMember.Setter = set_376_MockUser_Name;
                 break;
             case "TimetableScheduler.Mock.Models.MockUser.Email":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockUser");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Email", "String");
-                xamlMember.Getter = get_346_MockUser_Email;
-                xamlMember.Setter = set_346_MockUser_Email;
+                xamlMember.Getter = get_377_MockUser_Email;
+                xamlMember.Setter = set_377_MockUser_Email;
                 break;
             case "TimetableScheduler.Mock.Models.MockUser.University":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockUser");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "University", "String");
-                xamlMember.Getter = get_347_MockUser_University;
-                xamlMember.Setter = set_347_MockUser_University;
+                xamlMember.Getter = get_378_MockUser_University;
+                xamlMember.Setter = set_378_MockUser_University;
                 break;
             case "TimetableScheduler.Mock.Models.MockUser.Department":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockUser");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Department", "String");
-                xamlMember.Getter = get_348_MockUser_Department;
-                xamlMember.Setter = set_348_MockUser_Department;
+                xamlMember.Getter = get_379_MockUser_Department;
+                xamlMember.Setter = set_379_MockUser_Department;
                 break;
             case "TimetableScheduler.Mock.Models.MockUser.Position":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockUser");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Position", "String");
-                xamlMember.Getter = get_349_MockUser_Position;
-                xamlMember.Setter = set_349_MockUser_Position;
+                xamlMember.Getter = get_380_MockUser_Position;
+                xamlMember.Setter = set_380_MockUser_Position;
                 break;
             case "TimetableScheduler.Mock.Models.MockUser.Role":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockUser");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Role", "String");
-                xamlMember.Getter = get_350_MockUser_Role;
-                xamlMember.Setter = set_350_MockUser_Role;
+                xamlMember.Getter = get_381_MockUser_Role;
+                xamlMember.Setter = set_381_MockUser_Role;
                 break;
             case "TimetableScheduler.Mock.Models.MockUser.Status":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockUser");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Status", "String");
-                xamlMember.Getter = get_351_MockUser_Status;
-                xamlMember.Setter = set_351_MockUser_Status;
+                xamlMember.Getter = get_382_MockUser_Status;
+                xamlMember.Setter = set_382_MockUser_Status;
                 break;
             case "TimetableScheduler.Mock.Models.MockUser.CreatedAt":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockUser");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CreatedAt", "System.DateTimeOffset");
-                xamlMember.Getter = get_352_MockUser_CreatedAt;
-                xamlMember.Setter = set_352_MockUser_CreatedAt;
+                xamlMember.Getter = get_383_MockUser_CreatedAt;
+                xamlMember.Setter = set_383_MockUser_CreatedAt;
                 break;
             case "TimetableScheduler.Mock.Models.MockUser.LastLoginAt":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockUser");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "LastLoginAt", "System.Nullable`1<System.DateTimeOffset>");
-                xamlMember.Getter = get_353_MockUser_LastLoginAt;
-                xamlMember.Setter = set_353_MockUser_LastLoginAt;
+                xamlMember.Getter = get_384_MockUser_LastLoginAt;
+                xamlMember.Setter = set_384_MockUser_LastLoginAt;
                 break;
             case "TimetableScheduler.Mock.Models.MockUser.ProjectCount":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Mock.Models.MockUser");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ProjectCount", "Int32");
-                xamlMember.Getter = get_354_MockUser_ProjectCount;
-                xamlMember.Setter = set_354_MockUser_ProjectCount;
+                xamlMember.Getter = get_385_MockUser_ProjectCount;
+                xamlMember.Setter = set_385_MockUser_ProjectCount;
                 break;
             case "TimetableScheduler.Views.Pages.UserManagementPage.SelectedUser":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.UserManagementPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "SelectedUser", "TimetableScheduler.Mock.Models.MockUser");
-                xamlMember.Getter = get_355_UserManagementPage_SelectedUser;
+                xamlMember.Getter = get_386_UserManagementPage_SelectedUser;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Views.Pages.ValidationReportPage.MockData":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.ValidationReportPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "MockData", "TimetableScheduler.Mock.MockDataStore");
-                xamlMember.Getter = get_356_ValidationReportPage_MockData;
+                xamlMember.Getter = get_387_ValidationReportPage_MockData;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Views.Pages.ValidationReportPage.FilteredValidationIssues":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.ValidationReportPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "FilteredValidationIssues", "System.Collections.ObjectModel.ObservableCollection`1<TimetableScheduler.Mock.Models.MockValidationIssue>");
-                xamlMember.Getter = get_357_ValidationReportPage_FilteredValidationIssues;
+                xamlMember.Getter = get_388_ValidationReportPage_FilteredValidationIssues;
                 xamlMember.SetIsReadOnly();
                 break;
             case "TimetableScheduler.Views.Pages.ValidationReportPage.SelectedValidationIssue":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("TimetableScheduler.Views.Pages.ValidationReportPage");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "SelectedValidationIssue", "TimetableScheduler.Mock.Models.MockValidationIssue");
-                xamlMember.Getter = get_358_ValidationReportPage_SelectedValidationIssue;
+                xamlMember.Getter = get_389_ValidationReportPage_SelectedValidationIssue;
                 xamlMember.SetIsReadOnly();
                 break;
             case "Microsoft.UI.Xaml.Controls.TreeViewNode.Children":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TreeViewNode");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Children", "System.Collections.Generic.IList`1<Microsoft.UI.Xaml.Controls.TreeViewNode>");
-                xamlMember.Getter = get_359_TreeViewNode_Children;
+                xamlMember.Getter = get_390_TreeViewNode_Children;
                 xamlMember.SetIsReadOnly();
                 break;
             case "Microsoft.UI.Xaml.Controls.TreeViewNode.Content":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TreeViewNode");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Content", "Object");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_360_TreeViewNode_Content;
-                xamlMember.Setter = set_360_TreeViewNode_Content;
+                xamlMember.Getter = get_391_TreeViewNode_Content;
+                xamlMember.Setter = set_391_TreeViewNode_Content;
                 break;
             case "Microsoft.UI.Xaml.Controls.TreeViewNode.Depth":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TreeViewNode");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Depth", "Int32");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_361_TreeViewNode_Depth;
+                xamlMember.Getter = get_392_TreeViewNode_Depth;
                 xamlMember.SetIsReadOnly();
                 break;
             case "Microsoft.UI.Xaml.Controls.TreeViewNode.HasChildren":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TreeViewNode");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "HasChildren", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_362_TreeViewNode_HasChildren;
+                xamlMember.Getter = get_393_TreeViewNode_HasChildren;
                 xamlMember.SetIsReadOnly();
                 break;
             case "Microsoft.UI.Xaml.Controls.TreeViewNode.HasUnrealizedChildren":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TreeViewNode");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "HasUnrealizedChildren", "Boolean");
-                xamlMember.Getter = get_363_TreeViewNode_HasUnrealizedChildren;
-                xamlMember.Setter = set_363_TreeViewNode_HasUnrealizedChildren;
+                xamlMember.Getter = get_394_TreeViewNode_HasUnrealizedChildren;
+                xamlMember.Setter = set_394_TreeViewNode_HasUnrealizedChildren;
                 break;
             case "Microsoft.UI.Xaml.Controls.TreeViewNode.IsExpanded":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TreeViewNode");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsExpanded", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_364_TreeViewNode_IsExpanded;
-                xamlMember.Setter = set_364_TreeViewNode_IsExpanded;
+                xamlMember.Getter = get_395_TreeViewNode_IsExpanded;
+                xamlMember.Setter = set_395_TreeViewNode_IsExpanded;
                 break;
             case "Microsoft.UI.Xaml.Controls.TreeViewNode.Parent":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TreeViewNode");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Parent", "Microsoft.UI.Xaml.Controls.TreeViewNode");
-                xamlMember.Getter = get_365_TreeViewNode_Parent;
+                xamlMember.Getter = get_396_TreeViewNode_Parent;
                 xamlMember.SetIsReadOnly();
                 break;
             }

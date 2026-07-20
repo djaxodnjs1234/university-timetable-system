@@ -1,2 +1,120 @@
-﻿<Page x:ConnectionId='1' x:Class="TimetableScheduler.Views.Pages.ReadinessIssuesPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:TimetableScheduler.Controls"><ScrollViewer Padding="32"><StackPanel MaxWidth="1600" Spacing="{StaticResource Space24}" HorizontalAlignment="Center"><c:AppBreadcrumb/><c:PageHeader Eyebrow="READINESS" Title="준비 상태 및 오류 해결" Description="자동 편성 전에 해결해야 할 데이터 문제를 확인하세요."/><StackPanel Orientation="Horizontal" Spacing="8"><AutoSuggestBox x:ConnectionId='10' x:Name="ReadinessIssueSearchBox"                                  PlaceholderText="문제 검색" AutomationProperties.Name="준비 문제 검색"/><ComboBox x:ConnectionId='11' x:Name="ReadinessSeverityFilterComboBox"                                            AutomationProperties.Name="심각도"/><ComboBox x:ConnectionId='12' x:Name="ReadinessRuleFilterComboBox"                                            AutomationProperties.Name="규칙 코드"/><ComboBox x:ConnectionId='13' x:Name="ReadinessTargetTypeFilterComboBox"                                            AutomationProperties.Name="대상 유형"/><ComboBox x:ConnectionId='14' x:Name="ReadinessStatusFilterComboBox"                                            AutomationProperties.Name="상태"/><ComboBox x:ConnectionId='15' x:Name="ReadinessBlocksSaveFilterComboBox"                                            AutomationProperties.Name="저장 차단"><ComboBoxItem Content="전체" IsSelected="True"/><ComboBoxItem Content="저장 차단"/><ComboBoxItem Content="저장 가능"/></ComboBox><Button x:ConnectionId='16' x:Name="ResetReadinessIssueFiltersButton" Content="필터 초기화"                     Style="{StaticResource OutlineButtonStyle}" AutomationProperties.Name="준비 문제 필터 초기화"/><TextBlock x:ConnectionId='17' x:Name="ReadinessIssueResultCountText"/></StackPanel><Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="400"/></Grid.ColumnDefinitions><c:DataPanel><Grid><ListView x:ConnectionId='7' x:Name="ReadinessIssueListView"                                                                                                     AutomationProperties.Name="준비 문제 목록"><ListView.ItemTemplate><DataTemplate><StackPanel Padding="12"><TextBlock Text="{Binding Title}" FontWeight="SemiBold"/><TextBlock Text="{Binding RuleCode}"/><TextBlock Text="{Binding TargetDisplay}"/></StackPanel></DataTemplate></ListView.ItemTemplate></ListView><c:EmptyState x:ConnectionId='8' x:Name="ReadinessIssueEmptyState" Visibility="Collapsed"/></Grid></c:DataPanel><Border x:ConnectionId='2' x:Name="ReadinessIssueDetailPanel" Grid.Column="1" Style="{StaticResource SurfaceCardStyle}"><Grid><c:EmptyState x:ConnectionId='3' x:Name="ReadinessIssueDetailSelectionEmptyState"/><StackPanel x:ConnectionId='4' x:Name="ReadinessIssueDetailContentPanel" Visibility="Collapsed" Spacing="8"><TextBlock x:ConnectionId='5' x:Name="ReadinessIssueDetailName" FontWeight="SemiBold"/><TextBlock x:ConnectionId='6' x:Name="ReadinessIssueDetailInfo" TextWrapping="Wrap"/></StackPanel></Grid></Border></Grid></StackPanel></ScrollViewer></Page>
+﻿<Page x:ConnectionId='1' x:Class="TimetableScheduler.Views.Pages.ReadinessIssuesPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:c="using:TimetableScheduler.Controls">
+    <ScrollViewer Padding="{StaticResource CardPadding}">
+        <StackPanel MaxWidth="{StaticResource DesktopContentMaxWidth}"
+                    HorizontalAlignment="Center"
+                    Spacing="{StaticResource Space24}">
+            <c:AppBreadcrumb />
+            <c:PageHeader Eyebrow="READINESS"
+                          Title="준비 상태 및 오류 해결"
+                          Description="자동 편성 전에 해결해야 할 데이터 문제를 확인하세요." />
+
+            <Grid ColumnSpacing="{StaticResource Space16}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <c:MetricCard Label="전체 문제" Value="15" Variant="Info" />
+                <c:MetricCard Grid.Column="1" Label="오류" Value="3" Variant="Error" />
+                <c:MetricCard Grid.Column="2" Label="경고" Value="9" Variant="Warning" />
+                <c:MetricCard Grid.Column="3" Label="저장 차단" Value="3" Variant="Error" />
+            </Grid>
+
+            <Border Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
+                <StackPanel Spacing="{StaticResource Space12}">
+                    <Grid ColumnSpacing="{StaticResource Space8}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <AutoSuggestBox x:ConnectionId='12' x:Name="ReadinessIssueSearchBox"                                  PlaceholderText="제목, 규칙 코드, 대상 검색" AutomationProperties.Name="준비 문제 검색" />
+                        <ComboBox x:ConnectionId='13' x:Name="ReadinessSeverityFilterComboBox" Grid.Column="1"                                            AutomationProperties.Name="심각도" />
+                        <ComboBox x:ConnectionId='14' x:Name="ReadinessRuleFilterComboBox" Grid.Column="2"                                            AutomationProperties.Name="규칙 코드" />
+                        <ComboBox x:ConnectionId='15' x:Name="ReadinessTargetTypeFilterComboBox" Grid.Column="3"                                            AutomationProperties.Name="대상 유형" />
+                        <ComboBox x:ConnectionId='16' x:Name="ReadinessStatusFilterComboBox" Grid.Column="4"                                            AutomationProperties.Name="상태" />
+                        <ComboBox x:ConnectionId='17' x:Name="ReadinessBlocksSaveFilterComboBox" Grid.Column="5"                                            AutomationProperties.Name="저장 차단">
+                            <ComboBoxItem Content="전체" IsSelected="True" />
+                            <ComboBoxItem Content="저장 차단" />
+                            <ComboBoxItem Content="저장 가능" />
+                        </ComboBox>
+                    </Grid>
+                    <Grid>
+                        <TextBlock x:ConnectionId='10' x:Name="ReadinessIssueResultCountText" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
+                        <Button x:ConnectionId='11' x:Name="ResetReadinessIssueFiltersButton" HorizontalAlignment="Right" Content="필터 초기화"                     Style="{StaticResource OutlineButtonStyle}" AutomationProperties.Name="준비 문제 필터 초기화" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Grid ColumnSpacing="{StaticResource Space24}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="2*" />
+                </Grid.ColumnDefinitions>
+                <c:DataPanel Title="준비 문제 목록" Description="현재 데이터 준비도에서 확인된 문제입니다.">
+                    <Grid>
+                        <ListView x:ConnectionId='7' x:Name="ReadinessIssueListView"                                                                                                     AutomationProperties.Name="준비 문제 목록">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Padding="{StaticResource Space12}" ColumnSpacing="{StaticResource Space12}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Spacing="{StaticResource Space4}">
+                                            <TextBlock Text="{Binding Title}" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" MaxLines="2" />
+                                            <TextBlock Text="{Binding RuleCode}" Style="{StaticResource CaptionTextStyle}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Spacing="{StaticResource Space4}">
+                                            <TextBlock Text="{Binding TargetDisplay}" Style="{StaticResource BodyTextStyle}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding LocationDisplay}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Spacing="{StaticResource Space4}" HorizontalAlignment="Right">
+                                            <c:StatusBadge Value="{Binding Severity}" />
+                                            <TextBlock Text="{Binding Status}" Style="{StaticResource CaptionTextStyle}" HorizontalAlignment="Right" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <c:EmptyState x:ConnectionId='8' x:Name="ReadinessIssueEmptyState" Visibility="Collapsed" />
+                    </Grid>
+                </c:DataPanel>
+
+                <Border x:ConnectionId='2' x:Name="ReadinessIssueDetailPanel" Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}">
+                    <Grid>
+                        <c:EmptyState x:ConnectionId='3' x:Name="ReadinessIssueDetailSelectionEmptyState" />
+                        <StackPanel x:ConnectionId='4' x:Name="ReadinessIssueDetailContentPanel" Visibility="Collapsed" Spacing="{StaticResource Space16}">
+                            <StackPanel Spacing="{StaticResource Space4}">
+                                <TextBlock Text="문제 개요" Style="{StaticResource SectionTitleTextStyle}" />
+                                <TextBlock x:ConnectionId='6' x:Name="ReadinessIssueDetailName" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource Space12}">
+                                <StackPanel Spacing="{StaticResource Space8}">
+                                    <TextBlock Text="대상 · 위치" Style="{StaticResource CaptionTextStyle}" />
+                                    <TextBlock x:ConnectionId='5' x:Name="ReadinessIssueDetailInfo" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                            <StackPanel Spacing="{StaticResource Space8}">
+                                <TextBlock Text="상세 설명 · 해결 방법" Style="{StaticResource CaptionTextStyle}" />
+                                <TextBlock Text="선택한 문제의 설명, 해결 방법, 저장 차단 여부와 상태를 확인합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource Space12}">
+                                <TextBlock Text="저장 차단 · 상태" Style="{StaticResource BodyTextStyle}" />
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
 

@@ -1,1 +1,43 @@
-<UserControl x:Class="TimetableScheduler.Controls.MetricCard" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"><Border Style="{StaticResource SurfaceCardStyle}" Margin="0,0,16,16"><StackPanel><TextBlock Text="{x:Bind Label}" Foreground="{StaticResource InkSecondaryBrush}"/><TextBlock Text="{x:Bind Value}" FontSize="30" FontWeight="SemiBold" Margin="0,8"/><TextBlock Text="{x:Bind Detail}" Foreground="{StaticResource SuccessBrush}" FontSize="12"/></StackPanel></Border></UserControl>
+<UserControl
+    x:Class="TimetableScheduler.Controls.MetricCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Style="{StaticResource MetricCardBorderStyle}">
+        <Grid RowSpacing="{StaticResource Space12}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock
+                Text="{x:Bind Label}"
+                Style="{StaticResource LabelTextStyle}"
+                TextTrimming="CharacterEllipsis" />
+            <TextBlock
+                Grid.Column="1"
+                Text="{x:Bind Eyebrow}"
+                Style="{StaticResource CaptionTextStyle}"
+                TextTrimming="CharacterEllipsis" />
+            <TextBlock
+                Grid.Row="1"
+                Grid.ColumnSpan="2"
+                x:Name="MetricValueText"
+                Text="{x:Bind Value}"
+                Style="{StaticResource MetricValueTextStyle}"
+                TextTrimming="CharacterEllipsis" />
+            <TextBlock
+                Grid.Row="2"
+                Grid.ColumnSpan="2"
+                Text="{x:Bind Detail}"
+                Style="{StaticResource CaptionTextStyle}"
+                TextTrimming="CharacterEllipsis"
+                TextWrapping="WrapWholeWords"
+                MaxLines="2" />
+        </Grid>
+    </Border>
+</UserControl>

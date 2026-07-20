@@ -1,2 +1,75 @@
-﻿<Page x:Class="TimetableScheduler.Views.Pages.ExcelImportPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:TimetableScheduler.Controls"><ScrollViewer Padding="32"><StackPanel MaxWidth="1600" Spacing="{StaticResource Space24}" HorizontalAlignment="Center"><c:AppBreadcrumb/><c:PageHeader Eyebrow="DATA IMPORT" Title="Excel 가져오기" Description="개설강좌 데이터를 불러와 편성 데이터에 반영합니다."/><c:StepIndicator/><Border Style="{StaticResource SurfaceCardStyle}"><StackPanel Spacing="12"><TextBlock Text="파일 선택" FontSize="{StaticResource CardTitleSize}" FontWeight="SemiBold"/><TextBlock Text="timetable_input_2026.xlsx"/><TextBlock Text="C:\Data\timetable_input_2026.xlsx · 2.4 MB" Foreground="{StaticResource InkSecondaryBrush}"/><Border x:ConnectionId='21' x:Name="ExcelDropZone" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusPanel}" Padding="24"><TextBlock Text="파일을 여기에 끌어놓거나 선택하세요" HorizontalAlignment="Center"/></Border><Button x:ConnectionId='22' x:Name="SelectExcelFileButton" Content="파일 다시 선택" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.Name="Excel 파일 선택"/></StackPanel></Border><Grid ColumnSpacing="24"><Border Grid.Column="0" Style="{StaticResource SurfaceCardStyle}"><StackPanel Spacing="10"><TextBlock Text="시트 선택" FontSize="{StaticResource CardTitleSize}" FontWeight="SemiBold"/><ComboBox x:ConnectionId='12' x:Name="ExcelSheetComboBox"><ComboBoxItem Content="개설강좌"/><ComboBoxItem Content="교수"/><ComboBoxItem Content="강의실"/><ComboBoxItem Content="편성 규칙"/></ComboBox><TextBlock Text="열 매핑" FontSize="{StaticResource CardTitleSize}" FontWeight="SemiBold" Margin="0,12,0,0"/><ComboBox x:ConnectionId='13' x:Name="CourseCodeColumnComboBox" Header="교과목 코드"/><ComboBox x:ConnectionId='14' x:Name="CourseNameColumnComboBox" Header="교과목명"/><ComboBox x:ConnectionId='15' x:Name="GradeColumnComboBox" Header="학년"/><ComboBox x:ConnectionId='16' x:Name="SectionColumnComboBox" Header="분반"/><ComboBox x:ConnectionId='17' x:Name="HoursColumnComboBox" Header="주당 시수"/><ComboBox x:ConnectionId='18' x:Name="ProfessorColumnComboBox" Header="담당 교수"/><ComboBox x:ConnectionId='19' x:Name="EnrollmentColumnComboBox" Header="수강 인원"/><ComboBox x:ConnectionId='20' x:Name="RoomColumnComboBox" Header="고정 강의실"/></StackPanel></Border><Border Grid.Column="1" Style="{StaticResource SurfaceCardStyle}"><StackPanel Spacing="10"><TextBlock Text="가져오기 미리보기" FontSize="{StaticResource CardTitleSize}" FontWeight="SemiBold"/><c:MockDataTable/><RadioButton x:ConnectionId='2' x:Name="OverwriteExistingRadioButton" Content="기존 항목 덮어쓰기"/><RadioButton x:ConnectionId='3' x:Name="AddNewOnlyRadioButton" Content="새 항목만 추가" IsChecked="True"/><RadioButton x:ConnectionId='4' x:Name="SkipDuplicateRadioButton" Content="중복 항목 건너뛰기"/><CheckBox x:ConnectionId='5' x:Name="CreateMissingProfessorCheckBox" Content="교수 자동 생성"/><CheckBox x:ConnectionId='6' x:Name="CreateMissingRoomCheckBox" Content="없는 강의실 자동 생성"/><CheckBox x:ConnectionId='7' x:Name="ExcludeErrorRowsCheckBox" Content="오류 행 제외"/><StackPanel Orientation="Horizontal" Spacing="8"><Button x:ConnectionId='8' x:Name="CancelExcelImportButton" Content="취소" Style="{StaticResource GhostButtonStyle}"/><Button x:ConnectionId='9' x:Name="PreviousExcelStepButton" Content="이전" Style="{StaticResource OutlineButtonStyle}"/><Button x:ConnectionId='10' x:Name="NextExcelStepButton" Content="다음" Style="{StaticResource OutlineButtonStyle}"/><Button x:ConnectionId='11' x:Name="ExecuteExcelImportButton" Content="가져오기" Style="{StaticResource AccentButtonStyle}"/></StackPanel></StackPanel></Border></Grid></StackPanel></ScrollViewer></Page>
+﻿<Page x:Class="TimetableScheduler.Views.Pages.ExcelImportPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:c="using:TimetableScheduler.Controls">
+    <ScrollViewer Padding="{StaticResource CardPadding}">
+        <StackPanel MaxWidth="{StaticResource DesktopContentMaxWidth}" HorizontalAlignment="Center" Spacing="{StaticResource Space24}">
+            <c:AppBreadcrumb />
+            <c:PageHeader Eyebrow="DATA IMPORT" Title="Excel 가져오기" Description="개설강좌 데이터를 검토해 편성 데이터에 반영합니다." />
+            <c:StepIndicator />
+            <Grid ColumnSpacing="{StaticResource Space24}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="13*" /><ColumnDefinition Width="7*" /></Grid.ColumnDefinitions>
+                <StackPanel Spacing="{StaticResource Space16}">
+                    <c:DataPanel Title="파일 선택" Description="현재 선택된 입력 파일과 가져오기 단계를 확인합니다.">
+                        <StackPanel Spacing="{StaticResource Space12}">
+                            <TextBlock Text="timetable_input_2026.xlsx" Style="{StaticResource BodyStrongTextStyle}" />
+                            <TextBlock Text="C:\Data\timetable_input_2026.xlsx · 2.4 MB" Style="{StaticResource CaptionTextStyle}" />
+                            <Border x:ConnectionId='21' x:Name="ExcelDropZone" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Background="{StaticResource SurfaceSubtleBrush}" Padding="{StaticResource CardPadding}">
+                                <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource Space8}">
+                                    <TextBlock Text="파일을 여기에 끌어놓거나 선택하세요" Style="{StaticResource BodyTextStyle}" TextAlignment="Center" />
+                                    <TextBlock Text="Mock 가져오기 흐름에서는 파일 상태만 표시합니다." Style="{StaticResource CaptionTextStyle}" TextAlignment="Center" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                            <Button x:ConnectionId='22' x:Name="SelectExcelFileButton" Content="파일 다시 선택" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.Name="Excel 파일 선택" HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </c:DataPanel>
+                    <c:DataPanel Title="열 매핑 검토" Description="가져올 데이터 유형과 열 연결 상태를 확인합니다.">
+                        <Grid ColumnSpacing="{StaticResource Space12}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <StackPanel Spacing="{StaticResource Space12}">
+                                <ComboBox x:ConnectionId='17' x:Name="ExcelSheetComboBox" Header="시트 선택"><ComboBoxItem Content="개설강좌" /><ComboBoxItem Content="교수" /><ComboBoxItem Content="강의실" /><ComboBoxItem Content="편성 규칙" /></ComboBox>
+                                <ComboBox x:ConnectionId='18' x:Name="CourseCodeColumnComboBox" Header="교과목 코드" />
+                                <ComboBox x:ConnectionId='19' x:Name="CourseNameColumnComboBox" Header="교과목명" />
+                                <ComboBox x:ConnectionId='20' x:Name="GradeColumnComboBox" Header="학년" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="{StaticResource Space12}">
+                                <ComboBox x:ConnectionId='12' x:Name="SectionColumnComboBox" Header="분반" />
+                                <ComboBox x:ConnectionId='13' x:Name="HoursColumnComboBox" Header="주당 시수" />
+                                <ComboBox x:ConnectionId='14' x:Name="ProfessorColumnComboBox" Header="담당 교수" />
+                                <ComboBox x:ConnectionId='15' x:Name="EnrollmentColumnComboBox" Header="수강 인원" />
+                                <ComboBox x:ConnectionId='16' x:Name="RoomColumnComboBox" Header="고정 강의실" />
+                            </StackPanel>
+                        </Grid>
+                    </c:DataPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="{StaticResource Space16}">
+                    <Border Style="{StaticResource InspectorPanelBorderStyle}">
+                        <StackPanel Spacing="{StaticResource Space12}">
+                            <TextBlock Text="가져오기 미리보기" Style="{StaticResource SectionTitleTextStyle}" />
+                            <c:MockDataTable />
+                            <RadioButton x:ConnectionId='9' x:Name="OverwriteExistingRadioButton" Content="기존 항목 덮어쓰기" />
+                            <RadioButton x:ConnectionId='10' x:Name="AddNewOnlyRadioButton" Content="새 항목만 추가" IsChecked="True" />
+                            <RadioButton x:ConnectionId='11' x:Name="SkipDuplicateRadioButton" Content="중복 항목 건너뛰기" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource SurfaceCardStyle}">
+                        <StackPanel Spacing="{StaticResource Space8}">
+                            <TextBlock Text="오류 · 경고 요약" Style="{StaticResource SectionTitleTextStyle}" />
+                            <CheckBox x:ConnectionId='6' x:Name="CreateMissingProfessorCheckBox" Content="교수 자동 생성" />
+                            <CheckBox x:ConnectionId='7' x:Name="CreateMissingRoomCheckBox" Content="없는 강의실 자동 생성" />
+                            <CheckBox x:ConnectionId='8' x:Name="ExcludeErrorRowsCheckBox" Content="오류 행 제외" />
+                            <TextBlock Text="가져오기 결과는 다음 단계에서 Mock 상태로 안내됩니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space12}">
+                <Button x:ConnectionId='2' x:Name="CancelExcelImportButton" Content="취소" Style="{StaticResource GhostButtonStyle}" />
+                <Button x:ConnectionId='3' x:Name="PreviousExcelStepButton" Content="이전" Style="{StaticResource OutlineButtonStyle}" />
+                <Button x:ConnectionId='4' x:Name="NextExcelStepButton" Content="다음" Style="{StaticResource OutlineButtonStyle}" />
+                <Button x:ConnectionId='5' x:Name="ExecuteExcelImportButton" Content="가져오기" Style="{StaticResource AccentButtonStyle}" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
 

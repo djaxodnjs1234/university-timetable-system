@@ -1,1 +1,123 @@
-<Page x:Class="TimetableScheduler.Views.Pages.SchedulingRulesPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:TimetableScheduler.Controls"><ScrollViewer Padding="32"><StackPanel MaxWidth="1600" Spacing="{StaticResource Space24}" HorizontalAlignment="Center"><c:AppBreadcrumb/><c:PageHeader Eyebrow="SCHEDULING DATA" Title="편성 규칙 관리" Description="자동 편성과 수동 검증에 적용할 규칙을 확인합니다."/><StackPanel Orientation="Horizontal" Spacing="8"><AutoSuggestBox x:Name="RuleSearchBox" TextChanged="RuleSearchBox_TextChanged" PlaceholderText="규칙 검색" AutomationProperties.Name="규칙 검색"/><ComboBox x:Name="RuleCategoryFilterComboBox" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="규칙 카테고리"/><ComboBox x:Name="RuleSeverityFilterComboBox" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="규칙 심각도"/><ComboBox x:Name="RuleEnabledFilterComboBox" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="규칙 활성"><ComboBoxItem Content="전체" IsSelected="True"/><ComboBoxItem Content="활성"/><ComboBoxItem Content="비활성"/></ComboBox><ComboBox x:Name="RuleRequiredFilterComboBox" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="규칙 필수 여부"><ComboBoxItem Content="전체" IsSelected="True"/><ComboBoxItem Content="필수"/><ComboBoxItem Content="선택"/></ComboBox><ComboBox x:Name="RuleStatusFilterComboBox" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="규칙 상태"/><Button x:Name="ResetRuleFiltersButton" Content="필터 초기화" Click="ResetRuleFiltersButton_Click" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.Name="규칙 필터 초기화"/><TextBlock x:Name="RuleResultCountText"/></StackPanel><Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="400"/></Grid.ColumnDefinitions><c:DataPanel><Grid><ListView x:Name="RuleListView" ItemsSource="{x:Bind FilteredRules,Mode=OneWay}" SelectionChanged="RuleListView_SelectionChanged" AutomationProperties.Name="규칙 목록"><ListView.ItemTemplate><DataTemplate><StackPanel Padding="12"><TextBlock Text="{Binding Code}" FontWeight="SemiBold"/><TextBlock Text="{Binding Name}"/><TextBlock Text="{Binding Category}"/></StackPanel></DataTemplate></ListView.ItemTemplate></ListView><c:EmptyState x:Name="RuleEmptyState" Visibility="Collapsed"/></Grid></c:DataPanel><Border x:Name="RuleDetailPanel" Grid.Column="1" Style="{StaticResource SurfaceCardStyle}" AutomationProperties.Name="규칙 상세"><Grid><c:EmptyState x:Name="RuleDetailSelectionEmptyState"/><StackPanel x:Name="RuleDetailContentPanel" Visibility="Collapsed" Spacing="8"><TextBlock x:Name="RuleDetailName" FontWeight="SemiBold"/><TextBlock x:Name="RuleDetailInfo" TextWrapping="Wrap"/></StackPanel></Grid></Border></Grid></StackPanel></ScrollViewer></Page>
+<Page x:Class="TimetableScheduler.Views.Pages.SchedulingRulesPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:c="using:TimetableScheduler.Controls">
+    <ScrollViewer Padding="{StaticResource CardPadding}">
+        <StackPanel MaxWidth="{StaticResource DesktopContentMaxWidth}"
+                    HorizontalAlignment="Center"
+                    Spacing="{StaticResource Space24}">
+            <c:AppBreadcrumb />
+            <c:PageHeader Eyebrow="편성 데이터"
+                          Title="편성 규칙 관리"
+                          Description="자동 편성과 수동 검증에 적용할 읽기 전용 규칙을 확인합니다." />
+
+            <Grid ColumnSpacing="{StaticResource Space16}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <c:MetricCard Label="전체 규칙" Value="19" Detail="등록된 제약" Variant="Info" />
+                <c:MetricCard Grid.Column="1" Label="Hard 규칙" Value="12" Detail="필수 제약" Variant="Error" />
+                <c:MetricCard Grid.Column="2" Label="활성 규칙" Value="19" Detail="현재 적용" Variant="Success" />
+                <c:MetricCard Grid.Column="3" Label="필수 규칙" Value="12" Detail="가중치 100" Variant="Warning" />
+            </Grid>
+
+            <Border Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
+                <StackPanel Spacing="{StaticResource Space12}">
+                    <Grid ColumnSpacing="{StaticResource Space8}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <AutoSuggestBox x:Name="RuleSearchBox" TextChanged="RuleSearchBox_TextChanged" PlaceholderText="규칙 코드, 이름, 설명 검색" AutomationProperties.Name="규칙 검색" />
+                        <ComboBox x:Name="RuleCategoryFilterComboBox" Grid.Column="1" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="규칙 카테고리" />
+                        <ComboBox x:Name="RuleSeverityFilterComboBox" Grid.Column="2" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="심각도" />
+                        <ComboBox x:Name="RuleEnabledFilterComboBox" Grid.Column="3" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="활성 여부">
+                            <ComboBoxItem Content="전체" IsSelected="True" />
+                            <ComboBoxItem Content="활성" />
+                            <ComboBoxItem Content="비활성" />
+                        </ComboBox>
+                        <ComboBox x:Name="RuleRequiredFilterComboBox" Grid.Column="4" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="필수 여부">
+                            <ComboBoxItem Content="전체" IsSelected="True" />
+                            <ComboBoxItem Content="필수" />
+                            <ComboBoxItem Content="선택" />
+                        </ComboBox>
+                        <ComboBox x:Name="RuleStatusFilterComboBox" Grid.Column="5" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="규칙 상태" />
+                    </Grid>
+                    <Grid>
+                        <TextBlock x:Name="RuleResultCountText" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
+                        <Button x:Name="ResetRuleFiltersButton" HorizontalAlignment="Right" Content="필터 초기화" Click="ResetRuleFiltersButton_Click" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.Name="규칙 필터 초기화" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Grid ColumnSpacing="{StaticResource Space24}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="2*" />
+                </Grid.ColumnDefinitions>
+                <c:DataPanel Title="규칙 목록" Description="코드, 심각도, 필수·활성 상태와 가중치를 표시합니다.">
+                    <Grid>
+                        <ListView x:Name="RuleListView" ItemsSource="{x:Bind FilteredRules,Mode=OneWay}" SelectionChanged="RuleListView_SelectionChanged" AutomationProperties.Name="편성 규칙 목록">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Padding="{StaticResource Space12}" ColumnSpacing="{StaticResource Space12}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Spacing="{StaticResource Space4}">
+                                            <TextBlock Text="{Binding Code}" Style="{StaticResource CaptionTextStyle}" />
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Spacing="{StaticResource Space4}">
+                                            <TextBlock Text="{Binding Category}" Style="{StaticResource BodyTextStyle}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Severity}" Style="{StaticResource CaptionTextStyle}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Spacing="{StaticResource Space4}" HorizontalAlignment="Right">
+                                            <c:StatusBadge Value="{Binding Status}" />
+                                            <TextBlock Text="필수 · 활성" Style="{StaticResource CaptionTextStyle}" HorizontalAlignment="Right" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <c:EmptyState x:Name="RuleEmptyState" Visibility="Collapsed" />
+                    </Grid>
+                </c:DataPanel>
+
+                <Border x:Name="RuleDetailPanel" Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}">
+                    <Grid>
+                        <c:EmptyState x:Name="RuleDetailSelectionEmptyState" />
+                        <StackPanel x:Name="RuleDetailContentPanel" Visibility="Collapsed" Spacing="{StaticResource Space16}">
+                            <StackPanel Spacing="{StaticResource Space4}">
+                                <TextBlock Text="기본 정보" Style="{StaticResource SectionTitleTextStyle}" />
+                                <TextBlock x:Name="RuleDetailName" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource Space12}">
+                                <StackPanel Spacing="{StaticResource Space8}">
+                                    <TextBlock Text="규칙 설명 · 적용 조건" Style="{StaticResource CaptionTextStyle}" />
+                                    <TextBlock x:Name="RuleDetailInfo" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                            <StackPanel Spacing="{StaticResource Space8}">
+                                <TextBlock Text="심각도 · 가중치" Style="{StaticResource CaptionTextStyle}" />
+                                <TextBlock Text="규칙은 읽기 전용이며 자동 편성과 전체 검증에 동일하게 적용됩니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource Space12}">
+                                <TextBlock Text="필수 · 활성 · 상태" Style="{StaticResource BodyTextStyle}" />
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
