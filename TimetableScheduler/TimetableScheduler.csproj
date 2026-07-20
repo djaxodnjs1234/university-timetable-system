@@ -37,6 +37,15 @@
     <ProjectCapability Include="Msix" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\wpf\TimetableScheduler.Domain\TimetableScheduler.Domain.csproj" />
+    <ProjectReference Include="..\wpf\TimetableScheduler.Data\TimetableScheduler.Data.csproj" />
+    <ProjectReference Include="..\wpf\TimetableScheduler.Solver\TimetableScheduler.Solver.csproj" />
+    <ProjectReference Include="..\wpf\TimetableScheduler.Scoring\TimetableScheduler.Scoring.csproj" />
+    <ProjectReference Include="..\wpf\TimetableScheduler.ViewModel\TimetableScheduler.ViewModel.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2270" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.3.1" />
   </ItemGroup>

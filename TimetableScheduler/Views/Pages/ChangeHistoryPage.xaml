@@ -1,1 +1,21 @@
-<Page x:Class="TimetableScheduler.Views.Pages.ChangeHistoryPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:TimetableScheduler.Controls"><ScrollViewer Padding="32"><StackPanel Spacing="{StaticResource Space24}"><c:AppBreadcrumb/><c:PageHeader Title="변경 이력" Description="프로젝트와 시간표에 적용된 변경 내용을 확인합니다."/><StackPanel Orientation="Horizontal" Spacing="8"><AutoSuggestBox x:Name="HistorySearchBox" TextChanged="Search"/><ComboBox x:Name="HistoryProjectFilterComboBox" SelectionChanged="Filter"/><ComboBox x:Name="HistoryUserFilterComboBox" SelectionChanged="Filter"/><ComboBox x:Name="HistoryTargetTypeFilterComboBox" SelectionChanged="Filter"/><ComboBox x:Name="HistoryActionFilterComboBox" SelectionChanged="Filter"/><ComboBox x:Name="HistoryStatusFilterComboBox" SelectionChanged="Filter"/><ComboBox x:Name="HistoryDateFilterComboBox" SelectionChanged="Filter"><ComboBoxItem Content="전체" IsSelected="True"/><ComboBoxItem Content="오늘"/><ComboBoxItem Content="최근 7일"/><ComboBoxItem Content="최근 30일"/><ComboBoxItem Content="최근 1년"/></ComboBox><Button x:Name="ResetHistoryFilterButton" Content="필터 초기화" Click="Reset"/><TextBlock x:Name="HistoryResultCountText"/></StackPanel><Grid ColumnSpacing="24"><c:DataPanel><Grid><ListView x:Name="ChangeHistoryListView" ItemsSource="{x:Bind FilteredHistoryEntries,Mode=OneWay}" SelectionChanged="Selected"><ListView.ItemTemplate><DataTemplate><StackPanel Padding="12"><TextBlock Text="{Binding Summary}"/><TextBlock Text="{Binding Version}"/></StackPanel></DataTemplate></ListView.ItemTemplate></ListView><c:EmptyState x:Name="HistoryEmptyState" Visibility="Collapsed"/></Grid></c:DataPanel><Border x:Name="HistoryDetailPanel" Style="{StaticResource SurfaceCardStyle}"><Grid><c:EmptyState x:Name="HistoryDetailSelectionEmptyState"/><StackPanel x:Name="HistoryDetailContentPanel" Visibility="Collapsed"><TextBlock x:Name="HistoryDetailInfo" TextWrapping="Wrap"/><TextBlock x:Name="HistoryBeforeValuePanel"/><TextBlock x:Name="HistoryAfterValuePanel"/></StackPanel></Grid></Border></Grid></StackPanel></ScrollViewer></Page>
+<Page
+    x:Class="TimetableScheduler.Views.Pages.ChangeHistoryPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:TimetableScheduler.Controls">
+    <ScrollViewer Padding="32">
+        <StackPanel MaxWidth="1200" Spacing="{StaticResource Space24}" HorizontalAlignment="Center">
+            <c:AppBreadcrumb />
+            <c:PageHeader
+                Eyebrow="HISTORY"
+                Title="변경 이력"
+                Description="현재 마이그레이션 범위에는 변경 이력 저장소가 포함되어 있지 않습니다." />
+            <Border Style="{StaticResource SurfaceCardStyle}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="변경 이력 기능은 아직 실제 데이터 소스가 연결되어 있지 않습니다." FontSize="{StaticResource CardTitleSize}" FontWeight="SemiBold" />
+                    <TextBlock Text="Undo/Redo는 수동 편집 화면 안에서 기존 WPF ViewModel이 관리합니다." TextWrapping="Wrap" Foreground="{StaticResource InkSecondaryBrush}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
