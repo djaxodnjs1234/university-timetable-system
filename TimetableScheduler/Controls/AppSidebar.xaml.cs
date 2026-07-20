@@ -11,12 +11,12 @@ public sealed partial class AppSidebar : UserControl
 {
     private readonly Dictionary<Button, string> _expandedContent = new();
     private readonly List<Button> _navigationButtons = new();
-    private readonly List<FrameworkElement> _compactHiddenElements = new();
 
     public AppSidebar()
     {
         InitializeComponent();
         RegisterNavigationButtons();
+        VisualStateManager.GoToState(this, "Expanded", false);
         SetSelectedRoute(AppRoute.Home);
     }
 
@@ -27,12 +27,9 @@ public sealed partial class AppSidebar : UserControl
     public void TogglePane()
     {
         IsCompact = !IsCompact;
-        Width = IsCompact ? 72 : double.NaN;
         SidebarPaneToggleButton.Content = IsCompact ? "»" : "«";
         ToolTipService.SetToolTip(SidebarPaneToggleButton, IsCompact ? "사이드바 확장" : "사이드바 축소");
-
-        foreach (FrameworkElement element in _compactHiddenElements)
-            element.Visibility = IsCompact ? Visibility.Collapsed : Visibility.Visible;
+        VisualStateManager.GoToState(this, IsCompact ? "Compact" : "Expanded", true);
 
         foreach ((Button button, string text) in _expandedContent)
             button.Content = IsCompact ? text[..1] : text;
@@ -45,7 +42,10 @@ public sealed partial class AppSidebar : UserControl
         foreach (Button button in _navigationButtons)
         {
             bool isSelected = button.Tag as string == selectedKey;
-            button.Background = isSelected ? selectedBackground : null;
+            if (isSelected)
+                button.Background = selectedBackground;
+            else
+                button.ClearValue(Control.BackgroundProperty);
         }
     }
 
@@ -72,11 +72,5 @@ public sealed partial class AppSidebar : UserControl
         _navigationButtons.AddRange(buttons);
         foreach (Button button in buttons)
             _expandedContent.Add(button, button.Content?.ToString() ?? string.Empty);
-
-        _compactHiddenElements.AddRange(
-        [
-            BrandText, ProductText, ProjectContextText, HomeSectionText, ProjectSectionText, DataSectionText,
-            ScheduleSectionText, TimetableSectionText, SettingsSectionText, SupportSectionText, SidebarUserText
-        ]);
     }
 }

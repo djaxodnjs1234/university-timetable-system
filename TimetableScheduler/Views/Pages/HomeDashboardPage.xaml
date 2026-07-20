@@ -3,83 +3,141 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:c="using:TimetableScheduler.Controls">
-    <ScrollViewer Padding="32">
-        <StackPanel MaxWidth="1500" Spacing="{StaticResource Space24}" HorizontalAlignment="Center">
+    <ScrollViewer Padding="{StaticResource CardPadding}">
+        <StackPanel
+            MaxWidth="{StaticResource DesktopContentMaxWidth}"
+            HorizontalAlignment="Center"
+            Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
-            <c:PageHeader
-                Eyebrow="DASHBOARD"
-                Title="시간표 편성 현황"
-                Description="현재 작업 데이터와 저장 시간표 상태를 확인하세요." />
 
-            <StackPanel Orientation="Horizontal" Spacing="16">
-                <Button x:Name="NewProjectButton" Content="새 프로젝트" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.Name="새 프로젝트" />
-                <Button x:Name="OpenSavedTimetableButton" Content="저장 시간표 열기" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.Name="저장 시간표 열기" />
-                <Button x:Name="StartFromExcelButton" Content="Excel에서 시작" Style="{StaticResource AccentButtonStyle}" AutomationProperties.Name="Excel에서 시작" />
-                <Button x:Name="ContinueEditingButton" Content="편집 계속" Style="{StaticResource AccentButtonStyle}" AutomationProperties.Name="편집 계속" />
-                <Button x:Name="ViewValidationButton" Content="준비 상태 보기" Style="{StaticResource SecondaryButtonStyle}" AutomationProperties.Name="준비 상태 보기" />
-            </StackPanel>
+            <Grid ColumnSpacing="{StaticResource Space24}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <c:PageHeader
+                    Eyebrow="학기 프로젝트 허브"
+                    Title="{x:Bind CurrentProjectName, Mode=OneWay}"
+                    Description="{x:Bind CurrentProjectContext, Mode=OneWay}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="{StaticResource Space8}">
+                    <Button
+                        x:Name="NewProjectButton"
+                        Content="새 프로젝트"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Click="NewProjectButton_Click"
+                        AutomationProperties.Name="새 프로젝트" />
+                    <Button
+                        x:Name="OpenSavedTimetableButton"
+                        Content="저장 시간표 열기"
+                        Style="{StaticResource OutlineButtonStyle}"
+                        Click="OpenSavedTimetableButton_Click"
+                        AutomationProperties.Name="저장 시간표 열기" />
+                </StackPanel>
+            </Grid>
 
-            <Grid ColumnSpacing="16">
+            <Grid ColumnSpacing="{StaticResource Space16}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Style="{StaticResource SurfaceCardStyle}">
-                    <StackPanel>
-                        <TextBlock Text="교과목" Foreground="{StaticResource InkSecondaryBrush}" />
-                        <TextBlock x:Name="CourseCountText" FontSize="30" FontWeight="SemiBold" Margin="0,8" />
-                        <TextBlock Text="현재 작업 데이터" Foreground="{StaticResource SuccessBrush}" FontSize="12" />
-                    </StackPanel>
-                </Border>
-                <Border Grid.Column="1" Style="{StaticResource SurfaceCardStyle}">
-                    <StackPanel>
-                        <TextBlock Text="교수" Foreground="{StaticResource InkSecondaryBrush}" />
-                        <TextBlock x:Name="ProfessorCountText" FontSize="30" FontWeight="SemiBold" Margin="0,8" />
-                        <TextBlock Text="현재 작업 데이터" Foreground="{StaticResource SuccessBrush}" FontSize="12" />
-                    </StackPanel>
-                </Border>
-                <Border Grid.Column="2" Style="{StaticResource SurfaceCardStyle}">
-                    <StackPanel>
-                        <TextBlock Text="강의실" Foreground="{StaticResource InkSecondaryBrush}" />
-                        <TextBlock x:Name="RoomCountText" FontSize="30" FontWeight="SemiBold" Margin="0,8" />
-                        <TextBlock Text="현재 작업 데이터" Foreground="{StaticResource SuccessBrush}" FontSize="12" />
-                    </StackPanel>
-                </Border>
-                <Border Grid.Column="3" Style="{StaticResource SurfaceCardStyle}">
-                    <StackPanel>
-                        <TextBlock Text="저장 시간표" Foreground="{StaticResource InkSecondaryBrush}" />
-                        <TextBlock x:Name="SavedTimetableCountText" FontSize="30" FontWeight="SemiBold" Margin="0,8" />
-                        <TextBlock Text="DB에 저장됨" Foreground="{StaticResource SuccessBrush}" FontSize="12" />
-                    </StackPanel>
-                </Border>
+                <c:MetricCard Grid.Column="0" Label="진행 중 프로젝트" Value="{x:Bind ActiveProjectCountText, Mode=OneWay}" Detail="작성·검토·승인 대기" Variant="Progress" />
+                <c:MetricCard Grid.Column="1" Label="검토 중 프로젝트" Value="{x:Bind ReviewProjectCountText, Mode=OneWay}" Detail="확인이 필요한 프로젝트" Variant="Warning" />
+                <c:MetricCard Grid.Column="2" Label="최근 완성 시간표" Value="{x:Bind CompletedTimetableCountText, Mode=OneWay}" Detail="확정 상태 시간표" Variant="Success" />
+                <c:MetricCard Grid.Column="3" Label="오류·경고" Value="{x:Bind CurrentIssueCountText, Mode=OneWay}" Detail="현재 프로젝트 기준" Variant="Error" />
             </Grid>
 
-            <Grid ColumnSpacing="24">
+            <Grid x:Name="DashboardBentoGrid" RowSpacing="{StaticResource Space24}" ColumnSpacing="{StaticResource Space24}">
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup>
+                        <VisualState x:Name="Narrow" />
+                        <VisualState x:Name="Wide">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="1180" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Target="DashboardRightColumn.Width" Value="*" />
+                                <Setter Target="RightDashboardPanel.(Grid.Row)" Value="0" />
+                                <Setter Target="RightDashboardPanel.(Grid.Column)" Value="1" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition x:Name="DashboardRightColumn" Width="0" />
                 </Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Style="{StaticResource SurfaceCardStyle}">
-                    <StackPanel Spacing="8">
-                        <TextBlock Text="작업 데이터 요약" FontSize="{StaticResource CardTitleSize}" FontWeight="SemiBold" />
-                        <TextBlock x:Name="WorkspaceSummaryText" TextWrapping="Wrap" />
-                    </StackPanel>
-                </Border>
-                <Border Grid.Column="1" Style="{StaticResource SurfaceCardStyle}">
-                    <StackPanel Spacing="8">
-                        <TextBlock Text="현재 시간표" FontSize="{StaticResource CardTitleSize}" FontWeight="SemiBold" />
-                        <TextBlock x:Name="DashboardStatusText" TextWrapping="Wrap" />
-                    </StackPanel>
-                </Border>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel x:Name="LeftDashboardPanel" Spacing="{StaticResource Space24}">
+                    <c:DataPanel Title="현재 프로젝트 준비도" Description="{x:Bind CurrentProjectContext, Mode=OneWay}">
+                        <StackPanel Spacing="{StaticResource Space16}">
+                            <Grid ColumnSpacing="{StaticResource Space12}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel Spacing="{StaticResource Space4}">
+                                    <TextBlock Text="{x:Bind CurrentProjectName, Mode=OneWay}" Style="{StaticResource SectionTitleTextStyle}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{x:Bind CurrentProjectDescription, Mode=OneWay}" Style="{StaticResource BodyTextStyle}" Foreground="{StaticResource InkSecondaryBrush}" TextWrapping="WrapWholeWords" MaxLines="2" />
+                                </StackPanel>
+                                <c:StatusBadge Grid.Column="1" Value="{x:Bind CurrentProjectStatusText, Mode=OneWay}" Variant="Accent" VerticalAlignment="Top" />
+                            </Grid>
+                            <StackPanel Spacing="{StaticResource Space4}">
+                                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="준비 진행률" Style="{StaticResource LabelTextStyle}" /><TextBlock Grid.Column="1" Text="{x:Bind CurrentProjectProgressText, Mode=OneWay}" Style="{StaticResource BodyStrongTextStyle}" /></Grid>
+                                <ProgressBar Value="{x:Bind CurrentProjectProgress, Mode=OneWay}" Maximum="100" Foreground="{StaticResource AccentLimeBrush}" Background="{StaticResource SurfaceSubtleBrush}" />
+                            </StackPanel>
+                            <Grid ColumnSpacing="{StaticResource Space12}" RowSpacing="{StaticResource Space12}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                <TextBlock Text="교과목" Style="{StaticResource LabelTextStyle}" /><TextBlock Grid.Column="1" Text="교수" Style="{StaticResource LabelTextStyle}" /><TextBlock Grid.Column="2" Text="강의실" Style="{StaticResource LabelTextStyle}" />
+                                <TextBlock Grid.Row="1" Text="{x:Bind CourseCountText, Mode=OneWay}" Style="{StaticResource BodyStrongTextStyle}" /><TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Bind ProfessorCountText, Mode=OneWay}" Style="{StaticResource BodyStrongTextStyle}" /><TextBlock Grid.Row="1" Grid.Column="2" Text="{x:Bind RoomCountText, Mode=OneWay}" Style="{StaticResource BodyStrongTextStyle}" />
+                            </Grid>
+                            <Grid ColumnSpacing="{StaticResource Space12}"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><StackPanel Spacing="{StaticResource Space4}"><TextBlock Text="편성 규칙" Style="{StaticResource LabelTextStyle}" /><TextBlock Text="{x:Bind RuleCountText, Mode=OneWay}" Style="{StaticResource BodyStrongTextStyle}" /></StackPanel><StackPanel Grid.Column="1" Spacing="{StaticResource Space4}"><TextBlock Text="오류·경고" Style="{StaticResource LabelTextStyle}" /><TextBlock Text="{x:Bind CurrentIssueCountText, Mode=OneWay}" Style="{StaticResource BodyStrongTextStyle}" Foreground="{StaticResource WarningBrush}" /></StackPanel></Grid>
+                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" CornerRadius="{StaticResource RadiusSmall}" Padding="{StaticResource InputPadding}"><TextBlock Text="{x:Bind NextTaskText, Mode=OneWay}" Style="{StaticResource BodyTextStyle}" TextWrapping="WrapWholeWords" /></Border>
+                        </StackPanel>
+                    </c:DataPanel>
+
+                    <c:DataPanel Title="빠른 작업" Description="입력 데이터와 준비 상태를 바로 관리하세요.">
+                        <Grid ColumnSpacing="{StaticResource Space8}" RowSpacing="{StaticResource Space8}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <Button Content="교과목 관리" Tag="data.courses" Click="NavigateButton_Click" Style="{StaticResource SecondaryButtonStyle}" />
+                            <Button Grid.Column="1" Content="교수 시간 관리" Tag="data.professors" Click="NavigateButton_Click" Style="{StaticResource SecondaryButtonStyle}" />
+                            <Button Grid.Row="1" Content="강의실 관리" Tag="data.rooms" Click="NavigateButton_Click" Style="{StaticResource SecondaryButtonStyle}" />
+                            <Button Grid.Row="1" Grid.Column="1" Content="편성 규칙" Tag="data.rules" Click="NavigateButton_Click" Style="{StaticResource SecondaryButtonStyle}" />
+                            <Button Grid.Row="2" Content="준비 오류 확인" Tag="data.issues" Click="NavigateButton_Click" Style="{StaticResource OutlineButtonStyle}" />
+                            <Button Grid.Row="2" Grid.Column="1" Content="자동 편성 시작" Tag="schedule.settings" Click="NavigateButton_Click" Style="{StaticResource AccentButtonStyle}" />
+                        </Grid>
+                    </c:DataPanel>
+                </StackPanel>
+
+                <StackPanel x:Name="RightDashboardPanel" Grid.Row="1" Spacing="{StaticResource Space24}">
+                    <c:DataPanel Title="최근 시간표" Description="최근 수정 순으로 최대 3개를 표시합니다.">
+                        <StackPanel Spacing="{StaticResource Space8}">
+                            <ListView x:Name="RecentTimetablesListView" ItemsSource="{x:Bind RecentTimetables, Mode=OneWay}" SelectionMode="None" BorderThickness="0">
+                                <ListView.ItemTemplate><DataTemplate><Grid ColumnSpacing="{StaticResource Space12}" Padding="{StaticResource InputPadding}"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel Spacing="{StaticResource Space4}"><TextBlock Text="{Binding Name}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" /><TextBlock Text="{Binding Summary}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" MaxLines="2" /></StackPanel><StackPanel Grid.Column="1" HorizontalAlignment="Right" Spacing="{StaticResource Space4}"><TextBlock Text="{Binding Status}" Style="{StaticResource CaptionTextStyle}" HorizontalAlignment="Right" /><Button Content="열기" Tag="{Binding Id}" Click="OpenTimetableButton_Click" Style="{StaticResource GhostButtonStyle}" /></StackPanel></Grid></DataTemplate></ListView.ItemTemplate>
+                            </ListView>
+                            <c:EmptyState x:Name="TimetableEmptyState" Visibility="Collapsed" />
+                        </StackPanel>
+                    </c:DataPanel>
+
+                    <c:DataPanel Title="알림" Description="읽지 않은 알림을 우선 표시합니다.">
+                        <StackPanel Spacing="{StaticResource Space8}">
+                            <ListView x:Name="UnreadNotificationsListView" ItemsSource="{x:Bind UnreadNotifications, Mode=OneWay}" SelectionMode="None" BorderThickness="0"><ListView.ItemTemplate><DataTemplate><StackPanel Padding="{StaticResource InputPadding}" Spacing="{StaticResource Space4}"><TextBlock Text="{Binding Title}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" /><TextBlock Text="{Binding Summary}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" MaxLines="2" /></StackPanel></DataTemplate></ListView.ItemTemplate></ListView>
+                            <Button Content="모든 공지 보기" Tag="support.notices" Click="NavigateButton_Click" HorizontalAlignment="Left" Style="{StaticResource GhostButtonStyle}" />
+                        </StackPanel>
+                    </c:DataPanel>
+
+                    <c:DataPanel Title="최근 변경 이력" Description="현재 프로젝트에서 발생한 최근 5개 변경입니다.">
+                        <StackPanel Spacing="{StaticResource Space8}">
+                            <ListView x:Name="RecentHistoryListView" ItemsSource="{x:Bind RecentHistoryEntries, Mode=OneWay}" SelectionMode="None" BorderThickness="0"><ListView.ItemTemplate><DataTemplate><StackPanel Padding="{StaticResource InputPadding}" Spacing="{StaticResource Space4}"><TextBlock Text="{Binding Title}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" /><TextBlock Text="{Binding Summary}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" MaxLines="2" /></StackPanel></DataTemplate></ListView.ItemTemplate></ListView>
+                            <Button Content="변경 이력 모두 보기" Tag="settings.history" Click="NavigateButton_Click" HorizontalAlignment="Left" Style="{StaticResource GhostButtonStyle}" />
+                        </StackPanel>
+                    </c:DataPanel>
+                </StackPanel>
             </Grid>
-
-            <c:RealTimetableGrid x:Name="DashboardTimetableGrid" />
-
-            <StackPanel Orientation="Horizontal" Spacing="12">
-                <Button x:Name="DuplicateProjectButton" Content="기존 프로젝트 복제" Style="{StaticResource SecondaryButtonStyle}" AutomationProperties.Name="기존 프로젝트 복제" />
-            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </Page>

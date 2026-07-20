@@ -1,1 +1,50 @@
-<UserControl x:Class="TimetableScheduler.Controls.PageHeader" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"><StackPanel><TextBlock Text="{x:Bind Eyebrow}" Foreground="{StaticResource InkMutedBrush}" FontSize="12"/><TextBlock Text="{x:Bind Title}" FontSize="{StaticResource PageTitleSize}" FontWeight="SemiBold"/><TextBlock Text="{x:Bind Description}" Foreground="{StaticResource InkSecondaryBrush}"/></StackPanel></UserControl>
+<UserControl
+    x:Class="TimetableScheduler.Controls.PageHeader"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid ColumnSpacing="{StaticResource Space24}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Spacing="{StaticResource Space4}">
+            <TextBlock
+                Text="{x:Bind Eyebrow}"
+                Style="{StaticResource CaptionTextStyle}"
+                FontWeight="SemiBold"
+                TextTrimming="CharacterEllipsis"
+                TextWrapping="NoWrap" />
+            <TextBlock
+                Text="{x:Bind Title}"
+                Style="{StaticResource PageTitleTextStyle}"
+                TextTrimming="CharacterEllipsis"
+                TextWrapping="WrapWholeWords"
+                MaxLines="2" />
+            <TextBlock
+                Text="{x:Bind Description}"
+                Style="{StaticResource BodyTextStyle}"
+                Foreground="{StaticResource InkSecondaryBrush}"
+                TextTrimming="CharacterEllipsis"
+                TextWrapping="WrapWholeWords"
+                MaxLines="2" />
+        </StackPanel>
+
+        <StackPanel
+            Grid.Column="1"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Center"
+            Spacing="{StaticResource Space8}">
+            <TextBlock
+                Text="{x:Bind Label}"
+                Style="{StaticResource CaptionTextStyle}"
+                HorizontalAlignment="Right"
+                TextTrimming="CharacterEllipsis" />
+            <TextBlock
+                Text="{x:Bind Value}"
+                Style="{StaticResource BodyStrongTextStyle}"
+                HorizontalAlignment="Right"
+                TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+    </Grid>
+</UserControl>

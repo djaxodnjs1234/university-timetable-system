@@ -1,1 +1,21 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"><SolidColorBrush x:Key="CanvasBrush" Color="#F1F5F4"/><SolidColorBrush x:Key="CanvasCoolBrush" Color="#EEF3F8"/><SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF"/><SolidColorBrush x:Key="SurfaceSubtleBrush" Color="#F8FAFB"/><SolidColorBrush x:Key="InkBrush" Color="#17202D"/><SolidColorBrush x:Key="InkSecondaryBrush" Color="#4F5968"/><SolidColorBrush x:Key="InkMutedBrush" Color="#7F8997"/><SolidColorBrush x:Key="BorderBrush" Color="#2417202D"/><SolidColorBrush x:Key="DarkSurfaceBrush" Color="#18212F"/><SolidColorBrush x:Key="AccentLimeBrush" Color="#C8FF00"/><SolidColorBrush x:Key="AccentLimeSoftBrush" Color="#F3FFD1"/><SolidColorBrush x:Key="SuccessBrush" Color="#16A56F"/><SolidColorBrush x:Key="WarningBrush" Color="#E5A21A"/><SolidColorBrush x:Key="ErrorBrush" Color="#F04444"/><SolidColorBrush x:Key="InfoBrush" Color="#3D73DD"/></ResourceDictionary>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Soft Editorial Bento light palette. Existing keys remain stable for page and control consumers. -->
+    <SolidColorBrush x:Key="CanvasBrush" Color="#F2F5F3" />
+    <SolidColorBrush x:Key="CanvasCoolBrush" Color="#F1F4F7" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SurfaceSubtleBrush" Color="#F7F9F8" />
+    <SolidColorBrush x:Key="BorderBrush" Color="#D8E0E0" />
+    <SolidColorBrush x:Key="BorderSubtleBrush" Color="#E7ECEB" />
+
+    <SolidColorBrush x:Key="InkBrush" Color="#162235" />
+    <SolidColorBrush x:Key="InkSecondaryBrush" Color="#536276" />
+    <SolidColorBrush x:Key="InkMutedBrush" Color="#748196" />
+    <SolidColorBrush x:Key="DarkSurfaceBrush" Color="#17243A" />
+
+    <SolidColorBrush x:Key="AccentLimeBrush" Color="#C8FF00" />
+    <SolidColorBrush x:Key="AccentLimeSoftBrush" Color="#F3FFD1" />
+    <SolidColorBrush x:Key="SuccessBrush" Color="#187A59" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#A96800" />
+    <SolidColorBrush x:Key="ErrorBrush" Color="#C73737" />
+    <SolidColorBrush x:Key="InfoBrush" Color="#3F6FA6" />
+</ResourceDictionary>
