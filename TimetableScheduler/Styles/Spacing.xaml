@@ -16,7 +16,6 @@
     <CornerRadius x:Key="RadiusPanel">16</CornerRadius>
     <CornerRadius x:Key="RadiusCard">20</CornerRadius>
     <CornerRadius x:Key="RadiusLarge">24</CornerRadius>
-    <CornerRadius x:Key="RadiusFlyout">16</CornerRadius>
 
     <Thickness x:Key="BorderThicknessThin">1</Thickness>
     <Thickness x:Key="CardPadding">24</Thickness>

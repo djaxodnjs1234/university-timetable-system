@@ -1,1 +1,9 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"><Style TargetType="ContentDialog"><Setter Property="CornerRadius" Value="{StaticResource RadiusLarge}"/></Style></ResourceDictionary>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style TargetType="ContentDialog">
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusLarge}" />
+    </Style>
+    <Style TargetType="InfoBar">
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="IsClosable" Value="True" />
+    </Style>
+</ResourceDictionary>

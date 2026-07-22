@@ -37,7 +37,6 @@
                         Spacing="{StaticResource Space8}">
                         <InfoBar x:ConnectionId='7'
                             x:Name="NavigationErrorInfoBar"
-                            Width="420"
                             IsOpen="False"
                             Severity="Error"
                             Title="페이지를 열 수 없습니다." />

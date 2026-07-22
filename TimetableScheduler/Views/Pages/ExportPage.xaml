@@ -1,1 +1,98 @@
-<Page x:Class="TimetableScheduler.Views.Pages.ExportPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:TimetableScheduler.Controls"><ScrollViewer Padding="32"><StackPanel MaxWidth="1600" Spacing="{StaticResource Space24}" HorizontalAlignment="Center"><c:AppBreadcrumb/><c:PageHeader Eyebrow="EXPORT" Title="시간표 내보내기" Description="출력 형식과 포함할 시간표 범위를 선택하세요."/><c:StepIndicator/><Grid ColumnSpacing="16"><Border x:Name="ExcelExportFormatCard" Style="{StaticResource SurfaceCardStyle}" Background="{StaticResource AccentLimeSoftBrush}"><StackPanel><TextBlock Text="▤" FontSize="28"/><TextBlock Text="Excel" FontSize="20" FontWeight="SemiBold"/><TextBlock Text=".xlsx · 추천"/><RadioButton Content="선택됨" IsChecked="True"/></StackPanel></Border><Border x:Name="PdfExportFormatCard" Style="{StaticResource SurfaceCardStyle}"><StackPanel><TextBlock Text="▧" FontSize="28"/><TextBlock Text="PDF" FontSize="20" FontWeight="SemiBold"/><TextBlock Text=".pdf · 인쇄용"/></StackPanel></Border><Border x:Name="ImageExportFormatCard" Style="{StaticResource SurfaceCardStyle}"><StackPanel><TextBlock Text="▨" FontSize="28"/><TextBlock Text="이미지" FontSize="20" FontWeight="SemiBold"/><TextBlock Text=".png"/></StackPanel></Border><Border x:Name="PrintExportFormatCard" Style="{StaticResource SurfaceCardStyle}"><StackPanel><TextBlock Text="▤" FontSize="28"/><TextBlock Text="인쇄" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="프린터 출력"/></StackPanel></Border></Grid><Grid ColumnSpacing="24"><Border Grid.Column="0" Style="{StaticResource SurfaceCardStyle}"><StackPanel Spacing="8"><TextBlock Text="포함할 보기" FontSize="{StaticResource CardTitleSize}" FontWeight="SemiBold"/><CheckBox x:Name="IncludeUnifiedTimetableCheckBox" Content="통합 시간표" IsChecked="True"/><CheckBox x:Name="IncludeGradeTimetablesCheckBox" Content="학년별 시간표" IsChecked="True"/><CheckBox x:Name="IncludeProfessorTimetablesCheckBox" Content="교수별 시간표"/><CheckBox x:Name="IncludeRoomTimetablesCheckBox" Content="강의실별 시간표"/><CheckBox x:Name="IncludeValidationReportCheckBox" Content="검증 보고서"/><CheckBox x:Name="IncludeProjectSummaryCheckBox" Content="프로젝트 요약"/><TextBlock Text="출력 옵션" FontSize="{StaticResource CardTitleSize}" FontWeight="SemiBold" Margin="0,12,0,0"/><TextBox x:Name="ExportFileNameTextBox" Header="파일명" Text="2026-1학기_전공_시간표"/><TextBox x:Name="ExportPathTextBox" Header="저장 위치" Text="C:\Exports"/><Button x:Name="SelectExportPathButton" Content="저장 위치 선택" Style="{StaticResource OutlineButtonStyle}"/><ComboBox x:Name="ExportOrientationComboBox" Header="용지 방향"><ComboBoxItem Content="가로"/></ComboBox><ComboBox x:Name="ExportPaperSizeComboBox" Header="용지 크기"><ComboBoxItem Content="A4"/></ComboBox><NumberBox x:Name="ExportScaleNumberBox" Header="확대 비율" Value="100"/><CheckBox x:Name="IncludeGradeColorsCheckBox" Content="학년별 색상 포함" IsChecked="True"/><CheckBox x:Name="IncludeLegendCheckBox" Content="범례 포함" IsChecked="True"/><CheckBox x:Name="IncludeMetadataCheckBox" Content="작성자·학기 정보 포함" IsChecked="True"/><CheckBox x:Name="IncludePageNumberCheckBox" Content="페이지 번호"/><CheckBox x:Name="IncludeWarningsCheckBox" Content="경고 정보 포함"/><CheckBox x:Name="OpenAfterExportCheckBox" Content="파일 생성 후 열기"/></StackPanel></Border><Border Grid.Column="1" Style="{StaticResource SurfaceCardStyle}"><StackPanel Spacing="12"><TextBlock Text="미리보기" FontSize="{StaticResource CardTitleSize}" FontWeight="SemiBold"/><c:MockTimetableGrid/><TextBlock Text="예상 페이지 6 · 예상 파일 크기 2.4 MB · Excel" Foreground="{StaticResource InkSecondaryBrush}"/><StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8"><Button x:Name="CancelExportButton" Content="취소" Style="{StaticResource GhostButtonStyle}"/><Button x:Name="PreviewExportButton" Content="미리보기" Style="{StaticResource OutlineButtonStyle}"/><Button x:Name="ExecuteExportButton" Content="내보내기" Style="{StaticResource AccentButtonStyle}"/></StackPanel></StackPanel></Border></Grid></StackPanel></ScrollViewer></Page>
+<Page
+    x:Class="TimetableScheduler.Views.Pages.ExportPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:TimetableScheduler.Controls">
+    <ScrollViewer Padding="{StaticResource CardPadding}">
+        <StackPanel
+            MaxWidth="{StaticResource DesktopContentMaxWidth}"
+            HorizontalAlignment="Center"
+            Spacing="{StaticResource Space24}">
+            <c:AppBreadcrumb />
+            <c:PageHeader Eyebrow="EXPORT" Title="시간표 내보내기" Description="출력 형식과 포함할 시간표 범위를 선택하세요." />
+
+            <Grid ColumnSpacing="{StaticResource Space16}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <c:MetricCard Label="선택 시간표" Value="전공 시간표" Detail="2026년 1학기" />
+                <c:MetricCard Grid.Column="1" Label="수업 수" Value="64" Detail="통합 보기 기준" />
+                <c:MetricCard Grid.Column="2" Label="오류 · 경고" Value="0 · 2" Detail="경고 정보 포함 가능" />
+                <c:MetricCard Grid.Column="3" Label="내보내기 준비" Value="준비됨" Detail="Excel 형식 선택" />
+            </Grid>
+
+            <Grid ColumnSpacing="{StaticResource Space24}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="65*" /><ColumnDefinition Width="35*" /></Grid.ColumnDefinitions>
+                <StackPanel Spacing="{StaticResource Space24}">
+                    <Border Style="{StaticResource SurfaceCardStyle}">
+                        <StackPanel Spacing="{StaticResource Space16}">
+                            <TextBlock Text="내보내기 형식" Style="{StaticResource SectionTitleTextStyle}" />
+                            <Grid ColumnSpacing="{StaticResource Space12}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <Border x:Name="ExcelExportFormatCard" Style="{StaticResource SurfaceCardStyle}" Background="{StaticResource AccentLimeSoftBrush}">
+                                    <StackPanel Spacing="{StaticResource Space4}"><TextBlock Text="Excel" Style="{StaticResource BodyStrongTextStyle}" /><TextBlock Text=".xlsx · 추천" Style="{StaticResource CaptionTextStyle}" /><RadioButton Content="선택됨" IsChecked="True" /></StackPanel>
+                                </Border>
+                                <Border x:Name="PdfExportFormatCard" Grid.Column="1" Style="{StaticResource SurfaceCardStyle}"><StackPanel Spacing="{StaticResource Space4}"><TextBlock Text="PDF" Style="{StaticResource BodyStrongTextStyle}" /><TextBlock Text=".pdf · 인쇄용" Style="{StaticResource CaptionTextStyle}" /></StackPanel></Border>
+                                <Border x:Name="ImageExportFormatCard" Grid.Column="2" Style="{StaticResource SurfaceCardStyle}"><StackPanel Spacing="{StaticResource Space4}"><TextBlock Text="이미지" Style="{StaticResource BodyStrongTextStyle}" /><TextBlock Text=".png" Style="{StaticResource CaptionTextStyle}" /></StackPanel></Border>
+                                <Border x:Name="PrintExportFormatCard" Grid.Column="3" Style="{StaticResource SurfaceCardStyle}"><StackPanel Spacing="{StaticResource Space4}"><TextBlock Text="인쇄" Style="{StaticResource BodyStrongTextStyle}" /><TextBlock Text="프린터 출력" Style="{StaticResource CaptionTextStyle}" /></StackPanel></Border>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource SurfaceCardStyle}">
+                        <StackPanel Spacing="{StaticResource Space16}">
+                            <TextBlock Text="포함할 데이터와 문서 정보" Style="{StaticResource SectionTitleTextStyle}" />
+                            <Grid ColumnSpacing="{StaticResource Space24}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <StackPanel Spacing="{StaticResource Space8}">
+                                    <TextBlock Text="포함할 보기" Style="{StaticResource LabelTextStyle}" />
+                                    <CheckBox x:Name="IncludeUnifiedTimetableCheckBox" Content="통합 시간표" IsChecked="True" />
+                                    <CheckBox x:Name="IncludeGradeTimetablesCheckBox" Content="학년별 시간표" IsChecked="True" />
+                                    <CheckBox x:Name="IncludeProfessorTimetablesCheckBox" Content="교수별 시간표" />
+                                    <CheckBox x:Name="IncludeRoomTimetablesCheckBox" Content="강의실별 시간표" />
+                                    <CheckBox x:Name="IncludeValidationReportCheckBox" Content="검증 보고서" />
+                                    <CheckBox x:Name="IncludeProjectSummaryCheckBox" Content="프로젝트 요약" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="{StaticResource Space8}">
+                                    <TextBlock Text="문서 옵션" Style="{StaticResource LabelTextStyle}" />
+                                    <TextBox x:Name="ExportFileNameTextBox" Header="파일명" Text="2026-1학기_전공_시간표" />
+                                    <TextBox x:Name="ExportPathTextBox" Header="저장 위치" Text="C:\Exports" />
+                                    <Button x:Name="SelectExportPathButton" Content="저장 위치 선택" Style="{StaticResource OutlineButtonStyle}" />
+                                    <ComboBox x:Name="ExportOrientationComboBox" Header="용지 방향"><ComboBoxItem Content="가로" /></ComboBox>
+                                    <ComboBox x:Name="ExportPaperSizeComboBox" Header="용지 크기"><ComboBoxItem Content="A4" /></ComboBox>
+                                    <NumberBox x:Name="ExportScaleNumberBox" Header="확대 비율" Value="100" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space16}">
+                                <CheckBox x:Name="IncludeGradeColorsCheckBox" Content="학년별 색상 포함" IsChecked="True" />
+                                <CheckBox x:Name="IncludeLegendCheckBox" Content="범례 포함" IsChecked="True" />
+                                <CheckBox x:Name="IncludeMetadataCheckBox" Content="작성자·학기 정보 포함" IsChecked="True" />
+                                <CheckBox x:Name="IncludePageNumberCheckBox" Content="페이지 번호" />
+                                <CheckBox x:Name="IncludeWarningsCheckBox" Content="경고 정보 포함" />
+                                <CheckBox x:Name="OpenAfterExportCheckBox" Content="파일 생성 후 열기" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <Border Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}">
+                    <StackPanel Spacing="{StaticResource Space16}">
+                        <TextBlock Text="내보내기 요약" Style="{StaticResource SectionTitleTextStyle}" />
+                        <StackPanel Spacing="{StaticResource Space4}"><TextBlock Text="현재 시간표" Style="{StaticResource LabelTextStyle}" /><TextBlock Text="2026-1학기 전공 시간표 · 컴퓨터공학과" Style="{StaticResource BodyTextStyle}" TextWrapping="WrapWholeWords" /></StackPanel>
+                        <StackPanel Spacing="{StaticResource Space4}"><TextBlock Text="선택 옵션" Style="{StaticResource LabelTextStyle}" /><TextBlock Text="통합·학년별 시간표와 검증 정보를 포함합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="WrapWholeWords" /></StackPanel>
+                        <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" CornerRadius="{StaticResource RadiusSmall}" Padding="{StaticResource InputPadding}">
+                            <StackPanel Spacing="{StaticResource Space4}"><TextBlock Text="예상 결과" Style="{StaticResource LabelTextStyle}" /><TextBlock Text="예상 페이지 6 · 예상 파일 크기 2.4 MB · Excel" Style="{StaticResource BodyTextStyle}" TextWrapping="WrapWholeWords" /></StackPanel>
+                        </Border>
+                        <TextBlock Text="시간표 미리보기" Style="{StaticResource SectionTitleTextStyle}" />
+                        <c:MockTimetableGrid />
+                        <TextBlock Text="개인정보가 포함될 수 있으므로 공유 전 출력 범위를 다시 확인하세요." Style="{StaticResource CaptionTextStyle}" Foreground="{StaticResource InkMutedBrush}" TextWrapping="WrapWholeWords" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="{StaticResource Space8}">
+                <Button x:Name="CancelExportButton" Content="취소" Style="{StaticResource GhostButtonStyle}" />
+                <Button x:Name="PreviewExportButton" Content="미리보기" Style="{StaticResource OutlineButtonStyle}" />
+                <Button x:Name="ExecuteExportButton" Content="내보내기" Style="{StaticResource AccentButtonStyle}" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

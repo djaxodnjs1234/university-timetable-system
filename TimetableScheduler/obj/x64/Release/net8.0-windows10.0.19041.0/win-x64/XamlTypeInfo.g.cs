@@ -265,24 +265,24 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
             _typeNameTable[35] = "Microsoft.UI.Xaml.Controls.Page";
             _typeNameTable[36] = "TimetableScheduler.MainWindow";
             _typeNameTable[37] = "Microsoft.UI.Xaml.Window";
-            _typeNameTable[38] = "Microsoft.UI.Xaml.Controls.NavigationViewItem";
-            _typeNameTable[39] = "Microsoft.UI.Xaml.Controls.NavigationViewItemBase";
-            _typeNameTable[40] = "Double";
-            _typeNameTable[41] = "Microsoft.UI.Xaml.Controls.IconElement";
-            _typeNameTable[42] = "Microsoft.UI.Xaml.Controls.InfoBadge";
-            _typeNameTable[43] = "Microsoft.UI.Xaml.Controls.Control";
-            _typeNameTable[44] = "System.Collections.Generic.IList`1<Object>";
-            _typeNameTable[45] = "Microsoft.UI.Xaml.CornerRadius";
-            _typeNameTable[46] = "Microsoft.UI.Xaml.Thickness";
-            _typeNameTable[47] = "TimetableScheduler.Views.Pages.ApprovalPage";
-            _typeNameTable[48] = "TimetableScheduler.Views.Pages.AppSettingsPage";
-            _typeNameTable[49] = "Microsoft.UI.Xaml.Controls.InfoBar";
-            _typeNameTable[50] = "Microsoft.UI.Xaml.Controls.InfoBarSeverity";
-            _typeNameTable[51] = "Microsoft.UI.Xaml.Controls.Primitives.ButtonBase";
-            _typeNameTable[52] = "System.Windows.Input.ICommand";
-            _typeNameTable[53] = "Microsoft.UI.Xaml.Style";
-            _typeNameTable[54] = "Microsoft.UI.Xaml.Controls.IconSource";
-            _typeNameTable[55] = "Microsoft.UI.Xaml.Controls.InfoBarTemplateSettings";
+            _typeNameTable[38] = "Microsoft.UI.Xaml.Controls.InfoBar";
+            _typeNameTable[39] = "Microsoft.UI.Xaml.Controls.Control";
+            _typeNameTable[40] = "Microsoft.UI.Xaml.Controls.Primitives.ButtonBase";
+            _typeNameTable[41] = "System.Windows.Input.ICommand";
+            _typeNameTable[42] = "Microsoft.UI.Xaml.Style";
+            _typeNameTable[43] = "Microsoft.UI.Xaml.Controls.IconSource";
+            _typeNameTable[44] = "Microsoft.UI.Xaml.Controls.InfoBarSeverity";
+            _typeNameTable[45] = "Microsoft.UI.Xaml.Controls.InfoBarTemplateSettings";
+            _typeNameTable[46] = "Microsoft.UI.Xaml.Controls.NavigationViewItem";
+            _typeNameTable[47] = "Microsoft.UI.Xaml.Controls.NavigationViewItemBase";
+            _typeNameTable[48] = "Double";
+            _typeNameTable[49] = "Microsoft.UI.Xaml.Controls.IconElement";
+            _typeNameTable[50] = "Microsoft.UI.Xaml.Controls.InfoBadge";
+            _typeNameTable[51] = "System.Collections.Generic.IList`1<Object>";
+            _typeNameTable[52] = "Microsoft.UI.Xaml.CornerRadius";
+            _typeNameTable[53] = "Microsoft.UI.Xaml.Thickness";
+            _typeNameTable[54] = "TimetableScheduler.Views.Pages.ApprovalPage";
+            _typeNameTable[55] = "TimetableScheduler.Views.Pages.AppSettingsPage";
             _typeNameTable[56] = "Microsoft.UI.Xaml.Controls.TabView";
             _typeNameTable[57] = "Microsoft.UI.Xaml.Controls.TabViewCloseButtonOverlayMode";
             _typeNameTable[58] = "Int32";
@@ -422,24 +422,24 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
             _typeTable[35] = typeof(global::Microsoft.UI.Xaml.Controls.Page);
             _typeTable[36] = typeof(global::TimetableScheduler.MainWindow);
             _typeTable[37] = typeof(global::Microsoft.UI.Xaml.Window);
-            _typeTable[38] = typeof(global::Microsoft.UI.Xaml.Controls.NavigationViewItem);
-            _typeTable[39] = typeof(global::Microsoft.UI.Xaml.Controls.NavigationViewItemBase);
-            _typeTable[40] = typeof(global::System.Double);
-            _typeTable[41] = typeof(global::Microsoft.UI.Xaml.Controls.IconElement);
-            _typeTable[42] = typeof(global::Microsoft.UI.Xaml.Controls.InfoBadge);
-            _typeTable[43] = typeof(global::Microsoft.UI.Xaml.Controls.Control);
-            _typeTable[44] = typeof(global::System.Collections.Generic.IList<global::System.Object>);
-            _typeTable[45] = typeof(global::Microsoft.UI.Xaml.CornerRadius);
-            _typeTable[46] = typeof(global::Microsoft.UI.Xaml.Thickness);
-            _typeTable[47] = typeof(global::TimetableScheduler.Views.Pages.ApprovalPage);
-            _typeTable[48] = typeof(global::TimetableScheduler.Views.Pages.AppSettingsPage);
-            _typeTable[49] = typeof(global::Microsoft.UI.Xaml.Controls.InfoBar);
-            _typeTable[50] = typeof(global::Microsoft.UI.Xaml.Controls.InfoBarSeverity);
-            _typeTable[51] = typeof(global::Microsoft.UI.Xaml.Controls.Primitives.ButtonBase);
-            _typeTable[52] = typeof(global::System.Windows.Input.ICommand);
-            _typeTable[53] = typeof(global::Microsoft.UI.Xaml.Style);
-            _typeTable[54] = typeof(global::Microsoft.UI.Xaml.Controls.IconSource);
-            _typeTable[55] = typeof(global::Microsoft.UI.Xaml.Controls.InfoBarTemplateSettings);
+            _typeTable[38] = typeof(global::Microsoft.UI.Xaml.Controls.InfoBar);
+            _typeTable[39] = typeof(global::Microsoft.UI.Xaml.Controls.Control);
+            _typeTable[40] = typeof(global::Microsoft.UI.Xaml.Controls.Primitives.ButtonBase);
+            _typeTable[41] = typeof(global::System.Windows.Input.ICommand);
+            _typeTable[42] = typeof(global::Microsoft.UI.Xaml.Style);
+            _typeTable[43] = typeof(global::Microsoft.UI.Xaml.Controls.IconSource);
+            _typeTable[44] = typeof(global::Microsoft.UI.Xaml.Controls.InfoBarSeverity);
+            _typeTable[45] = typeof(global::Microsoft.UI.Xaml.Controls.InfoBarTemplateSettings);
+            _typeTable[46] = typeof(global::Microsoft.UI.Xaml.Controls.NavigationViewItem);
+            _typeTable[47] = typeof(global::Microsoft.UI.Xaml.Controls.NavigationViewItemBase);
+            _typeTable[48] = typeof(global::System.Double);
+            _typeTable[49] = typeof(global::Microsoft.UI.Xaml.Controls.IconElement);
+            _typeTable[50] = typeof(global::Microsoft.UI.Xaml.Controls.InfoBadge);
+            _typeTable[51] = typeof(global::System.Collections.Generic.IList<global::System.Object>);
+            _typeTable[52] = typeof(global::Microsoft.UI.Xaml.CornerRadius);
+            _typeTable[53] = typeof(global::Microsoft.UI.Xaml.Thickness);
+            _typeTable[54] = typeof(global::TimetableScheduler.Views.Pages.ApprovalPage);
+            _typeTable[55] = typeof(global::TimetableScheduler.Views.Pages.AppSettingsPage);
             _typeTable[56] = typeof(global::Microsoft.UI.Xaml.Controls.TabView);
             _typeTable[57] = typeof(global::Microsoft.UI.Xaml.Controls.TabViewCloseButtonOverlayMode);
             _typeTable[58] = typeof(global::System.Int32);
@@ -594,12 +594,12 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
         private object Activate_31_MicaBackdrop() { return new global::Microsoft.UI.Xaml.Media.MicaBackdrop(); }
         private object Activate_34_ShellPage() { return new global::TimetableScheduler.Views.ShellPage(); }
         private object Activate_36_MainWindow() { return new global::TimetableScheduler.MainWindow(); }
-        private object Activate_38_NavigationViewItem() { return new global::Microsoft.UI.Xaml.Controls.NavigationViewItem(); }
-        private object Activate_42_InfoBadge() { return new global::Microsoft.UI.Xaml.Controls.InfoBadge(); }
-        private object Activate_47_ApprovalPage() { return new global::TimetableScheduler.Views.Pages.ApprovalPage(); }
-        private object Activate_48_AppSettingsPage() { return new global::TimetableScheduler.Views.Pages.AppSettingsPage(); }
-        private object Activate_49_InfoBar() { return new global::Microsoft.UI.Xaml.Controls.InfoBar(); }
-        private object Activate_55_InfoBarTemplateSettings() { return new global::Microsoft.UI.Xaml.Controls.InfoBarTemplateSettings(); }
+        private object Activate_38_InfoBar() { return new global::Microsoft.UI.Xaml.Controls.InfoBar(); }
+        private object Activate_45_InfoBarTemplateSettings() { return new global::Microsoft.UI.Xaml.Controls.InfoBarTemplateSettings(); }
+        private object Activate_46_NavigationViewItem() { return new global::Microsoft.UI.Xaml.Controls.NavigationViewItem(); }
+        private object Activate_50_InfoBadge() { return new global::Microsoft.UI.Xaml.Controls.InfoBadge(); }
+        private object Activate_54_ApprovalPage() { return new global::TimetableScheduler.Views.Pages.ApprovalPage(); }
+        private object Activate_55_AppSettingsPage() { return new global::TimetableScheduler.Views.Pages.AppSettingsPage(); }
         private object Activate_56_TabView() { return new global::Microsoft.UI.Xaml.Controls.TabView(); }
         private object Activate_60_TabViewItem() { return new global::Microsoft.UI.Xaml.Controls.TabViewItem(); }
         private object Activate_62_TabViewItemTemplateSettings() { return new global::Microsoft.UI.Xaml.Controls.TabViewItemTemplateSettings(); }
@@ -705,18 +705,18 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
         private void StaticInitializer_33_MicaKind() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Composition.SystemBackdrops.MicaKind).TypeHandle);
         private void StaticInitializer_34_ShellPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.ShellPage).TypeHandle);
         private void StaticInitializer_36_MainWindow() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.MainWindow).TypeHandle);
-        private void StaticInitializer_38_NavigationViewItem() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.NavigationViewItem).TypeHandle);
-        private void StaticInitializer_39_NavigationViewItemBase() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.NavigationViewItemBase).TypeHandle);
-        private void StaticInitializer_42_InfoBadge() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.InfoBadge).TypeHandle);
-        private void StaticInitializer_44_IList() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.Generic.IList<global::System.Object>).TypeHandle);
-        private void StaticInitializer_45_CornerRadius() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.CornerRadius).TypeHandle);
-        private void StaticInitializer_46_Thickness() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Thickness).TypeHandle);
-        private void StaticInitializer_47_ApprovalPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ApprovalPage).TypeHandle);
-        private void StaticInitializer_48_AppSettingsPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.AppSettingsPage).TypeHandle);
-        private void StaticInitializer_49_InfoBar() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.InfoBar).TypeHandle);
-        private void StaticInitializer_50_InfoBarSeverity() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.InfoBarSeverity).TypeHandle);
-        private void StaticInitializer_52_ICommand() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Windows.Input.ICommand).TypeHandle);
-        private void StaticInitializer_55_InfoBarTemplateSettings() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.InfoBarTemplateSettings).TypeHandle);
+        private void StaticInitializer_38_InfoBar() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.InfoBar).TypeHandle);
+        private void StaticInitializer_41_ICommand() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Windows.Input.ICommand).TypeHandle);
+        private void StaticInitializer_44_InfoBarSeverity() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.InfoBarSeverity).TypeHandle);
+        private void StaticInitializer_45_InfoBarTemplateSettings() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.InfoBarTemplateSettings).TypeHandle);
+        private void StaticInitializer_46_NavigationViewItem() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.NavigationViewItem).TypeHandle);
+        private void StaticInitializer_47_NavigationViewItemBase() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.NavigationViewItemBase).TypeHandle);
+        private void StaticInitializer_50_InfoBadge() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.InfoBadge).TypeHandle);
+        private void StaticInitializer_51_IList() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.Generic.IList<global::System.Object>).TypeHandle);
+        private void StaticInitializer_52_CornerRadius() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.CornerRadius).TypeHandle);
+        private void StaticInitializer_53_Thickness() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Thickness).TypeHandle);
+        private void StaticInitializer_54_ApprovalPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.ApprovalPage).TypeHandle);
+        private void StaticInitializer_55_AppSettingsPage() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::TimetableScheduler.Views.Pages.AppSettingsPage).TypeHandle);
         private void StaticInitializer_56_TabView() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.TabView).TypeHandle);
         private void StaticInitializer_57_TabViewCloseButtonOverlayMode() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.TabViewCloseButtonOverlayMode).TypeHandle);
         private void StaticInitializer_59_TabViewWidthMode() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.TabViewWidthMode).TypeHandle);
@@ -817,7 +817,7 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
             var newItem = (global::System.Object)item;
             collection.Add(newKey, newItem);
         }
-        private void VectorAdd_44_IList(object instance, object item)
+        private void VectorAdd_51_IList(object instance, object item)
         {
             var collection = (global::System.Collections.Generic.ICollection<global::System.Object>)instance;
             var newItem = (global::System.Object)item;
@@ -1352,10 +1352,72 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlSystemBaseType(typeName, type);
                 break;
 
-            case 38:   //  Microsoft.UI.Xaml.Controls.NavigationViewItem
+            case 38:   //  Microsoft.UI.Xaml.Controls.InfoBar
+                userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Control"));
+                userType.Activator = Activate_38_InfoBar;
+                userType.StaticInitializer = StaticInitializer_38_InfoBar;
+                userType.SetContentPropertyName("Microsoft.UI.Xaml.Controls.InfoBar.Content");
+                userType.AddMemberName("Content");
+                userType.AddMemberName("IsClosable");
+                userType.AddMemberName("ActionButton");
+                userType.AddMemberName("CloseButtonCommand");
+                userType.AddMemberName("CloseButtonCommandParameter");
+                userType.AddMemberName("CloseButtonStyle");
+                userType.AddMemberName("ContentTemplate");
+                userType.AddMemberName("IconSource");
+                userType.AddMemberName("IsIconVisible");
+                userType.AddMemberName("IsOpen");
+                userType.AddMemberName("Message");
+                userType.AddMemberName("Severity");
+                userType.AddMemberName("TemplateSettings");
+                userType.AddMemberName("Title");
+                xamlType = userType;
+                break;
+
+            case 39:   //  Microsoft.UI.Xaml.Controls.Control
+                xamlType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlSystemBaseType(typeName, type);
+                break;
+
+            case 40:   //  Microsoft.UI.Xaml.Controls.Primitives.ButtonBase
+                xamlType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlSystemBaseType(typeName, type);
+                break;
+
+            case 41:   //  System.Windows.Input.ICommand
+                userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, null);
+                userType.StaticInitializer = StaticInitializer_41_ICommand;
+                userType.SetIsReturnTypeStub();
+                xamlType = userType;
+                break;
+
+            case 42:   //  Microsoft.UI.Xaml.Style
+                xamlType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlSystemBaseType(typeName, type);
+                break;
+
+            case 43:   //  Microsoft.UI.Xaml.Controls.IconSource
+                xamlType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlSystemBaseType(typeName, type);
+                break;
+
+            case 44:   //  Microsoft.UI.Xaml.Controls.InfoBarSeverity
+                userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Enum"));
+                userType.StaticInitializer = StaticInitializer_44_InfoBarSeverity;
+                userType.AddEnumValue("Informational", global::Microsoft.UI.Xaml.Controls.InfoBarSeverity.Informational);
+                userType.AddEnumValue("Success", global::Microsoft.UI.Xaml.Controls.InfoBarSeverity.Success);
+                userType.AddEnumValue("Warning", global::Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning);
+                userType.AddEnumValue("Error", global::Microsoft.UI.Xaml.Controls.InfoBarSeverity.Error);
+                xamlType = userType;
+                break;
+
+            case 45:   //  Microsoft.UI.Xaml.Controls.InfoBarTemplateSettings
+                userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.DependencyObject"));
+                userType.StaticInitializer = StaticInitializer_45_InfoBarTemplateSettings;
+                userType.SetIsReturnTypeStub();
+                xamlType = userType;
+                break;
+
+            case 46:   //  Microsoft.UI.Xaml.Controls.NavigationViewItem
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItemBase"));
-                userType.Activator = Activate_38_NavigationViewItem;
-                userType.StaticInitializer = StaticInitializer_38_NavigationViewItem;
+                userType.Activator = Activate_46_NavigationViewItem;
+                userType.StaticInitializer = StaticInitializer_46_NavigationViewItem;
                 userType.AddMemberName("CompactPaneLength");
                 userType.AddMemberName("HasUnrealizedChildren");
                 userType.AddMemberName("Icon");
@@ -1368,43 +1430,39 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 39:   //  Microsoft.UI.Xaml.Controls.NavigationViewItemBase
+            case 47:   //  Microsoft.UI.Xaml.Controls.NavigationViewItemBase
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.ContentControl"));
-                userType.StaticInitializer = StaticInitializer_39_NavigationViewItemBase;
+                userType.StaticInitializer = StaticInitializer_47_NavigationViewItemBase;
                 userType.AddMemberName("IsSelected");
                 xamlType = userType;
                 break;
 
-            case 40:   //  Double
+            case 48:   //  Double
                 xamlType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlSystemBaseType(typeName, type);
                 break;
 
-            case 41:   //  Microsoft.UI.Xaml.Controls.IconElement
+            case 49:   //  Microsoft.UI.Xaml.Controls.IconElement
                 xamlType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlSystemBaseType(typeName, type);
                 break;
 
-            case 42:   //  Microsoft.UI.Xaml.Controls.InfoBadge
+            case 50:   //  Microsoft.UI.Xaml.Controls.InfoBadge
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Control"));
-                userType.StaticInitializer = StaticInitializer_42_InfoBadge;
+                userType.StaticInitializer = StaticInitializer_50_InfoBadge;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 43:   //  Microsoft.UI.Xaml.Controls.Control
-                xamlType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlSystemBaseType(typeName, type);
-                break;
-
-            case 44:   //  System.Collections.Generic.IList`1<Object>
+            case 51:   //  System.Collections.Generic.IList`1<Object>
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, null);
-                userType.StaticInitializer = StaticInitializer_44_IList;
-                userType.CollectionAdd = VectorAdd_44_IList;
+                userType.StaticInitializer = StaticInitializer_51_IList;
+                userType.CollectionAdd = VectorAdd_51_IList;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 45:   //  Microsoft.UI.Xaml.CornerRadius
+            case 52:   //  Microsoft.UI.Xaml.CornerRadius
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.ValueType"));
-                userType.StaticInitializer = StaticInitializer_45_CornerRadius;
+                userType.StaticInitializer = StaticInitializer_52_CornerRadius;
                 userType.AddMemberName("TopLeft");
                 userType.AddMemberName("TopRight");
                 userType.AddMemberName("BottomRight");
@@ -1412,9 +1470,9 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 46:   //  Microsoft.UI.Xaml.Thickness
+            case 53:   //  Microsoft.UI.Xaml.Thickness
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.ValueType"));
-                userType.StaticInitializer = StaticInitializer_46_Thickness;
+                userType.StaticInitializer = StaticInitializer_53_Thickness;
                 userType.AddMemberName("Left");
                 userType.AddMemberName("Top");
                 userType.AddMemberName("Right");
@@ -1422,77 +1480,19 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 47:   //  TimetableScheduler.Views.Pages.ApprovalPage
+            case 54:   //  TimetableScheduler.Views.Pages.ApprovalPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_47_ApprovalPage;
-                userType.StaticInitializer = StaticInitializer_47_ApprovalPage;
+                userType.Activator = Activate_54_ApprovalPage;
+                userType.StaticInitializer = StaticInitializer_54_ApprovalPage;
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 48:   //  TimetableScheduler.Views.Pages.AppSettingsPage
+            case 55:   //  TimetableScheduler.Views.Pages.AppSettingsPage
                 userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Page"));
-                userType.Activator = Activate_48_AppSettingsPage;
-                userType.StaticInitializer = StaticInitializer_48_AppSettingsPage;
+                userType.Activator = Activate_55_AppSettingsPage;
+                userType.StaticInitializer = StaticInitializer_55_AppSettingsPage;
                 userType.SetIsLocalType();
-                xamlType = userType;
-                break;
-
-            case 49:   //  Microsoft.UI.Xaml.Controls.InfoBar
-                userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Control"));
-                userType.Activator = Activate_49_InfoBar;
-                userType.StaticInitializer = StaticInitializer_49_InfoBar;
-                userType.SetContentPropertyName("Microsoft.UI.Xaml.Controls.InfoBar.Content");
-                userType.AddMemberName("Content");
-                userType.AddMemberName("IsOpen");
-                userType.AddMemberName("Severity");
-                userType.AddMemberName("Message");
-                userType.AddMemberName("ActionButton");
-                userType.AddMemberName("CloseButtonCommand");
-                userType.AddMemberName("CloseButtonCommandParameter");
-                userType.AddMemberName("CloseButtonStyle");
-                userType.AddMemberName("ContentTemplate");
-                userType.AddMemberName("IconSource");
-                userType.AddMemberName("IsClosable");
-                userType.AddMemberName("IsIconVisible");
-                userType.AddMemberName("TemplateSettings");
-                userType.AddMemberName("Title");
-                xamlType = userType;
-                break;
-
-            case 50:   //  Microsoft.UI.Xaml.Controls.InfoBarSeverity
-                userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Enum"));
-                userType.StaticInitializer = StaticInitializer_50_InfoBarSeverity;
-                userType.AddEnumValue("Informational", global::Microsoft.UI.Xaml.Controls.InfoBarSeverity.Informational);
-                userType.AddEnumValue("Success", global::Microsoft.UI.Xaml.Controls.InfoBarSeverity.Success);
-                userType.AddEnumValue("Warning", global::Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning);
-                userType.AddEnumValue("Error", global::Microsoft.UI.Xaml.Controls.InfoBarSeverity.Error);
-                xamlType = userType;
-                break;
-
-            case 51:   //  Microsoft.UI.Xaml.Controls.Primitives.ButtonBase
-                xamlType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlSystemBaseType(typeName, type);
-                break;
-
-            case 52:   //  System.Windows.Input.ICommand
-                userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, null);
-                userType.StaticInitializer = StaticInitializer_52_ICommand;
-                userType.SetIsReturnTypeStub();
-                xamlType = userType;
-                break;
-
-            case 53:   //  Microsoft.UI.Xaml.Style
-                xamlType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlSystemBaseType(typeName, type);
-                break;
-
-            case 54:   //  Microsoft.UI.Xaml.Controls.IconSource
-                xamlType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlSystemBaseType(typeName, type);
-                break;
-
-            case 55:   //  Microsoft.UI.Xaml.Controls.InfoBarTemplateSettings
-                userType = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.DependencyObject"));
-                userType.StaticInitializer = StaticInitializer_55_InfoBarTemplateSettings;
-                userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
@@ -3415,310 +3415,310 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
             var that = (global::Microsoft.UI.Xaml.Media.MicaBackdrop)instance;
             that.Kind = (global::Microsoft.UI.Composition.SystemBackdrops.MicaKind)Value;
         }
-        private object get_83_NavigationViewItem_CompactPaneLength(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
-            return that.CompactPaneLength;
-        }
-        private object get_84_NavigationViewItem_HasUnrealizedChildren(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
-            return that.HasUnrealizedChildren;
-        }
-        private void set_84_NavigationViewItem_HasUnrealizedChildren(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
-            that.HasUnrealizedChildren = (global::System.Boolean)Value;
-        }
-        private object get_85_NavigationViewItem_Icon(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
-            return that.Icon;
-        }
-        private void set_85_NavigationViewItem_Icon(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
-            that.Icon = (global::Microsoft.UI.Xaml.Controls.IconElement)Value;
-        }
-        private object get_86_NavigationViewItem_InfoBadge(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
-            return that.InfoBadge;
-        }
-        private void set_86_NavigationViewItem_InfoBadge(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
-            that.InfoBadge = (global::Microsoft.UI.Xaml.Controls.InfoBadge)Value;
-        }
-        private object get_87_NavigationViewItem_IsChildSelected(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
-            return that.IsChildSelected;
-        }
-        private void set_87_NavigationViewItem_IsChildSelected(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
-            that.IsChildSelected = (global::System.Boolean)Value;
-        }
-        private object get_88_NavigationViewItem_IsExpanded(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
-            return that.IsExpanded;
-        }
-        private void set_88_NavigationViewItem_IsExpanded(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
-            that.IsExpanded = (global::System.Boolean)Value;
-        }
-        private object get_89_NavigationViewItem_MenuItems(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
-            return that.MenuItems;
-        }
-        private object get_90_NavigationViewItem_MenuItemsSource(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
-            return that.MenuItemsSource;
-        }
-        private void set_90_NavigationViewItem_MenuItemsSource(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
-            that.MenuItemsSource = (global::System.Object)Value;
-        }
-        private object get_91_NavigationViewItem_SelectsOnInvoked(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
-            return that.SelectsOnInvoked;
-        }
-        private void set_91_NavigationViewItem_SelectsOnInvoked(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
-            that.SelectsOnInvoked = (global::System.Boolean)Value;
-        }
-        private object get_92_NavigationViewItemBase_IsSelected(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItemBase)instance;
-            return that.IsSelected;
-        }
-        private void set_92_NavigationViewItemBase_IsSelected(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItemBase)instance;
-            that.IsSelected = (global::System.Boolean)Value;
-        }
-        private object get_93_CornerRadius_TopLeft(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
-            return that.TopLeft;
-        }
-        private void set_93_CornerRadius_TopLeft(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
-            that.TopLeft = (global::System.Double)Value;
-        }
-        private object get_94_CornerRadius_TopRight(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
-            return that.TopRight;
-        }
-        private void set_94_CornerRadius_TopRight(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
-            that.TopRight = (global::System.Double)Value;
-        }
-        private object get_95_CornerRadius_BottomRight(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
-            return that.BottomRight;
-        }
-        private void set_95_CornerRadius_BottomRight(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
-            that.BottomRight = (global::System.Double)Value;
-        }
-        private object get_96_CornerRadius_BottomLeft(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
-            return that.BottomLeft;
-        }
-        private void set_96_CornerRadius_BottomLeft(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
-            that.BottomLeft = (global::System.Double)Value;
-        }
-        private object get_97_Thickness_Left(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
-            return that.Left;
-        }
-        private void set_97_Thickness_Left(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
-            that.Left = (global::System.Double)Value;
-        }
-        private object get_98_Thickness_Top(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
-            return that.Top;
-        }
-        private void set_98_Thickness_Top(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
-            that.Top = (global::System.Double)Value;
-        }
-        private object get_99_Thickness_Right(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
-            return that.Right;
-        }
-        private void set_99_Thickness_Right(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
-            that.Right = (global::System.Double)Value;
-        }
-        private object get_100_Thickness_Bottom(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
-            return that.Bottom;
-        }
-        private void set_100_Thickness_Bottom(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
-            that.Bottom = (global::System.Double)Value;
-        }
-        private object get_101_InfoBar_Content(object instance)
+        private object get_83_InfoBar_Content(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             return that.Content;
         }
-        private void set_101_InfoBar_Content(object instance, object Value)
+        private void set_83_InfoBar_Content(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             that.Content = (global::System.Object)Value;
         }
-        private object get_102_InfoBar_IsOpen(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
-            return that.IsOpen;
-        }
-        private void set_102_InfoBar_IsOpen(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
-            that.IsOpen = (global::System.Boolean)Value;
-        }
-        private object get_103_InfoBar_Severity(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
-            return that.Severity;
-        }
-        private void set_103_InfoBar_Severity(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
-            that.Severity = (global::Microsoft.UI.Xaml.Controls.InfoBarSeverity)Value;
-        }
-        private object get_104_InfoBar_Message(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
-            return that.Message;
-        }
-        private void set_104_InfoBar_Message(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
-            that.Message = (global::System.String)Value;
-        }
-        private object get_105_InfoBar_ActionButton(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
-            return that.ActionButton;
-        }
-        private void set_105_InfoBar_ActionButton(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
-            that.ActionButton = (global::Microsoft.UI.Xaml.Controls.Primitives.ButtonBase)Value;
-        }
-        private object get_106_InfoBar_CloseButtonCommand(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
-            return that.CloseButtonCommand;
-        }
-        private void set_106_InfoBar_CloseButtonCommand(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
-            that.CloseButtonCommand = (global::System.Windows.Input.ICommand)Value;
-        }
-        private object get_107_InfoBar_CloseButtonCommandParameter(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
-            return that.CloseButtonCommandParameter;
-        }
-        private void set_107_InfoBar_CloseButtonCommandParameter(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
-            that.CloseButtonCommandParameter = (global::System.Object)Value;
-        }
-        private object get_108_InfoBar_CloseButtonStyle(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
-            return that.CloseButtonStyle;
-        }
-        private void set_108_InfoBar_CloseButtonStyle(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
-            that.CloseButtonStyle = (global::Microsoft.UI.Xaml.Style)Value;
-        }
-        private object get_109_InfoBar_ContentTemplate(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
-            return that.ContentTemplate;
-        }
-        private void set_109_InfoBar_ContentTemplate(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
-            that.ContentTemplate = (global::Microsoft.UI.Xaml.DataTemplate)Value;
-        }
-        private object get_110_InfoBar_IconSource(object instance)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
-            return that.IconSource;
-        }
-        private void set_110_InfoBar_IconSource(object instance, object Value)
-        {
-            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
-            that.IconSource = (global::Microsoft.UI.Xaml.Controls.IconSource)Value;
-        }
-        private object get_111_InfoBar_IsClosable(object instance)
+        private object get_84_InfoBar_IsClosable(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             return that.IsClosable;
         }
-        private void set_111_InfoBar_IsClosable(object instance, object Value)
+        private void set_84_InfoBar_IsClosable(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             that.IsClosable = (global::System.Boolean)Value;
         }
-        private object get_112_InfoBar_IsIconVisible(object instance)
+        private object get_85_InfoBar_ActionButton(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
+            return that.ActionButton;
+        }
+        private void set_85_InfoBar_ActionButton(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
+            that.ActionButton = (global::Microsoft.UI.Xaml.Controls.Primitives.ButtonBase)Value;
+        }
+        private object get_86_InfoBar_CloseButtonCommand(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
+            return that.CloseButtonCommand;
+        }
+        private void set_86_InfoBar_CloseButtonCommand(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
+            that.CloseButtonCommand = (global::System.Windows.Input.ICommand)Value;
+        }
+        private object get_87_InfoBar_CloseButtonCommandParameter(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
+            return that.CloseButtonCommandParameter;
+        }
+        private void set_87_InfoBar_CloseButtonCommandParameter(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
+            that.CloseButtonCommandParameter = (global::System.Object)Value;
+        }
+        private object get_88_InfoBar_CloseButtonStyle(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
+            return that.CloseButtonStyle;
+        }
+        private void set_88_InfoBar_CloseButtonStyle(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
+            that.CloseButtonStyle = (global::Microsoft.UI.Xaml.Style)Value;
+        }
+        private object get_89_InfoBar_ContentTemplate(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
+            return that.ContentTemplate;
+        }
+        private void set_89_InfoBar_ContentTemplate(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
+            that.ContentTemplate = (global::Microsoft.UI.Xaml.DataTemplate)Value;
+        }
+        private object get_90_InfoBar_IconSource(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
+            return that.IconSource;
+        }
+        private void set_90_InfoBar_IconSource(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
+            that.IconSource = (global::Microsoft.UI.Xaml.Controls.IconSource)Value;
+        }
+        private object get_91_InfoBar_IsIconVisible(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             return that.IsIconVisible;
         }
-        private void set_112_InfoBar_IsIconVisible(object instance, object Value)
+        private void set_91_InfoBar_IsIconVisible(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             that.IsIconVisible = (global::System.Boolean)Value;
         }
-        private object get_113_InfoBar_TemplateSettings(object instance)
+        private object get_92_InfoBar_IsOpen(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
+            return that.IsOpen;
+        }
+        private void set_92_InfoBar_IsOpen(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
+            that.IsOpen = (global::System.Boolean)Value;
+        }
+        private object get_93_InfoBar_Message(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
+            return that.Message;
+        }
+        private void set_93_InfoBar_Message(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
+            that.Message = (global::System.String)Value;
+        }
+        private object get_94_InfoBar_Severity(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
+            return that.Severity;
+        }
+        private void set_94_InfoBar_Severity(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
+            that.Severity = (global::Microsoft.UI.Xaml.Controls.InfoBarSeverity)Value;
+        }
+        private object get_95_InfoBar_TemplateSettings(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             return that.TemplateSettings;
         }
-        private object get_114_InfoBar_Title(object instance)
+        private object get_96_InfoBar_Title(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             return that.Title;
         }
-        private void set_114_InfoBar_Title(object instance, object Value)
+        private void set_96_InfoBar_Title(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.InfoBar)instance;
             that.Title = (global::System.String)Value;
+        }
+        private object get_97_NavigationViewItem_CompactPaneLength(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
+            return that.CompactPaneLength;
+        }
+        private object get_98_NavigationViewItem_HasUnrealizedChildren(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
+            return that.HasUnrealizedChildren;
+        }
+        private void set_98_NavigationViewItem_HasUnrealizedChildren(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
+            that.HasUnrealizedChildren = (global::System.Boolean)Value;
+        }
+        private object get_99_NavigationViewItem_Icon(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
+            return that.Icon;
+        }
+        private void set_99_NavigationViewItem_Icon(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
+            that.Icon = (global::Microsoft.UI.Xaml.Controls.IconElement)Value;
+        }
+        private object get_100_NavigationViewItem_InfoBadge(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
+            return that.InfoBadge;
+        }
+        private void set_100_NavigationViewItem_InfoBadge(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
+            that.InfoBadge = (global::Microsoft.UI.Xaml.Controls.InfoBadge)Value;
+        }
+        private object get_101_NavigationViewItem_IsChildSelected(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
+            return that.IsChildSelected;
+        }
+        private void set_101_NavigationViewItem_IsChildSelected(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
+            that.IsChildSelected = (global::System.Boolean)Value;
+        }
+        private object get_102_NavigationViewItem_IsExpanded(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
+            return that.IsExpanded;
+        }
+        private void set_102_NavigationViewItem_IsExpanded(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
+            that.IsExpanded = (global::System.Boolean)Value;
+        }
+        private object get_103_NavigationViewItem_MenuItems(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
+            return that.MenuItems;
+        }
+        private object get_104_NavigationViewItem_MenuItemsSource(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
+            return that.MenuItemsSource;
+        }
+        private void set_104_NavigationViewItem_MenuItemsSource(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
+            that.MenuItemsSource = (global::System.Object)Value;
+        }
+        private object get_105_NavigationViewItem_SelectsOnInvoked(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
+            return that.SelectsOnInvoked;
+        }
+        private void set_105_NavigationViewItem_SelectsOnInvoked(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItem)instance;
+            that.SelectsOnInvoked = (global::System.Boolean)Value;
+        }
+        private object get_106_NavigationViewItemBase_IsSelected(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItemBase)instance;
+            return that.IsSelected;
+        }
+        private void set_106_NavigationViewItemBase_IsSelected(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Controls.NavigationViewItemBase)instance;
+            that.IsSelected = (global::System.Boolean)Value;
+        }
+        private object get_107_CornerRadius_TopLeft(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
+            return that.TopLeft;
+        }
+        private void set_107_CornerRadius_TopLeft(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
+            that.TopLeft = (global::System.Double)Value;
+        }
+        private object get_108_CornerRadius_TopRight(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
+            return that.TopRight;
+        }
+        private void set_108_CornerRadius_TopRight(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
+            that.TopRight = (global::System.Double)Value;
+        }
+        private object get_109_CornerRadius_BottomRight(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
+            return that.BottomRight;
+        }
+        private void set_109_CornerRadius_BottomRight(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
+            that.BottomRight = (global::System.Double)Value;
+        }
+        private object get_110_CornerRadius_BottomLeft(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
+            return that.BottomLeft;
+        }
+        private void set_110_CornerRadius_BottomLeft(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.CornerRadius)instance;
+            that.BottomLeft = (global::System.Double)Value;
+        }
+        private object get_111_Thickness_Left(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
+            return that.Left;
+        }
+        private void set_111_Thickness_Left(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
+            that.Left = (global::System.Double)Value;
+        }
+        private object get_112_Thickness_Top(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
+            return that.Top;
+        }
+        private void set_112_Thickness_Top(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
+            that.Top = (global::System.Double)Value;
+        }
+        private object get_113_Thickness_Right(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
+            return that.Right;
+        }
+        private void set_113_Thickness_Right(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
+            that.Right = (global::System.Double)Value;
+        }
+        private object get_114_Thickness_Bottom(object instance)
+        {
+            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
+            return that.Bottom;
+        }
+        private void set_114_Thickness_Bottom(object instance, object Value)
+        {
+            var that = (global::Microsoft.UI.Xaml.Thickness)instance;
+            that.Bottom = (global::System.Double)Value;
         }
         private object get_115_TabView_TabItems(object instance)
         {
@@ -6670,221 +6670,221 @@ namespace TimetableScheduler.TimetableScheduler_XamlTypeInfo
                 xamlMember.Getter = get_82_MicaBackdrop_Kind;
                 xamlMember.Setter = set_82_MicaBackdrop_Kind;
                 break;
-            case "Microsoft.UI.Xaml.Controls.NavigationViewItem.CompactPaneLength":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CompactPaneLength", "Double");
-                xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_83_NavigationViewItem_CompactPaneLength;
-                xamlMember.SetIsReadOnly();
-                break;
-            case "Microsoft.UI.Xaml.Controls.NavigationViewItem.HasUnrealizedChildren":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "HasUnrealizedChildren", "Boolean");
-                xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_84_NavigationViewItem_HasUnrealizedChildren;
-                xamlMember.Setter = set_84_NavigationViewItem_HasUnrealizedChildren;
-                break;
-            case "Microsoft.UI.Xaml.Controls.NavigationViewItem.Icon":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Icon", "Microsoft.UI.Xaml.Controls.IconElement");
-                xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_85_NavigationViewItem_Icon;
-                xamlMember.Setter = set_85_NavigationViewItem_Icon;
-                break;
-            case "Microsoft.UI.Xaml.Controls.NavigationViewItem.InfoBadge":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "InfoBadge", "Microsoft.UI.Xaml.Controls.InfoBadge");
-                xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_86_NavigationViewItem_InfoBadge;
-                xamlMember.Setter = set_86_NavigationViewItem_InfoBadge;
-                break;
-            case "Microsoft.UI.Xaml.Controls.NavigationViewItem.IsChildSelected":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsChildSelected", "Boolean");
-                xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_87_NavigationViewItem_IsChildSelected;
-                xamlMember.Setter = set_87_NavigationViewItem_IsChildSelected;
-                break;
-            case "Microsoft.UI.Xaml.Controls.NavigationViewItem.IsExpanded":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsExpanded", "Boolean");
-                xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_88_NavigationViewItem_IsExpanded;
-                xamlMember.Setter = set_88_NavigationViewItem_IsExpanded;
-                break;
-            case "Microsoft.UI.Xaml.Controls.NavigationViewItem.MenuItems":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "MenuItems", "System.Collections.Generic.IList`1<Object>");
-                xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_89_NavigationViewItem_MenuItems;
-                xamlMember.SetIsReadOnly();
-                break;
-            case "Microsoft.UI.Xaml.Controls.NavigationViewItem.MenuItemsSource":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "MenuItemsSource", "Object");
-                xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_90_NavigationViewItem_MenuItemsSource;
-                xamlMember.Setter = set_90_NavigationViewItem_MenuItemsSource;
-                break;
-            case "Microsoft.UI.Xaml.Controls.NavigationViewItem.SelectsOnInvoked":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "SelectsOnInvoked", "Boolean");
-                xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_91_NavigationViewItem_SelectsOnInvoked;
-                xamlMember.Setter = set_91_NavigationViewItem_SelectsOnInvoked;
-                break;
-            case "Microsoft.UI.Xaml.Controls.NavigationViewItemBase.IsSelected":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItemBase");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsSelected", "Boolean");
-                xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_92_NavigationViewItemBase_IsSelected;
-                xamlMember.Setter = set_92_NavigationViewItemBase_IsSelected;
-                break;
-            case "Microsoft.UI.Xaml.CornerRadius.TopLeft":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.CornerRadius");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TopLeft", "Double");
-                xamlMember.Getter = get_93_CornerRadius_TopLeft;
-                xamlMember.Setter = set_93_CornerRadius_TopLeft;
-                break;
-            case "Microsoft.UI.Xaml.CornerRadius.TopRight":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.CornerRadius");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TopRight", "Double");
-                xamlMember.Getter = get_94_CornerRadius_TopRight;
-                xamlMember.Setter = set_94_CornerRadius_TopRight;
-                break;
-            case "Microsoft.UI.Xaml.CornerRadius.BottomRight":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.CornerRadius");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "BottomRight", "Double");
-                xamlMember.Getter = get_95_CornerRadius_BottomRight;
-                xamlMember.Setter = set_95_CornerRadius_BottomRight;
-                break;
-            case "Microsoft.UI.Xaml.CornerRadius.BottomLeft":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.CornerRadius");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "BottomLeft", "Double");
-                xamlMember.Getter = get_96_CornerRadius_BottomLeft;
-                xamlMember.Setter = set_96_CornerRadius_BottomLeft;
-                break;
-            case "Microsoft.UI.Xaml.Thickness.Left":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Thickness");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Left", "Double");
-                xamlMember.Getter = get_97_Thickness_Left;
-                xamlMember.Setter = set_97_Thickness_Left;
-                break;
-            case "Microsoft.UI.Xaml.Thickness.Top":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Thickness");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Top", "Double");
-                xamlMember.Getter = get_98_Thickness_Top;
-                xamlMember.Setter = set_98_Thickness_Top;
-                break;
-            case "Microsoft.UI.Xaml.Thickness.Right":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Thickness");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Right", "Double");
-                xamlMember.Getter = get_99_Thickness_Right;
-                xamlMember.Setter = set_99_Thickness_Right;
-                break;
-            case "Microsoft.UI.Xaml.Thickness.Bottom":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Thickness");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Bottom", "Double");
-                xamlMember.Getter = get_100_Thickness_Bottom;
-                xamlMember.Setter = set_100_Thickness_Bottom;
-                break;
             case "Microsoft.UI.Xaml.Controls.InfoBar.Content":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Content", "Object");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_101_InfoBar_Content;
-                xamlMember.Setter = set_101_InfoBar_Content;
-                break;
-            case "Microsoft.UI.Xaml.Controls.InfoBar.IsOpen":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsOpen", "Boolean");
-                xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_102_InfoBar_IsOpen;
-                xamlMember.Setter = set_102_InfoBar_IsOpen;
-                break;
-            case "Microsoft.UI.Xaml.Controls.InfoBar.Severity":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Severity", "Microsoft.UI.Xaml.Controls.InfoBarSeverity");
-                xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_103_InfoBar_Severity;
-                xamlMember.Setter = set_103_InfoBar_Severity;
-                break;
-            case "Microsoft.UI.Xaml.Controls.InfoBar.Message":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Message", "String");
-                xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_104_InfoBar_Message;
-                xamlMember.Setter = set_104_InfoBar_Message;
-                break;
-            case "Microsoft.UI.Xaml.Controls.InfoBar.ActionButton":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ActionButton", "Microsoft.UI.Xaml.Controls.Primitives.ButtonBase");
-                xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_105_InfoBar_ActionButton;
-                xamlMember.Setter = set_105_InfoBar_ActionButton;
-                break;
-            case "Microsoft.UI.Xaml.Controls.InfoBar.CloseButtonCommand":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CloseButtonCommand", "System.Windows.Input.ICommand");
-                xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_106_InfoBar_CloseButtonCommand;
-                xamlMember.Setter = set_106_InfoBar_CloseButtonCommand;
-                break;
-            case "Microsoft.UI.Xaml.Controls.InfoBar.CloseButtonCommandParameter":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CloseButtonCommandParameter", "Object");
-                xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_107_InfoBar_CloseButtonCommandParameter;
-                xamlMember.Setter = set_107_InfoBar_CloseButtonCommandParameter;
-                break;
-            case "Microsoft.UI.Xaml.Controls.InfoBar.CloseButtonStyle":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CloseButtonStyle", "Microsoft.UI.Xaml.Style");
-                xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_108_InfoBar_CloseButtonStyle;
-                xamlMember.Setter = set_108_InfoBar_CloseButtonStyle;
-                break;
-            case "Microsoft.UI.Xaml.Controls.InfoBar.ContentTemplate":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ContentTemplate", "Microsoft.UI.Xaml.DataTemplate");
-                xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_109_InfoBar_ContentTemplate;
-                xamlMember.Setter = set_109_InfoBar_ContentTemplate;
-                break;
-            case "Microsoft.UI.Xaml.Controls.InfoBar.IconSource":
-                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
-                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IconSource", "Microsoft.UI.Xaml.Controls.IconSource");
-                xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_110_InfoBar_IconSource;
-                xamlMember.Setter = set_110_InfoBar_IconSource;
+                xamlMember.Getter = get_83_InfoBar_Content;
+                xamlMember.Setter = set_83_InfoBar_Content;
                 break;
             case "Microsoft.UI.Xaml.Controls.InfoBar.IsClosable":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsClosable", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_111_InfoBar_IsClosable;
-                xamlMember.Setter = set_111_InfoBar_IsClosable;
+                xamlMember.Getter = get_84_InfoBar_IsClosable;
+                xamlMember.Setter = set_84_InfoBar_IsClosable;
+                break;
+            case "Microsoft.UI.Xaml.Controls.InfoBar.ActionButton":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ActionButton", "Microsoft.UI.Xaml.Controls.Primitives.ButtonBase");
+                xamlMember.SetIsDependencyProperty();
+                xamlMember.Getter = get_85_InfoBar_ActionButton;
+                xamlMember.Setter = set_85_InfoBar_ActionButton;
+                break;
+            case "Microsoft.UI.Xaml.Controls.InfoBar.CloseButtonCommand":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CloseButtonCommand", "System.Windows.Input.ICommand");
+                xamlMember.SetIsDependencyProperty();
+                xamlMember.Getter = get_86_InfoBar_CloseButtonCommand;
+                xamlMember.Setter = set_86_InfoBar_CloseButtonCommand;
+                break;
+            case "Microsoft.UI.Xaml.Controls.InfoBar.CloseButtonCommandParameter":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CloseButtonCommandParameter", "Object");
+                xamlMember.SetIsDependencyProperty();
+                xamlMember.Getter = get_87_InfoBar_CloseButtonCommandParameter;
+                xamlMember.Setter = set_87_InfoBar_CloseButtonCommandParameter;
+                break;
+            case "Microsoft.UI.Xaml.Controls.InfoBar.CloseButtonStyle":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CloseButtonStyle", "Microsoft.UI.Xaml.Style");
+                xamlMember.SetIsDependencyProperty();
+                xamlMember.Getter = get_88_InfoBar_CloseButtonStyle;
+                xamlMember.Setter = set_88_InfoBar_CloseButtonStyle;
+                break;
+            case "Microsoft.UI.Xaml.Controls.InfoBar.ContentTemplate":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "ContentTemplate", "Microsoft.UI.Xaml.DataTemplate");
+                xamlMember.SetIsDependencyProperty();
+                xamlMember.Getter = get_89_InfoBar_ContentTemplate;
+                xamlMember.Setter = set_89_InfoBar_ContentTemplate;
+                break;
+            case "Microsoft.UI.Xaml.Controls.InfoBar.IconSource":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IconSource", "Microsoft.UI.Xaml.Controls.IconSource");
+                xamlMember.SetIsDependencyProperty();
+                xamlMember.Getter = get_90_InfoBar_IconSource;
+                xamlMember.Setter = set_90_InfoBar_IconSource;
                 break;
             case "Microsoft.UI.Xaml.Controls.InfoBar.IsIconVisible":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsIconVisible", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_112_InfoBar_IsIconVisible;
-                xamlMember.Setter = set_112_InfoBar_IsIconVisible;
+                xamlMember.Getter = get_91_InfoBar_IsIconVisible;
+                xamlMember.Setter = set_91_InfoBar_IsIconVisible;
+                break;
+            case "Microsoft.UI.Xaml.Controls.InfoBar.IsOpen":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsOpen", "Boolean");
+                xamlMember.SetIsDependencyProperty();
+                xamlMember.Getter = get_92_InfoBar_IsOpen;
+                xamlMember.Setter = set_92_InfoBar_IsOpen;
+                break;
+            case "Microsoft.UI.Xaml.Controls.InfoBar.Message":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Message", "String");
+                xamlMember.SetIsDependencyProperty();
+                xamlMember.Getter = get_93_InfoBar_Message;
+                xamlMember.Setter = set_93_InfoBar_Message;
+                break;
+            case "Microsoft.UI.Xaml.Controls.InfoBar.Severity":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Severity", "Microsoft.UI.Xaml.Controls.InfoBarSeverity");
+                xamlMember.SetIsDependencyProperty();
+                xamlMember.Getter = get_94_InfoBar_Severity;
+                xamlMember.Setter = set_94_InfoBar_Severity;
                 break;
             case "Microsoft.UI.Xaml.Controls.InfoBar.TemplateSettings":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TemplateSettings", "Microsoft.UI.Xaml.Controls.InfoBarTemplateSettings");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_113_InfoBar_TemplateSettings;
+                xamlMember.Getter = get_95_InfoBar_TemplateSettings;
                 xamlMember.SetIsReadOnly();
                 break;
             case "Microsoft.UI.Xaml.Controls.InfoBar.Title":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.InfoBar");
                 xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Title", "String");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_114_InfoBar_Title;
-                xamlMember.Setter = set_114_InfoBar_Title;
+                xamlMember.Getter = get_96_InfoBar_Title;
+                xamlMember.Setter = set_96_InfoBar_Title;
+                break;
+            case "Microsoft.UI.Xaml.Controls.NavigationViewItem.CompactPaneLength":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "CompactPaneLength", "Double");
+                xamlMember.SetIsDependencyProperty();
+                xamlMember.Getter = get_97_NavigationViewItem_CompactPaneLength;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "Microsoft.UI.Xaml.Controls.NavigationViewItem.HasUnrealizedChildren":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "HasUnrealizedChildren", "Boolean");
+                xamlMember.SetIsDependencyProperty();
+                xamlMember.Getter = get_98_NavigationViewItem_HasUnrealizedChildren;
+                xamlMember.Setter = set_98_NavigationViewItem_HasUnrealizedChildren;
+                break;
+            case "Microsoft.UI.Xaml.Controls.NavigationViewItem.Icon":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Icon", "Microsoft.UI.Xaml.Controls.IconElement");
+                xamlMember.SetIsDependencyProperty();
+                xamlMember.Getter = get_99_NavigationViewItem_Icon;
+                xamlMember.Setter = set_99_NavigationViewItem_Icon;
+                break;
+            case "Microsoft.UI.Xaml.Controls.NavigationViewItem.InfoBadge":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "InfoBadge", "Microsoft.UI.Xaml.Controls.InfoBadge");
+                xamlMember.SetIsDependencyProperty();
+                xamlMember.Getter = get_100_NavigationViewItem_InfoBadge;
+                xamlMember.Setter = set_100_NavigationViewItem_InfoBadge;
+                break;
+            case "Microsoft.UI.Xaml.Controls.NavigationViewItem.IsChildSelected":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsChildSelected", "Boolean");
+                xamlMember.SetIsDependencyProperty();
+                xamlMember.Getter = get_101_NavigationViewItem_IsChildSelected;
+                xamlMember.Setter = set_101_NavigationViewItem_IsChildSelected;
+                break;
+            case "Microsoft.UI.Xaml.Controls.NavigationViewItem.IsExpanded":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsExpanded", "Boolean");
+                xamlMember.SetIsDependencyProperty();
+                xamlMember.Getter = get_102_NavigationViewItem_IsExpanded;
+                xamlMember.Setter = set_102_NavigationViewItem_IsExpanded;
+                break;
+            case "Microsoft.UI.Xaml.Controls.NavigationViewItem.MenuItems":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "MenuItems", "System.Collections.Generic.IList`1<Object>");
+                xamlMember.SetIsDependencyProperty();
+                xamlMember.Getter = get_103_NavigationViewItem_MenuItems;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "Microsoft.UI.Xaml.Controls.NavigationViewItem.MenuItemsSource":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "MenuItemsSource", "Object");
+                xamlMember.SetIsDependencyProperty();
+                xamlMember.Getter = get_104_NavigationViewItem_MenuItemsSource;
+                xamlMember.Setter = set_104_NavigationViewItem_MenuItemsSource;
+                break;
+            case "Microsoft.UI.Xaml.Controls.NavigationViewItem.SelectsOnInvoked":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItem");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "SelectsOnInvoked", "Boolean");
+                xamlMember.SetIsDependencyProperty();
+                xamlMember.Getter = get_105_NavigationViewItem_SelectsOnInvoked;
+                xamlMember.Setter = set_105_NavigationViewItem_SelectsOnInvoked;
+                break;
+            case "Microsoft.UI.Xaml.Controls.NavigationViewItemBase.IsSelected":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.NavigationViewItemBase");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "IsSelected", "Boolean");
+                xamlMember.SetIsDependencyProperty();
+                xamlMember.Getter = get_106_NavigationViewItemBase_IsSelected;
+                xamlMember.Setter = set_106_NavigationViewItemBase_IsSelected;
+                break;
+            case "Microsoft.UI.Xaml.CornerRadius.TopLeft":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.CornerRadius");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TopLeft", "Double");
+                xamlMember.Getter = get_107_CornerRadius_TopLeft;
+                xamlMember.Setter = set_107_CornerRadius_TopLeft;
+                break;
+            case "Microsoft.UI.Xaml.CornerRadius.TopRight":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.CornerRadius");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "TopRight", "Double");
+                xamlMember.Getter = get_108_CornerRadius_TopRight;
+                xamlMember.Setter = set_108_CornerRadius_TopRight;
+                break;
+            case "Microsoft.UI.Xaml.CornerRadius.BottomRight":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.CornerRadius");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "BottomRight", "Double");
+                xamlMember.Getter = get_109_CornerRadius_BottomRight;
+                xamlMember.Setter = set_109_CornerRadius_BottomRight;
+                break;
+            case "Microsoft.UI.Xaml.CornerRadius.BottomLeft":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.CornerRadius");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "BottomLeft", "Double");
+                xamlMember.Getter = get_110_CornerRadius_BottomLeft;
+                xamlMember.Setter = set_110_CornerRadius_BottomLeft;
+                break;
+            case "Microsoft.UI.Xaml.Thickness.Left":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Thickness");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Left", "Double");
+                xamlMember.Getter = get_111_Thickness_Left;
+                xamlMember.Setter = set_111_Thickness_Left;
+                break;
+            case "Microsoft.UI.Xaml.Thickness.Top":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Thickness");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Top", "Double");
+                xamlMember.Getter = get_112_Thickness_Top;
+                xamlMember.Setter = set_112_Thickness_Top;
+                break;
+            case "Microsoft.UI.Xaml.Thickness.Right":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Thickness");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Right", "Double");
+                xamlMember.Getter = get_113_Thickness_Right;
+                xamlMember.Setter = set_113_Thickness_Right;
+                break;
+            case "Microsoft.UI.Xaml.Thickness.Bottom":
+                userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Thickness");
+                xamlMember = new global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlMember(this, "Bottom", "Double");
+                xamlMember.Getter = get_114_Thickness_Bottom;
+                xamlMember.Setter = set_114_Thickness_Bottom;
                 break;
             case "Microsoft.UI.Xaml.Controls.TabView.TabItems":
                 userType = (global::TimetableScheduler.TimetableScheduler_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TabView");

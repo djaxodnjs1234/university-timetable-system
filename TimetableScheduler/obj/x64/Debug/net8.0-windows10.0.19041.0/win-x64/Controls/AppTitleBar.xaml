@@ -58,7 +58,7 @@
                 <TextBlock x:ConnectionId='20' x:Name="CurrentProjectBreadcrumbText" Text="2026-1학기 · 컴퓨터공학과" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" />
             </StackPanel>
             <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="{StaticResource Space8}">
-                <AutoSuggestBox x:ConnectionId='16' x:Name="GlobalSearchBox" PlaceholderText="전체 검색" MaxWidth="220" Width="300" AutomationProperties.Name="전역 검색" />
+                <AutoSuggestBox x:ConnectionId='16' x:Name="GlobalSearchBox" PlaceholderText="전체 검색" MaxWidth="220" AutomationProperties.Name="전역 검색" />
                 <ComboBox x:ConnectionId='17' x:Name="GlobalSearchScopeComboBox" Width="110" AutomationProperties.Name="검색 범위">
                     <ComboBoxItem Content="전체" IsSelected="True" />
                     <ComboBoxItem Content="프로젝트" />

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TimetableScheduler")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+be4d8bd6c7213888e4c9ff92138a0645f21c00aa")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+641c53f120ac8ff41d36b4fa25b87b555c36e8c0")]
 [assembly: System.Reflection.AssemblyProductAttribute("TimetableScheduler")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TimetableScheduler")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
