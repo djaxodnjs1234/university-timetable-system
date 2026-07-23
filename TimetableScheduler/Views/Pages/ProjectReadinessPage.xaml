@@ -57,7 +57,7 @@
                         <ProgressRing IsActive="False" HorizontalAlignment="Center" />
                         <c:StatusBadge Value="일부 수정 필요" Variant="Warning" />
                         <TextBlock Text="검증 문제를 해결한 뒤 자동 편성을 시작할 수 있습니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                        <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource Space12}">
+                        <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
                             <TextBlock Text="다음 작업: 오류·경고를 검토하고 관련 관리 페이지에서 데이터를 확인하세요." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                         </Border>
                         <Button x:Name="ValidateAllDataButton" Content="데이터 전체 검증" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.Name="데이터 전체 검증" />

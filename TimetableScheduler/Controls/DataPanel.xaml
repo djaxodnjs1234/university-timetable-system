@@ -27,7 +27,7 @@
                     <TextBlock Text="{x:Bind Value}" Style="{StaticResource BodyStrongTextStyle}" />
                 </StackPanel>
             </Grid>
-            <ContentPresenter Content="콘텐츠 영역" />
+            <ContentPresenter Content="{x:Bind PanelContent, Mode=OneWay}" />
         </StackPanel>
     </Border>
 </UserControl>

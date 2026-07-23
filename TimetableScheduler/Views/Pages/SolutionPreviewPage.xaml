@@ -55,7 +55,7 @@
                             <TextBlock Text="교수 공강 12시간 · 변경률 8% · 선호시간 충족률 91%" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                             <c:StatusBadge Value="오류 없음" Variant="Success" />
                             <c:StatusBadge Value="경고 1건" Variant="Warning" />
-                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource Space12}">
+                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
                                 <TextBlock Text="연결 프로젝트 · 2026-1학기 전공 시간표&#x0a;연결 시간표 · 후보 시간표 1" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                             </Border>
                         </StackPanel>

@@ -20,6 +20,7 @@
 
     <Thickness x:Key="BorderThicknessThin">1</Thickness>
     <Thickness x:Key="CardPadding">24</Thickness>
+    <Thickness x:Key="InsetPadding12">12</Thickness>
     <Thickness x:Key="ButtonPadding">16,10</Thickness>
     <Thickness x:Key="InputPadding">12,8</Thickness>
     <x:Double x:Key="ShadowBlurWeak">12</x:Double>

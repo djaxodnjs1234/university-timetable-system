@@ -97,17 +97,24 @@ public static class NavigationIntent
 
     private static void Navigate(object sender, RoutedEventArgs e)
     {
-        if (sender is not FrameworkElement { Name: var name } || string.IsNullOrWhiteSpace(name))
-            return;
-
-        if (BackFallbackRoutes.TryGetValue(name, out var fallbackRoute))
+        try
         {
-            if (!NavigationService.Instance.GoBack())
-                NavigationService.Instance.Navigate(fallbackRoute);
-            return;
-        }
+            if (sender is not FrameworkElement { Name: var name } || string.IsNullOrWhiteSpace(name))
+                return;
 
-        if (Routes.TryGetValue(name, out var route))
-            NavigationService.Instance.Navigate(route);
+            if (BackFallbackRoutes.TryGetValue(name, out var fallbackRoute))
+            {
+                if (!NavigationService.Instance.GoBack())
+                    NavigationService.Instance.Navigate(fallbackRoute);
+                return;
+            }
+
+            if (Routes.TryGetValue(name, out var route))
+                NavigationService.Instance.Navigate(route);
+        }
+        catch (Exception ex)
+        {
+            App.ReportUnhandledException(ex, "버튼 이동 실패");
+        }
     }
 }

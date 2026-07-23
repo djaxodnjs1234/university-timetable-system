@@ -30,7 +30,7 @@
                                 <TextBlock x:Name="GeneratedSolutionCountText" Text="생성 후보 수: 3 / 5" Style="{StaticResource BodyTextStyle}" />
                                 <TextBlock x:Name="BestScoreText" Grid.Column="1" Text="현재 최고 점수: 94.2" Style="{StaticResource BodyStrongTextStyle}" />
                             </Grid>
-                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource Space12}">
+                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
                                 <TextBlock Text="실행 중에는 기존 프로젝트 데이터가 변경되지 않습니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                             </Border>
                         </StackPanel>

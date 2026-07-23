@@ -77,7 +77,7 @@
                         <ListView x:Name="SolutionListView" ItemsSource="{x:Bind FilteredSolutions,Mode=OneWay}" SelectionChanged="List_SelectionChanged" AutomationProperties.Name="후보 목록">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Padding="{StaticResource Space12}" ColumnSpacing="{StaticResource Space12}">
+                                    <Grid Padding="{StaticResource InsetPadding12}" ColumnSpacing="{StaticResource Space12}">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="2*" />
                                             <ColumnDefinition Width="*" />
@@ -118,7 +118,7 @@
                                 <TextBlock Text="후보 요약" Style="{StaticResource SectionTitleTextStyle}" />
                                 <TextBlock x:Name="SolutionDetailName" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource Space12}">
+                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
                                 <StackPanel Spacing="{StaticResource Space8}">
                                     <TextBlock Text="품질 · 시간대 · 공강 지표" Style="{StaticResource CaptionTextStyle}" />
                                     <TextBlock x:Name="SolutionDetailInfo" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
@@ -128,7 +128,7 @@
                                 <TextBlock Text="오류 · 경고 · 추천 · 보관 상태" Style="{StaticResource CaptionTextStyle}" />
                                 <TextBlock Text="선택한 후보의 원본 추천·보관 상태는 읽기 전용으로 표시됩니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource Space12}">
+                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
                                 <TextBlock Text="연결 시간표 정보 · 기존 미리보기" Style="{StaticResource BodyTextStyle}" />
                             </Border>
                         </StackPanel>

@@ -27,9 +27,11 @@ public sealed class NavigationService
 
         if (_frame is not null)
         {
-            if (!ReferenceEquals(_frame, frame))
-                throw new InvalidOperationException("NavigationService는 하나의 Shell Frame만 사용할 수 있습니다.");
-            return;
+            if (ReferenceEquals(_frame, frame))
+                return;
+
+            _frame.Navigated -= Frame_Navigated;
+            _frame.NavigationFailed -= Frame_NavigationFailed;
         }
 
         _frame = frame;
@@ -56,11 +58,15 @@ public sealed class NavigationService
 
         try
         {
-            return _frame.Navigate(route.PageType, parameter);
+            var navigated = _frame.Navigate(route.PageType, parameter);
+            if (!navigated)
+                RaiseNavigationFailed($"{route.Title} 페이지로 이동하지 못했습니다.");
+            return navigated;
         }
         catch (Exception ex)
         {
             RaiseNavigationFailed($"{route.Title} 페이지를 열 수 없습니다. {ex.Message}");
+            App.ReportUnhandledException(ex, $"{route.Title} 페이지 이동 실패");
             return false;
         }
     }
@@ -78,6 +84,7 @@ public sealed class NavigationService
         catch (Exception ex)
         {
             RaiseNavigationFailed($"이전 페이지로 돌아갈 수 없습니다. {ex.Message}");
+            App.ReportUnhandledException(ex, "뒤로 가기 실패");
             return false;
         }
     }
@@ -86,31 +93,51 @@ public sealed class NavigationService
 
     private void Frame_Navigated(object sender, NavigationEventArgs e)
     {
-        if (e.Content is Page page)
-            NavigationIntent.Attach(page);
-
-        if (e.Content is FrameworkElement element)
-            element.DataContext ??= MockDataStore.Instance;
-        if (e.Content is not null && AppRouteRegistry.TryGetByPageType(e.Content.GetType(), out AppRouteDefinition route))
+        try
         {
-            _currentRouteKey = route.Key;
-            Navigated?.Invoke(this, new NavigationChangedEventArgs
+            if (e.Content is Page page)
+                NavigationIntent.Attach(page);
+
+            if (e.Content is FrameworkElement element)
+                element.DataContext ??= MockDataStore.Instance;
+            if (e.Content is not null && AppRouteRegistry.TryGetByPageType(e.Content.GetType(), out AppRouteDefinition route))
             {
-                RouteKey = route.Key,
-                PageType = route.PageType,
-                Title = route.Title,
-                Section = route.Section,
-                Breadcrumb = route.Breadcrumb,
-                CanGoBack = CanGoBack
-            });
+                _currentRouteKey = route.Key;
+                Navigated?.Invoke(this, new NavigationChangedEventArgs
+                {
+                    RouteKey = route.Key,
+                    PageType = route.PageType,
+                    Title = route.Title,
+                    Section = route.Section,
+                    Breadcrumb = route.Breadcrumb,
+                    CanGoBack = CanGoBack
+                });
+            }
+        }
+        catch (Exception ex)
+        {
+            RaiseNavigationFailed($"페이지 표시 중 오류가 발생했습니다. {ex.Message}");
+            App.ReportUnhandledException(ex, "페이지 표시 오류");
         }
     }
 
     private void Frame_NavigationFailed(object sender, NavigationFailedEventArgs e)
     {
         e.Handled = true;
-        RaiseNavigationFailed($"{e.SourcePageType?.Name ?? "알 수 없는"} 페이지를 열 수 없습니다. {e.Exception.Message}");
+        var exception = e.Exception;
+        RaiseNavigationFailed($"{e.SourcePageType?.Name ?? "알 수 없는"} 페이지를 열 수 없습니다. {exception.Message}");
+        App.ReportUnhandledException(exception, "페이지 생성 실패");
     }
 
-    private void RaiseNavigationFailed(string message) => NavigationFailed?.Invoke(this, message);
+    private void RaiseNavigationFailed(string message)
+    {
+        try
+        {
+            NavigationFailed?.Invoke(this, message);
+        }
+        catch
+        {
+            // Navigation failure reporting must not bring down the shell.
+        }
+    }
 }

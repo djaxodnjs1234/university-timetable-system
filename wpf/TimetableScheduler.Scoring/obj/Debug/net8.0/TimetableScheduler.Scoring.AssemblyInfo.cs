@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TimetableScheduler.Scoring")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+be4d8bd6c7213888e4c9ff92138a0645f21c00aa")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+bf17d65e0cf45301a98dd603d79fe199f6a2e9cd")]
 [assembly: System.Reflection.AssemblyProductAttribute("TimetableScheduler.Scoring")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TimetableScheduler.Scoring")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

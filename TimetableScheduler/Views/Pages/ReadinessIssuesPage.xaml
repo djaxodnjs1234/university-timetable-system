@@ -63,7 +63,7 @@
                         <ListView x:Name="ReadinessIssueListView" ItemsSource="{x:Bind FilteredReadinessIssues,Mode=OneWay}" SelectionChanged="List_SelectionChanged" AutomationProperties.Name="준비 문제 목록">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Padding="{StaticResource Space12}" ColumnSpacing="{StaticResource Space12}">
+                                    <Grid Padding="{StaticResource InsetPadding12}" ColumnSpacing="{StaticResource Space12}">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="2*" />
                                             <ColumnDefinition Width="*" />
@@ -97,7 +97,7 @@
                                 <TextBlock Text="문제 개요" Style="{StaticResource SectionTitleTextStyle}" />
                                 <TextBlock x:Name="ReadinessIssueDetailName" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource Space12}">
+                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
                                 <StackPanel Spacing="{StaticResource Space8}">
                                     <TextBlock Text="대상 · 위치" Style="{StaticResource CaptionTextStyle}" />
                                     <TextBlock x:Name="ReadinessIssueDetailInfo" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
@@ -107,7 +107,7 @@
                                 <TextBlock Text="상세 설명 · 해결 방법" Style="{StaticResource CaptionTextStyle}" />
                                 <TextBlock Text="선택한 문제의 설명, 해결 방법, 저장 차단 여부와 상태를 확인합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource Space12}">
+                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
                                 <TextBlock Text="저장 차단 · 상태" Style="{StaticResource BodyTextStyle}" />
                             </Border>
                         </StackPanel>

@@ -69,7 +69,7 @@
                         <ListView x:Name="SavedTimetableListView" ItemsSource="{x:Bind FilteredTimetables,Mode=OneWay}" SelectionChanged="List_SelectionChanged" AutomationProperties.Name="저장 시간표 목록">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Padding="{StaticResource Space12}" ColumnSpacing="{StaticResource Space12}">
+                                    <Grid Padding="{StaticResource InsetPadding12}" ColumnSpacing="{StaticResource Space12}">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="2*" />
                                             <ColumnDefinition Width="*" />
@@ -110,7 +110,7 @@
                                 <TextBlock Text="기본 정보" Style="{StaticResource SectionTitleTextStyle}" />
                                 <TextBlock x:Name="SavedTimetableDetailName" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource Space12}">
+                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
                                 <StackPanel Spacing="{StaticResource Space8}">
                                     <TextBlock Text="오류 · 경고 · Assignment · Cross" Style="{StaticResource CaptionTextStyle}" />
                                     <TextBlock x:Name="SavedTimetableDetailInfo" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
@@ -120,7 +120,7 @@
                                 <TextBlock Text="고정 수업 · 팀티칭 · 다중 강의실 · 다시간 수업" Style="{StaticResource CaptionTextStyle}" />
                                 <TextBlock Text="선택한 시간표의 배정 요약과 생성·수정 정보를 확인합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource Space12}">
+                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
                                 <StackPanel Spacing="{StaticResource Space8}">
                                     <TextBlock Text="시간표 미리보기" Style="{StaticResource CaptionTextStyle}" />
                                     <c:MockTimetableGrid />

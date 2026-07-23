@@ -55,7 +55,7 @@
                     <c:DataPanel Title="편집 시간표" Description="수업 블록은 과목명 · 분반 · 교수 · 강의실 순서로 표시되며 다시간·Cross 관계를 유지합니다.">
                         <c:MockTimetableGrid />
                     </c:DataPanel>
-                    <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource Space12}">
+                    <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
                         <TextBlock Text="선택 · 이동 가능: 강조선과 상태 텍스트 · Warning: 이동 가능 · Error: 이동 불가 · 고정: 고정 아이콘 · Cross: 병렬 관계 · Swap: 교환 후보" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                     </Border>
                 </StackPanel>
@@ -97,7 +97,7 @@
                         <Button x:Name="MoveToBlockStorageButton" Content="보관함" Style="{StaticResource SecondaryButtonStyle}" />
                         <Button x:Name="DeleteManualBlockButton" Content="삭제" Style="{StaticResource DangerButtonStyle}" />
                     </StackPanel>
-                    <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource Space12}">
+                    <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
                         <TextBlock Text="미배정 수업 4개 · 임시 보관 2개 · 알고리즘 3학년 A / 2시간 · 데이터베이스 3학년 B / 1시간 · 캡스톤디자인 4학년 A / 3시간" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                     </Border>
                 </StackPanel>

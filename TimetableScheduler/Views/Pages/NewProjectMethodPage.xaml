@@ -55,7 +55,7 @@
                     <StackPanel Spacing="{StaticResource Space12}">
                         <TextBlock Text="다음 단계 안내" Style="{StaticResource SectionTitleTextStyle}" />
                         <TextBlock Text="방식을 선택한 후 프로젝트 기본 정보와 데이터 준비 범위를 확인합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                        <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource Space12}">
+                        <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
                             <TextBlock Text="선택한 방식은 이후 설정 화면에서 확인할 수 있습니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                         </Border>
                     </StackPanel>

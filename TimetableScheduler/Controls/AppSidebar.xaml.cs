@@ -51,11 +51,28 @@ public sealed partial class AppSidebar : UserControl
 
     private void NavigationButton_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is FrameworkElement { Tag: string routeKey })
-            NavigationRequested?.Invoke(this, routeKey);
+        try
+        {
+            if (sender is FrameworkElement { Tag: string routeKey })
+                NavigationRequested?.Invoke(this, routeKey);
+        }
+        catch (Exception ex)
+        {
+            App.ReportUnhandledException(ex, "사이드바 메뉴 이동 실패");
+        }
     }
 
-    private void SidebarPaneToggleButton_Click(object sender, RoutedEventArgs e) => PaneToggleRequested?.Invoke(this, EventArgs.Empty);
+    private void SidebarPaneToggleButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            PaneToggleRequested?.Invoke(this, EventArgs.Empty);
+        }
+        catch (Exception ex)
+        {
+            App.ReportUnhandledException(ex, "사이드바 접기/펼치기 실패");
+        }
+    }
 
     private void RegisterNavigationButtons()
     {

@@ -65,7 +65,7 @@
                             <TextBlock Text="2026-1학기 전공 시간표" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
                             <c:StatusBadge Value="입력 데이터 준비됨" Variant="Success" />
                             <TextBlock Text="예상 후보 5개 · 적용 Hard 규칙 20개 · 예상 유지율 80%" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource Space12}">
+                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
                                 <TextBlock Text="오류 0 · 경고는 후보 생성 후 품질 지표로 확인합니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                             </Border>
                         </StackPanel>

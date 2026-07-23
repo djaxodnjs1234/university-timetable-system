@@ -67,7 +67,7 @@
                         <ListView x:Name="RuleListView" ItemsSource="{x:Bind FilteredRules,Mode=OneWay}" SelectionChanged="RuleListView_SelectionChanged" AutomationProperties.Name="편성 규칙 목록">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Padding="{StaticResource Space12}" ColumnSpacing="{StaticResource Space12}">
+                                    <Grid Padding="{StaticResource InsetPadding12}" ColumnSpacing="{StaticResource Space12}">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="2*" />
                                             <ColumnDefinition Width="*" />
@@ -101,7 +101,7 @@
                                 <TextBlock Text="기본 정보" Style="{StaticResource SectionTitleTextStyle}" />
                                 <TextBlock x:Name="RuleDetailName" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource Space12}">
+                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
                                 <StackPanel Spacing="{StaticResource Space8}">
                                     <TextBlock Text="규칙 설명 · 적용 조건" Style="{StaticResource CaptionTextStyle}" />
                                     <TextBlock x:Name="RuleDetailInfo" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
@@ -111,7 +111,7 @@
                                 <TextBlock Text="심각도 · 가중치" Style="{StaticResource CaptionTextStyle}" />
                                 <TextBlock Text="규칙은 읽기 전용이며 자동 편성과 전체 검증에 동일하게 적용됩니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource Space12}">
+                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
                                 <TextBlock Text="필수 · 활성 · 상태" Style="{StaticResource BodyTextStyle}" />
                             </Border>
                         </StackPanel>
