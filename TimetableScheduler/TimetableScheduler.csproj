@@ -37,11 +37,11 @@
     <ProjectCapability Include="Msix" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\wpf\TimetableScheduler.Domain\TimetableScheduler.Domain.csproj" />
-    <ProjectReference Include="..\wpf\TimetableScheduler.Data\TimetableScheduler.Data.csproj" />
-    <ProjectReference Include="..\wpf\TimetableScheduler.Solver\TimetableScheduler.Solver.csproj" />
-    <ProjectReference Include="..\wpf\TimetableScheduler.Scoring\TimetableScheduler.Scoring.csproj" />
-    <ProjectReference Include="..\wpf\TimetableScheduler.ViewModel\TimetableScheduler.ViewModel.csproj" />
+    <ProjectReference Include="..\Shared\TimetableScheduler.Domain\TimetableScheduler.Domain.csproj" />
+    <ProjectReference Include="..\Shared\TimetableScheduler.Data\TimetableScheduler.Data.csproj" />
+    <ProjectReference Include="..\Shared\TimetableScheduler.Solver\TimetableScheduler.Solver.csproj" />
+    <ProjectReference Include="..\Shared\TimetableScheduler.Scoring\TimetableScheduler.Scoring.csproj" />
+    <ProjectReference Include="..\Shared\TimetableScheduler.ViewModel\TimetableScheduler.ViewModel.csproj" />
   </ItemGroup>
 
   <ItemGroup>
