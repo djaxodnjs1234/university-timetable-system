@@ -1,199 +1,312 @@
 using System.Collections.ObjectModel;
+using Microsoft.UI.Text;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Navigation;
+using Microsoft.UI.Xaml.Media;
 using TimetableScheduler.Services;
+using TimetableScheduler.ViewModel.Pages;
 
 namespace TimetableScheduler.Views.Pages;
 
 public sealed partial class RoomManagementPage : Page
 {
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
-    private bool _isInitialized;
-    private bool _isApplyingFilters;
-    private bool _isRestoringSelection;
+    private readonly ObservableCollection<RoomListRow> _roomsView = new();
+    private bool _isRefreshing;
 
-    public ObservableCollection<RoomDisplayRow> FilteredRooms { get; } = new();
-    public RoomDisplayRow? SelectedRoom { get; private set; }
+    private RoomItem? SelectedRoomItem { get; set; }
+    private DataInputViewModel Input => _context.Input;
 
     public RoomManagementPage()
     {
         InitializeComponent();
-        InitializeFilterOptions();
-        _isInitialized = true;
-        ApplyFilters();
+        RoomListView.ItemsSource = _roomsView;
+        Input.SelectRoomCommand.Execute(null);
+        RefreshList();
     }
 
-    protected override void OnNavigatedTo(NavigationEventArgs e)
+    protected override void OnNavigatedTo(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
-        _context.RefreshWorkspace();
-        InitializeFilterOptions();
-        ApplyFilters();
+        _context.RefreshInput();
+        Input.SelectRoomCommand.Execute(null);
+        RefreshList();
     }
 
-    private void InitializeFilterOptions()
+    private void RefreshList(string? preferredRoomId = null)
     {
-        var workspace = _context.Workspace;
-        SetOptions(RoomBuildingFilterComboBox, workspace.Rooms.Select(room => new RoomDisplayRow(room).Building).Distinct().OrderBy(text => text));
-        SetOptions(RoomTypeFilterComboBox, workspace.Rooms.Select(room => new RoomDisplayRow(room).RoomType).Distinct().OrderBy(text => text));
-    }
-
-    private static void SetOptions(ComboBox comboBox, IEnumerable<string> values)
-    {
-        var selected = (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
-        comboBox.Items.Clear();
-        comboBox.Items.Add(new ComboBoxItem { Content = "전체" });
-        foreach (var value in values.Where(value => !string.IsNullOrWhiteSpace(value)))
-            comboBox.Items.Add(new ComboBoxItem { Content = value });
-        comboBox.SelectedIndex = 0;
-
-        if (string.IsNullOrWhiteSpace(selected))
+        if (_isRefreshing)
             return;
 
-        foreach (var item in comboBox.Items.OfType<ComboBoxItem>())
-        {
-            if (string.Equals(item.Content?.ToString(), selected, StringComparison.Ordinal))
-            {
-                comboBox.SelectedItem = item;
-                return;
-            }
-        }
-    }
-
-    private string V(ComboBox comboBox) =>
-        (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "전체";
-
-    private void ApplyFilters()
-    {
-        if (!_isInitialized || _isApplyingFilters)
-            return;
-
+        _isRefreshing = true;
         try
         {
-            _isApplyingFilters = true;
-            var previous = SelectedRoom?.Id;
-            var rows = _context.Workspace.Rooms.Select(room => new RoomDisplayRow(room)).ToList();
-            RoomTotalMetric.Value = rows.Count.ToString();
-            RoomEnabledMetric.Value = rows.Count(row => row.IsEnabled).ToString();
-            RoomLaboratoryMetric.Value = rows.Count(row => row.IsLaboratory).ToString();
-            RoomCapacityMetric.Value = rows.Sum(row => row.Capacity).ToString();
-            var minimumCapacity = double.IsNaN(RoomMinimumCapacityNumberBox.Value)
-                ? 0
-                : (int)Math.Max(0, RoomMinimumCapacityNumberBox.Value);
+            preferredRoomId ??= SelectedRoomItem?.Room.Id;
+            var query = RoomSearchBox.Text?.Trim() ?? "";
+            var rows = Input.RoomItems
+                .Where(item => string.IsNullOrWhiteSpace(query) || RoomSearchText(item).Contains(query, StringComparison.CurrentCultureIgnoreCase))
+                .OrderBy(item => SortNumericFirst(item.Room.Id))
+                .ToList();
 
-            var query = rows.Where(row =>
-                Contains(row.SearchText, RoomSearchBox.Text)
-                && (IsAll(V(RoomBuildingFilterComboBox)) || row.Building == V(RoomBuildingFilterComboBox))
-                && (IsAll(V(RoomTypeFilterComboBox)) || row.RoomType == V(RoomTypeFilterComboBox))
-                && MatchesBoolean(row.IsEnabled, V(RoomStatusFilterComboBox))
-                && MatchesBoolean(row.IsLaboratory, V(RoomLaboratoryFilterComboBox))
-                && row.Capacity >= minimumCapacity);
+            _roomsView.Clear();
+            foreach (var row in rows)
+                _roomsView.Add(new RoomListRow(row));
 
-            FilteredRooms.Clear();
-            foreach (var row in query.OrderBy(row => row.DisplayName))
-                FilteredRooms.Add(row);
+            RoomTotalMetric.Value = Input.Workspace.Rooms.Count.ToString();
+            RoomLabMetric.Value = Input.Workspace.Rooms.Count(room => room.IsLab).ToString();
+            RoomNormalMetric.Value = Input.Workspace.Rooms.Count(room => !room.IsLab).ToString();
+            RoomCapacityMetric.Value = Input.Workspace.Rooms.Sum(room => room.Capacity).ToString();
 
-            RoomResultCountText.Text = $"전체 {rows.Count}개 중 {FilteredRooms.Count}개 표시";
-            var selected = FilteredRooms.FirstOrDefault(row => row.Id == previous)
-                ?? FilteredRooms.FirstOrDefault();
-            _isRestoringSelection = true;
-            SelectedRoom = selected;
-            RoomListView.SelectedItem = selected;
-            _isRestoringSelection = false;
+            RoomEmptyState.Visibility = _roomsView.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            RoomListView.Visibility = _roomsView.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
 
-            RoomListView.Visibility = FilteredRooms.Count == 0
-                ? Microsoft.UI.Xaml.Visibility.Collapsed
-                : Microsoft.UI.Xaml.Visibility.Visible;
-            RoomEmptyState.Visibility = FilteredRooms.Count == 0
-                ? Microsoft.UI.Xaml.Visibility.Visible
-                : Microsoft.UI.Xaml.Visibility.Collapsed;
-            UpdateDetailPanel();
+            var selectedRow = _roomsView.FirstOrDefault(row => string.Equals(row.Id, preferredRoomId, StringComparison.Ordinal))
+                ?? _roomsView.FirstOrDefault();
+            SelectedRoomItem = selectedRow?.Item;
+            RoomListView.SelectedItem = selectedRow;
+            BuildDetail();
         }
         finally
         {
-            _isApplyingFilters = false;
+            _isRefreshing = false;
         }
     }
 
-    private void UpdateDetailPanel()
+    private static string RoomSearchText(RoomItem item) =>
+        string.Join(" ", item.Room.Id, item.Room.Name, item.HeaderLab, item.HeaderCapacity);
+
+    private void BuildDetail()
     {
-        var row = SelectedRoom;
-        RoomDetailSelectionEmptyState.Visibility = row is null
-            ? Microsoft.UI.Xaml.Visibility.Visible
-            : Microsoft.UI.Xaml.Visibility.Collapsed;
-        RoomDetailContentPanel.Visibility = row is null
-            ? Microsoft.UI.Xaml.Visibility.Collapsed
-            : Microsoft.UI.Xaml.Visibility.Visible;
-
-        if (row is null)
-            return;
-
-        RoomDetailName.Text = row.DisplayName;
-        RoomDetailInfo.Text =
-            $"ID: {row.Id}\n" +
-            $"건물: {row.Building}\n" +
-            $"유형: {row.RoomType}\n" +
-            $"정원: {row.Capacity}명\n" +
-            $"실습실: {(row.IsLaboratory ? "예" : "아니오")}\n" +
-            $"상태: {row.EnabledStatus}";
-    }
-
-    private void ResetFilters()
-    {
-        RoomSearchBox.Text = "";
-        RoomBuildingFilterComboBox.SelectedIndex = 0;
-        RoomTypeFilterComboBox.SelectedIndex = 0;
-        RoomStatusFilterComboBox.SelectedIndex = 0;
-        RoomLaboratoryFilterComboBox.SelectedIndex = 0;
-        RoomMinimumCapacityNumberBox.Value = 0;
-        ApplyFilters();
-    }
-
-    private static bool Contains(string? source, string? query) =>
-        string.IsNullOrWhiteSpace(query)
-        || source?.Contains(query.Trim(), StringComparison.CurrentCultureIgnoreCase) == true;
-
-    private static bool IsAll(string? value) =>
-        string.IsNullOrWhiteSpace(value)
-        || value.Contains("전체", StringComparison.CurrentCultureIgnoreCase)
-        || value.Contains("모든", StringComparison.CurrentCultureIgnoreCase)
-        || value.Equals("all", StringComparison.CurrentCultureIgnoreCase);
-
-    private static bool MatchesBoolean(bool actual, string? option)
-    {
-        if (IsAll(option))
-            return true;
-
-        return option switch
+        RoomDetailEditorPanel.Children.Clear();
+        var item = SelectedRoomItem;
+        if (item == null)
         {
-            not null when option.Contains("예", StringComparison.CurrentCultureIgnoreCase)
-                || option.Contains("있음", StringComparison.CurrentCultureIgnoreCase)
-                || option.Contains("활성", StringComparison.CurrentCultureIgnoreCase) => actual,
-            not null when option.Contains("아니오", StringComparison.CurrentCultureIgnoreCase)
-                || option.Contains("없음", StringComparison.CurrentCultureIgnoreCase)
-                || option.Contains("비활성", StringComparison.CurrentCultureIgnoreCase) => !actual,
-            _ => true,
-        };
+            RoomDetailEditorPanel.Children.Add(new TextBlock
+            {
+                Text = "목록에서 강의실을 선택하세요.",
+                Style = (Style)Application.Current.Resources["BodyTextStyle"],
+            });
+            return;
+        }
+
+        RoomDetailEditorPanel.Children.Add(SectionTitle("강의실 상세"));
+        RoomDetailEditorPanel.Children.Add(new TextBlock
+        {
+            Text = $"{item.Room.Id}  {item.Room.Name}",
+            Style = (Style)Application.Current.Resources["BodyStrongTextStyle"],
+        });
+        RoomDetailEditorPanel.Children.Add(ReadOnlyBlock(
+            $"구분: {item.HeaderLab}\n" +
+            $"수용 인원: {item.HeaderCapacity}\n" +
+            $"Excel 가져오기: {(item.IsImportedFromExcel ? "예" : "아니오")}"));
+
+        var basic = new StackPanel { Spacing = 8 };
+        basic.Children.Add(SectionTitle("기본 정보"));
+        basic.Children.Add(ReadOnlyValue($"이름: {item.Room.Name}"));
+        basic.Children.Add(BuildEditableFields(item));
+        RoomDetailEditorPanel.Children.Add(Surface(basic));
+
+        RoomDetailEditorPanel.Children.Add(BuildActionPanel(item));
+        if (!string.IsNullOrWhiteSpace(Input.StatusMessage))
+            RoomDetailEditorPanel.Children.Add(StatusText(Input.StatusMessage));
     }
+
+    private UIElement BuildEditableFields(RoomItem item)
+    {
+        if (!item.IsEditing)
+            return ReadOnlyValue($"유형: {item.HeaderLab} / 수용 인원: {item.HeaderCapacity}");
+
+        var grid = new Grid { ColumnSpacing = 12, RowSpacing = 8 };
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(120) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(140) });
+
+        var lab = new CheckBox
+        {
+            Content = "실습실",
+            IsChecked = item.Room.IsLab,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        lab.Checked += (_, _) => item.Room.IsLab = true;
+        lab.Unchecked += (_, _) => item.Room.IsLab = false;
+        Grid.SetColumn(lab, 0);
+        grid.Children.Add(lab);
+
+        var capacityLabel = new TextBlock
+        {
+            Text = "수용 인원",
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        Grid.SetColumn(capacityLabel, 2);
+        grid.Children.Add(capacityLabel);
+
+        var capacity = new TextBox { Text = item.Room.Capacity.ToString() };
+        capacity.TextChanged += (_, _) =>
+        {
+            if (int.TryParse(capacity.Text, out var value))
+                item.Room.Capacity = Math.Max(0, value);
+        };
+        Grid.SetColumn(capacity, 3);
+        grid.Children.Add(capacity);
+        return grid;
+    }
+
+    private UIElement BuildActionPanel(RoomItem item)
+    {
+        var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        if (!item.IsEditing)
+        {
+            var edit = new Button { Content = "수정", Style = (Style)Application.Current.Resources["OutlineButtonStyle"] };
+            edit.Click += (_, _) =>
+            {
+                Execute(Input.EditRoomCommand, item);
+                BuildDetail();
+            };
+            panel.Children.Add(edit);
+        }
+        else
+        {
+            var save = new Button { Content = "완료", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
+            save.Click += (_, _) =>
+            {
+                Execute(Input.SaveRoomCommand, item);
+                _context.InvalidateReadinessIssues();
+                RefreshList(item.Room.Id);
+            };
+            var cancel = new Button { Content = "취소", Style = (Style)Application.Current.Resources["OutlineButtonStyle"] };
+            cancel.Click += (_, _) =>
+            {
+                Execute(Input.CancelRoomCommand, item);
+                RefreshList(item.Room.Id);
+            };
+            panel.Children.Add(save);
+            panel.Children.Add(cancel);
+        }
+
+        var delete = new Button { Content = "삭제", Style = (Style)Application.Current.Resources["DangerButtonStyle"] };
+        delete.Click += async (_, _) =>
+        {
+            if (!await ConfirmAsync("삭제 확인", $"강의실 '{Fallback(item.Room.Name, item.Room.Id)}'을 삭제할까요?", "삭제"))
+                return;
+            Execute(Input.DeleteRoomItemCommand, item);
+            _context.InvalidateReadinessIssues();
+            RefreshList();
+        };
+        panel.Children.Add(delete);
+        return panel;
+    }
+
+    private static Border Surface(UIElement child) =>
+        new()
+        {
+            Background = (Brush)Application.Current.Resources["SurfaceSubtleBrush"],
+            BorderBrush = (Brush)Application.Current.Resources["BorderSubtleBrush"],
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(4),
+            Padding = new Thickness(12),
+            Child = child,
+        };
+
+    private static TextBlock SectionTitle(string text) =>
+        new()
+        {
+            Text = text,
+            FontSize = 12,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = (Brush)Application.Current.Resources["InkSecondaryBrush"],
+        };
+
+    private static UIElement ReadOnlyValue(string text) =>
+        new Border
+        {
+            Background = (Brush)Application.Current.Resources["SurfaceSubtleBrush"],
+            BorderBrush = (Brush)Application.Current.Resources["BorderSubtleBrush"],
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(4),
+            Padding = new Thickness(8, 6, 8, 6),
+            Child = new TextBlock { Text = text, TextWrapping = TextWrapping.WrapWholeWords },
+        };
+
+    private static UIElement ReadOnlyBlock(string text) =>
+        new Border
+        {
+            Background = (Brush)Application.Current.Resources["SurfaceSubtleBrush"],
+            BorderBrush = (Brush)Application.Current.Resources["BorderSubtleBrush"],
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(4),
+            Padding = new Thickness(10),
+            Child = new TextBlock { Text = text, TextWrapping = TextWrapping.WrapWholeWords },
+        };
+
+    private static TextBlock StatusText(string text) =>
+        new()
+        {
+            Text = text,
+            TextWrapping = TextWrapping.WrapWholeWords,
+            Foreground = (Brush)Application.Current.Resources["ErrorBrush"],
+            FontSize = 12,
+        };
+
+    private async Task<bool> ConfirmAsync(string title, string message, string primaryButtonText)
+    {
+        var dialog = new ContentDialog
+        {
+            Title = title,
+            Content = new TextBlock { Text = message, TextWrapping = TextWrapping.WrapWholeWords },
+            PrimaryButtonText = primaryButtonText,
+            CloseButtonText = "취소",
+            DefaultButton = ContentDialogButton.Close,
+            XamlRoot = XamlRoot,
+        };
+        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+    }
+
+    private static void Execute(System.Windows.Input.ICommand command, object? parameter)
+    {
+        if (command.CanExecute(parameter))
+            command.Execute(parameter);
+    }
+
+    private static string Fallback(string? value, string fallback) =>
+        string.IsNullOrWhiteSpace(value) ? fallback : value;
+
+    private static (int Kind, int Number, string Text) SortNumericFirst(string id) =>
+        int.TryParse(id, out var number) ? (0, number, id) : (1, 0, id);
 
     private void RoomSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) =>
-        ApplyFilters();
-
-    private void Filter_SelectionChanged(object sender, SelectionChangedEventArgs args) =>
-        ApplyFilters();
-
-    private void RoomMinimumCapacityNumberBox_ValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args) =>
-        ApplyFilters();
-
-    private void ResetRoomFiltersButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) =>
-        ResetFilters();
+        RefreshList();
 
     private void RoomListView_SelectionChanged(object sender, SelectionChangedEventArgs args)
     {
-        if (_isApplyingFilters || _isRestoringSelection)
+        if (_isRefreshing)
             return;
+        SelectedRoomItem = (RoomListView.SelectedItem as RoomListRow)?.Item;
+        BuildDetail();
+    }
 
-        SelectedRoom = RoomListView.SelectedItem as RoomDisplayRow;
-        UpdateDetailPanel();
+    private void AddRoomButton_Click(object sender, RoutedEventArgs e)
+    {
+        Input.SelectRoomCommand.Execute(null);
+        Input.NewName = NewRoomNameTextBox.Text;
+        Execute(Input.AddNewCommand, null);
+        NewRoomNameTextBox.Text = "";
+        _context.InvalidateReadinessIssues();
+        RefreshList();
+    }
+
+    private sealed class RoomListRow
+    {
+        internal RoomItem Item { get; }
+        public string Id => Item.Room.Id;
+        public string HeaderId => Item.HeaderId;
+        public string HeaderName => Item.HeaderName;
+        public string HeaderLab => Item.HeaderLab;
+        public string HeaderCapacity => Item.HeaderCapacity;
+
+        public RoomListRow(RoomItem item)
+        {
+            Item = item;
+        }
     }
 }

@@ -38,6 +38,61 @@ public sealed partial class ManualEditPage : Page
         NavigationIntent.Attach(this);
 
         ManualEditPreviewGrid.CellTapped += ManualEditPreviewGrid_CellTapped;
+        ManualEditPreviewGrid.CrossAddRequested += ManualEditPreviewGrid_CrossAddRequested;
+        ManualEditPreviewGrid.SwapRequested += ManualEditPreviewGrid_SwapRequested;
+        ManualEditPreviewGrid.DropMoveRequested += ManualEditPreviewGrid_DropMoveRequested;
+        ManualEditPreviewGrid.CrossDropRequested += ManualEditPreviewGrid_CrossDropRequested;
+        ManualEditPreviewGrid.SwapDropRequested += ManualEditPreviewGrid_SwapDropRequested;
+        ManualEditPreviewGrid.DragMovePreviewStarted += ManualEditPreviewGrid_DragMovePreviewStarted;
+        ManualEditPreviewGrid.DragMovePreviewEnded += ManualEditPreviewGrid_DragMovePreviewEnded;
+        ManualEditPreviewGrid.EnableCrossHover = true;
+        ManualEditPreviewGrid.EnableSwapHover = true;
+        ManualEditPreviewGrid.EnableDragDropMove = true;
+        ManualEditPreviewGrid.CrossHoverEvaluator = args =>
+            _context.Manual.EvaluateCrossHover(args.Day, args.Period, args.Grade, args.SubColumnIdx, args.Assignment);
+        ManualEditPreviewGrid.SwapHoverEvaluator = args =>
+            _context.Manual.EvaluateSwapHover(args.Day, args.Period, args.Grade, args.SubColumnIdx, args.Assignment);
+        ManualEditPreviewGrid.CrossDropHoverEvaluator = args =>
+            _context.Manual.EvaluateCrossDropHover(
+                args.Source.Day,
+                args.Source.Period,
+                args.Source.Grade,
+                args.Source.SubColumnIdx,
+                args.Source.Assignment,
+                args.Target.Day,
+                args.Target.Period,
+                args.Target.Grade,
+                args.Target.SubColumnIdx,
+                args.Target.Assignment);
+        ManualEditPreviewGrid.SwapDropHoverEvaluator = args =>
+            _context.Manual.EvaluateSwapDropHover(
+                args.Source.Day,
+                args.Source.Period,
+                args.Source.Grade,
+                args.Source.SubColumnIdx,
+                args.Source.Assignment,
+                args.Target.Day,
+                args.Target.Period,
+                args.Target.Grade,
+                args.Target.SubColumnIdx,
+                args.Target.Assignment);
+        ManualEditPreviewGrid.DropMoveEvaluator = args =>
+            _context.Manual.SelectedStagedBlock != null
+                ? _context.Manual.CanPlaceSelectedStagedBlock(
+                    args.Target.Day,
+                    args.Target.Period,
+                    args.Target.Grade,
+                    args.Target.SubColumnIdx)
+                : _context.Manual.CanDropMove(
+                    args.Source.Day,
+                    args.Source.Period,
+                    args.Source.Grade,
+                    args.Source.SubColumnIdx,
+                    args.Source.Assignment,
+                    args.Target.Day,
+                    args.Target.Period,
+                    args.Target.Grade,
+                    args.Target.SubColumnIdx);
         ManualUnifiedViewButton.Click += (_, _) => SetViewMode(ManualViewMode.Unified);
         ManualGradeViewButton.Click += (_, _) => SetViewMode(ManualViewMode.Grade);
         ManualProfessorViewButton.Click += (_, _) => SetViewMode(ManualViewMode.Professor);
@@ -53,6 +108,14 @@ public sealed partial class ManualEditPage : Page
         ApplyRoomChangeButton.Click += (_, _) => ExecuteCommand(_context.Manual.ApplyRoomChangeCommand);
         ApplyProfessorChangeButton.Click += (_, _) => ExecuteCommand(_context.Manual.ApplyPrimaryProfessorChangeCommand);
         AddCoteachProfessorButton.Click += (_, _) => ExecuteCommand(_context.Manual.AddCoteachProfessorCommand);
+        RemoveAssignedRoomButton.Click += RemoveAssignedRoomButton_Click;
+        AddRoomButton.Click += (_, _) => ExecuteCommand(_context.Manual.AddSelectedRoomToAssignmentCommand);
+        RemoveCoteachProfessorButton.Click += RemoveCoteachProfessorButton_Click;
+        ClearStagedSelectionButton.Click += (_, _) => ExecuteCommand(_context.Manual.ClearStagedBlockSelectionCommand);
+        UpdateStagedBlockButton.Click += (_, _) => ExecuteCommand(_context.Manual.UpdateSelectedStagedBlockCommand);
+        DeleteStagedBlockButton.Click += (_, _) => ExecuteCommand(_context.Manual.DeleteSelectedStagedBlockCommand);
+        AddManualBlockButton.Click += (_, _) => ExecuteCommand(_context.Manual.AddManualBlockToStagingCommand);
+        ResetManualBlockButton.Click += (_, _) => ExecuteCommand(_context.Manual.ResetManualBlockEditorCommand);
         CrossModeButton.Click += CrossModeButton_Click;
         SwapModeButton.Click += SwapModeButton_Click;
         SaveManualTimetableButton.Click += SaveManualTimetableButton_Click;
@@ -61,8 +124,23 @@ public sealed partial class ManualEditPage : Page
         ManualSaveNameTextBox.TextChanged += ManualSaveNameTextBox_TextChanged;
         ShowAdditionalRoomInfoToggle.Toggled += ShowAdditionalRoomInfoToggle_Toggled;
         RoomReplacementComboBox.SelectionChanged += RoomReplacementComboBox_SelectionChanged;
+        AssignedRoomComboBox.SelectionChanged += AssignedRoomComboBox_SelectionChanged;
+        AddRoomComboBox.SelectionChanged += AddRoomComboBox_SelectionChanged;
         ProfessorChangeComboBox.SelectionChanged += ProfessorChangeComboBox_SelectionChanged;
         CoteachProfessorComboBox.SelectionChanged += CoteachProfessorComboBox_SelectionChanged;
+        SelectedCoteachProfessorComboBox.SelectionChanged += SelectedCoteachProfessorComboBox_SelectionChanged;
+        DeleteEntireSelectedCourseCheckBox.Checked += DeleteEntireSelectedCourseCheckBox_Changed;
+        DeleteEntireSelectedCourseCheckBox.Unchecked += DeleteEntireSelectedCourseCheckBox_Changed;
+        ManualBlockKindComboBox.SelectionChanged += ManualBlockKindComboBox_SelectionChanged;
+        NewBlockCourseNameTextBox.TextChanged += NewBlockCourseNameTextBox_TextChanged;
+        NewBlockProfessorNameTextBox.TextChanged += NewBlockProfessorNameTextBox_TextChanged;
+        NewBlockRoomNameTextBox.TextChanged += NewBlockRoomNameTextBox_TextChanged;
+        NewBlockGradeComboBox.SelectionChanged += NewBlockGradeComboBox_SelectionChanged;
+        NewBlockRowSpanComboBox.SelectionChanged += NewBlockRowSpanComboBox_SelectionChanged;
+        NewBlockStructureEnabledCheckBox.Checked += NewBlockStructureEnabledCheckBox_Changed;
+        NewBlockStructureEnabledCheckBox.Unchecked += NewBlockStructureEnabledCheckBox_Changed;
+        NewBlockStructureComboBox.SelectionChanged += NewBlockStructureComboBox_SelectionChanged;
+        NewBlockSectionCountTextBox.TextChanged += NewBlockSectionCountTextBox_TextChanged;
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -74,6 +152,7 @@ public sealed partial class ManualEditPage : Page
         _context.Manual.Grid.Rebuilt -= ManualGrid_Rebuilt;
         _context.Manual.Grid.Rebuilt += ManualGrid_Rebuilt;
         ManualEditPreviewGrid.SetGrid(_context.Manual.Grid, "");
+        StagedBlocksListView.ItemsSource = _context.Manual.StagedBlocks;
         ManualSaveNameTextBox.Text = _context.Manual.SaveName;
         ShowAdditionalRoomInfoToggle.IsOn = _context.Manual.ShowRoomAdditionalInfo;
         SetViewMode(ManualViewMode.Unified);
@@ -136,6 +215,7 @@ public sealed partial class ManualEditPage : Page
             $"보관 블록: {manual.StagedBlockCount}개 · Cross: {manual.WorkingCrossLinks.Count}개";
 
         UpdateInspectorOptions();
+        UpdateStagingOptions();
         UpdateScopeOptions();
         UpdateViewButtons();
     }
@@ -163,6 +243,73 @@ public sealed partial class ManualEditPage : Page
             CoteachProfessorComboBox.SelectedItem = coteachOptions.FirstOrDefault(option =>
                 string.Equals(option.ProfessorId, manual.SelectedCoteachProfessorId, StringComparison.Ordinal))
                 ?? coteachOptions.FirstOrDefault();
+
+            var assignedRoomOptions = manual.AssignedRoomOptions.ToList();
+            AssignedRoomComboBox.ItemsSource = assignedRoomOptions;
+            AssignedRoomComboBox.SelectedItem = assignedRoomOptions.FirstOrDefault(option =>
+                string.Equals(option.RoomId, manual.SelectedOldRoomId, StringComparison.Ordinal))
+                ?? assignedRoomOptions.FirstOrDefault();
+            RemoveAssignedRoomButton.IsEnabled = assignedRoomOptions.Count > 0 && manual.HasInspectorSelection;
+
+            var addRoomOptions = manual.AddableRoomOptions.ToList();
+            AddRoomComboBox.ItemsSource = addRoomOptions;
+            AddRoomComboBox.SelectedItem = addRoomOptions.FirstOrDefault(option =>
+                string.Equals(option.RoomId, manual.SelectedRoomToAddId, StringComparison.Ordinal))
+                ?? addRoomOptions.FirstOrDefault();
+            AddRoomButton.IsEnabled = addRoomOptions.Count > 0 && manual.HasInspectorSelection;
+
+            var selectedCoteachOptions = manual.SelectedCoteachProfessorOptions.ToList();
+            SelectedCoteachProfessorComboBox.ItemsSource = selectedCoteachOptions;
+            SelectedCoteachProfessorComboBox.SelectedItem = selectedCoteachOptions.FirstOrDefault();
+            RemoveCoteachProfessorButton.IsEnabled = selectedCoteachOptions.Count > 0 && manual.HasInspectorSelection;
+            DeleteEntireSelectedCourseCheckBox.IsChecked = manual.DeleteEntireSelectedCourse;
+            DeleteEntireSelectedCourseCheckBox.IsEnabled = manual.HasInspectorSelection;
+        }
+        finally
+        {
+            _isUpdatingControls = false;
+        }
+    }
+
+    private void UpdateStagingOptions()
+    {
+        _isUpdatingControls = true;
+        try
+        {
+            var manual = _context.Manual;
+            if (!ReferenceEquals(StagedBlocksListView.ItemsSource, manual.StagedBlocks))
+                StagedBlocksListView.ItemsSource = manual.StagedBlocks;
+            StagedBlocksListView.SelectedItem = manual.SelectedStagedBlock;
+
+            var kindOptions = manual.ManualBlockKindOptions.ToList();
+            ManualBlockKindComboBox.ItemsSource = kindOptions;
+            ManualBlockKindComboBox.SelectedItem = kindOptions.FirstOrDefault(option => option.Kind == manual.NewBlockKind)
+                ?? kindOptions.FirstOrDefault();
+
+            SetTextIfDifferent(NewBlockCourseNameTextBox, manual.NewBlockCourseName);
+            SetTextIfDifferent(NewBlockProfessorNameTextBox, manual.NewBlockProfessorName);
+            SetTextIfDifferent(NewBlockRoomNameTextBox, manual.NewBlockRoomName);
+            SetTextIfDifferent(NewBlockSectionCountTextBox, manual.NewBlockSectionCount.ToString());
+
+            NewBlockGradeComboBox.ItemsSource = manual.ManualBlockGradeOptions.ToList();
+            NewBlockGradeComboBox.SelectedItem = manual.NewBlockGrade;
+            NewBlockRowSpanComboBox.ItemsSource = manual.ManualBlockWeeklyHourOptions.ToList();
+            NewBlockRowSpanComboBox.SelectedItem = manual.NewBlockRowSpan;
+            NewBlockStructureEnabledCheckBox.IsChecked = manual.IsNewBlockStructureEnabled;
+
+            var structureOptions = manual.NewBlockStructureOptions.ToList();
+            NewBlockStructureComboBox.ItemsSource = structureOptions;
+            NewBlockStructureComboBox.SelectedItem = structureOptions.FirstOrDefault(option =>
+                string.Equals(option, manual.NewBlockStructureText, StringComparison.Ordinal))
+                ?? structureOptions.FirstOrDefault();
+            NewBlockStructureComboBox.IsEnabled = manual.IsNewBlockStructureEnabled;
+            ManualBlockStatusText.Text = manual.ManualBlockStatusMessage;
+
+            ClearStagedSelectionButton.IsEnabled = manual.ClearStagedBlockSelectionCommand.CanExecute(null);
+            UpdateStagedBlockButton.IsEnabled = manual.UpdateSelectedStagedBlockCommand.CanExecute(null);
+            DeleteStagedBlockButton.IsEnabled = manual.DeleteSelectedStagedBlockCommand.CanExecute(null);
+            AddManualBlockButton.IsEnabled = manual.AddManualBlockToStagingCommand.CanExecute(null);
+            ResetManualBlockButton.IsEnabled = manual.ResetManualBlockEditorCommand.CanExecute(null);
         }
         finally
         {
@@ -265,6 +412,95 @@ public sealed partial class ManualEditPage : Page
         UpdatePage();
     }
 
+    private void ManualEditPreviewGrid_CrossAddRequested(object? sender, TimetableGridCellTappedEventArgs args)
+    {
+        if (args.Assignment == null)
+            return;
+
+        _context.Manual.HandleCrossAddRequested(args.Day, args.Period, args.Grade, args.SubColumnIdx, args.Assignment);
+        UpdatePage();
+    }
+
+    private void ManualEditPreviewGrid_SwapRequested(object? sender, TimetableGridCellTappedEventArgs args)
+    {
+        if (args.Assignment == null)
+            return;
+
+        _context.Manual.HandleSwapRequested(args.Day, args.Period, args.Grade, args.SubColumnIdx, args.Assignment);
+        UpdatePage();
+    }
+
+    private void ManualEditPreviewGrid_DropMoveRequested(object? sender, TimetableGridCellDropEventArgs args)
+    {
+        if (_context.Manual.SelectedStagedBlock != null)
+        {
+            _context.Manual.HandleStagedBlockDrop(
+                args.Target.Day,
+                args.Target.Period,
+                args.Target.Grade,
+                args.Target.SubColumnIdx);
+        }
+        else
+        {
+            _context.Manual.HandleDropMove(
+                args.Source.Day,
+                args.Source.Period,
+                args.Source.Grade,
+                args.Source.SubColumnIdx,
+                args.Source.Assignment,
+                args.Target.Day,
+                args.Target.Period,
+                args.Target.Grade,
+                args.Target.SubColumnIdx);
+        }
+
+        UpdatePage();
+    }
+
+    private void ManualEditPreviewGrid_CrossDropRequested(object? sender, TimetableGridCellDropEventArgs args)
+    {
+        _context.Manual.HandleCrossDrop(
+            args.Source.Day,
+            args.Source.Period,
+            args.Source.Grade,
+            args.Source.SubColumnIdx,
+            args.Source.Assignment,
+            args.Target.Day,
+            args.Target.Period,
+            args.Target.Grade,
+            args.Target.SubColumnIdx,
+            args.Target.Assignment);
+        UpdatePage();
+    }
+
+    private void ManualEditPreviewGrid_SwapDropRequested(object? sender, TimetableGridCellDropEventArgs args)
+    {
+        _context.Manual.HandleSwapDrop(
+            args.Source.Day,
+            args.Source.Period,
+            args.Source.Grade,
+            args.Source.SubColumnIdx,
+            args.Source.Assignment,
+            args.Target.Day,
+            args.Target.Period,
+            args.Target.Grade,
+            args.Target.SubColumnIdx,
+            args.Target.Assignment);
+        UpdatePage();
+    }
+
+    private void ManualEditPreviewGrid_DragMovePreviewStarted(object? sender, TimetableGridCellTappedEventArgs args)
+    {
+        _context.Manual.BeginDragMovePreview(args.Day, args.Period, args.Grade, args.SubColumnIdx, args.Assignment);
+        UpdatePage();
+    }
+
+    private void ManualEditPreviewGrid_DragMovePreviewEnded(object? sender, EventArgs args)
+    {
+        _context.Manual.EndDragMovePreview();
+        UpdatePage();
+    }
+
     private void CrossModeButton_Click(object sender, RoutedEventArgs e)
     {
         _crossMode = !_crossMode;
@@ -290,6 +526,28 @@ public sealed partial class ManualEditPage : Page
         _context.Manual.SelectedReplacementRoomId = option.RoomId;
     }
 
+    private void AssignedRoomComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isUpdatingControls || AssignedRoomComboBox.SelectedItem is not ManualEditViewModel.RoomOption option)
+            return;
+
+        _context.Manual.SelectedOldRoomId = option.RoomId;
+    }
+
+    private void AddRoomComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isUpdatingControls || AddRoomComboBox.SelectedItem is not ManualEditViewModel.RoomOption option)
+            return;
+
+        _context.Manual.SelectedRoomToAddId = option.RoomId;
+    }
+
+    private void RemoveAssignedRoomButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (AssignedRoomComboBox.SelectedItem is ManualEditViewModel.RoomOption option)
+            ExecuteCommand(_context.Manual.RemoveAssignedRoomCommand, option.RoomId);
+    }
+
     private void ProfessorChangeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_isUpdatingControls || ProfessorChangeComboBox.SelectedItem is not ManualEditViewModel.ProfessorOption option)
@@ -304,6 +562,88 @@ public sealed partial class ManualEditPage : Page
             return;
 
         _context.Manual.SelectedCoteachProfessorId = option.ProfessorId;
+    }
+
+    private void SelectedCoteachProfessorComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+    }
+
+    private void RemoveCoteachProfessorButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (SelectedCoteachProfessorComboBox.SelectedItem is ManualEditViewModel.ProfessorOption option)
+            ExecuteCommand(_context.Manual.RemoveCoteachProfessorCommand, option.ProfessorId);
+    }
+
+    private void DeleteEntireSelectedCourseCheckBox_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_isUpdatingControls)
+            _context.Manual.DeleteEntireSelectedCourse = DeleteEntireSelectedCourseCheckBox.IsChecked == true;
+    }
+
+    private void StagedBlocksListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_isUpdatingControls)
+            _context.Manual.SelectedStagedBlock =
+                StagedBlocksListView.SelectedItem as ManualEditViewModel.StagedBlockItem;
+    }
+
+    private void ManualBlockKindComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isUpdatingControls || ManualBlockKindComboBox.SelectedItem is not ManualEditViewModel.ManualBlockKindOption option)
+            return;
+
+        _context.Manual.NewBlockKind = option.Kind;
+    }
+
+    private void NewBlockCourseNameTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!_isUpdatingControls)
+            _context.Manual.NewBlockCourseName = NewBlockCourseNameTextBox.Text;
+    }
+
+    private void NewBlockProfessorNameTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!_isUpdatingControls)
+            _context.Manual.NewBlockProfessorName = NewBlockProfessorNameTextBox.Text;
+    }
+
+    private void NewBlockRoomNameTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!_isUpdatingControls)
+            _context.Manual.NewBlockRoomName = NewBlockRoomNameTextBox.Text;
+    }
+
+    private void NewBlockGradeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_isUpdatingControls && NewBlockGradeComboBox.SelectedItem is int grade)
+            _context.Manual.NewBlockGrade = grade;
+    }
+
+    private void NewBlockRowSpanComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_isUpdatingControls && NewBlockRowSpanComboBox.SelectedItem is int rowSpan)
+            _context.Manual.NewBlockRowSpan = rowSpan;
+    }
+
+    private void NewBlockStructureEnabledCheckBox_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_isUpdatingControls)
+            _context.Manual.IsNewBlockStructureEnabled = NewBlockStructureEnabledCheckBox.IsChecked == true;
+    }
+
+    private void NewBlockStructureComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_isUpdatingControls && NewBlockStructureComboBox.SelectedItem is string structure)
+            _context.Manual.NewBlockStructureText = structure;
+    }
+
+    private void NewBlockSectionCountTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_isUpdatingControls)
+            return;
+
+        if (int.TryParse(NewBlockSectionCountTextBox.Text, out var count))
+            _context.Manual.NewBlockSectionCount = count;
     }
 
     private void ManualSaveNameTextBox_TextChanged(object sender, TextChangedEventArgs e)
@@ -360,9 +700,21 @@ public sealed partial class ManualEditPage : Page
         ManualStatusText.Text = $"Excel 파일을 저장했습니다: {Path.GetFileName(file.Path)}";
     }
 
+    private static void SetTextIfDifferent(TextBox textBox, string text)
+    {
+        if (!string.Equals(textBox.Text, text, StringComparison.Ordinal))
+            textBox.Text = text;
+    }
+
     private static void ExecuteCommand(System.Windows.Input.ICommand command)
     {
         if (command.CanExecute(null))
             command.Execute(null);
+    }
+
+    private static void ExecuteCommand(System.Windows.Input.ICommand command, object? parameter)
+    {
+        if (command.CanExecute(parameter))
+            command.Execute(parameter);
     }
 }

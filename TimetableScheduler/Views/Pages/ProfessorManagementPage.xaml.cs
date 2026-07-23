@@ -1,208 +1,319 @@
 using System.Collections.ObjectModel;
+using Microsoft.UI.Text;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Navigation;
+using Microsoft.UI.Xaml.Media;
+using TimetableScheduler.Controls;
 using TimetableScheduler.Services;
+using TimetableScheduler.Solver;
+using TimetableScheduler.ViewModel.Editors;
+using TimetableScheduler.ViewModel.Pages;
 
 namespace TimetableScheduler.Views.Pages;
 
 public sealed partial class ProfessorManagementPage : Page
 {
-    private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
-    private bool _isInitialized;
-    private bool _isApplyingFilters;
-    private bool _isRestoringSelection;
+    private static readonly IReadOnlyList<int> ProfessorUnavailablePeriods =
+        Constants.Periods.Where(period => period < Constants.FirstNightPeriod).ToList();
 
-    public ObservableCollection<ProfessorDisplayRow> FilteredProfessors { get; } = new();
-    public ProfessorDisplayRow? SelectedProfessor { get; private set; }
+    private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
+    private readonly ObservableCollection<ProfessorListRow> _professorsView = new();
+    private bool _isRefreshing;
+
+    private ProfessorItem? SelectedProfessorItem { get; set; }
+    private DataInputViewModel Input => _context.Input;
 
     public ProfessorManagementPage()
     {
         InitializeComponent();
-        InitializeFilterOptions();
-        _isInitialized = true;
-        ApplyFilters();
+        ProfessorListView.ItemsSource = _professorsView;
+        Input.SelectProfessorCommand.Execute(null);
+        RefreshList();
     }
 
-    protected override void OnNavigatedTo(NavigationEventArgs e)
+    protected override void OnNavigatedTo(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
-        _context.RefreshWorkspace();
-        InitializeFilterOptions();
-        ApplyFilters();
+        _context.RefreshInput();
+        Input.SelectProfessorCommand.Execute(null);
+        RefreshList();
     }
 
-    private void InitializeFilterOptions()
+    private void RefreshList(string? preferredProfessorId = null)
     {
-        var rows = _context.Workspace.Professors.Select(professor => new ProfessorDisplayRow(professor, _context.Workspace)).ToList();
-        SetOptions(ProfessorTypeFilterComboBox, rows.Select(row => row.ProfessorType));
-        SetOptions(ProfessorDepartmentFilterComboBox, rows.Select(row => row.Department));
-    }
-
-    private static void SetOptions(ComboBox comboBox, IEnumerable<string> values)
-    {
-        var selected = (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
-        comboBox.Items.Clear();
-        comboBox.Items.Add(new ComboBoxItem { Content = "전체" });
-        foreach (var value in values.Where(value => !string.IsNullOrWhiteSpace(value)).Distinct().OrderBy(value => value))
-            comboBox.Items.Add(new ComboBoxItem { Content = value });
-        comboBox.SelectedIndex = 0;
-
-        if (string.IsNullOrWhiteSpace(selected))
+        if (_isRefreshing)
             return;
 
-        foreach (var item in comboBox.Items.OfType<ComboBoxItem>())
-        {
-            if (string.Equals(item.Content?.ToString(), selected, StringComparison.Ordinal))
-            {
-                comboBox.SelectedItem = item;
-                return;
-            }
-        }
-    }
-
-    private string V(ComboBox comboBox) =>
-        (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "전체";
-
-    private void ApplyFilters()
-    {
-        if (!_isInitialized || _isApplyingFilters)
-            return;
-
+        _isRefreshing = true;
         try
         {
-            _isApplyingFilters = true;
-            var previous = SelectedProfessor?.Id;
-            var workspace = _context.Workspace;
-            var rows = workspace.Professors.Select(professor => new ProfessorDisplayRow(professor, workspace)).ToList();
-            ProfessorTotalMetric.Value = rows.Count.ToString();
-            ProfessorFullTimeMetric.Value = rows.Count(row => row.ProfessorType.Contains("전임", StringComparison.CurrentCultureIgnoreCase) || row.ProfessorType.Contains("full", StringComparison.CurrentCultureIgnoreCase)).ToString();
-            ProfessorAdjunctMetric.Value = rows.Count(row => row.ProfessorType.Contains("외래", StringComparison.CurrentCultureIgnoreCase) || row.ProfessorType.Contains("adjunct", StringComparison.CurrentCultureIgnoreCase)).ToString();
-            ProfessorUnavailableMetric.Value = rows.Count(row => row.HasUnavailable).ToString();
-            var query = rows.Where(row =>
-                Contains(row.SearchText, ProfessorSearchBox.Text)
-                && (IsAll(V(ProfessorTypeFilterComboBox)) || row.ProfessorType == V(ProfessorTypeFilterComboBox))
-                && (IsAll(V(ProfessorStatusFilterComboBox)) || row.Status == V(ProfessorStatusFilterComboBox))
-                && (IsAll(V(ProfessorDepartmentFilterComboBox)) || row.Department == V(ProfessorDepartmentFilterComboBox))
-                && MatchesBoolean(row.HasUnavailable, V(ProfessorUnavailableFilterComboBox))
-                && MatchesBoolean(row.HasPreferred, V(ProfessorPreferredFilterComboBox))
-                && MatchesBoolean(row.HasTeamTeaching, V(ProfessorTeamTeachingFilterComboBox)));
+            preferredProfessorId ??= SelectedProfessorItem?.Professor.Id;
+            var query = ProfessorSearchBox.Text?.Trim() ?? "";
+            var rows = Input.ProfessorItems
+                .Where(item => string.IsNullOrWhiteSpace(query) || ProfessorSearchText(item).Contains(query, StringComparison.CurrentCultureIgnoreCase))
+                .OrderBy(item => SortNumericFirst(item.Professor.Id))
+                .ToList();
 
-            FilteredProfessors.Clear();
-            foreach (var row in query.OrderBy(row => row.Name))
-                FilteredProfessors.Add(row);
+            _professorsView.Clear();
+            foreach (var row in rows)
+                _professorsView.Add(new ProfessorListRow(row));
 
-            ProfessorResultCountText.Text = $"전체 {rows.Count}명 중 {FilteredProfessors.Count}명 표시";
+            ProfessorTotalMetric.Value = Input.Workspace.Professors.Count.ToString();
+            ProfessorUnavailableMetric.Value = Input.Workspace.Professors.Count(professor => professor.UnavailableSlots.Count > 0).ToString();
+            ProfessorAssignedMetric.Value = Input.Workspace.Professors.Count(professor =>
+                Input.Workspace.Courses.Any(course => string.Equals(course.ProfessorId, professor.Id, StringComparison.Ordinal))).ToString();
+            ProfessorCoteachMetric.Value = Input.Workspace.Professors.Count(professor =>
+                Input.Workspace.Courses.Any(course => course.CoteachProfs.Contains(professor.Id, StringComparer.Ordinal))).ToString();
 
-            var selected = FilteredProfessors.FirstOrDefault(row => row.Id == previous)
-                ?? FilteredProfessors.FirstOrDefault();
-            _isRestoringSelection = true;
-            SelectedProfessor = selected;
-            ProfessorListView.SelectedItem = selected;
-            _isRestoringSelection = false;
+            ProfessorEmptyState.Visibility = _professorsView.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            ProfessorListView.Visibility = _professorsView.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
 
-            ProfessorListView.Visibility = FilteredProfessors.Count == 0
-                ? Microsoft.UI.Xaml.Visibility.Collapsed
-                : Microsoft.UI.Xaml.Visibility.Visible;
-            ProfessorEmptyState.Visibility = FilteredProfessors.Count == 0
-                ? Microsoft.UI.Xaml.Visibility.Visible
-                : Microsoft.UI.Xaml.Visibility.Collapsed;
-            UpdateDetailPanel();
+            var selectedRow = _professorsView.FirstOrDefault(row => string.Equals(row.Id, preferredProfessorId, StringComparison.Ordinal))
+                ?? _professorsView.FirstOrDefault();
+            SelectedProfessorItem = selectedRow?.Item;
+            ProfessorListView.SelectedItem = selectedRow;
+            BuildDetail();
         }
         finally
         {
-            _isApplyingFilters = false;
+            _isRefreshing = false;
         }
     }
 
-    private void UpdateDetailPanel()
+    private string ProfessorSearchText(ProfessorItem item)
     {
-        var row = SelectedProfessor;
-        ProfessorDetailName.Text = row?.Name ?? "목록에서 항목을 선택하세요.";
-        if (row is null)
+        var assigned = Input.Workspace.Courses
+            .Where(course => string.Equals(course.ProfessorId, item.Professor.Id, StringComparison.Ordinal)
+                || course.CoteachProfs.Contains(item.Professor.Id, StringComparer.Ordinal))
+            .Select(course => course.Name);
+        return string.Join(" ", item.Professor.Id, item.Professor.Name, item.HeaderUnavailableSlots, string.Join(" ", assigned));
+    }
+
+    private void BuildDetail()
+    {
+        ProfessorDetailEditorPanel.Children.Clear();
+        var item = SelectedProfessorItem;
+        if (item == null)
         {
-            ProfessorDetailInfo.Text = "";
+            ProfessorDetailEditorPanel.Children.Add(new TextBlock
+            {
+                Text = "목록에서 교수를 선택하세요.",
+                Style = (Style)Application.Current.Resources["BodyTextStyle"],
+            });
             return;
         }
 
-        var workspace = _context.Workspace;
-        var assigned = workspace.Courses
-            .Where(course => string.Equals(course.ProfessorId, row.Id, StringComparison.Ordinal))
-            .Select(course => course.Name)
-            .DefaultIfEmpty("없음");
-        var team = workspace.Courses
-            .Where(course => course.CoteachProfs.Contains(row.Id, StringComparer.Ordinal))
-            .Select(course => course.Name)
-            .DefaultIfEmpty("없음");
-
-        ProfessorDetailInfo.Text =
-            $"{row.Email}\n" +
-            $"{row.Department} · {row.ProfessorType}\n" +
-            $"담당: {string.Join(", ", assigned)}\n" +
-            $"팀티칭: {string.Join(", ", team)}\n" +
-            $"불가 시간 {row.Source.UnavailableSlots.Count}개\n" +
-            $"상태: {row.Status}";
-    }
-
-    private void ResetFilters()
-    {
-        ProfessorSearchBox.Text = "";
-        foreach (var comboBox in new[]
-                 {
-                     ProfessorTypeFilterComboBox,
-                     ProfessorStatusFilterComboBox,
-                     ProfessorDepartmentFilterComboBox,
-                     ProfessorUnavailableFilterComboBox,
-                     ProfessorPreferredFilterComboBox,
-                     ProfessorTeamTeachingFilterComboBox
-                 })
+        ProfessorDetailEditorPanel.Children.Add(SectionTitle("교수 상세"));
+        ProfessorDetailEditorPanel.Children.Add(new TextBlock
         {
-            comboBox.SelectedIndex = 0;
+            Text = $"{item.Professor.Id}  {item.Professor.Name}",
+            Style = (Style)Application.Current.Resources["BodyStrongTextStyle"],
+        });
+
+        var assigned = Input.Workspace.Courses
+            .Where(course => string.Equals(course.ProfessorId, item.Professor.Id, StringComparison.Ordinal))
+            .Select(course => course.Name)
+            .DefaultIfEmpty("없음");
+        var coteach = Input.Workspace.Courses
+            .Where(course => course.CoteachProfs.Contains(item.Professor.Id, StringComparer.Ordinal))
+            .Select(course => course.Name)
+            .DefaultIfEmpty("없음");
+        ProfessorDetailEditorPanel.Children.Add(ReadOnlyBlock(
+            $"담당 과목: {string.Join(", ", assigned)}\n" +
+            $"공동강의: {string.Join(", ", coteach)}\n" +
+            $"불가시간: {item.HeaderUnavailableSlots}"));
+
+        var basic = new StackPanel { Spacing = 8 };
+        basic.Children.Add(SectionTitle("기본 정보"));
+        basic.Children.Add(ReadOnlyValue($"이름: {item.Professor.Name}"));
+        ProfessorDetailEditorPanel.Children.Add(Surface(basic));
+
+        var operation = new StackPanel { Spacing = 8 };
+        operation.Children.Add(SectionTitle("운영 정보"));
+        if (item.IsEditing)
+        {
+            operation.Children.Add(new TextBlock
+            {
+                Text = "불가 시간 (월-금 / 주간 교시)",
+                FontSize = 12,
+                FontWeight = FontWeights.SemiBold,
+            });
+            var picker = new TimeSlotPickerControl
+            {
+                Width = 440,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                DataContext = new TimeSlotPickerViewModel(
+                    item.Professor.UnavailableSlots,
+                    ProfessorUnavailablePeriods,
+                    Input.Workspace.SchedulePolicy),
+            };
+            operation.Children.Add(picker);
         }
-        ApplyFilters();
-    }
-
-    private static bool Contains(string? source, string? query) =>
-        string.IsNullOrWhiteSpace(query)
-        || source?.Contains(query.Trim(), StringComparison.CurrentCultureIgnoreCase) == true;
-
-    private static bool IsAll(string? value) =>
-        string.IsNullOrWhiteSpace(value)
-        || value.Contains("전체", StringComparison.CurrentCultureIgnoreCase)
-        || value.Contains("모든", StringComparison.CurrentCultureIgnoreCase)
-        || value.Equals("all", StringComparison.CurrentCultureIgnoreCase);
-
-    private static bool MatchesBoolean(bool actual, string? option)
-    {
-        if (IsAll(option))
-            return true;
-
-        return option switch
+        else
         {
-            not null when option.Contains("예", StringComparison.CurrentCultureIgnoreCase)
-                || option.Contains("있음", StringComparison.CurrentCultureIgnoreCase)
-                || option.Contains("활성", StringComparison.CurrentCultureIgnoreCase) => actual,
-            not null when option.Contains("아니오", StringComparison.CurrentCultureIgnoreCase)
-                || option.Contains("없음", StringComparison.CurrentCultureIgnoreCase)
-                || option.Contains("비활성", StringComparison.CurrentCultureIgnoreCase) => !actual,
-            _ => true,
-        };
+            operation.Children.Add(ReadOnlyValue($"불가 시간: {item.HeaderUnavailableSlots}"));
+        }
+        ProfessorDetailEditorPanel.Children.Add(Surface(operation));
+
+        ProfessorDetailEditorPanel.Children.Add(BuildActionPanel(item));
+        if (!string.IsNullOrWhiteSpace(Input.StatusMessage))
+            ProfessorDetailEditorPanel.Children.Add(StatusText(Input.StatusMessage));
     }
+
+    private UIElement BuildActionPanel(ProfessorItem item)
+    {
+        var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        if (!item.IsEditing)
+        {
+            var edit = new Button { Content = "수정", Style = (Style)Application.Current.Resources["OutlineButtonStyle"] };
+            edit.Click += (_, _) =>
+            {
+                Execute(Input.EditProfessorCommand, item);
+                BuildDetail();
+            };
+            panel.Children.Add(edit);
+        }
+        else
+        {
+            var save = new Button { Content = "완료", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
+            save.Click += (_, _) =>
+            {
+                Execute(Input.SaveProfessorCommand, item);
+                _context.InvalidateReadinessIssues();
+                RefreshList(item.Professor.Id);
+            };
+            var cancel = new Button { Content = "취소", Style = (Style)Application.Current.Resources["OutlineButtonStyle"] };
+            cancel.Click += (_, _) =>
+            {
+                Execute(Input.CancelProfessorCommand, item);
+                RefreshList(item.Professor.Id);
+            };
+            panel.Children.Add(save);
+            panel.Children.Add(cancel);
+        }
+
+        var delete = new Button { Content = "삭제", Style = (Style)Application.Current.Resources["DangerButtonStyle"] };
+        delete.Click += async (_, _) =>
+        {
+            if (!await ConfirmAsync("삭제 확인", $"교수 '{Fallback(item.Professor.Name, item.Professor.Id)}'를 삭제할까요?", "삭제"))
+                return;
+            Execute(Input.DeleteProfessorItemCommand, item);
+            _context.InvalidateReadinessIssues();
+            RefreshList();
+        };
+        panel.Children.Add(delete);
+        return panel;
+    }
+
+    private static Border Surface(UIElement child) =>
+        new()
+        {
+            Background = (Brush)Application.Current.Resources["SurfaceSubtleBrush"],
+            BorderBrush = (Brush)Application.Current.Resources["BorderSubtleBrush"],
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(4),
+            Padding = new Thickness(12),
+            Child = child,
+        };
+
+    private static TextBlock SectionTitle(string text) =>
+        new()
+        {
+            Text = text,
+            FontSize = 12,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = (Brush)Application.Current.Resources["InkSecondaryBrush"],
+        };
+
+    private static UIElement ReadOnlyValue(string text) =>
+        new Border
+        {
+            Background = (Brush)Application.Current.Resources["SurfaceSubtleBrush"],
+            BorderBrush = (Brush)Application.Current.Resources["BorderSubtleBrush"],
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(4),
+            Padding = new Thickness(8, 6, 8, 6),
+            Child = new TextBlock { Text = text, TextWrapping = TextWrapping.WrapWholeWords },
+        };
+
+    private static UIElement ReadOnlyBlock(string text) =>
+        new Border
+        {
+            Background = (Brush)Application.Current.Resources["SurfaceSubtleBrush"],
+            BorderBrush = (Brush)Application.Current.Resources["BorderSubtleBrush"],
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(4),
+            Padding = new Thickness(10),
+            Child = new TextBlock { Text = text, TextWrapping = TextWrapping.WrapWholeWords },
+        };
+
+    private static TextBlock StatusText(string text) =>
+        new()
+        {
+            Text = text,
+            TextWrapping = TextWrapping.WrapWholeWords,
+            Foreground = (Brush)Application.Current.Resources["ErrorBrush"],
+            FontSize = 12,
+        };
+
+    private async Task<bool> ConfirmAsync(string title, string message, string primaryButtonText)
+    {
+        var dialog = new ContentDialog
+        {
+            Title = title,
+            Content = new TextBlock { Text = message, TextWrapping = TextWrapping.WrapWholeWords },
+            PrimaryButtonText = primaryButtonText,
+            CloseButtonText = "취소",
+            DefaultButton = ContentDialogButton.Close,
+            XamlRoot = XamlRoot,
+        };
+        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+    }
+
+    private static void Execute(System.Windows.Input.ICommand command, object? parameter)
+    {
+        if (command.CanExecute(parameter))
+            command.Execute(parameter);
+    }
+
+    private static string Fallback(string? value, string fallback) =>
+        string.IsNullOrWhiteSpace(value) ? fallback : value;
+
+    private static (int Kind, int Number, string Text) SortNumericFirst(string id) =>
+        int.TryParse(id, out var number) ? (0, number, id) : (1, 0, id);
 
     private void ProfessorSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) =>
-        ApplyFilters();
-
-    private void Filter_SelectionChanged(object sender, SelectionChangedEventArgs args) =>
-        ApplyFilters();
-
-    private void ResetProfessorFiltersButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) =>
-        ResetFilters();
+        RefreshList();
 
     private void ProfessorListView_SelectionChanged(object sender, SelectionChangedEventArgs args)
     {
-        if (_isApplyingFilters || _isRestoringSelection)
+        if (_isRefreshing)
             return;
+        SelectedProfessorItem = (ProfessorListView.SelectedItem as ProfessorListRow)?.Item;
+        BuildDetail();
+    }
 
-        SelectedProfessor = ProfessorListView.SelectedItem as ProfessorDisplayRow;
-        UpdateDetailPanel();
+    private void AddProfessorButton_Click(object sender, RoutedEventArgs e)
+    {
+        Input.SelectProfessorCommand.Execute(null);
+        Input.NewName = NewProfessorNameTextBox.Text;
+        Execute(Input.AddNewCommand, null);
+        NewProfessorNameTextBox.Text = "";
+        _context.InvalidateReadinessIssues();
+        RefreshList();
+    }
+
+    private sealed class ProfessorListRow
+    {
+        internal ProfessorItem Item { get; }
+        public string Id => Item.Professor.Id;
+        public string HeaderId => Item.HeaderId;
+        public string HeaderName => Item.HeaderName;
+        public string HeaderUnavailableSlots => Item.HeaderUnavailableSlots;
+
+        public ProfessorListRow(ProfessorItem item)
+        {
+            Item = item;
+        }
     }
 }
