@@ -1,5 +1,6 @@
 # Visual Studio / user-local state
 .vs/
+**/.vs/
 *.user
 *.suo
 *.userosscache
@@ -8,3 +9,14 @@
 # .NET / MSBuild build output
 [Bb]in/
 [Oo]bj/
+**/[Bb]in/
+**/[Oo]bj/
+
+# Publish output
+[Pp]ublish/
+**/[Pp]ublish/
+
+*.bin
+*.dll
+
+*.cache
