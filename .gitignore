@@ -18,3 +18,4 @@
 
 # Legacy WPF source/workspace copy
 /wpf/
+*.cache
