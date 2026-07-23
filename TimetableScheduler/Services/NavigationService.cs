@@ -2,7 +2,6 @@ using System;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using TimetableScheduler.Navigation;
-using TimetableScheduler.Mock;
 using Microsoft.UI.Xaml;
 using TimetableScheduler.Views.Pages;
 
@@ -98,8 +97,8 @@ public sealed class NavigationService
             if (e.Content is Page page)
                 NavigationIntent.Attach(page);
 
-            if (e.Content is FrameworkElement element)
-                element.DataContext ??= MockDataStore.Instance;
+            if (e.Content is FrameworkElement element && App.Services is not null)
+                element.DataContext ??= App.GetRequiredService<SchedulerAppContext>();
             if (e.Content is not null && AppRouteRegistry.TryGetByPageType(e.Content.GetType(), out AppRouteDefinition route))
             {
                 _currentRouteKey = route.Key;

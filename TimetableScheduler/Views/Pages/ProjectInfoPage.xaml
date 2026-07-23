@@ -7,7 +7,7 @@
         <StackPanel MaxWidth="1200" Spacing="{StaticResource Space24}" HorizontalAlignment="Center">
             <c:AppBreadcrumb />
             <c:PageHeader
-                Eyebrow="PROJECT INFO"
+                Eyebrow="프로젝트 정보"
                 Title="프로젝트 기본 정보"
                 Description="현재 앱은 단일 로컬 작업공간으로 동작합니다." />
             <Border Style="{StaticResource SurfaceCardStyle}">

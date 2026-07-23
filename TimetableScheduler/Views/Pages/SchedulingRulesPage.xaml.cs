@@ -1,1 +1,212 @@
-using System.Collections.ObjectModel;using System.Linq;using Microsoft.UI.Xaml.Controls;using Microsoft.UI.Xaml.Navigation;using TimetableScheduler.Mock;using TimetableScheduler.Mock.Models;using TimetableScheduler.Utilities;namespace TimetableScheduler.Views.Pages;public sealed partial class SchedulingRulesPage:Page{public MockDataStore MockData{get;}=MockDataStore.Instance;public ObservableCollection<MockScheduleRule> FilteredRules{get;}=new();public MockScheduleRule? SelectedRule{get;private set;}bool _isInitialized,_isApplyingFilters,_isRestoringSelection;public SchedulingRulesPage(){InitializeComponent();InitializeFilterOptions();_isInitialized=true;ApplyFilters();}void InitializeFilterOptions(){foreach(var b in new[]{RuleCategoryFilterComboBox,RuleSeverityFilterComboBox,RuleStatusFilterComboBox}){b.Items.Clear();b.Items.Add(new ComboBoxItem{Content="전체"});}foreach(var x in MockData.ScheduleRules.Select(x=>x.Category).Distinct().OrderBy(x=>x))RuleCategoryFilterComboBox.Items.Add(new ComboBoxItem{Content=x});foreach(var x in MockData.ScheduleRules.Select(x=>x.Severity).Distinct().OrderBy(x=>x))RuleSeverityFilterComboBox.Items.Add(new ComboBoxItem{Content=x});foreach(var x in MockData.ScheduleRules.Select(x=>x.Status).Distinct().OrderBy(x=>x))RuleStatusFilterComboBox.Items.Add(new ComboBoxItem{Content=x});RuleCategoryFilterComboBox.SelectedIndex=0;RuleSeverityFilterComboBox.SelectedIndex=0;RuleStatusFilterComboBox.SelectedIndex=0;}string V(ComboBox b)=>(b.SelectedItem as ComboBoxItem)?.Content?.ToString()??"전체";void ApplyFilters(){if(!_isInitialized||_isApplyingFilters)return;try{_isApplyingFilters=true;var old=SelectedRule?.Id;FilteredRules.Clear();foreach(var x in MockData.ScheduleRules.Where(x=>MockFilterHelper.ContainsIgnoreCase($"{x.Code} {x.Name} {x.Description} {x.Category} {x.Severity} {x.Status}",RuleSearchBox.Text)&&(MockFilterHelper.IsAllOption(V(RuleCategoryFilterComboBox))||x.Category==V(RuleCategoryFilterComboBox))&&(MockFilterHelper.IsAllOption(V(RuleSeverityFilterComboBox))||x.Severity==V(RuleSeverityFilterComboBox))&&MockFilterHelper.MatchesBooleanOption(x.IsEnabled,V(RuleEnabledFilterComboBox))&&(V(RuleRequiredFilterComboBox)=="전체"||(V(RuleRequiredFilterComboBox)=="필수"?x.IsRequired:!x.IsRequired))&&(MockFilterHelper.IsAllOption(V(RuleStatusFilterComboBox))||x.Status==V(RuleStatusFilterComboBox))))FilteredRules.Add(x);RuleResultCountText.Text=$"전체 {MockData.ScheduleRules.Count}개 중 {FilteredRules.Count}개 표시";SelectedRule=FilteredRules.FirstOrDefault(x=>x.Id==old)??FilteredRules.FirstOrDefault();_isRestoringSelection=true;RuleListView.SelectedItem=SelectedRule;_isRestoringSelection=false;RuleListView.Visibility=FilteredRules.Count==0?Microsoft.UI.Xaml.Visibility.Collapsed:Microsoft.UI.Xaml.Visibility.Visible;RuleEmptyState.Visibility=FilteredRules.Count==0?Microsoft.UI.Xaml.Visibility.Visible:Microsoft.UI.Xaml.Visibility.Collapsed;UpdateDetailPanel();}finally{_isApplyingFilters=false;}}void UpdateDetailPanel(){var x=SelectedRule;RuleDetailSelectionEmptyState.Visibility=x is null?Microsoft.UI.Xaml.Visibility.Visible:Microsoft.UI.Xaml.Visibility.Collapsed;RuleDetailContentPanel.Visibility=x is null?Microsoft.UI.Xaml.Visibility.Collapsed:Microsoft.UI.Xaml.Visibility.Visible;if(x is not null){RuleDetailName.Text=$"{x.Code} · {x.Name}";RuleDetailInfo.Text=$"{x.Category} · {x.Severity}\n{x.Description}\n{(x.IsRequired?"필수":"선택")} · {(x.IsEnabled?"활성":"비활성")} · 가중치 {x.Weight}\n상태: {x.Status}\n이 규칙은 자동 편성 및 전체 검증에서 적용되는 목업 규칙입니다.";}}void ResetFilters(){RuleSearchBox.Text="";foreach(var b in new[]{RuleCategoryFilterComboBox,RuleSeverityFilterComboBox,RuleEnabledFilterComboBox,RuleRequiredFilterComboBox,RuleStatusFilterComboBox})b.SelectedIndex=0;ApplyFilters();}void RuleSearchBox_TextChanged(AutoSuggestBox s,AutoSuggestBoxTextChangedEventArgs e)=>ApplyFilters();void RuleFilter_SelectionChanged(object s,SelectionChangedEventArgs e)=>ApplyFilters();void ResetRuleFiltersButton_Click(object s,Microsoft.UI.Xaml.RoutedEventArgs e)=>ResetFilters();void RuleListView_SelectionChanged(object s,SelectionChangedEventArgs e){if(!_isApplyingFilters&&!_isRestoringSelection){SelectedRule=RuleListView.SelectedItem as MockScheduleRule;UpdateDetailPanel();}}protected override void OnNavigatedTo(NavigationEventArgs e){base.OnNavigatedTo(e);ApplyFilters();}}
+using System.Collections.ObjectModel;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Navigation;
+using TimetableScheduler.Services;
+
+namespace TimetableScheduler.Views.Pages;
+
+public sealed partial class SchedulingRulesPage : Page
+{
+    private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
+    private bool _isInitialized;
+    private bool _isApplyingFilters;
+    private bool _isRestoringSelection;
+
+    public ObservableCollection<RuleDisplayRow> FilteredRules { get; } = new();
+    public RuleDisplayRow? SelectedRule { get; private set; }
+
+    public SchedulingRulesPage()
+    {
+        InitializeComponent();
+        InitializeFilterOptions();
+        _isInitialized = true;
+        ApplyFilters();
+    }
+
+    protected override void OnNavigatedTo(NavigationEventArgs e)
+    {
+        base.OnNavigatedTo(e);
+        _context.RefreshWorkspace();
+        InitializeFilterOptions();
+        ApplyFilters();
+    }
+
+    private void InitializeFilterOptions()
+    {
+        var rows = SchedulerDisplayText.BuildRules(_context);
+        SetOptions(RuleCategoryFilterComboBox, rows.Select(row => row.Category).Distinct().OrderBy(text => text));
+        SetOptions(RuleSeverityFilterComboBox, rows.Select(row => row.Severity).Distinct().OrderBy(text => text));
+        SetOptions(RuleStatusFilterComboBox, rows.Select(row => row.Status).Distinct().OrderBy(text => text));
+    }
+
+    private static void SetOptions(ComboBox comboBox, IEnumerable<string> values)
+    {
+        var selected = (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
+        comboBox.Items.Clear();
+        comboBox.Items.Add(new ComboBoxItem { Content = "전체" });
+        foreach (var value in values.Where(value => !string.IsNullOrWhiteSpace(value)))
+            comboBox.Items.Add(new ComboBoxItem { Content = value });
+        comboBox.SelectedIndex = 0;
+
+        if (string.IsNullOrWhiteSpace(selected))
+            return;
+
+        foreach (var item in comboBox.Items.OfType<ComboBoxItem>())
+        {
+            if (string.Equals(item.Content?.ToString(), selected, StringComparison.Ordinal))
+            {
+                comboBox.SelectedItem = item;
+                return;
+            }
+        }
+    }
+
+    private string V(ComboBox comboBox) =>
+        (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "전체";
+
+    private void ApplyFilters()
+    {
+        if (!_isInitialized || _isApplyingFilters)
+            return;
+
+        try
+        {
+            _isApplyingFilters = true;
+            var previous = SelectedRule?.Id;
+            var rows = SchedulerDisplayText.BuildRules(_context);
+            RuleTotalMetric.Value = rows.Count.ToString();
+            RuleHardMetric.Value = rows.Count(row => row.IsRequired || row.Severity.Contains("Hard", StringComparison.CurrentCultureIgnoreCase)).ToString();
+            RuleEnabledMetric.Value = rows.Count(row => row.IsEnabled).ToString();
+            RuleRequiredMetric.Value = rows.Count(row => row.IsRequired).ToString();
+            var query = rows.Where(row =>
+                Contains(row.SearchText, RuleSearchBox.Text)
+                && (IsAll(V(RuleCategoryFilterComboBox)) || row.Category == V(RuleCategoryFilterComboBox))
+                && (IsAll(V(RuleSeverityFilterComboBox)) || row.Severity == V(RuleSeverityFilterComboBox))
+                && MatchesBoolean(row.IsEnabled, V(RuleEnabledFilterComboBox))
+                && MatchesRequired(row.IsRequired, V(RuleRequiredFilterComboBox))
+                && (IsAll(V(RuleStatusFilterComboBox)) || row.Status == V(RuleStatusFilterComboBox)));
+
+            FilteredRules.Clear();
+            foreach (var row in query.OrderBy(row => row.Code))
+                FilteredRules.Add(row);
+
+            RuleResultCountText.Text = $"전체 {rows.Count}개 중 {FilteredRules.Count}개 표시";
+
+            var selected = FilteredRules.FirstOrDefault(row => row.Id == previous)
+                ?? FilteredRules.FirstOrDefault();
+            _isRestoringSelection = true;
+            SelectedRule = selected;
+            RuleListView.SelectedItem = selected;
+            _isRestoringSelection = false;
+
+            RuleListView.Visibility = FilteredRules.Count == 0
+                ? Microsoft.UI.Xaml.Visibility.Collapsed
+                : Microsoft.UI.Xaml.Visibility.Visible;
+            RuleEmptyState.Visibility = FilteredRules.Count == 0
+                ? Microsoft.UI.Xaml.Visibility.Visible
+                : Microsoft.UI.Xaml.Visibility.Collapsed;
+            UpdateDetailPanel();
+        }
+        finally
+        {
+            _isApplyingFilters = false;
+        }
+    }
+
+    private void UpdateDetailPanel()
+    {
+        var row = SelectedRule;
+        RuleDetailSelectionEmptyState.Visibility = row is null
+            ? Microsoft.UI.Xaml.Visibility.Visible
+            : Microsoft.UI.Xaml.Visibility.Collapsed;
+        RuleDetailContentPanel.Visibility = row is null
+            ? Microsoft.UI.Xaml.Visibility.Collapsed
+            : Microsoft.UI.Xaml.Visibility.Visible;
+
+        if (row is null)
+            return;
+
+        RuleDetailName.Text = $"{row.Code} · {row.Name}";
+        RuleDetailInfo.Text =
+            $"{row.Category} · {row.Severity}\n" +
+            $"{row.Description}\n" +
+            $"{(row.IsRequired ? "필수" : "선택")} · {(row.IsEnabled ? "활성" : "비활성")} · 가중치 {row.Weight}\n" +
+            $"상태: {row.Status}\n" +
+            "이 규칙은 현재 DB 입력값과 자동 편성 옵션을 기준으로 표시됩니다.";
+    }
+
+    private void ResetFilters()
+    {
+        RuleSearchBox.Text = "";
+        foreach (var comboBox in new[]
+                 {
+                     RuleCategoryFilterComboBox,
+                     RuleSeverityFilterComboBox,
+                     RuleEnabledFilterComboBox,
+                     RuleRequiredFilterComboBox,
+                     RuleStatusFilterComboBox
+                 })
+        {
+            comboBox.SelectedIndex = 0;
+        }
+        ApplyFilters();
+    }
+
+    private static bool Contains(string? source, string? query) =>
+        string.IsNullOrWhiteSpace(query)
+        || source?.Contains(query.Trim(), StringComparison.CurrentCultureIgnoreCase) == true;
+
+    private static bool IsAll(string? value) =>
+        string.IsNullOrWhiteSpace(value)
+        || value.Contains("전체", StringComparison.CurrentCultureIgnoreCase)
+        || value.Contains("모든", StringComparison.CurrentCultureIgnoreCase)
+        || value.Equals("all", StringComparison.CurrentCultureIgnoreCase);
+
+    private static bool MatchesRequired(bool actual, string? option)
+    {
+        if (IsAll(option))
+            return true;
+
+        return option switch
+        {
+            not null when option.Contains("필수", StringComparison.CurrentCultureIgnoreCase) => actual,
+            not null when option.Contains("선택", StringComparison.CurrentCultureIgnoreCase) => !actual,
+            _ => true,
+        };
+    }
+
+    private static bool MatchesBoolean(bool actual, string? option)
+    {
+        if (IsAll(option))
+            return true;
+
+        return option switch
+        {
+            not null when option.Contains("예", StringComparison.CurrentCultureIgnoreCase)
+                || option.Contains("있음", StringComparison.CurrentCultureIgnoreCase)
+                || option.Contains("활성", StringComparison.CurrentCultureIgnoreCase) => actual,
+            not null when option.Contains("아니오", StringComparison.CurrentCultureIgnoreCase)
+                || option.Contains("없음", StringComparison.CurrentCultureIgnoreCase)
+                || option.Contains("비활성", StringComparison.CurrentCultureIgnoreCase) => !actual,
+            _ => true,
+        };
+    }
+
+    private void RuleSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) =>
+        ApplyFilters();
+
+    private void RuleFilter_SelectionChanged(object sender, SelectionChangedEventArgs args) =>
+        ApplyFilters();
+
+    private void ResetRuleFiltersButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) =>
+        ResetFilters();
+
+    private void RuleListView_SelectionChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (_isApplyingFilters || _isRestoringSelection)
+            return;
+
+        SelectedRule = RuleListView.SelectedItem as RuleDisplayRow;
+        UpdateDetailPanel();
+    }
+}

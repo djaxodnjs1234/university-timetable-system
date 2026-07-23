@@ -1,3 +1,199 @@
-using System.Collections.ObjectModel; using System.Linq; using Microsoft.UI.Xaml.Controls; using Microsoft.UI.Xaml.Navigation; using TimetableScheduler.Mock; using TimetableScheduler.Mock.Models; using TimetableScheduler.Utilities;
+using System.Collections.ObjectModel;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Navigation;
+using TimetableScheduler.Services;
+
 namespace TimetableScheduler.Views.Pages;
-public sealed partial class RoomManagementPage : Page { public MockDataStore MockData { get; }=MockDataStore.Instance; public ObservableCollection<MockRoom> FilteredRooms { get; }=new(); public MockRoom? SelectedRoom { get; private set; } private bool _isInitialized,_isApplyingFilters,_isRestoringSelection; public RoomManagementPage(){InitializeComponent();InitializeFilterOptions();_isInitialized=true;ApplyFilters();} private void InitializeFilterOptions(){foreach(var b in new[]{RoomBuildingFilterComboBox,RoomTypeFilterComboBox})b.Items.Add(new ComboBoxItem{Content="전체"});foreach(var v in MockData.Rooms.Select(x=>x.Building).Distinct().OrderBy(x=>x))RoomBuildingFilterComboBox.Items.Add(new ComboBoxItem{Content=v});foreach(var v in MockData.Rooms.Select(x=>x.RoomType).Distinct().OrderBy(x=>x))RoomTypeFilterComboBox.Items.Add(new ComboBoxItem{Content=v});RoomBuildingFilterComboBox.SelectedIndex=0;RoomTypeFilterComboBox.SelectedIndex=0;} private string V(ComboBox b)=>(b.SelectedItem as ComboBoxItem)?.Content?.ToString()??"전체"; private void ApplyFilters(){if(!_isInitialized||_isApplyingFilters)return;try{_isApplyingFilters=true;var previous=SelectedRoom?.Id;var min=double.IsNaN(RoomMinimumCapacityNumberBox.Value)||RoomMinimumCapacityNumberBox.Value<=0?0:RoomMinimumCapacityNumberBox.Value;FilteredRooms.Clear();foreach(var x in MockData.Rooms.Where(x=>MockFilterHelper.ContainsIgnoreCase($"{x.Building} {x.Number} {x.DisplayName} {x.RoomType} {x.Note} {string.Join(' ',x.Equipment)}",RoomSearchBox.Text)&& (MockFilterHelper.IsAllOption(V(RoomBuildingFilterComboBox))||x.Building==V(RoomBuildingFilterComboBox))&&(MockFilterHelper.IsAllOption(V(RoomTypeFilterComboBox))||x.RoomType==V(RoomTypeFilterComboBox))&&MockFilterHelper.MatchesBooleanOption(x.IsEnabled,V(RoomStatusFilterComboBox))&&MockFilterHelper.MatchesBooleanOption(x.IsLaboratory,V(RoomLaboratoryFilterComboBox))&&x.Capacity>=min))FilteredRooms.Add(x);UpdateResultCount();RestoreSelection(previous);UpdateEmptyState();}finally{_isApplyingFilters=false;}} private void UpdateResultCount()=>RoomResultCountText.Text=$"전체 {MockData.Rooms.Count}개 중 {FilteredRooms.Count}개 표시"; private void UpdateEmptyState(){var empty=FilteredRooms.Count==0;RoomListView.Visibility=empty?Microsoft.UI.Xaml.Visibility.Collapsed:Microsoft.UI.Xaml.Visibility.Visible;RoomEmptyState.Visibility=empty?Microsoft.UI.Xaml.Visibility.Visible:Microsoft.UI.Xaml.Visibility.Collapsed;} private void RestoreSelection(string? previous){var selected=FilteredRooms.FirstOrDefault(x=>x.Id==previous)??FilteredRooms.FirstOrDefault(x=>x.Id==MockData.AppState.SelectedRoomId)??FilteredRooms.FirstOrDefault();_isRestoringSelection=true;SelectedRoom=selected;RoomListView.SelectedItem=selected;_isRestoringSelection=false;if(selected is not null)MockData.AppState.SelectedRoomId=selected.Id;UpdateDetailPanel();} private void UpdateDetailPanel(){var x=SelectedRoom;RoomDetailSelectionEmptyState.Visibility=x is null?Microsoft.UI.Xaml.Visibility.Visible:Microsoft.UI.Xaml.Visibility.Collapsed;RoomDetailContentPanel.Visibility=x is null?Microsoft.UI.Xaml.Visibility.Collapsed:Microsoft.UI.Xaml.Visibility.Visible;if(x is not null){RoomDetailName.Text=x.DisplayName;RoomDetailInfo.Text=$"건물 {x.Building} · {x.Number}\n{x.RoomType} · 정원 {x.Capacity}명\n사용: {(x.IsEnabled?"가능":"불가")} · 실습실: {(x.IsLaboratory?"예":"아니오")}\n장비: {string.Join(", ",x.Equipment)}\n사용 가능 슬롯: {x.AvailableSlotIds.Count}\n비고: {x.Note??"없음"}";}} private void ResetFilters(){RoomSearchBox.Text="";foreach(var b in new[]{RoomBuildingFilterComboBox,RoomTypeFilterComboBox,RoomStatusFilterComboBox,RoomLaboratoryFilterComboBox})b.SelectedIndex=0;RoomMinimumCapacityNumberBox.Value=double.NaN;ApplyFilters();} private void RoomSearchBox_TextChanged(AutoSuggestBox s,AutoSuggestBoxTextChangedEventArgs e)=>ApplyFilters(); private void Filter_SelectionChanged(object s,SelectionChangedEventArgs e)=>ApplyFilters(); private void RoomMinimumCapacityNumberBox_ValueChanged(NumberBox s,NumberBoxValueChangedEventArgs e)=>ApplyFilters(); private void ResetRoomFiltersButton_Click(object s,Microsoft.UI.Xaml.RoutedEventArgs e)=>ResetFilters(); private void RoomListView_SelectionChanged(object s,SelectionChangedEventArgs e){if(!_isApplyingFilters&&!_isRestoringSelection){SelectedRoom=RoomListView.SelectedItem as MockRoom;if(SelectedRoom is not null)MockData.AppState.SelectedRoomId=SelectedRoom.Id;UpdateDetailPanel();}} protected override void OnNavigatedTo(NavigationEventArgs e){base.OnNavigatedTo(e);ApplyFilters();} }
+
+public sealed partial class RoomManagementPage : Page
+{
+    private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
+    private bool _isInitialized;
+    private bool _isApplyingFilters;
+    private bool _isRestoringSelection;
+
+    public ObservableCollection<RoomDisplayRow> FilteredRooms { get; } = new();
+    public RoomDisplayRow? SelectedRoom { get; private set; }
+
+    public RoomManagementPage()
+    {
+        InitializeComponent();
+        InitializeFilterOptions();
+        _isInitialized = true;
+        ApplyFilters();
+    }
+
+    protected override void OnNavigatedTo(NavigationEventArgs e)
+    {
+        base.OnNavigatedTo(e);
+        _context.RefreshWorkspace();
+        InitializeFilterOptions();
+        ApplyFilters();
+    }
+
+    private void InitializeFilterOptions()
+    {
+        var workspace = _context.Workspace;
+        SetOptions(RoomBuildingFilterComboBox, workspace.Rooms.Select(room => new RoomDisplayRow(room).Building).Distinct().OrderBy(text => text));
+        SetOptions(RoomTypeFilterComboBox, workspace.Rooms.Select(room => new RoomDisplayRow(room).RoomType).Distinct().OrderBy(text => text));
+    }
+
+    private static void SetOptions(ComboBox comboBox, IEnumerable<string> values)
+    {
+        var selected = (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
+        comboBox.Items.Clear();
+        comboBox.Items.Add(new ComboBoxItem { Content = "전체" });
+        foreach (var value in values.Where(value => !string.IsNullOrWhiteSpace(value)))
+            comboBox.Items.Add(new ComboBoxItem { Content = value });
+        comboBox.SelectedIndex = 0;
+
+        if (string.IsNullOrWhiteSpace(selected))
+            return;
+
+        foreach (var item in comboBox.Items.OfType<ComboBoxItem>())
+        {
+            if (string.Equals(item.Content?.ToString(), selected, StringComparison.Ordinal))
+            {
+                comboBox.SelectedItem = item;
+                return;
+            }
+        }
+    }
+
+    private string V(ComboBox comboBox) =>
+        (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "전체";
+
+    private void ApplyFilters()
+    {
+        if (!_isInitialized || _isApplyingFilters)
+            return;
+
+        try
+        {
+            _isApplyingFilters = true;
+            var previous = SelectedRoom?.Id;
+            var rows = _context.Workspace.Rooms.Select(room => new RoomDisplayRow(room)).ToList();
+            RoomTotalMetric.Value = rows.Count.ToString();
+            RoomEnabledMetric.Value = rows.Count(row => row.IsEnabled).ToString();
+            RoomLaboratoryMetric.Value = rows.Count(row => row.IsLaboratory).ToString();
+            RoomCapacityMetric.Value = rows.Sum(row => row.Capacity).ToString();
+            var minimumCapacity = double.IsNaN(RoomMinimumCapacityNumberBox.Value)
+                ? 0
+                : (int)Math.Max(0, RoomMinimumCapacityNumberBox.Value);
+
+            var query = rows.Where(row =>
+                Contains(row.SearchText, RoomSearchBox.Text)
+                && (IsAll(V(RoomBuildingFilterComboBox)) || row.Building == V(RoomBuildingFilterComboBox))
+                && (IsAll(V(RoomTypeFilterComboBox)) || row.RoomType == V(RoomTypeFilterComboBox))
+                && MatchesBoolean(row.IsEnabled, V(RoomStatusFilterComboBox))
+                && MatchesBoolean(row.IsLaboratory, V(RoomLaboratoryFilterComboBox))
+                && row.Capacity >= minimumCapacity);
+
+            FilteredRooms.Clear();
+            foreach (var row in query.OrderBy(row => row.DisplayName))
+                FilteredRooms.Add(row);
+
+            RoomResultCountText.Text = $"전체 {rows.Count}개 중 {FilteredRooms.Count}개 표시";
+            var selected = FilteredRooms.FirstOrDefault(row => row.Id == previous)
+                ?? FilteredRooms.FirstOrDefault();
+            _isRestoringSelection = true;
+            SelectedRoom = selected;
+            RoomListView.SelectedItem = selected;
+            _isRestoringSelection = false;
+
+            RoomListView.Visibility = FilteredRooms.Count == 0
+                ? Microsoft.UI.Xaml.Visibility.Collapsed
+                : Microsoft.UI.Xaml.Visibility.Visible;
+            RoomEmptyState.Visibility = FilteredRooms.Count == 0
+                ? Microsoft.UI.Xaml.Visibility.Visible
+                : Microsoft.UI.Xaml.Visibility.Collapsed;
+            UpdateDetailPanel();
+        }
+        finally
+        {
+            _isApplyingFilters = false;
+        }
+    }
+
+    private void UpdateDetailPanel()
+    {
+        var row = SelectedRoom;
+        RoomDetailSelectionEmptyState.Visibility = row is null
+            ? Microsoft.UI.Xaml.Visibility.Visible
+            : Microsoft.UI.Xaml.Visibility.Collapsed;
+        RoomDetailContentPanel.Visibility = row is null
+            ? Microsoft.UI.Xaml.Visibility.Collapsed
+            : Microsoft.UI.Xaml.Visibility.Visible;
+
+        if (row is null)
+            return;
+
+        RoomDetailName.Text = row.DisplayName;
+        RoomDetailInfo.Text =
+            $"ID: {row.Id}\n" +
+            $"건물: {row.Building}\n" +
+            $"유형: {row.RoomType}\n" +
+            $"정원: {row.Capacity}명\n" +
+            $"실습실: {(row.IsLaboratory ? "예" : "아니오")}\n" +
+            $"상태: {row.EnabledStatus}";
+    }
+
+    private void ResetFilters()
+    {
+        RoomSearchBox.Text = "";
+        RoomBuildingFilterComboBox.SelectedIndex = 0;
+        RoomTypeFilterComboBox.SelectedIndex = 0;
+        RoomStatusFilterComboBox.SelectedIndex = 0;
+        RoomLaboratoryFilterComboBox.SelectedIndex = 0;
+        RoomMinimumCapacityNumberBox.Value = 0;
+        ApplyFilters();
+    }
+
+    private static bool Contains(string? source, string? query) =>
+        string.IsNullOrWhiteSpace(query)
+        || source?.Contains(query.Trim(), StringComparison.CurrentCultureIgnoreCase) == true;
+
+    private static bool IsAll(string? value) =>
+        string.IsNullOrWhiteSpace(value)
+        || value.Contains("전체", StringComparison.CurrentCultureIgnoreCase)
+        || value.Contains("모든", StringComparison.CurrentCultureIgnoreCase)
+        || value.Equals("all", StringComparison.CurrentCultureIgnoreCase);
+
+    private static bool MatchesBoolean(bool actual, string? option)
+    {
+        if (IsAll(option))
+            return true;
+
+        return option switch
+        {
+            not null when option.Contains("예", StringComparison.CurrentCultureIgnoreCase)
+                || option.Contains("있음", StringComparison.CurrentCultureIgnoreCase)
+                || option.Contains("활성", StringComparison.CurrentCultureIgnoreCase) => actual,
+            not null when option.Contains("아니오", StringComparison.CurrentCultureIgnoreCase)
+                || option.Contains("없음", StringComparison.CurrentCultureIgnoreCase)
+                || option.Contains("비활성", StringComparison.CurrentCultureIgnoreCase) => !actual,
+            _ => true,
+        };
+    }
+
+    private void RoomSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) =>
+        ApplyFilters();
+
+    private void Filter_SelectionChanged(object sender, SelectionChangedEventArgs args) =>
+        ApplyFilters();
+
+    private void RoomMinimumCapacityNumberBox_ValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args) =>
+        ApplyFilters();
+
+    private void ResetRoomFiltersButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) =>
+        ResetFilters();
+
+    private void RoomListView_SelectionChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (_isApplyingFilters || _isRestoringSelection)
+            return;
+
+        SelectedRoom = RoomListView.SelectedItem as RoomDisplayRow;
+        UpdateDetailPanel();
+    }
+}

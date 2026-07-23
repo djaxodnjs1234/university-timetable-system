@@ -6,13 +6,13 @@
     <ScrollViewer Padding="{StaticResource CardPadding}">
         <StackPanel MaxWidth="1800" HorizontalAlignment="Center" Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
-            <c:PageHeader
-                Eyebrow="TIMETABLE VIEWER"
-                Title="2026-1학기 전공 시간표"
+            <c:PageHeader x:Name="ViewerPageHeader"
+                Eyebrow="시간표 조회"
+                Title="저장 시간표"
                 Description="WPF 시간표와 같은 행/열 구조로 통합 시간표를 조회합니다." />
 
             <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
-                <c:StatusBadge Value="확정 · 검증 완료" Variant="Success" />
+                <c:StatusBadge x:Name="ViewerDataStatusBadge" Variant="Info" />
                 <TextBlock x:Name="ViewerModeText" Text="현재 보기: 통합" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
             </StackPanel>
 
@@ -165,8 +165,8 @@
                                 Style="{StaticResource BodyTextStyle}"
                                 TextWrapping="Wrap" />
                         </Border>
-                        <c:StatusBadge Value="오류 0" Variant="Success" />
-                        <c:StatusBadge Value="경고 표시" Variant="Warning" />
+                        <c:StatusBadge x:Name="ViewerErrorBadge" Variant="Info" />
+                        <c:StatusBadge x:Name="ViewerWarningBadge" Variant="Info" />
                         <TextBlock
                             Text="오류나 경고가 있는 수업은 시간표 블록 아래쪽에 작은 라벨로 표시됩니다."
                             Style="{StaticResource CaptionTextStyle}"

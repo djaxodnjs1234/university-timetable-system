@@ -6,13 +6,14 @@ namespace TimetableScheduler.Controls;
 
 public sealed partial class StatusBadge : UserControl
 {
+    public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(nameof(Value), typeof(object), typeof(StatusBadge), new PropertyMetadata("성공"));
     public static readonly DependencyProperty VariantProperty = DependencyProperty.Register(nameof(Variant), typeof(string), typeof(StatusBadge), new PropertyMetadata("Neutral", OnVariantChanged));
 
     public string Eyebrow { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string Label { get; set; } = string.Empty;
-    public string Value { get; set; } = "성공";
+    public object? Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
     public string Detail { get; set; } = string.Empty;
     public string Variant { get => (string)GetValue(VariantProperty); set => SetValue(VariantProperty, value); }
 

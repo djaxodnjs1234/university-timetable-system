@@ -1,3 +1,120 @@
-using System.Collections.ObjectModel; using System.Linq; using Microsoft.UI.Xaml.Controls; using Microsoft.UI.Xaml.Navigation; using TimetableScheduler.Mock; using TimetableScheduler.Mock.Models; using TimetableScheduler.Utilities;
+using System.Collections.ObjectModel;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Navigation;
+using TimetableScheduler.Services;
+
 namespace TimetableScheduler.Views.Pages;
-public sealed partial class ProjectListPage : Page { public MockDataStore MockData {get;}=MockDataStore.Instance; public ObservableCollection<MockProject> FilteredProjects {get;}=new(); private bool _ready,_isApplying; public ProjectListPage(){InitializeComponent();_ready=true;ApplyFilters();} private void ApplyFilters(){if(!_ready||_isApplying)return;try{_isApplying=true;var selected=ProjectListView.SelectedItem as MockProject;FilteredProjects.Clear();string? status=(ProjectStatusFilterComboBox.SelectedItem as ComboBoxItem)?.Content?.ToString();foreach(var item in MockData.Projects.Where(x=>MockFilterHelper.ContainsIgnoreCase($"{x.Name} {x.University} {x.Department} {x.AcademicYear} {x.Semester} {x.Status} {x.Description}",ProjectSearchBox.Text)&& (MockFilterHelper.IsAllOption(status)||x.Status==status)))FilteredProjects.Add(item);ProjectResultCountText.Text=$"전체 {MockData.Projects.Count}개 중 {FilteredProjects.Count}개 표시";ProjectEmptyState.Visibility=FilteredProjects.Count==0?Microsoft.UI.Xaml.Visibility.Visible:Microsoft.UI.Xaml.Visibility.Collapsed;ProjectListView.Visibility=FilteredProjects.Count==0?Microsoft.UI.Xaml.Visibility.Collapsed:Microsoft.UI.Xaml.Visibility.Visible;var restore=FilteredProjects.FirstOrDefault(x=>x.Id==selected?.Id) ?? FilteredProjects.FirstOrDefault(x=>x.Id==MockData.AppState.CurrentProjectId) ?? FilteredProjects.FirstOrDefault();ProjectListView.SelectedItem=restore;if(restore is not null)MockData.SetCurrentProject(restore.Id);UpdateDetail(restore);}finally{_isApplying=false;}} private void UpdateDetail(MockProject? p){if(p is null){ProjectDetailName.Text="목록에서 항목을 선택하세요.";ProjectDetailInfo.Text="";ProjectDetailStatus.Text="";return;}ProjectDetailName.Text=p.Name;ProjectDetailInfo.Text=$"{p.Description??"설명 없음"}\n{p.University} · {p.Department}\n{p.AcademicTermDisplay}\n담당자: {MockData.GetUserName(p.OwnerUserId)}\n생성: {p.CreatedAt:yyyy-MM-dd} · 수정: {p.UpdatedAt:yyyy-MM-dd HH:mm}\n진행률 {p.ProgressPercent}%";ProjectDetailStatus.Text=$"{p.Status} · 오류 {p.ErrorCount} · 경고 {p.WarningCount}";} private void ProjectSearchBox_TextChanged(AutoSuggestBox s,AutoSuggestBoxTextChangedEventArgs e)=>ApplyFilters();private void Filter_SelectionChanged(object s,SelectionChangedEventArgs e)=>ApplyFilters();private void ResetProjectFiltersButton_Click(object s,Microsoft.UI.Xaml.RoutedEventArgs e){ProjectSearchBox.Text="";ProjectStatusFilterComboBox.SelectedIndex=0;ApplyFilters();}private void ProjectListView_SelectionChanged(object s,SelectionChangedEventArgs e){if(!_isApplying&&ProjectListView.SelectedItem is MockProject p){MockData.SetCurrentProject(p.Id);UpdateDetail(p);}} protected override void OnNavigatedTo(NavigationEventArgs e){base.OnNavigatedTo(e);ApplyFilters();} }
+
+public sealed partial class ProjectListPage : Page
+{
+    private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
+    private bool _ready;
+    private bool _isApplying;
+
+    public ObservableCollection<ProjectDisplayRow> FilteredProjects { get; } = new();
+
+    public ProjectListPage()
+    {
+        InitializeComponent();
+        _ready = true;
+        ApplyFilters();
+    }
+
+    protected override void OnNavigatedTo(NavigationEventArgs e)
+    {
+        base.OnNavigatedTo(e);
+        _context.RefreshWorkspace();
+        ApplyFilters();
+    }
+
+    private void ApplyFilters()
+    {
+        if (!_ready || _isApplying)
+            return;
+
+        try
+        {
+            _isApplying = true;
+            var selected = ProjectListView.SelectedItem as ProjectDisplayRow;
+            var rows = new[] { new ProjectDisplayRow(_context) };
+            ProjectTotalMetric.Value = rows.Length.ToString();
+            ProjectProgressMetric.Value = rows.Count(row => !row.Status.Contains("준비됨", StringComparison.CurrentCultureIgnoreCase) && !row.Status.Contains("complete", StringComparison.CurrentCultureIgnoreCase)).ToString();
+            ProjectReviewMetric.Value = rows.Count(row => row.Status.Contains("확인 필요", StringComparison.CurrentCultureIgnoreCase) || row.Status.Contains("review", StringComparison.CurrentCultureIgnoreCase)).ToString();
+            ProjectIssuesMetric.Value = rows.Sum(row => row.ErrorCount + row.WarningCount).ToString();
+            var status = (ProjectStatusFilterComboBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
+            var query = rows.Where(row =>
+                Contains(row.SearchText, ProjectSearchBox.Text)
+                && (IsAll(status) || row.Status == status));
+
+            FilteredProjects.Clear();
+            foreach (var item in query)
+                FilteredProjects.Add(item);
+
+            ProjectResultCountText.Text = $"전체 {rows.Length}개 중 {FilteredProjects.Count}개 표시";
+            ProjectEmptyState.Visibility = FilteredProjects.Count == 0
+                ? Microsoft.UI.Xaml.Visibility.Visible
+                : Microsoft.UI.Xaml.Visibility.Collapsed;
+            ProjectListView.Visibility = FilteredProjects.Count == 0
+                ? Microsoft.UI.Xaml.Visibility.Collapsed
+                : Microsoft.UI.Xaml.Visibility.Visible;
+
+            var restore = FilteredProjects.FirstOrDefault(row => row.Id == selected?.Id)
+                ?? FilteredProjects.FirstOrDefault();
+            ProjectListView.SelectedItem = restore;
+            UpdateDetail(restore);
+        }
+        finally
+        {
+            _isApplying = false;
+        }
+    }
+
+    private void UpdateDetail(ProjectDisplayRow? row)
+    {
+        if (row is null)
+        {
+            ProjectDetailName.Text = "목록에서 항목을 선택하세요.";
+            ProjectDetailInfo.Text = "";
+            ProjectDetailStatus.Text = "";
+            return;
+        }
+
+        ProjectDetailName.Text = row.Name;
+        ProjectDetailInfo.Text =
+            $"{row.Description}\n" +
+            $"{row.University} · {row.Department}\n" +
+            $"{row.AcademicTermDisplay}\n" +
+            $"수정: {row.UpdatedAtDisplay}\n" +
+            $"진행률 {row.ProgressPercent}%";
+        ProjectDetailStatus.Text = $"{row.Status} · 오류 {row.ErrorCount} · 경고 {row.WarningCount}";
+    }
+
+    private static bool Contains(string? source, string? query) =>
+        string.IsNullOrWhiteSpace(query)
+        || source?.Contains(query.Trim(), StringComparison.CurrentCultureIgnoreCase) == true;
+
+    private static bool IsAll(string? value) =>
+        string.IsNullOrWhiteSpace(value)
+        || value.Contains("전체", StringComparison.CurrentCultureIgnoreCase)
+        || value.Contains("모든", StringComparison.CurrentCultureIgnoreCase)
+        || value.Equals("all", StringComparison.CurrentCultureIgnoreCase);
+
+    private void ProjectSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) =>
+        ApplyFilters();
+
+    private void Filter_SelectionChanged(object sender, SelectionChangedEventArgs args) =>
+        ApplyFilters();
+
+    private void ResetProjectFiltersButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs args)
+    {
+        ProjectSearchBox.Text = "";
+        ProjectStatusFilterComboBox.SelectedIndex = 0;
+        ApplyFilters();
+    }
+
+    private void ProjectListView_SelectionChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (!_isApplying)
+            UpdateDetail(ProjectListView.SelectedItem as ProjectDisplayRow);
+    }
+}

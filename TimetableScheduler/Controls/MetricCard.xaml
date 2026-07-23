@@ -15,25 +15,25 @@
             </Grid.ColumnDefinitions>
 
             <TextBlock
-                Text="{x:Bind Label}"
+                Text="{x:Bind Label, Mode=OneWay}"
                 Style="{StaticResource LabelTextStyle}"
                 TextTrimming="CharacterEllipsis" />
             <TextBlock
                 Grid.Column="1"
-                Text="{x:Bind Eyebrow}"
+                Text="{x:Bind Eyebrow, Mode=OneWay}"
                 Style="{StaticResource CaptionTextStyle}"
                 TextTrimming="CharacterEllipsis" />
             <TextBlock
                 Grid.Row="1"
                 Grid.ColumnSpan="2"
                 x:Name="MetricValueText"
-                Text="{x:Bind Value}"
+                Text="{x:Bind Value, Mode=OneWay}"
                 Style="{StaticResource MetricValueTextStyle}"
                 TextTrimming="CharacterEllipsis" />
             <TextBlock
                 Grid.Row="2"
                 Grid.ColumnSpan="2"
-                Text="{x:Bind Detail}"
+                Text="{x:Bind Detail, Mode=OneWay}"
                 Style="{StaticResource CaptionTextStyle}"
                 TextTrimming="CharacterEllipsis"
                 TextWrapping="WrapWholeWords"

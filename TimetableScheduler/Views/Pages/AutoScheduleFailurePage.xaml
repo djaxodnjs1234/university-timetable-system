@@ -5,57 +5,68 @@
     <ScrollViewer Padding="{StaticResource CardPadding}">
         <StackPanel MaxWidth="{StaticResource DesktopContentMaxWidth}" HorizontalAlignment="Center" Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
-            <c:PageHeader Eyebrow="AUTO SCHEDULING" Title="시간표 후보를 생성하지 못했습니다" Description="충돌한 입력 조건을 확인하고 수정한 뒤 다시 시도하세요." />
+            <c:PageHeader Eyebrow="자동 편성" Title="시간표 후보를 생성하지 못했습니다" Description="현재 DB 준비 문제를 해결한 뒤 다시 시도하세요." />
             <c:StepIndicator />
-            <InfoBar IsOpen="True" Severity="Error" Message="필수 제약조건을 모두 만족하는 시간표를 찾지 못했습니다. 마지막 탐색 시간 5분 · 유효 후보 0개" />
+            <InfoBar x:Name="FailureInfoBar" IsOpen="True" Severity="Error" />
             <Grid ColumnSpacing="{StaticResource Space16}">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                <c:MetricCard Label="오류" Value="8" Detail="필수 충돌" Variant="Error" />
-                <c:MetricCard Grid.Column="1" Label="경고" Value="7" Detail="완화 가능" Variant="Warning" />
-                <c:MetricCard Grid.Column="2" Label="충돌 규칙" Value="5" Detail="고정 조건" Variant="Error" />
-                <c:MetricCard Grid.Column="3" Label="영향 데이터" Value="15" Detail="교과목·교수·강의실" Variant="Warning" />
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <c:MetricCard x:Name="FailureErrorMetric" Label="오류" Detail="차단 문제" Variant="Error" />
+                <c:MetricCard x:Name="FailureWarningMetric" Grid.Column="1" Label="경고" Detail="비차단 문제" Variant="Warning" />
+                <c:MetricCard x:Name="FailureRuleMetric" Grid.Column="2" Label="규칙" Detail="영향받은 규칙" Variant="Error" />
+                <c:MetricCard x:Name="FailureTargetMetric" Grid.Column="3" Label="대상" Detail="영향받은 항목" Variant="Warning" />
             </Grid>
             <Grid ColumnSpacing="{StaticResource Space24}">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="13*" /><ColumnDefinition Width="7*" /></Grid.ColumnDefinitions>
-                <StackPanel Spacing="{StaticResource Space16}">
-                    <c:DataPanel Title="실패 원인" Description="충돌 규칙과 관련 데이터를 확인하세요.">
-                        <TabView x:Name="FailureCauseTabView">
-                            <TabViewItem Header="전체"><ListView x:Name="FailureIssueListView"><ListViewItem Content="고정시간 충돌 · 자료구조 A분반" /><ListViewItem Content="교수 불가시간 충돌 · 박교수" /><ListViewItem Content="강의실 동시 사용 · 공학관 301" /><ListViewItem Content="강의실 정원 부족 · 80명 / 60명" /><ListViewItem Content="Cross 무결성 오류 · 블록 길이 불일치" /></ListView></TabViewItem>
-                            <TabViewItem Header="교과목" /><TabViewItem Header="교수" /><TabViewItem Header="강의실" />
-                        </TabView>
-                    </c:DataPanel>
-                    <c:DataPanel Title="해결 권장 순서" Description="필수 제약은 유지하면서 Soft 조건을 먼저 완화합니다.">
-                        <StackPanel Spacing="{StaticResource Space8}">
-                            <TextBlock Text="1. 고정시간 및 교수 불가시간 충돌을 확인합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                            <TextBlock Text="2. 강의실 정원·동시 사용 가능 여부를 확인합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                            <TextBlock Text="3. 필요 시 선호 조건을 완화한 뒤 다시 시도합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </c:DataPanel>
-                </StackPanel>
-                <StackPanel Grid.Column="1" Spacing="{StaticResource Space16}">
-                    <Border Style="{StaticResource InspectorPanelBorderStyle}">
-                        <StackPanel Spacing="{StaticResource Space12}">
-                            <TextBlock Text="진단 상세" Style="{StaticResource SectionTitleTextStyle}" />
-                            <c:StatusBadge Value="고정시간 충돌" Variant="Error" />
-                            <TextBlock Text="자료구조 A분반 · 김교수 · 월요일 2교시 · 공학관 101" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                            <TextBlock Text="실행 설정 요약 · 마지막 실행 5분 · 유효 후보 0개" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                            <TextBlock Text="완화 조건" Style="{StaticResource SectionTitleTextStyle}" />
-                            <CheckBox x:Name="ReducePreservationCheckBox" Content="기존 배정 유지율 80% → 60%" />
-                            <CheckBox x:Name="RelaxProfessorGroupingCheckBox" Content="교수 수업 요일 집중 완화" />
-                            <CheckBox x:Name="RelaxFridayAfternoonCheckBox" Content="금요일 오후 회피 완화" />
-                            <CheckBox x:Name="RelaxRoomMovementCheckBox" Content="강의실 이동 최소화 완화" />
-                            <CheckBox x:Name="AllowGraduateOverflowCheckBox" Content="대학원 시간대 Overflow 허용" />
-                            <CheckBox x:Name="IncreaseTimeLimitCheckBox" Content="후보 제한 시간 증가" />
-                            <TextBlock Text="선택한 완화 조건은 필수 제약조건을 해제하지 않습니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}"><Button x:Name="EditFailureTargetButton" Content="데이터 수정" Style="{StaticResource OutlineButtonStyle}" /><Button x:Name="ViewFailureDetailButton" Content="상세 보기" Style="{StaticResource SecondaryButtonStyle}" /></StackPanel>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="2*" />
+                </Grid.ColumnDefinitions>
+                <c:DataPanel Title="실패 원인" Description="현재 준비 상태 검증 결과에서 문제를 읽어옵니다.">
+                    <Grid>
+                        <ListView x:Name="FailureIssueListView" ItemsSource="{x:Bind FailureIssues, Mode=OneWay}">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Padding="{StaticResource InputPadding}" ColumnSpacing="{StaticResource Space12}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Spacing="{StaticResource Space4}">
+                                            <TextBlock Text="{Binding Title}" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding RuleCode}" Style="{StaticResource CaptionTextStyle}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Spacing="{StaticResource Space4}">
+                                            <TextBlock Text="{Binding TargetDisplay}" Style="{StaticResource BodyTextStyle}" />
+                                            <TextBlock Text="{Binding LocationDisplay}" Style="{StaticResource CaptionTextStyle}" />
+                                        </StackPanel>
+                                        <c:StatusBadge Grid.Column="2" Value="{Binding Severity}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <c:EmptyState x:Name="FailureEmptyState" Visibility="Collapsed" />
+                    </Grid>
+                </c:DataPanel>
+                <Border Style="{StaticResource InspectorPanelBorderStyle}">
+                    <StackPanel Spacing="{StaticResource Space12}">
+                        <TextBlock Text="현재 진단" Style="{StaticResource SectionTitleTextStyle}" />
+                        <c:StatusBadge x:Name="FailureStatusBadge" Variant="Error" />
+                        <TextBlock x:Name="FailureDetailText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                        <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
+                            <TextBlock Text="영향을 받은 입력 데이터를 수정하고 준비 상태를 다시 확인한 뒤 자동 편성으로 돌아가세요." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                        </Border>
+                    </StackPanel>
+                </Border>
             </Grid>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space12}">
                 <Button x:Name="EditSchedulingDataButton" Content="입력 데이터 수정" Style="{StaticResource OutlineButtonStyle}" />
                 <Button x:Name="BackToAutoScheduleSettingsButton" Content="설정으로 돌아가기" Style="{StaticResource GhostButtonStyle}" />
-                <Button x:Name="RetryAutoScheduleButton" Content="조건 완화 후 다시 시도" Style="{StaticResource AccentButtonStyle}" />
+                <Button x:Name="RetryAutoScheduleButton" Content="다시 확인하고 재시도" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

@@ -6,7 +6,7 @@
     <ScrollViewer Padding="32">
         <StackPanel MaxWidth="1600" Spacing="24" HorizontalAlignment="Center">
             <c:AppBreadcrumb />
-            <c:PageHeader Eyebrow="SUPPORT" Title="키보드 단축키" Description="현재 WinUI 화면에서 사용하는 주요 키보드 단축키를 확인하세요." />
+            <c:PageHeader Eyebrow="지원" Title="키보드 단축키" Description="현재 WinUI 화면에서 사용하는 주요 키보드 단축키를 확인하세요." />
             <Grid ColumnSpacing="16">
                 <Border Style="{StaticResource SurfaceCardStyle}">
                     <StackPanel Spacing="8">

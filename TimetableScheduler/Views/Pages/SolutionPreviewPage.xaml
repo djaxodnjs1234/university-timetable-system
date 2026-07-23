@@ -5,19 +5,19 @@
     <ScrollViewer Padding="{StaticResource CardPadding}">
         <StackPanel MaxWidth="{StaticResource DesktopContentMaxWidth}" HorizontalAlignment="Center" Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
-            <c:PageHeader Eyebrow="SOLUTION PREVIEW" Title="후보 1 상세 미리보기" Description="시간표 구성과 주요 평가 지표를 확인하세요." />
+            <c:PageHeader Eyebrow="후보 미리보기" Title="후보 1 상세 미리보기" Description="시간표 구성과 주요 평가 지표를 확인하세요." />
             <Grid>
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
-                    <c:StatusBadge Value="추천 후보" Variant="Accent" />
-                    <TextBlock Text="후보 1 · 현재 선택 가능" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
+                    <c:StatusBadge x:Name="SolutionPreviewStatusBadge" Variant="Info" />
+                    <TextBlock x:Name="SolutionPreviewCandidateText" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
                 </StackPanel>
             </Grid>
             <Grid ColumnSpacing="{StaticResource Space16}">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                <c:MetricCard Label="종합 점수" Value="94.2" Detail="후보 1" Variant="Success" />
-                <c:MetricCard Grid.Column="1" Label="오류" Value="0" Detail="Hard 제약 충족" Variant="Success" />
-                <c:MetricCard Grid.Column="2" Label="경고" Value="1" Detail="검토 권장" Variant="Warning" />
-                <c:MetricCard Grid.Column="3" Label="강의실 활용률" Value="87%" Detail="효율적 사용" Variant="Info" />
+                <c:MetricCard x:Name="PreviewScoreMetric" Label="종합 점수" Detail="선택 후보" Variant="Success" />
+                <c:MetricCard x:Name="PreviewErrorMetric" Grid.Column="1" Label="오류" Detail="Hard 제약" Variant="Success" />
+                <c:MetricCard x:Name="PreviewWarningMetric" Grid.Column="2" Label="경고" Detail="검토 권장" Variant="Warning" />
+                <c:MetricCard x:Name="PreviewRoomUsageMetric" Grid.Column="3" Label="강의실 활용률" Detail="DB 강의실 기준" Variant="Info" />
             </Grid>
             <Border Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
                 <StackPanel Spacing="{StaticResource Space12}">
@@ -46,17 +46,17 @@
             <Grid ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                 <c:DataPanel Title="시간표 미리보기" Description="과목명 · 분반 · 교수 · 강의실 순서로 블록 정보를 확인합니다.">
-                    <c:MockTimetableGrid />
+                    <c:RealTimetableGrid x:Name="SolutionPreviewGrid" />
                 </c:DataPanel>
                 <StackPanel Grid.Column="1" Spacing="{StaticResource Space16}">
                     <Border Style="{StaticResource InspectorPanelBorderStyle}">
                         <StackPanel Spacing="{StaticResource Space12}">
                             <TextBlock Text="후보 품질 요약" Style="{StaticResource SectionTitleTextStyle}" />
-                            <TextBlock Text="교수 공강 12시간 · 변경률 8% · 선호시간 충족률 91%" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                            <c:StatusBadge Value="오류 없음" Variant="Success" />
-                            <c:StatusBadge Value="경고 1건" Variant="Warning" />
+                            <TextBlock x:Name="SolutionPreviewQualityText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                            <c:StatusBadge x:Name="SolutionPreviewErrorBadge" Variant="Success" />
+                            <c:StatusBadge x:Name="SolutionPreviewWarningBadge" Variant="Info" />
                             <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
-                                <TextBlock Text="연결 프로젝트 · 2026-1학기 전공 시간표&#x0a;연결 시간표 · 후보 시간표 1" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                                <TextBlock x:Name="SolutionPreviewContextText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                             </Border>
                         </StackPanel>
                     </Border>
@@ -65,7 +65,7 @@
             </Grid>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space12}">
                 <Button x:Name="PreviousSolutionButton" Content="‹ 이전 후보" Style="{StaticResource OutlineButtonStyle}" />
-                <TextBlock Text="후보 1 / 10" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
+                <TextBlock x:Name="SolutionPreviewPositionText" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
                 <Button x:Name="NextSolutionButton" Content="다음 후보 ›" Style="{StaticResource OutlineButtonStyle}" />
                 <Button x:Name="KeepCurrentSolutionButton" Content="후보 보관" Style="{StaticResource SecondaryButtonStyle}" />
                 <Button x:Name="SelectCurrentSolutionButton" Content="이 안 선택" Style="{StaticResource AccentButtonStyle}" />

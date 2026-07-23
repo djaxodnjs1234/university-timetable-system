@@ -25,6 +25,7 @@ public sealed class CourseDisplayRow
     public string Status => SchedulerDisplayText.CourseStatus(Source);
     public bool IsFixed => Source.IsFixed || Source.IsSchoolFixed;
     public bool HasTeamTeaching => Source.CoteachProfs.Count > 0;
+    public string HoursDisplay => $"주 {WeeklyHours}시간";
     public string GradeSectionDisplay => $"{Grade}학년 {Section}분반";
     public string SearchText { get; }
 
@@ -53,6 +54,7 @@ public sealed class ProfessorDisplayRow
     public string Name => Source.Name;
     public string ProfessorType => "교수";
     public string Department => "-";
+    public string Email => string.IsNullOrWhiteSpace(Source.Id) ? "-" : $"{Source.Id}@local";
     public string Status => Source.UnavailableSlots.Count > 0 ? "시간 입력" : "시간 미입력";
     public bool HasUnavailable => Source.UnavailableSlots.Count > 0;
     public bool HasPreferred => false;
@@ -77,8 +79,9 @@ public sealed class RoomDisplayRow
     public string RoomType => Source.IsLab ? "실습실" : "일반";
     public int Capacity => Source.Capacity;
     public bool IsEnabled => true;
+    public string EnabledStatus => IsEnabled ? "활성" : "비활성";
     public bool IsLaboratory => Source.IsLab;
-    public string SearchText => $"{Id} {DisplayName} {RoomType} {Capacity}";
+    public string SearchText => $"{Id} {DisplayName} {RoomType} {Capacity} {EnabledStatus}";
 
     public RoomDisplayRow(Room source)
     {
@@ -124,7 +127,9 @@ public sealed class SolutionDisplayRow
     public int Rank => Card.Rank;
     public string Summary { get; }
     public double TotalScore => Math.Round(Card.Solution.Score.Total, 3);
-    public int WarningCount => 0;
+    public int HardErrorCount { get; }
+    public int WarningCount { get; }
+    public int AssignmentCount => Card.Solution.Assignment.Count;
     public bool IsRecommended => Card.Rank == 1;
     public bool IsKept => Card.IsKept;
     public bool IsSelected => Card.IsSelected;
@@ -135,6 +140,16 @@ public sealed class SolutionDisplayRow
     {
         Card = card;
         Summary = SchedulerDisplayText.SolutionSummary(card.Solution, workspace);
+        var snapshot = workspace.SchedulingSnapshot();
+        var conflicts = ConflictDetector.Detect(
+            card.Solution.Assignment,
+            snapshot.Courses,
+            snapshot.Professors,
+            snapshot.CrossGroups,
+            schedulePolicy: snapshot.SchedulePolicy,
+            lunchPeriodsByDay: card.Solution.LunchPeriodsByDay);
+        HardErrorCount = conflicts.Count(conflict => conflict.Severity == ConflictSeverity.Error);
+        WarningCount = conflicts.Count(conflict => conflict.Severity == ConflictSeverity.Warning);
     }
 }
 
@@ -145,18 +160,75 @@ public sealed class SavedTimetableDisplayRow
     public string Name => Record.Name;
     public string Status => "저장됨";
     public string Department => "-";
+    public int AcademicYear => Record.CreatedAt.Year;
     public string Year => Record.CreatedAt.Year.ToString();
     public string Semester => "-";
     public string Author => "local";
-    public int ErrorCount => 0;
-    public int WarningCount => 0;
+    public string AuthorUserId => Author;
+    public int ErrorCount { get; }
+    public int WarningCount { get; }
     public int AssignmentCount => Record.Assignments.Count;
     public int CrossLinkCount => Record.ManualCrossLinks?.Count ?? 0;
-    public string SearchText => $"{Id} {Name} {Status} {Year} {Department}";
+    public DateTime UpdatedAt => Record.CreatedAt;
+    public string UpdatedAtDisplay => Record.CreatedAt.ToString("yyyy-MM-dd HH:mm");
+    public string SearchText => $"{Id} {Name} {Status} {Year} {Semester} {Department} {Author}";
 
-    public SavedTimetableDisplayRow(SavedTimetableRecord record)
+    public SavedTimetableDisplayRow(SavedTimetableRecord record, WorkspaceService workspace)
     {
         Record = record;
+        var snapshot = SchedulerDisplayText.ResolveSavedSnapshot(record.SnapshotJson);
+        if (snapshot.Courses.Count == 0)
+            snapshot = workspace.SchedulingSnapshot();
+
+        var conflicts = ConflictDetector.Detect(
+            SchedulerDisplayText.SavedAssignments(record),
+            snapshot.Courses,
+            snapshot.Professors,
+            snapshot.CrossGroups,
+            schedulePolicy: snapshot.SchedulePolicy,
+            lunchPeriodsByDay: record.LunchPeriodsByDay);
+        ErrorCount = conflicts.Count(conflict => conflict.Severity == ConflictSeverity.Error);
+        WarningCount = conflicts.Count(conflict => conflict.Severity == ConflictSeverity.Warning);
+    }
+}
+
+public sealed class ProjectDisplayRow
+{
+    public string Id => "local-workspace";
+    public string Name { get; }
+    public string University => "로컬 DB";
+    public string Department => "-";
+    public int AcademicYear => DateTime.Now.Year;
+    public string Semester => "-";
+    public string AcademicTermDisplay => $"{AcademicYear} / {Semester}";
+    public string Status { get; }
+    public int ErrorCount { get; }
+    public int WarningCount { get; }
+    public int ProgressPercent { get; }
+    public string UpdatedAtDisplay { get; }
+    public string Description { get; }
+    public string SearchText => $"{Name} {University} {Department} {AcademicTermDisplay} {Status} {Description}";
+
+    public ProjectDisplayRow(SchedulerAppContext context)
+    {
+        var workspace = context.Workspace;
+        Name = "DB 시간표 작업공간";
+        ErrorCount = context.GetReadinessIssues().Count(row => row.BlocksSave);
+        WarningCount = context.GetReadinessIssues()
+            .Count(row => !row.BlocksSave && row.RuleCode != "READY");
+        var completedInputGroups = new[]
+        {
+            workspace.Courses.Count > 0,
+            workspace.Professors.Count > 0,
+            workspace.Rooms.Count > 0,
+        }.Count(value => value);
+        ProgressPercent = completedInputGroups / 3 * 100;
+        Status = ErrorCount > 0 ? "확인 필요" : "준비됨";
+        UpdatedAtDisplay = workspace.SavedTimetables
+            .OrderByDescending(record => record.CreatedAt)
+            .Select(record => record.CreatedAt.ToString("yyyy-MM-dd HH:mm"))
+            .FirstOrDefault() ?? "-";
+        Description = $"교과목 {workspace.Courses.Count}개, 교수 {workspace.Professors.Count}명, 강의실 {workspace.Rooms.Count}개를 DB에서 읽었습니다.";
     }
 }
 
@@ -251,7 +323,7 @@ public static class SchedulerDisplayText
                 Id = "GE",
                 Code = "GE",
                 Name = "생성 가능 조건",
-                Description = "자동 편성 전에 고정 시간, 강의실, Cross, 재수강 조건이 동시에 만족 가능한지 검사합니다.",
+                Description = "자동 편성 전에 고정 시간, 강의실, Cross, 재수강 조건을 동시에 만족할 수 있는지 검사합니다.",
                 Category = "필수",
                 Severity = "오류",
                 IsRequired = true
@@ -260,7 +332,7 @@ public static class SchedulerDisplayText
             {
                 Id = "SC01",
                 Code = "SC01",
-                Name = "특수 시간대 회피",
+                Name = "특정 시간대 회피",
                 Description = "선호 점수 계산에서 불리한 시간대 배정을 줄입니다.",
                 Category = "선호",
                 Severity = "정보",
@@ -300,8 +372,8 @@ public static class SchedulerDisplayText
             {
                 Id = "CROSS",
                 Code = "CROSS",
-                Name = "Cross 편성",
-                Description = $"{workspace.CrossGroups.Count}개 Cross 그룹을 같은 시간 배정 정책으로 적용합니다.",
+                Name = "Cross 구성",
+                Description = $"{workspace.CrossGroups.Count}개 Cross 그룹을 같은 시간 배정 조건으로 적용합니다.",
                 Category = "연동",
                 Severity = "정보",
                 IsEnabled = workspace.CrossGroups.Count > 0
@@ -346,7 +418,7 @@ public static class SchedulerDisplayText
                 TargetDisplay = ExtractTargetDisplay(diagnostic.Message),
                 Description = diagnostic.Message,
                 LocationDisplay = ExtractTargetDisplay(diagnostic.Message),
-                ResolutionHint = "WPF와 동일한 검증 기준입니다. 관련 교과목, 교수, 강의실, Cross 조건을 수정한 뒤 다시 검증하세요.",
+                ResolutionHint = "관련 교과목, 교수, 강의실, Cross 조건을 수정한 뒤 다시 검증하세요.",
                 Severity = "오류",
                 Status = "미해결",
                 BlocksSave = true
@@ -365,7 +437,7 @@ public static class SchedulerDisplayText
                 RuleCode = "READY",
                 TargetDisplay = "전체 데이터",
                 Description = "필수 입력 오류와 생성 조건 오류가 없습니다.",
-                LocationDisplay = "현재 Workspace",
+                LocationDisplay = "현재 작업공간",
                 ResolutionHint = "자동 편성 설정으로 이동해 후보 생성을 시작할 수 있습니다.",
                 Severity = "정보",
                 Status = "해결됨",

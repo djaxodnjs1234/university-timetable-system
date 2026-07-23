@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,11 +11,16 @@ namespace TimetableScheduler.Services;
 
 public sealed class SchedulerAppContext
 {
+    private static readonly TimeSpan WorkspaceReloadCooldown = TimeSpan.FromSeconds(5);
+    private DateTime _lastWorkspaceReloadAt = DateTime.MinValue;
+    private IReadOnlyList<ReadinessIssueDisplayRow>? _readinessIssuesCache;
+
     public WorkspaceService Workspace { get; }
     public DataInputViewModel Input { get; }
     public ResultsViewModel Results { get; }
     public TimetableSelectionViewModel Selection { get; }
     public ManualEditViewModel Manual { get; }
+    public SavedTimetableRecord? LastGeneratedTimetable { get; private set; }
 
     public SchedulerAppContext(
         WorkspaceService workspace,
@@ -39,6 +45,27 @@ public sealed class SchedulerAppContext
 
     public void RefreshSelection() => Selection.OnNavigatedTo();
 
+    public void RefreshWorkspace(bool force = false)
+    {
+        var now = DateTime.UtcNow;
+        if (!force && now - _lastWorkspaceReloadAt < WorkspaceReloadCooldown)
+            return;
+
+        Workspace.Reload();
+        _lastWorkspaceReloadAt = now;
+        InvalidateReadinessIssues();
+    }
+
+    public IReadOnlyList<ReadinessIssueDisplayRow> GetReadinessIssues(bool force = false)
+    {
+        if (force)
+            InvalidateReadinessIssues();
+
+        return _readinessIssuesCache ??= SchedulerDisplayText.BuildReadinessIssues(this);
+    }
+
+    public void InvalidateReadinessIssues() => _readinessIssuesCache = null;
+
     public bool StartManualEditFromSelectedSolution(string saveName = "")
     {
         if (Results.SelectedSolution == null)
@@ -60,6 +87,39 @@ public sealed class SchedulerAppContext
         Input.LoadForExistingTimetable(record);
         Manual.LoadFromSavedTimetable(record);
         return true;
+    }
+
+    public SavedTimetableRecord? SaveSelectedGeneratedTimetable(string? name = null)
+    {
+        if (Results.SelectedSolution is null)
+            return null;
+
+        var record = Workspace.SaveTimetable(
+            string.IsNullOrWhiteSpace(name)
+                ? $"자동 생성 시간표 {DateTime.Now:yyyy-MM-dd HH:mm}"
+                : name.Trim(),
+            Results.SelectedSolution.Assignment,
+            snapshot: Results.CurrentSnapshot,
+            lunchPeriodsByDay: Results.SelectedSolution.LunchPeriodsByDay);
+
+        LastGeneratedTimetable = record;
+        Selection.SelectedTimetable = record;
+        _lastWorkspaceReloadAt = DateTime.UtcNow;
+        InvalidateReadinessIssues();
+        return record;
+    }
+
+    public SavedTimetableRecord? SelectSavedTimetable(string? id)
+    {
+        RefreshSelection();
+
+        var record = string.IsNullOrWhiteSpace(id)
+            ? Selection.SelectedTimetable ?? Workspace.SavedTimetables.FirstOrDefault()
+            : Workspace.SavedTimetables.FirstOrDefault(item => item.Id == id)
+                ?? Workspace.SavedTimetables.FirstOrDefault();
+
+        Selection.SelectedTimetable = record;
+        return record;
     }
 
     public bool EnsureManualEditLoaded()

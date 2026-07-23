@@ -7,7 +7,7 @@
         <StackPanel MaxWidth="1200" Spacing="{StaticResource Space24}" HorizontalAlignment="Center">
             <c:AppBreadcrumb />
             <c:PageHeader
-                Eyebrow="HISTORY"
+                Eyebrow="변경 이력"
                 Title="변경 이력"
                 Description="현재 마이그레이션 범위에는 변경 이력 저장소가 포함되어 있지 않습니다." />
             <Border Style="{StaticResource SurfaceCardStyle}">

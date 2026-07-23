@@ -7,7 +7,7 @@
                     HorizontalAlignment="Center"
                     Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
-            <c:PageHeader Eyebrow="VALIDATION"
+            <c:PageHeader Eyebrow="검증"
                           Title="전체 검증 보고서"
                           Description="저장 또는 내보내기 전에 현재 시간표의 제약조건을 확인합니다." />
 

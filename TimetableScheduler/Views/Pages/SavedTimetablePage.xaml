@@ -7,7 +7,7 @@
                     HorizontalAlignment="Center"
                     Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
-            <c:PageHeader Eyebrow="TIMETABLE"
+            <c:PageHeader Eyebrow="시간표"
                           Title="저장 시간표"
                           Description="저장된 시간표를 확인하고 편집할 시간표를 선택하세요." />
 
@@ -18,10 +18,10 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <c:MetricCard Label="전체 시간표" Value="8" Detail="저장된 안" Variant="Info" />
-                <c:MetricCard Grid.Column="1" Label="오류 없는 시간표" Value="5" Detail="검토 가능" Variant="Success" />
-                <c:MetricCard Grid.Column="2" Label="확정 시간표" Value="2" Detail="배포 준비" Variant="Accent" />
-                <c:MetricCard Grid.Column="3" Label="전체 Assignment" Value="124" Detail="배정 수업" Variant="Info" />
+                <c:MetricCard x:Name="SavedTotalMetric" Label="전체 시간표" Detail="저장된 안" Variant="Info" />
+                <c:MetricCard x:Name="SavedErrorFreeMetric" Grid.Column="1" Label="오류 없는 시간표" Detail="검토 가능" Variant="Success" />
+                <c:MetricCard x:Name="SavedConfirmedMetric" Grid.Column="2" Label="확정 시간표" Detail="배포 준비" Variant="Accent" />
+                <c:MetricCard x:Name="SavedAssignmentMetric" Grid.Column="3" Label="전체 Assignment" Detail="배정 수업" Variant="Info" />
             </Grid>
 
             <Border Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
@@ -123,7 +123,7 @@
                             <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
                                 <StackPanel Spacing="{StaticResource Space8}">
                                     <TextBlock Text="시간표 미리보기" Style="{StaticResource CaptionTextStyle}" />
-                                    <c:MockTimetableGrid />
+                                    <c:RealTimetableGrid x:Name="SavedTimetablePreviewGrid" />
                                 </StackPanel>
                             </Border>
                         </StackPanel>

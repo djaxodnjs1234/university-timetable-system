@@ -5,77 +5,64 @@
     <ScrollViewer Padding="{StaticResource CardPadding}">
         <StackPanel MaxWidth="{StaticResource DesktopContentMaxWidth}" HorizontalAlignment="Center" Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
-            <c:PageHeader Eyebrow="AUTO SCHEDULING" Title="자동 편성 설정" Description="후보 생성 조건과 선호 가중치를 설정합니다." />
+            <c:PageHeader Eyebrow="자동 편성" Title="자동 편성 설정" Description="DB 입력 데이터를 확인하고 지원되는 생성 설정을 선택합니다." />
             <c:StepIndicator />
+
             <Grid ColumnSpacing="{StaticResource Space16}">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                <c:MetricCard Label="교과목" Value="124" Detail="입력 완료" Variant="Info" />
-                <c:MetricCard Grid.Column="1" Label="교수" Value="35" Detail="입력 완료" Variant="Info" />
-                <c:MetricCard Grid.Column="2" Label="강의실" Value="48" Detail="입력 완료" Variant="Info" />
-                <c:MetricCard Grid.Column="3" Label="적용 규칙" Value="20" Detail="자동 편성 가능" Variant="Success" />
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <c:MetricCard x:Name="CourseCountMetric" Label="교과목" Detail="DB 입력" Variant="Info" />
+                <c:MetricCard x:Name="ProfessorCountMetric" Grid.Column="1" Label="교수" Detail="DB 입력" Variant="Info" />
+                <c:MetricCard x:Name="RoomCountMetric" Grid.Column="2" Label="강의실" Detail="DB 입력" Variant="Info" />
+                <c:MetricCard x:Name="IssueCountMetric" Grid.Column="3" Label="차단 문제" Detail="준비 상태 검증" Variant="Error" />
             </Grid>
+
             <Grid ColumnSpacing="{StaticResource Space24}">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="13*" /><ColumnDefinition Width="7*" /></Grid.ColumnDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="2*" />
+                </Grid.ColumnDefinitions>
                 <StackPanel Spacing="{StaticResource Space16}">
-                    <c:DataPanel Title="기본 생성 설정" Description="생성 후보 수, 실행 시간, 다양성 및 기존 시간표 보존 기준을 설정합니다.">
+                    <c:DataPanel Title="생성 설정" Description="자동 편성에서 지원하는 입력값과 연결된 설정입니다.">
                         <StackPanel Spacing="{StaticResource Space12}">
-                            <Grid ColumnSpacing="{StaticResource Space12}"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                <ComboBox x:Name="CandidateCountComboBox" Header="생성 후보 수"><ComboBoxItem Content="5개" /></ComboBox>
-                                <ComboBox x:Name="TimeLimitComboBox" Grid.Column="1" Header="최대 실행 시간"><ComboBoxItem Content="5분" /></ComboBox>
+                            <Grid ColumnSpacing="{StaticResource Space12}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <NumberBox x:Name="CandidateCountNumberBox" Header="생성 후보 수" Minimum="1" SpinButtonPlacementMode="Compact" />
+                                <NumberBox x:Name="TimeLimitSecondsNumberBox" Grid.Column="1" Header="제한 시간(초)" Minimum="1" SpinButtonPlacementMode="Compact" />
                             </Grid>
-                            <Grid ColumnSpacing="{StaticResource Space12}"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                <NumberBox x:Name="SeedLoopNumberBox" Header="Seed 반복 횟수" Value="20" />
-                                <ComboBox x:Name="DiversityComboBox" Grid.Column="1" Header="다양성 수준"><ComboBoxItem Content="보통" /></ComboBox>
-                            </Grid>
-                            <NumberBox x:Name="MaxStoredSolutionsNumberBox" Header="최대 보관 후보 수" Value="10" />
-                            <ToggleSwitch x:Name="RemoveDuplicateSolutionsToggle" Header="중복 후보 제거" IsOn="True" />
-                            <ComboBox x:Name="BaseTimetableComboBox" Header="기존 시간표 기준" />
-                            <TextBlock Text="기존 배정 유지율" Style="{StaticResource CaptionTextStyle}" />
-                            <Slider x:Name="PreserveAssignmentSlider" Value="80" />
-                            <CheckBox x:Name="KeepFixedCoursesCheckBox" Content="고정된 수업은 유지" IsChecked="True" />
-                            <ToggleSwitch x:Name="MinimalChangeModeToggle" Header="변경 최소화 모드" IsOn="True" />
-                            <CheckBox x:Name="MinimizeProfessorChangesCheckBox" Content="교수 변경 최소화" />
-                            <CheckBox x:Name="MinimizeRoomChangesCheckBox" Content="강의실 변경 최소화" />
-                            <Expander Header="고급 Solver 설정"><StackPanel Spacing="{StaticResource Space8}">
-                                <NumberBox x:Name="WorkerCountNumberBox" Header="Worker 수" Value="6" />
-                                <NumberBox x:Name="RandomSeedNumberBox" Header="Random Seed" Value="18" />
-                                <ToggleSwitch x:Name="EarlyStopToggle" Header="최적화 조기 종료" />
-                                <ToggleSwitch x:Name="ShowSolverLogToggle" Header="진단 로그 표시" />
-                            </StackPanel></Expander>
+                            <ComboBox x:Name="LunchPolicyComboBox" Header="점심시간 정책" DisplayMemberPath="Display" />
+                            <CheckBox x:Name="ConsiderRetakeStudentsCheckBox" Content="재수강 학생 고려" />
                         </StackPanel>
                     </c:DataPanel>
-                    <c:DataPanel Title="품질 · 속도 우선순위" Description="Soft 규칙의 상대적인 적용 강도를 확인합니다.">
+
+                    <c:DataPanel Title="선호 조건" Description="생성된 시간표 품질을 높이기 위한 선택 조건입니다.">
                         <StackPanel Spacing="{StaticResource Space8}">
-                            <ToggleSwitch Header="월요일 오전 수업 최소화" IsOn="True" /><Slider Value="60" />
-                            <ToggleSwitch Header="금요일 오후 수업 최소화" /><Slider Value="40" />
-                            <ToggleSwitch Header="교수 수업 요일 집중" IsOn="True" /><Slider Value="70" />
-                            <ToggleSwitch Header="교수 공강 최소화" /><Slider Value="80" />
-                            <ToggleSwitch Header="외래교수 수업 연속 배치" />
-                            <ToggleSwitch Header="동일 과목 강의실 일관성" IsOn="True" />
-                            <ToggleSwitch Header="강의실 이동 최소화" />
-                            <ToggleSwitch Header="학년별 수업 분산" />
+                            <CheckBox x:Name="UseSc01CheckBox" Content="SC01 선호 조건 우선 반영" />
+                            <CheckBox x:Name="UseSc02CheckBox" Content="SC02 선호 조건 우선 반영" />
+                            <CheckBox x:Name="UseSc03CheckBox" Content="SC03 선호 조건 우선 반영" />
+                            <CheckBox x:Name="UseSc04CheckBox" Content="SC04 선호 조건 우선 반영" />
                         </StackPanel>
                     </c:DataPanel>
                 </StackPanel>
-                <StackPanel Grid.Column="1" Spacing="{StaticResource Space16}">
-                    <Border Style="{StaticResource InspectorPanelBorderStyle}">
-                        <StackPanel Spacing="{StaticResource Space12}">
-                            <TextBlock Text="실행 전 요약" Style="{StaticResource SectionTitleTextStyle}" />
-                            <TextBlock Text="현재 프로젝트" Style="{StaticResource CaptionTextStyle}" />
-                            <TextBlock Text="2026-1학기 전공 시간표" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
-                            <c:StatusBadge Value="입력 데이터 준비됨" Variant="Success" />
-                            <TextBlock Text="예상 후보 5개 · 적용 Hard 규칙 20개 · 예상 유지율 80%" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
-                                <TextBlock Text="오류 0 · 경고는 후보 생성 후 품질 지표로 확인합니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                            </Border>
-                        </StackPanel>
-                    </Border>
-                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
-                        <Button x:Name="AutoScheduleTemplateButton" Content="설정 템플릿" Style="{StaticResource OutlineButtonStyle}" />
-                        <Button x:Name="RestoreAutoScheduleDefaultsButton" Content="기본값 복원" Style="{StaticResource SecondaryButtonStyle}" />
+
+                <Border Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}">
+                    <StackPanel Spacing="{StaticResource Space12}">
+                        <TextBlock Text="현재 입력 요약" Style="{StaticResource SectionTitleTextStyle}" />
+                        <TextBlock x:Name="InputSummaryText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                        <c:StatusBadge x:Name="InputStatusBadge" Variant="Info" />
+                        <TextBlock x:Name="InputIssueSummaryText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                        <TextBlock Text="고정 시간, 교수 가능 시간, 강의실 제약, Cross 규칙은 DB에서 읽습니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                     </StackPanel>
-                </StackPanel>
+                </Border>
             </Grid>
+
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space12}">
                 <Button x:Name="CancelAutoScheduleSettingsButton" Content="취소" Style="{StaticResource GhostButtonStyle}" />
                 <Button x:Name="RecheckSchedulingDataButton" Content="데이터 다시 확인" Style="{StaticResource OutlineButtonStyle}" />

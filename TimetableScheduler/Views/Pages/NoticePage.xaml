@@ -6,7 +6,7 @@
     <ScrollViewer Padding="32">
         <StackPanel MaxWidth="1600" Spacing="24" HorizontalAlignment="Center">
             <c:AppBreadcrumb />
-            <c:PageHeader Eyebrow="SUPPORT" Title="공지사항" Description="서비스 운영과 시간표 편성 업무에 관한 최신 안내를 확인하세요." />
+            <c:PageHeader Eyebrow="지원" Title="공지사항" Description="서비스 운영과 시간표 편성 업무에 관한 최신 안내를 확인하세요." />
             <Border Style="{StaticResource SurfaceCardStyle}">
                 <StackPanel Spacing="12">
                     <TextBlock Text="운영 안내" FontSize="18" FontWeight="SemiBold" />

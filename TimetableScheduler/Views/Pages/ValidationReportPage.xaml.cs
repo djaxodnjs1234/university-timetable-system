@@ -1,1 +1,197 @@
-using System.Collections.ObjectModel;using System.Linq;using Microsoft.UI.Xaml.Controls;using Microsoft.UI.Xaml.Navigation;using TimetableScheduler.Mock;using TimetableScheduler.Mock.Models;using TimetableScheduler.Utilities;namespace TimetableScheduler.Views.Pages;public sealed partial class ValidationReportPage:Page{public MockDataStore MockData{get;}=MockDataStore.Instance;public ObservableCollection<MockValidationIssue> FilteredValidationIssues{get;}=new();public MockValidationIssue? SelectedValidationIssue{get;private set;}bool _isInitialized,_isApplyingFilters,_isRestoringSelection;public ValidationReportPage(){InitializeComponent();Init();_isInitialized=true;Apply();}IEnumerable<MockValidationIssue> Scope()=>MockData.ValidationIssues.Where(x=>string.IsNullOrWhiteSpace(x.TimetableId)||x.TimetableId==MockData.AppState.CurrentTimetableId);void Init(){foreach(var b in new[]{ValidationSeverityFilterComboBox,ValidationRuleFilterComboBox,ValidationTargetTypeFilterComboBox,ValidationStatusFilterComboBox}){b.Items.Add(new ComboBoxItem{Content="전체"});}foreach(var x in Scope().Select(x=>x.Severity).Distinct().OrderBy(x=>x))ValidationSeverityFilterComboBox.Items.Add(new ComboBoxItem{Content=x});foreach(var x in Scope().Select(x=>x.RuleCode).Distinct().OrderBy(x=>x))ValidationRuleFilterComboBox.Items.Add(new ComboBoxItem{Content=x});foreach(var x in Scope().Select(x=>x.TargetType).Distinct().OrderBy(x=>x))ValidationTargetTypeFilterComboBox.Items.Add(new ComboBoxItem{Content=x});foreach(var x in Scope().Select(x=>x.Status).Distinct().OrderBy(x=>x))ValidationStatusFilterComboBox.Items.Add(new ComboBoxItem{Content=x});foreach(var b in new[]{ValidationSeverityFilterComboBox,ValidationRuleFilterComboBox,ValidationTargetTypeFilterComboBox,ValidationStatusFilterComboBox})b.SelectedIndex=0;}string V(ComboBox b)=>(b.SelectedItem as ComboBoxItem)?.Content?.ToString()??"전체";void Apply(){if(!_isInitialized||_isApplyingFilters)return;try{_isApplyingFilters=true;var scoped=Scope().ToList();ValidationErrorCountText.Text=scoped.Count(x=>x.Severity=="Error").ToString();ValidationWarningCountText.Text=scoped.Count(x=>x.Severity=="Warning").ToString();ValidationInfoCountText.Text=scoped.Count(x=>x.Severity=="Info").ToString();ValidationBlocksSaveCountText.Text=scoped.Count(x=>x.BlocksSave).ToString();var old=SelectedValidationIssue?.Id;FilteredValidationIssues.Clear();foreach(var x in scoped.Where(x=>MockFilterHelper.ContainsIgnoreCase($"{x.Title} {x.RuleCode} {x.TargetType} {x.TargetDisplay} {x.LocationDisplay} {x.Description} {x.ResolutionHint} {x.Status}",ValidationSearchBox.Text)&&(MockFilterHelper.IsAllOption(V(ValidationSeverityFilterComboBox))||x.Severity==V(ValidationSeverityFilterComboBox))&&(MockFilterHelper.IsAllOption(V(ValidationRuleFilterComboBox))||x.RuleCode==V(ValidationRuleFilterComboBox))&&(MockFilterHelper.IsAllOption(V(ValidationTargetTypeFilterComboBox))||x.TargetType==V(ValidationTargetTypeFilterComboBox))&&(MockFilterHelper.IsAllOption(V(ValidationStatusFilterComboBox))||x.Status==V(ValidationStatusFilterComboBox))&&(V(ValidationBlocksSaveFilterComboBox)=="전체"||(V(ValidationBlocksSaveFilterComboBox)=="저장 차단"?x.BlocksSave:!x.BlocksSave))))FilteredValidationIssues.Add(x);ValidationResultCountText.Text=$"전체 {scoped.Count}개 중 {FilteredValidationIssues.Count}개 표시";SelectedValidationIssue=FilteredValidationIssues.FirstOrDefault(x=>x.Id==old)??FilteredValidationIssues.FirstOrDefault(x=>x.Id==MockData.AppState.SelectedValidationIssueId)??FilteredValidationIssues.FirstOrDefault();_isRestoringSelection=true;ValidationIssueListView.SelectedItem=SelectedValidationIssue;_isRestoringSelection=false;if(SelectedValidationIssue is not null)MockData.AppState.SelectedValidationIssueId=SelectedValidationIssue.Id;ValidationIssueListView.Visibility=FilteredValidationIssues.Count==0?Microsoft.UI.Xaml.Visibility.Collapsed:Microsoft.UI.Xaml.Visibility.Visible;ValidationIssueEmptyState.Visibility=FilteredValidationIssues.Count==0?Microsoft.UI.Xaml.Visibility.Visible:Microsoft.UI.Xaml.Visibility.Collapsed;Detail();}finally{_isApplyingFilters=false;}}void Detail(){var x=SelectedValidationIssue;ValidationIssueDetailSelectionEmptyState.Visibility=x is null?Microsoft.UI.Xaml.Visibility.Visible:Microsoft.UI.Xaml.Visibility.Collapsed;ValidationIssueDetailContentPanel.Visibility=x is null?Microsoft.UI.Xaml.Visibility.Collapsed:Microsoft.UI.Xaml.Visibility.Visible;if(x is not null){ValidationIssueDetailName.Text=x.Title;var timetable=string.IsNullOrWhiteSpace(x.TimetableId)?"프로젝트 공통":MockData.FindTimetable(x.TimetableId)?.Name??x.TimetableId;ValidationIssueDetailInfo.Text=$"{x.Severity} · {x.RuleCode}\n{x.TargetType}: {x.TargetDisplay}\n{x.LocationDisplay}\n{x.Description}\n해결 방법: {x.ResolutionHint??"해결 방법이 등록되지 않았습니다."}\n{(x.BlocksSave?"저장 차단":"저장 가능")} · {x.Status}\n관련 시간표: {timetable}";}}void Search_TextChanged(AutoSuggestBox s,AutoSuggestBoxTextChangedEventArgs e)=>Apply();void Filter_SelectionChanged(object s,SelectionChangedEventArgs e)=>Apply();void Reset_Click(object s,Microsoft.UI.Xaml.RoutedEventArgs e){ValidationSearchBox.Text="";foreach(var b in new[]{ValidationSeverityFilterComboBox,ValidationRuleFilterComboBox,ValidationTargetTypeFilterComboBox,ValidationStatusFilterComboBox,ValidationBlocksSaveFilterComboBox})b.SelectedIndex=0;Apply();}void List_SelectionChanged(object s,SelectionChangedEventArgs e){if(!_isApplyingFilters&&!_isRestoringSelection){SelectedValidationIssue=ValidationIssueListView.SelectedItem as MockValidationIssue;if(SelectedValidationIssue is not null)MockData.AppState.SelectedValidationIssueId=SelectedValidationIssue.Id;Detail();}}protected override void OnNavigatedTo(NavigationEventArgs e){base.OnNavigatedTo(e);Apply();}}
+using System.Collections.ObjectModel;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Navigation;
+using TimetableScheduler.Services;
+
+namespace TimetableScheduler.Views.Pages;
+
+public sealed partial class ValidationReportPage : Page
+{
+    private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
+    private bool _isInitialized;
+    private bool _isApplyingFilters;
+    private bool _isRestoringSelection;
+
+    public ObservableCollection<ReadinessIssueDisplayRow> FilteredValidationIssues { get; } = new();
+    public ReadinessIssueDisplayRow? SelectedValidationIssue { get; private set; }
+
+    public ValidationReportPage()
+    {
+        InitializeComponent();
+        InitializeFilterOptions();
+        _isInitialized = true;
+        Apply();
+    }
+
+    protected override void OnNavigatedTo(NavigationEventArgs e)
+    {
+        base.OnNavigatedTo(e);
+        _context.RefreshWorkspace();
+        InitializeFilterOptions();
+        Apply();
+    }
+
+    private void InitializeFilterOptions()
+    {
+        var rows = SourceRows();
+        SetOptions(ValidationSeverityFilterComboBox, rows.Select(row => row.Severity).Distinct().OrderBy(text => text));
+        SetOptions(ValidationRuleFilterComboBox, rows.Select(row => row.RuleCode).Distinct().OrderBy(text => text));
+        SetOptions(ValidationTargetTypeFilterComboBox, rows.Select(row => row.TargetType).Distinct().OrderBy(text => text));
+        SetOptions(ValidationStatusFilterComboBox, rows.Select(row => row.Status).Distinct().OrderBy(text => text));
+    }
+
+    private IReadOnlyList<ReadinessIssueDisplayRow> SourceRows() =>
+        _context.GetReadinessIssues();
+
+    private static void SetOptions(ComboBox comboBox, IEnumerable<string> values)
+    {
+        var selected = (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
+        comboBox.Items.Clear();
+        comboBox.Items.Add(new ComboBoxItem { Content = "전체" });
+        foreach (var value in values.Where(value => !string.IsNullOrWhiteSpace(value)))
+            comboBox.Items.Add(new ComboBoxItem { Content = value });
+        comboBox.SelectedIndex = 0;
+
+        if (string.IsNullOrWhiteSpace(selected))
+            return;
+
+        foreach (var item in comboBox.Items.OfType<ComboBoxItem>())
+        {
+            if (string.Equals(item.Content?.ToString(), selected, StringComparison.Ordinal))
+            {
+                comboBox.SelectedItem = item;
+                return;
+            }
+        }
+    }
+
+    private string V(ComboBox comboBox) =>
+        (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "전체";
+
+    private void Apply()
+    {
+        if (!_isInitialized || _isApplyingFilters)
+            return;
+
+        try
+        {
+            _isApplyingFilters = true;
+            var previous = SelectedValidationIssue?.Id;
+            var rows = SourceRows();
+
+            ValidationErrorCountText.Text = rows.Count(row => row.BlocksSave).ToString();
+            ValidationWarningCountText.Text = rows.Count(row => !row.BlocksSave && row.RuleCode != "READY").ToString();
+            ValidationInfoCountText.Text = rows.Count(row => row.RuleCode == "READY").ToString();
+            ValidationBlocksSaveCountText.Text = rows.Count(row => row.BlocksSave).ToString();
+
+            var query = rows.Where(row =>
+                Contains(row.SearchText, ValidationSearchBox.Text)
+                && (IsAll(V(ValidationSeverityFilterComboBox)) || row.Severity == V(ValidationSeverityFilterComboBox))
+                && (IsAll(V(ValidationRuleFilterComboBox)) || row.RuleCode == V(ValidationRuleFilterComboBox))
+                && (IsAll(V(ValidationTargetTypeFilterComboBox)) || row.TargetType == V(ValidationTargetTypeFilterComboBox))
+                && (IsAll(V(ValidationStatusFilterComboBox)) || row.Status == V(ValidationStatusFilterComboBox))
+                && MatchesBlocked(row.BlocksSave, V(ValidationBlocksSaveFilterComboBox)));
+
+            FilteredValidationIssues.Clear();
+            foreach (var row in query)
+                FilteredValidationIssues.Add(row);
+
+            ValidationResultCountText.Text = $"전체 {rows.Count}개 중 {FilteredValidationIssues.Count}개 표시";
+            var selected = FilteredValidationIssues.FirstOrDefault(row => row.Id == previous)
+                ?? FilteredValidationIssues.FirstOrDefault();
+            _isRestoringSelection = true;
+            SelectedValidationIssue = selected;
+            ValidationIssueListView.SelectedItem = selected;
+            _isRestoringSelection = false;
+
+            ValidationIssueListView.Visibility = FilteredValidationIssues.Count == 0
+                ? Microsoft.UI.Xaml.Visibility.Collapsed
+                : Microsoft.UI.Xaml.Visibility.Visible;
+            ValidationIssueEmptyState.Visibility = FilteredValidationIssues.Count == 0
+                ? Microsoft.UI.Xaml.Visibility.Visible
+                : Microsoft.UI.Xaml.Visibility.Collapsed;
+            Detail();
+        }
+        finally
+        {
+            _isApplyingFilters = false;
+        }
+    }
+
+    private void Detail()
+    {
+        var row = SelectedValidationIssue;
+        ValidationIssueDetailSelectionEmptyState.Visibility = row is null
+            ? Microsoft.UI.Xaml.Visibility.Visible
+            : Microsoft.UI.Xaml.Visibility.Collapsed;
+        ValidationIssueDetailContentPanel.Visibility = row is null
+            ? Microsoft.UI.Xaml.Visibility.Collapsed
+            : Microsoft.UI.Xaml.Visibility.Visible;
+
+        if (row is null)
+            return;
+
+        ValidationIssueDetailName.Text = row.Title;
+        ValidationIssueDetailInfo.Text =
+            $"{row.Severity} · {row.RuleCode}\n" +
+            $"{row.TargetType}: {row.TargetDisplay}\n" +
+            $"{row.LocationDisplay}\n" +
+            $"{row.Description}\n" +
+            $"해결 방법: {row.ResolutionHint}\n" +
+            $"{(row.BlocksSave ? "저장 차단" : "저장 가능")} · {row.Status}";
+    }
+
+    private static bool Contains(string? source, string? query) =>
+        string.IsNullOrWhiteSpace(query)
+        || source?.Contains(query.Trim(), StringComparison.CurrentCultureIgnoreCase) == true;
+
+    private static bool IsAll(string? value) =>
+        string.IsNullOrWhiteSpace(value)
+        || value.Contains("전체", StringComparison.CurrentCultureIgnoreCase)
+        || value.Contains("모든", StringComparison.CurrentCultureIgnoreCase);
+
+    private static bool MatchesBlocked(bool actual, string? option)
+    {
+        if (IsAll(option))
+            return true;
+
+        return option switch
+        {
+            not null when option.Contains("차단", StringComparison.CurrentCultureIgnoreCase) => actual,
+            not null when option.Contains("가능", StringComparison.CurrentCultureIgnoreCase) => !actual,
+            _ => true,
+        };
+    }
+
+    private void Search_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) =>
+        Apply();
+
+    private void Filter_SelectionChanged(object sender, SelectionChangedEventArgs args) =>
+        Apply();
+
+    private void Reset_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs args)
+    {
+        ValidationSearchBox.Text = "";
+        foreach (var comboBox in new[]
+                 {
+                     ValidationSeverityFilterComboBox,
+                     ValidationRuleFilterComboBox,
+                     ValidationTargetTypeFilterComboBox,
+                     ValidationStatusFilterComboBox,
+                     ValidationBlocksSaveFilterComboBox
+                 })
+        {
+            comboBox.SelectedIndex = 0;
+        }
+        Apply();
+    }
+
+    private void List_SelectionChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (_isApplyingFilters || _isRestoringSelection)
+            return;
+
+        SelectedValidationIssue = ValidationIssueListView.SelectedItem as ReadinessIssueDisplayRow;
+        Detail();
+    }
+}

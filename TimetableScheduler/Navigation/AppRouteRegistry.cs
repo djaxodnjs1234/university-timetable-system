@@ -10,7 +10,7 @@ public static class AppRouteRegistry
 {
     private static readonly IReadOnlyList<AppRouteDefinition> RouteDefinitions =
     [
-        new(AppRoute.Home, typeof(HomeDashboardPage), "홈", "홈", "2026-1학기 · 컴퓨터공학과", AppRoute.Home),
+        new(AppRoute.Home, typeof(HomeDashboardPage), "홈", "홈", "DB 시간표 작업공간", AppRoute.Home),
         new(AppRoute.ProjectList, typeof(ProjectListPage), "전체 프로젝트", "프로젝트", "홈 > 프로젝트 > 전체 프로젝트", AppRoute.ProjectList),
         new(AppRoute.NewProjectMethod, typeof(NewProjectMethodPage), "새 프로젝트", "프로젝트", "홈 > 프로젝트 > 새 프로젝트", AppRoute.NewProjectMethod),
         new(AppRoute.NewProjectSetup, typeof(NewProjectSetupPage), "새 프로젝트 기본 정보", "프로젝트", "홈 > 프로젝트 > 새 프로젝트 > 기본 정보", AppRoute.NewProjectMethod),

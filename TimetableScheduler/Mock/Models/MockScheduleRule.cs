@@ -1,2 +1,0 @@
-namespace TimetableScheduler.Mock.Models;
-public sealed class MockScheduleRule { public string Id { get; set; } = string.Empty; public string Code { get; set; } = string.Empty; public string Name { get; set; } = string.Empty; public string Category { get; set; } = string.Empty; public string Severity { get; set; } = string.Empty; public string Description { get; set; } = string.Empty; public bool IsEnabled { get; set; } public bool IsRequired { get; set; } public int Weight { get; set; } public string Status { get; set; } = string.Empty; }

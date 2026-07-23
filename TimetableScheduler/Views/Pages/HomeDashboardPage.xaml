@@ -42,10 +42,10 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <c:MetricCard Grid.Column="0" Label="진행 중 프로젝트" Value="{x:Bind ActiveProjectCountText, Mode=OneWay}" Detail="작성·검토·승인 대기" Variant="Progress" />
-                <c:MetricCard Grid.Column="1" Label="검토 중 프로젝트" Value="{x:Bind ReviewProjectCountText, Mode=OneWay}" Detail="확인이 필요한 프로젝트" Variant="Warning" />
-                <c:MetricCard Grid.Column="2" Label="최근 완성 시간표" Value="{x:Bind CompletedTimetableCountText, Mode=OneWay}" Detail="확정 상태 시간표" Variant="Success" />
-                <c:MetricCard Grid.Column="3" Label="오류·경고" Value="{x:Bind CurrentIssueCountText, Mode=OneWay}" Detail="현재 프로젝트 기준" Variant="Error" />
+                <c:MetricCard Grid.Column="0" Label="교과목" Value="{x:Bind ActiveProjectCountText, Mode=OneWay}" Detail="현재 DB 입력" Variant="Progress" />
+                <c:MetricCard Grid.Column="1" Label="교수" Value="{x:Bind ReviewProjectCountText, Mode=OneWay}" Detail="현재 DB 입력" Variant="Warning" />
+                <c:MetricCard Grid.Column="2" Label="강의실" Value="{x:Bind CompletedTimetableCountText, Mode=OneWay}" Detail="현재 DB 입력" Variant="Success" />
+                <c:MetricCard Grid.Column="3" Label="오류·경고" Value="{x:Bind CurrentIssueCountText, Mode=OneWay}" Detail="현재 검증 결과" Variant="Error" />
             </Grid>
 
             <Grid x:Name="DashboardBentoGrid" RowSpacing="{StaticResource Space24}" ColumnSpacing="{StaticResource Space24}">

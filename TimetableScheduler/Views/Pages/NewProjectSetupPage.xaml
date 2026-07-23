@@ -5,54 +5,45 @@
     <ScrollViewer Padding="{StaticResource CardPadding}">
         <StackPanel MaxWidth="{StaticResource DesktopContentMaxWidth}" HorizontalAlignment="Center" Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
-            <c:PageHeader Eyebrow="SETUP · STEP 2" Title="새 프로젝트 기본 정보" Description="프로젝트 정보와 복제 범위를 설정합니다." />
+            <c:PageHeader Eyebrow="설정 · 2단계" Title="새 프로젝트 입력 범위" Description="계속하기 전에 현재 DB 작업공간을 확인합니다." />
             <c:StepIndicator />
             <Grid ColumnSpacing="{StaticResource Space24}">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="13*" /><ColumnDefinition Width="7*" /></Grid.ColumnDefinitions>
-                <c:DataPanel Title="프로젝트 기본 정보" Description="필수 정보를 입력하고 학기 기준을 확인합니다.">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="13*" />
+                    <ColumnDefinition Width="7*" />
+                </Grid.ColumnDefinitions>
+                <c:DataPanel Title="프로젝트 표시 정보" Description="현재 DB 구조에는 프로젝트 메타데이터가 저장되지 않습니다. 임시 값을 넣기보다 필요한 경우에만 입력하세요.">
                     <StackPanel Spacing="{StaticResource Space16}">
-                        <TextBox x:Name="ProjectNameTextBox" Header="프로젝트명" Text="2026-1학기 전공 시간표" AutomationProperties.Name="프로젝트명" />
-                        <Grid ColumnSpacing="{StaticResource Space12}">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                            <ComboBox x:Name="AcademicYearComboBox" Header="학년도" AutomationProperties.Name="학년도"><ComboBoxItem Content="2026" /></ComboBox>
-                            <ComboBox x:Name="SemesterComboBox" Grid.Column="1" Header="학기" AutomationProperties.Name="학기"><ComboBoxItem Content="1학기" /></ComboBox>
-                        </Grid>
-                        <Grid ColumnSpacing="{StaticResource Space12}">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                            <ComboBox x:Name="UniversityComboBox" Header="학교" AutomationProperties.Name="학교"><ComboBoxItem Content="한빛대학교" /></ComboBox>
-                            <ComboBox x:Name="DepartmentComboBox" Grid.Column="1" Header="학과" AutomationProperties.Name="학과"><ComboBoxItem Content="컴퓨터공학과" /></ComboBox>
-                        </Grid>
-                        <TextBox x:Name="ProjectOwnerTextBox" Header="담당자" Text="홍길동" AutomationProperties.Name="담당자" />
-                        <TextBox x:Name="ProjectDescriptionTextBox" Header="프로젝트 설명" AutomationProperties.Name="프로젝트 설명" TextWrapping="Wrap" />
+                        <TextBox x:Name="ProjectNameTextBox" Header="프로젝트명" PlaceholderText="선택 사항" />
+                        <TextBox x:Name="ProjectOwnerTextBox" Header="담당자" PlaceholderText="선택 사항" />
+                        <TextBox x:Name="ProjectDescriptionTextBox" Header="설명" PlaceholderText="선택 사항" TextWrapping="Wrap" />
                     </StackPanel>
                 </c:DataPanel>
-                <StackPanel Grid.Column="1" Spacing="{StaticResource Space16}">
-                    <Border Style="{StaticResource InspectorPanelBorderStyle}">
-                        <StackPanel Spacing="{StaticResource Space12}">
-                            <TextBlock Text="복제 항목 선택" Style="{StaticResource SectionTitleTextStyle}" />
-                            <CheckBox x:Name="CopyCoursesCheckBox" Content="교과목·분반 (128)" IsChecked="True" />
-                            <CheckBox x:Name="CopyProfessorsCheckBox" Content="교수 정보 (35)" IsChecked="True" />
-                            <CheckBox x:Name="CopyProfessorAvailabilityCheckBox" Content="교수 불가시간 (32)" />
-                            <CheckBox x:Name="CopyRoomsCheckBox" Content="강의실 정보 (48)" IsChecked="True" />
-                            <CheckBox x:Name="CopyRulesCheckBox" Content="편성 규칙 (23)" IsChecked="True" />
-                            <CheckBox x:Name="CopyCrossRelationsCheckBox" Content="Cross·재수강 관계" />
-                            <CheckBox x:Name="CopyLunchPolicyCheckBox" Content="점심 정책" IsChecked="True" />
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource SurfaceCardStyle}">
-                        <StackPanel Spacing="{StaticResource Space8}">
-                            <TextBlock Text="생성 전 요약" Style="{StaticResource SectionTitleTextStyle}" />
-                            <TextBlock Text="선택한 시작 방식과 복제 범위는 생성 후에도 검토할 수 있습니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                            <InfoBar IsOpen="True" Severity="Informational" Message="복제 후 언제든 수정할 수 있습니다." />
-                            <InfoBar IsOpen="True" Severity="Warning" Message="일부 데이터가 누락될 수 있습니다." />
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
+                <Border Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}">
+                    <StackPanel Spacing="{StaticResource Space12}">
+                        <TextBlock Text="현재 DB 범위" Style="{StaticResource SectionTitleTextStyle}" />
+                        <TextBlock x:Name="SetupDataScopeText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                        <c:StatusBadge x:Name="SetupDataStatusBadge" Variant="Info" />
+                        <TextBlock Text="학년도, 학기, 학교, 학과, 담당자는 현재 DB 구조에서 확인할 수 없으므로 이 화면에서 임의로 만들지 않습니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
             </Grid>
+            <Border Style="{StaticResource SurfaceCardStyle}">
+                <StackPanel Spacing="{StaticResource Space12}">
+                    <TextBlock Text="다음 단계에서 사용할 DB 항목" Style="{StaticResource SectionTitleTextStyle}" />
+                    <CheckBox x:Name="CopyCoursesCheckBox" IsChecked="True" IsEnabled="False" />
+                    <CheckBox x:Name="CopyProfessorsCheckBox" IsChecked="True" IsEnabled="False" />
+                    <CheckBox x:Name="CopyProfessorAvailabilityCheckBox" IsChecked="True" IsEnabled="False" />
+                    <CheckBox x:Name="CopyRoomsCheckBox" IsChecked="True" IsEnabled="False" />
+                    <CheckBox x:Name="CopyRulesCheckBox" IsChecked="True" IsEnabled="False" />
+                    <CheckBox x:Name="CopyCrossRelationsCheckBox" IsChecked="True" IsEnabled="False" />
+                    <CheckBox x:Name="CopyLunchPolicyCheckBox" IsChecked="True" IsEnabled="False" />
+                </StackPanel>
+            </Border>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space12}">
-                <Button x:Name="PreviousSetupButton" Content="이전" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.Name="이전" />
-                <Button x:Name="CancelSetupButton" Content="취소" Style="{StaticResource GhostButtonStyle}" AutomationProperties.Name="취소" />
-                <Button x:Name="NextSetupButton" Content="다음" Style="{StaticResource AccentButtonStyle}" AutomationProperties.Name="다음" />
+                <Button x:Name="PreviousSetupButton" Content="이전" Style="{StaticResource OutlineButtonStyle}" />
+                <Button x:Name="CancelSetupButton" Content="취소" Style="{StaticResource GhostButtonStyle}" />
+                <Button x:Name="NextSetupButton" Content="계속" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

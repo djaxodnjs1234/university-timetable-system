@@ -32,7 +32,7 @@ public sealed partial class AppSidebar : UserControl
         VisualStateManager.GoToState(this, IsCompact ? "Compact" : "Expanded", true);
 
         foreach ((Button button, string text) in _expandedContent)
-            button.Content = IsCompact ? text[..1] : text;
+            button.Content = IsCompact && text.Length > 0 ? text[..1] : text;
     }
 
     public void SetSelectedRoute(string? routeKey)
@@ -53,8 +53,11 @@ public sealed partial class AppSidebar : UserControl
     {
         try
         {
-            if (sender is FrameworkElement { Tag: string routeKey })
+            if (sender is FrameworkElement { Tag: string routeKey }
+                && AppRouteRegistry.TryGetByKey(routeKey, out _))
+            {
                 NavigationRequested?.Invoke(this, routeKey);
+            }
         }
         catch (Exception ex)
         {

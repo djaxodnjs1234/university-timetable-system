@@ -7,7 +7,7 @@
                     HorizontalAlignment="Center"
                     Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
-            <c:PageHeader Eyebrow="SOLUTION COMPARISON"
+            <c:PageHeader Eyebrow="후보 비교"
                           Title="시간표 안 비교"
                           Description="생성된 후보를 비교하고 편집할 시간표를 선택하세요." />
 
@@ -18,10 +18,10 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <c:MetricCard Label="전체 후보" Value="10" Detail="생성된 대안" Variant="Info" />
-                <c:MetricCard Grid.Column="1" Label="오류 없는 후보" Value="6" Detail="Hard 오류 0" Variant="Success" />
-                <c:MetricCard Grid.Column="2" Label="추천 후보" Value="3" Detail="우선 검토" Variant="Accent" />
-                <c:MetricCard Grid.Column="3" Label="최고 점수" Value="96" Detail="현재 기준" Variant="Info" />
+                <c:MetricCard x:Name="ComparisonTotalMetric" Label="전체 후보" Detail="생성된 대안" Variant="Info" />
+                <c:MetricCard x:Name="ComparisonErrorFreeMetric" Grid.Column="1" Label="오류 없는 후보" Detail="Hard 오류 0" Variant="Success" />
+                <c:MetricCard x:Name="ComparisonRecommendedMetric" Grid.Column="2" Label="추천 후보" Detail="우선 검토" Variant="Accent" />
+                <c:MetricCard x:Name="ComparisonBestScoreMetric" Grid.Column="3" Label="최고 점수" Detail="현재 기준" Variant="Info" />
             </Grid>
 
             <Border Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">

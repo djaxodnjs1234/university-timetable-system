@@ -1,1 +1,206 @@
-using System.Collections.ObjectModel;using System.Linq;using Microsoft.UI.Xaml.Controls;using Microsoft.UI.Xaml.Navigation;using TimetableScheduler.Mock;using TimetableScheduler.Mock.Models;using TimetableScheduler.Utilities;namespace TimetableScheduler.Views.Pages;public sealed partial class SavedTimetablePage:Page{public MockDataStore MockData{get;}=MockDataStore.Instance;public ObservableCollection<MockTimetable> FilteredTimetables{get;}=new();public MockTimetable? SelectedTimetable{get;private set;}bool _isInitialized,_isApplyingFilters,_isRestoringSelection;public SavedTimetablePage(){InitializeComponent();Init();_isInitialized=true;Apply();}void Init(){foreach(var b in new[]{SavedTimetableYearFilterComboBox,SavedTimetableSemesterFilterComboBox,SavedTimetableStatusFilterComboBox,SavedTimetableAuthorFilterComboBox}){b.Items.Add(new ComboBoxItem{Content="전체"});}foreach(var x in MockData.Timetables.Select(x=>x.AcademicYear.ToString()).Distinct().OrderBy(x=>x))SavedTimetableYearFilterComboBox.Items.Add(new ComboBoxItem{Content=x});foreach(var x in MockData.Timetables.Select(x=>x.Semester).Distinct().OrderBy(x=>x))SavedTimetableSemesterFilterComboBox.Items.Add(new ComboBoxItem{Content=x});foreach(var x in MockData.Timetables.Select(x=>x.Status).Distinct().OrderBy(x=>x))SavedTimetableStatusFilterComboBox.Items.Add(new ComboBoxItem{Content=x});foreach(var x in MockData.Timetables.Select(x=>x.AuthorUserId).Distinct().OrderBy(x=>x))SavedTimetableAuthorFilterComboBox.Items.Add(new ComboBoxItem{Content=x});foreach(var b in new[]{SavedTimetableYearFilterComboBox,SavedTimetableSemesterFilterComboBox,SavedTimetableStatusFilterComboBox,SavedTimetableAuthorFilterComboBox})b.SelectedIndex=0;}string V(ComboBox b)=>(b.SelectedItem as ComboBoxItem)?.Content?.ToString()??"전체";void Apply(){if(!_isInitialized||_isApplyingFilters)return;try{_isApplyingFilters=true;var source=MockData.Timetables.Where(x=>string.IsNullOrWhiteSpace(MockData.AppState.CurrentProjectId)||x.ProjectId==MockData.AppState.CurrentProjectId).ToList();if(source.Count==0)source=MockData.Timetables.ToList();var old=SelectedTimetable?.Id;var query=source.Where(x=>MockFilterHelper.ContainsIgnoreCase($"{x.Id} {x.Name} {x.AcademicYear} {x.Semester} {x.Department} {x.Status} {MockData.GetUserName(x.AuthorUserId)} {MockData.FindProject(x.ProjectId)?.Name}",SavedTimetableSearchBox.Text)&&(MockFilterHelper.IsAllOption(V(SavedTimetableYearFilterComboBox))||x.AcademicYear.ToString()==V(SavedTimetableYearFilterComboBox))&&(MockFilterHelper.IsAllOption(V(SavedTimetableSemesterFilterComboBox))||x.Semester==V(SavedTimetableSemesterFilterComboBox))&&(MockFilterHelper.IsAllOption(V(SavedTimetableStatusFilterComboBox))||x.Status==V(SavedTimetableStatusFilterComboBox))&&(MockFilterHelper.IsAllOption(V(SavedTimetableAuthorFilterComboBox))||x.AuthorUserId==V(SavedTimetableAuthorFilterComboBox))&&(V(SavedTimetableErrorFilterComboBox)=="전체"||(V(SavedTimetableErrorFilterComboBox)=="오류 있음"?x.ErrorCount>0:x.ErrorCount==0))&&(V(SavedTimetableWarningFilterComboBox)=="전체"||(V(SavedTimetableWarningFilterComboBox)=="경고 있음"?x.WarningCount>0:x.WarningCount==0)));FilteredTimetables.Clear();foreach(var x in query.OrderByDescending(x=>x.UpdatedAt))FilteredTimetables.Add(x);SavedTimetableResultCountText.Text=$"전체 {source.Count}개 중 {FilteredTimetables.Count}개 표시";SelectedTimetable=FilteredTimetables.FirstOrDefault(x=>x.Id==old)??FilteredTimetables.FirstOrDefault(x=>x.Id==MockData.AppState.CurrentTimetableId)??FilteredTimetables.FirstOrDefault();_isRestoringSelection=true;SavedTimetableListView.SelectedItem=SelectedTimetable;_isRestoringSelection=false;if(SelectedTimetable is not null)MockData.SetCurrentTimetable(SelectedTimetable.Id);SavedTimetableListView.Visibility=FilteredTimetables.Count==0?Microsoft.UI.Xaml.Visibility.Collapsed:Microsoft.UI.Xaml.Visibility.Visible;SavedTimetableEmptyState.Visibility=FilteredTimetables.Count==0?Microsoft.UI.Xaml.Visibility.Visible:Microsoft.UI.Xaml.Visibility.Collapsed;Detail();}finally{_isApplyingFilters=false;}}void Detail(){var x=SelectedTimetable;SavedTimetableDetailSelectionEmptyState.Visibility=x is null?Microsoft.UI.Xaml.Visibility.Visible:Microsoft.UI.Xaml.Visibility.Collapsed;SavedTimetableDetailContentPanel.Visibility=x is null?Microsoft.UI.Xaml.Visibility.Collapsed:Microsoft.UI.Xaml.Visibility.Visible;if(x is not null){SavedTimetableDetailName.Text=x.Name;SavedTimetableDetailInfo.Text=$"{x.Id}\n프로젝트: {MockData.FindProject(x.ProjectId)?.Name??x.ProjectId}\n{x.AcademicYear}-{x.Semester} · {x.Department} · {x.Status}\n작성자: {MockData.GetUserName(x.AuthorUserId)}\n오류 {x.ErrorCount} · 경고 {x.WarningCount} · 수업 {x.Assignments.Count} · Cross {x.CrossLinks.Count}\n고정 {x.Assignments.Count(a=>a.IsFixed)} · Warning {x.Assignments.Count(a=>a.HasWarning)} · Error {x.Assignments.Count(a=>a.HasError)}\n팀티칭 {x.Assignments.Count(a=>a.IsTeamTeaching)} · 다중 강의실 {x.Assignments.Count(a=>a.IsMultiRoom)} · 다시간 {x.Assignments.Count(a=>a.Duration>1)}\n생성 {x.CreatedAt:yyyy-MM-dd HH:mm} · 수정 {x.UpdatedAt:yyyy-MM-dd HH:mm}";}}void Search_TextChanged(AutoSuggestBox s,AutoSuggestBoxTextChangedEventArgs e)=>Apply();void Filter_SelectionChanged(object s,SelectionChangedEventArgs e)=>Apply();void Reset_Click(object s,Microsoft.UI.Xaml.RoutedEventArgs e){SavedTimetableSearchBox.Text="";foreach(var b in new[]{SavedTimetableYearFilterComboBox,SavedTimetableSemesterFilterComboBox,SavedTimetableStatusFilterComboBox,SavedTimetableAuthorFilterComboBox,SavedTimetableErrorFilterComboBox,SavedTimetableWarningFilterComboBox})b.SelectedIndex=0;Apply();}void List_SelectionChanged(object s,SelectionChangedEventArgs e){if(!_isApplyingFilters&&!_isRestoringSelection){SelectedTimetable=SavedTimetableListView.SelectedItem as MockTimetable;if(SelectedTimetable is not null)MockData.SetCurrentTimetable(SelectedTimetable.Id);Detail();}}protected override void OnNavigatedTo(NavigationEventArgs e){base.OnNavigatedTo(e);Apply();}}
+using System.Collections.ObjectModel;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Navigation;
+using TimetableScheduler.Services;
+
+namespace TimetableScheduler.Views.Pages;
+
+public sealed partial class SavedTimetablePage : Page
+{
+    private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
+    private bool _isInitialized;
+    private bool _isApplyingFilters;
+    private bool _isRestoringSelection;
+
+    public ObservableCollection<SavedTimetableDisplayRow> FilteredTimetables { get; } = new();
+    public SavedTimetableDisplayRow? SelectedTimetable { get; private set; }
+
+    public SavedTimetablePage()
+    {
+        InitializeComponent();
+        Init();
+        _isInitialized = true;
+        Apply();
+    }
+
+    protected override void OnNavigatedTo(NavigationEventArgs e)
+    {
+        base.OnNavigatedTo(e);
+        _context.RefreshWorkspace();
+        Init();
+        Apply();
+    }
+
+    private void Init()
+    {
+        var rows = Rows();
+        SetOptions(SavedTimetableYearFilterComboBox, rows.Select(row => row.Year).Distinct().OrderBy(text => text));
+        SetOptions(SavedTimetableSemesterFilterComboBox, rows.Select(row => row.Semester).Distinct().OrderBy(text => text));
+        SetOptions(SavedTimetableStatusFilterComboBox, rows.Select(row => row.Status).Distinct().OrderBy(text => text));
+        SetOptions(SavedTimetableAuthorFilterComboBox, rows.Select(row => row.AuthorUserId).Distinct().OrderBy(text => text));
+    }
+
+    private List<SavedTimetableDisplayRow> Rows() =>
+        _context.Workspace.SavedTimetables.Select(record => new SavedTimetableDisplayRow(record, _context.Workspace)).ToList();
+
+    private static void SetOptions(ComboBox comboBox, IEnumerable<string> values)
+    {
+        var selected = (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
+        comboBox.Items.Clear();
+        comboBox.Items.Add(new ComboBoxItem { Content = "전체" });
+        foreach (var value in values.Where(value => !string.IsNullOrWhiteSpace(value)))
+            comboBox.Items.Add(new ComboBoxItem { Content = value });
+        comboBox.SelectedIndex = 0;
+
+        if (string.IsNullOrWhiteSpace(selected))
+            return;
+
+        foreach (var item in comboBox.Items.OfType<ComboBoxItem>())
+        {
+            if (string.Equals(item.Content?.ToString(), selected, StringComparison.Ordinal))
+            {
+                comboBox.SelectedItem = item;
+                return;
+            }
+        }
+    }
+
+    private string V(ComboBox comboBox) =>
+        (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "전체";
+
+    private void Apply()
+    {
+        if (!_isInitialized || _isApplyingFilters)
+            return;
+
+        try
+        {
+            _isApplyingFilters = true;
+            var previous = SelectedTimetable?.Id ?? _context.Selection.SelectedTimetable?.Id;
+            var rows = Rows();
+            SavedTotalMetric.Value = rows.Count.ToString();
+            SavedErrorFreeMetric.Value = rows.Count(row => row.ErrorCount == 0).ToString();
+            SavedConfirmedMetric.Value = rows.Count(row => row.Status.Contains("확정", StringComparison.CurrentCultureIgnoreCase) || row.Status.Contains("confirmed", StringComparison.CurrentCultureIgnoreCase)).ToString();
+            SavedAssignmentMetric.Value = rows.Sum(row => row.AssignmentCount).ToString();
+            var query = rows.Where(row =>
+                Contains(row.SearchText, SavedTimetableSearchBox.Text)
+                && (IsAll(V(SavedTimetableYearFilterComboBox)) || row.Year == V(SavedTimetableYearFilterComboBox))
+                && (IsAll(V(SavedTimetableSemesterFilterComboBox)) || row.Semester == V(SavedTimetableSemesterFilterComboBox))
+                && (IsAll(V(SavedTimetableStatusFilterComboBox)) || row.Status == V(SavedTimetableStatusFilterComboBox))
+                && (IsAll(V(SavedTimetableAuthorFilterComboBox)) || row.AuthorUserId == V(SavedTimetableAuthorFilterComboBox))
+                && MatchesError(row.ErrorCount, V(SavedTimetableErrorFilterComboBox))
+                && MatchesError(row.WarningCount, V(SavedTimetableWarningFilterComboBox)));
+
+            FilteredTimetables.Clear();
+            foreach (var row in query.OrderByDescending(row => row.UpdatedAt))
+                FilteredTimetables.Add(row);
+
+            SavedTimetableResultCountText.Text = $"전체 {rows.Count}개 중 {FilteredTimetables.Count}개 표시";
+            var selected = FilteredTimetables.FirstOrDefault(row => row.Id == previous)
+                ?? FilteredTimetables.FirstOrDefault();
+            _isRestoringSelection = true;
+            SelectedTimetable = selected;
+            SavedTimetableListView.SelectedItem = selected;
+            _isRestoringSelection = false;
+
+            if (selected is not null)
+                _context.Selection.SelectedTimetable = selected.Record;
+
+            SavedTimetableListView.Visibility = FilteredTimetables.Count == 0
+                ? Microsoft.UI.Xaml.Visibility.Collapsed
+                : Microsoft.UI.Xaml.Visibility.Visible;
+            SavedTimetableEmptyState.Visibility = FilteredTimetables.Count == 0
+                ? Microsoft.UI.Xaml.Visibility.Visible
+                : Microsoft.UI.Xaml.Visibility.Collapsed;
+            Detail();
+        }
+        finally
+        {
+            _isApplyingFilters = false;
+        }
+    }
+
+    private void Detail()
+    {
+        var row = SelectedTimetable;
+        SavedTimetableDetailSelectionEmptyState.Visibility = row is null
+            ? Microsoft.UI.Xaml.Visibility.Visible
+            : Microsoft.UI.Xaml.Visibility.Collapsed;
+        SavedTimetableDetailContentPanel.Visibility = row is null
+            ? Microsoft.UI.Xaml.Visibility.Collapsed
+            : Microsoft.UI.Xaml.Visibility.Visible;
+
+        if (row is null)
+        {
+            SavedTimetablePreviewGrid.SetGrid((TimetableScheduler.ViewModel.Grid.UnifiedTimetableViewModel?)null, "");
+            return;
+        }
+
+        SavedTimetableDetailName.Text = row.Name;
+        SavedTimetableDetailInfo.Text =
+            $"{row.Id}\n" +
+            $"{row.AcademicYear}-{row.Semester} · {row.Department} · {row.Status}\n" +
+            $"작성자: {row.AuthorUserId}\n" +
+            $"오류 {row.ErrorCount} · 경고 {row.WarningCount} · 수업 {row.AssignmentCount} · Cross {row.CrossLinkCount}\n" +
+            $"생성 {row.UpdatedAt:yyyy-MM-dd HH:mm}";
+        _context.Selection.SelectedTimetable = row.Record;
+        SavedTimetablePreviewGrid.SetGrid(_context.Selection.Preview, "");
+    }
+
+    private static bool Contains(string? source, string? query) =>
+        string.IsNullOrWhiteSpace(query)
+        || source?.Contains(query.Trim(), StringComparison.CurrentCultureIgnoreCase) == true;
+
+    private static bool IsAll(string? value) =>
+        string.IsNullOrWhiteSpace(value)
+        || value.Contains("전체", StringComparison.CurrentCultureIgnoreCase)
+        || value.Contains("모든", StringComparison.CurrentCultureIgnoreCase);
+
+    private static bool MatchesError(int count, string? option)
+    {
+        if (IsAll(option))
+            return true;
+
+        return option switch
+        {
+            not null when option.Contains("있음", StringComparison.CurrentCultureIgnoreCase) => count > 0,
+            not null when option.Contains("없음", StringComparison.CurrentCultureIgnoreCase) => count == 0,
+            _ => true,
+        };
+    }
+
+    private void Search_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) =>
+        Apply();
+
+    private void Filter_SelectionChanged(object sender, SelectionChangedEventArgs args) =>
+        Apply();
+
+    private void Reset_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs args)
+    {
+        SavedTimetableSearchBox.Text = "";
+        foreach (var comboBox in new[]
+                 {
+                     SavedTimetableYearFilterComboBox,
+                     SavedTimetableSemesterFilterComboBox,
+                     SavedTimetableStatusFilterComboBox,
+                     SavedTimetableAuthorFilterComboBox,
+                     SavedTimetableErrorFilterComboBox,
+                     SavedTimetableWarningFilterComboBox
+                 })
+        {
+            comboBox.SelectedIndex = 0;
+        }
+        Apply();
+    }
+
+    private void List_SelectionChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (_isApplyingFilters || _isRestoringSelection)
+            return;
+
+        SelectedTimetable = SavedTimetableListView.SelectedItem as SavedTimetableDisplayRow;
+        if (SelectedTimetable is not null)
+            _context.Selection.SelectedTimetable = SelectedTimetable.Record;
+        Detail();
+    }
+}

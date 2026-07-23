@@ -1,15 +1,49 @@
-<Page x:Class="TimetableScheduler.Views.Pages.SemesterSettingsPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:TimetableScheduler.Controls">
-    <ScrollViewer Padding="{StaticResource CardPadding}"><StackPanel MaxWidth="{StaticResource DesktopContentMaxWidth}" HorizontalAlignment="Center" Spacing="{StaticResource Space24}">
-        <c:AppBreadcrumb /><c:PageHeader Eyebrow="SETTINGS" Title="학기 설정" Description="시간표 편성에 사용할 학기와 운영 시간 정책을 관리합니다." />
-        <Grid ColumnSpacing="{StaticResource Space16}"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><c:MetricCard Label="수업 요일" Value="5일" Detail="월요일부터 금요일" /><c:MetricCard Grid.Column="1" Label="교시 수" Value="9교시" Detail="09:00~17:50" /><c:MetricCard Grid.Column="2" Label="점심시간" Value="4교시" Detail="운영 정책 적용" /><c:MetricCard Grid.Column="3" Label="학사 일정" Value="6개" Detail="현재 학기 기준" /></Grid>
-        <Grid ColumnSpacing="{StaticResource Space24}"><Grid.ColumnDefinitions><ColumnDefinition Width="65*" /><ColumnDefinition Width="35*" /></Grid.ColumnDefinitions>
-            <StackPanel Spacing="{StaticResource Space24}">
-                <Border Style="{StaticResource SurfaceCardStyle}"><StackPanel Spacing="{StaticResource Space16}"><TextBlock Text="학년도 및 학기" Style="{StaticResource SectionTitleTextStyle}" /><Grid ColumnSpacing="{StaticResource Space16}"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><StackPanel Spacing="{StaticResource Space12}"><ComboBox x:Name="AcademicYearSettingComboBox" Header="학년도"><ComboBoxItem Content="2026" /></ComboBox><ComboBox x:Name="SemesterSettingComboBox" Header="학기"><ComboBoxItem Content="1학기" /></ComboBox><TextBox x:Name="SemesterDisplayNameTextBox" Header="학기 표시 이름" Text="2026-1학기" /><ToggleSwitch x:Name="CurrentSemesterToggle" Header="현재 학기 여부" IsOn="True" /></StackPanel><StackPanel Grid.Column="1" Spacing="{StaticResource Space12}"><DatePicker x:Name="SemesterStartDatePicker" Header="학기 시작일" /><DatePicker x:Name="SemesterEndDatePicker" Header="학기 종료일" /><ComboBox x:Name="SemesterUniversityComboBox" Header="학교"><ComboBoxItem Content="한빛대학교" /></ComboBox><ComboBox x:Name="SemesterDepartmentComboBox" Header="학과"><ComboBoxItem Content="컴퓨터공학과" /></ComboBox></StackPanel></Grid><TextBox x:Name="ProjectNamePatternTextBox" Header="기본 프로젝트명 패턴" Text="{}{학년도}-{학기} {학과} 시간표" /></StackPanel></Border>
-                <Border Style="{StaticResource SurfaceCardStyle}"><StackPanel Spacing="{StaticResource Space16}"><TextBlock Text="운영 요일과 교시" Style="{StaticResource SectionTitleTextStyle}" /><StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}"><CheckBox x:Name="MondayEnabledCheckBox" Content="월" IsChecked="True" /><CheckBox x:Name="TuesdayEnabledCheckBox" Content="화" IsChecked="True" /><CheckBox x:Name="WednesdayEnabledCheckBox" Content="수" IsChecked="True" /><CheckBox x:Name="ThursdayEnabledCheckBox" Content="목" IsChecked="True" /><CheckBox x:Name="FridayEnabledCheckBox" Content="금" IsChecked="True" /><CheckBox x:Name="SaturdayEnabledCheckBox" Content="토" IsEnabled="False" /></StackPanel><ListView><ListViewItem Content="1교시 09:00~09:50" /><ListViewItem Content="2교시 10:00~10:50" /><ListViewItem Content="3교시 11:00~11:50" /><ListViewItem Content="4교시 12:00~12:50 · 점심" /><ListViewItem Content="5교시 13:00~13:50" /><ListViewItem Content="6교시 14:00~14:50" /><ListViewItem Content="7교시 15:00~15:50" /><ListViewItem Content="8교시 16:00~16:50" /><ListViewItem Content="9교시 17:00~17:50" /></ListView><StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}"><Button x:Name="AddPeriodButton" Content="교시 추가" Style="{StaticResource OutlineButtonStyle}" /><Button x:Name="EditPeriodButton" Content="시간 수정" Style="{StaticResource SecondaryButtonStyle}" /><Button x:Name="DeletePeriodButton" Content="삭제" Style="{StaticResource DangerButtonStyle}" /></StackPanel><ComboBox x:Name="LunchPolicyComboBox" Header="점심시간 정책"><ComboBoxItem Content="4교시" /></ComboBox></StackPanel></Border>
-                <Border Style="{StaticResource SurfaceCardStyle}"><StackPanel Spacing="{StaticResource Space12}"><TextBlock Text="기본 수업 길이와 예외일" Style="{StaticResource SectionTitleTextStyle}" /><CheckBox x:Name="AllowOneHourBlockCheckBox" Content="1시간 블록 허용" IsChecked="True" /><CheckBox x:Name="AllowTwoHourBlockCheckBox" Content="2시간 블록 허용" IsChecked="True" /><CheckBox x:Name="AllowThreeHourBlockCheckBox" Content="3시간 블록 허용" IsChecked="True" /><CheckBox x:Name="PreventLunchOverlapCheckBox" Content="점심시간을 가로지르는 블록 금지" IsChecked="True" /><CheckBox x:Name="PreventPeriodOverflowCheckBox" Content="마지막 교시 초과 금지" IsChecked="True" /><CheckBox x:Name="AllowNightBlockCheckBox" Content="야간 블록 허용" /></StackPanel></Border>
+<Page x:Class="TimetableScheduler.Views.Pages.SemesterSettingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:c="using:TimetableScheduler.Controls">
+    <ScrollViewer Padding="{StaticResource CardPadding}">
+        <StackPanel MaxWidth="{StaticResource DesktopContentMaxWidth}" HorizontalAlignment="Center" Spacing="{StaticResource Space24}">
+            <c:AppBreadcrumb />
+            <c:PageHeader Eyebrow="설정" Title="편성 정책" Description="DB에서 지원하는 편성 정책만 표시합니다." />
+            <Grid ColumnSpacing="{StaticResource Space16}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <c:MetricCard x:Name="SemesterCourseMetric" Label="교과목" Detail="DB 항목" />
+                <c:MetricCard x:Name="SemesterProfessorMetric" Grid.Column="1" Label="교수" Detail="DB 항목" />
+                <c:MetricCard x:Name="SemesterRoomMetric" Grid.Column="2" Label="강의실" Detail="DB 항목" />
+                <c:MetricCard x:Name="SemesterSavedMetric" Grid.Column="3" Label="저장 시간표" Detail="DB 항목" />
+            </Grid>
+            <Grid ColumnSpacing="{StaticResource Space24}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="2*" />
+                </Grid.ColumnDefinitions>
+                <c:DataPanel Title="점심시간 정책" Description="이 정책은 DB에 저장되며 자동 편성에서 사용됩니다.">
+                    <StackPanel Spacing="{StaticResource Space12}">
+                        <ComboBox x:Name="LunchPolicyComboBox" Header="점심시간 정책" DisplayMemberPath="Display" SelectionChanged="LunchPolicyComboBox_SelectionChanged" />
+                        <TextBlock x:Name="SchedulePolicyDescriptionText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                        <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InputPadding}">
+                            <TextBlock Text="요일, 교시, 수업 블록, 고정 시간 규칙은 편성 도메인과 현재 DB 입력에서 가져옵니다. 이 화면에서는 학기, 학교, 학과 값을 임의로 만들지 않습니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                        </Border>
+                    </StackPanel>
+                </c:DataPanel>
+                <Border Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}">
+                    <StackPanel Spacing="{StaticResource Space12}">
+                        <TextBlock Text="현재 DB 범위" Style="{StaticResource SectionTitleTextStyle}" />
+                        <c:StatusBadge x:Name="SemesterStatusBadge" Variant="Info" />
+                        <TextBlock x:Name="SemesterScopeText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space8}">
+                <Button x:Name="CancelSemesterSettingsButton" Content="취소" Style="{StaticResource GhostButtonStyle}" />
+                <Button x:Name="SaveSemesterSettingsButton" Content="자동 저장됨" Style="{StaticResource AccentButtonStyle}" IsEnabled="False" />
             </StackPanel>
-            <Border Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}"><StackPanel Spacing="{StaticResource Space16}"><TextBlock Text="설정 요약 및 도움말" Style="{StaticResource SectionTitleTextStyle}" /><c:StatusBadge Value="현재 학기" /><TextBlock Text="현재 학기 설정은 신규 프로젝트에 적용됩니다." Style="{StaticResource BodyTextStyle}" TextWrapping="WrapWholeWords" /><InfoBar IsOpen="True" Severity="Informational" Message="학사 일정과 공휴일 정책은 프로젝트 생성 전 확인하세요." /><InfoBar IsOpen="True" Severity="Warning" Message="기존 프로젝트에는 자동 반영되지 않습니다." /></StackPanel></Border>
-        </Grid>
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space8}"><Button x:Name="LoadPreviousSemesterButton" Content="이전 학기 설정 불러오기" Style="{StaticResource OutlineButtonStyle}" /><Button x:Name="RestoreSemesterDefaultsButton" Content="기본값 복원" Style="{StaticResource SecondaryButtonStyle}" /><Button x:Name="CancelSemesterSettingsButton" Content="취소" Style="{StaticResource GhostButtonStyle}" /><Button x:Name="SaveSemesterSettingsButton" Content="저장" Style="{StaticResource AccentButtonStyle}" /></StackPanel>
-    </StackPanel></ScrollViewer>
+        </StackPanel>
+    </ScrollViewer>
 </Page>

@@ -7,7 +7,7 @@
                     HorizontalAlignment="Center"
                     Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
-            <c:PageHeader Eyebrow="READINESS"
+            <c:PageHeader Eyebrow="준비도"
                           Title="준비 상태 및 오류 해결"
                           Description="자동 편성 전에 해결해야 할 데이터 문제를 확인하세요." />
 
@@ -18,10 +18,10 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <c:MetricCard Label="전체 문제" Value="15" Variant="Info" />
-                <c:MetricCard Grid.Column="1" Label="오류" Value="3" Variant="Error" />
-                <c:MetricCard Grid.Column="2" Label="경고" Value="9" Variant="Warning" />
-                <c:MetricCard Grid.Column="3" Label="저장 차단" Value="3" Variant="Error" />
+                <c:MetricCard x:Name="ReadinessTotalMetric" Label="전체 문제" Variant="Info" />
+                <c:MetricCard x:Name="ReadinessErrorMetric" Grid.Column="1" Label="오류" Variant="Error" />
+                <c:MetricCard x:Name="ReadinessWarningMetric" Grid.Column="2" Label="경고" Variant="Warning" />
+                <c:MetricCard x:Name="ReadinessBlockingMetric" Grid.Column="3" Label="저장 차단" Variant="Error" />
             </Grid>
 
             <Border Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">

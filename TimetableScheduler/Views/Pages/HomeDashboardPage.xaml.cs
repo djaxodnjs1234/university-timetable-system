@@ -1,12 +1,9 @@
-using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Linq;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
-using TimetableScheduler.Mock;
-using TimetableScheduler.Mock.Models;
+using TimetableScheduler.Data;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
 
@@ -14,20 +11,21 @@ namespace TimetableScheduler.Views.Pages;
 
 public sealed partial class HomeDashboardPage : Page, INotifyPropertyChanged
 {
-    public MockDataStore MockData { get; } = MockDataStore.Instance;
+    private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
+
     public ObservableCollection<DashboardTimetableItem> RecentTimetables { get; } = new();
     public ObservableCollection<DashboardActivityItem> UnreadNotifications { get; } = new();
     public ObservableCollection<DashboardActivityItem> RecentHistoryEntries { get; } = new();
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public string CurrentProjectName { get; private set; } = "현재 프로젝트가 없습니다";
-    public string CurrentProjectContext { get; private set; } = "프로젝트를 선택하면 학기와 학과 정보를 표시합니다.";
+    public string CurrentProjectName { get; private set; } = "DB 시간표 작업공간";
+    public string CurrentProjectContext { get; private set; } = "로컬 DB 기준";
     public string CurrentProjectDescription { get; private set; } = "";
-    public string CurrentProjectStatusText { get; private set; } = "대기";
+    public string CurrentProjectStatusText { get; private set; } = "준비됨";
     public double CurrentProjectProgress { get; private set; }
     public string CurrentProjectProgressText { get; private set; } = "0%";
-    public string ActiveProjectCountText { get; private set; } = "0";
+    public string ActiveProjectCountText { get; private set; } = "1";
     public string ReviewProjectCountText { get; private set; } = "0";
     public string CompletedTimetableCountText { get; private set; } = "0";
     public string CurrentIssueCountText { get; private set; } = "오류 0 · 경고 0";
@@ -35,7 +33,7 @@ public sealed partial class HomeDashboardPage : Page, INotifyPropertyChanged
     public string ProfessorCountText { get; private set; } = "0명";
     public string RoomCountText { get; private set; } = "0개";
     public string RuleCountText { get; private set; } = "0개";
-    public string NextTaskText { get; private set; } = "다음 작업을 준비 중입니다.";
+    public string NextTaskText { get; private set; } = "DB 입력 상태를 확인하세요.";
 
     public HomeDashboardPage()
     {
@@ -46,52 +44,52 @@ public sealed partial class HomeDashboardPage : Page, INotifyPropertyChanged
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
+        _context.RefreshWorkspace();
         UpdateDashboard();
     }
 
     private void UpdateDashboard()
     {
-        var project = MockData.CurrentProject;
-        CurrentProjectName = project?.Name ?? "현재 프로젝트가 없습니다";
-        CurrentProjectContext = project is null
-            ? "프로젝트를 선택하면 학기와 학과 정보를 표시합니다."
-            : $"{project.AcademicTermDisplay} · {project.Department}";
-        CurrentProjectDescription = project?.Description ?? "프로젝트 정보를 확인하세요.";
-        CurrentProjectStatusText = project?.Status ?? "대기";
-        CurrentProjectProgress = project?.ProgressPercent ?? 0;
+        var workspace = _context.Workspace;
+        var issues = _context.GetReadinessIssues();
+        var blockingCount = issues.Count(issue => issue.BlocksSave);
+        var warningCount = issues.Count(issue => !issue.BlocksSave && issue.RuleCode != "READY");
+        var hasCoreData = workspace.Courses.Count > 0 && workspace.Professors.Count > 0 && workspace.Rooms.Count > 0;
+
+        CurrentProjectName = "DB 시간표 작업공간";
+        CurrentProjectContext = "로컬 SQLite DB · 자동 편성 데이터";
+        CurrentProjectDescription =
+            $"교과목 {workspace.Courses.Count}개, 교수 {workspace.Professors.Count}명, 강의실 {workspace.Rooms.Count}개를 DB에서 읽었습니다.";
+        CurrentProjectStatusText = blockingCount > 0 ? "확인 필요" : "준비됨";
+        var completedInputGroups = new[]
+        {
+            workspace.Courses.Count > 0,
+            workspace.Professors.Count > 0,
+            workspace.Rooms.Count > 0,
+        }.Count(value => value);
+        CurrentProjectProgress = completedInputGroups / 3d * 100d;
         CurrentProjectProgressText = $"{CurrentProjectProgress:0}%";
-        ActiveProjectCountText = MockData.ActiveProjectCount.ToString();
-        ReviewProjectCountText = MockData.Projects.Count(item => item.Status == "검토 중").ToString();
-        CompletedTimetableCountText = MockData.Timetables.Count(item => item.Status == "확정").ToString();
-        CurrentIssueCountText = project?.IssueCountDisplay ?? "오류 0 · 경고 0";
-        CourseCountText = $"{MockData.Courses.Count}개";
-        ProfessorCountText = $"{MockData.Professors.Count}명";
-        RoomCountText = $"{MockData.Rooms.Count}개";
-        RuleCountText = $"{MockData.ScheduleRules.Count}개";
-        NextTaskText = GetNextTask(project);
+        ActiveProjectCountText = workspace.Courses.Count.ToString();
+        ReviewProjectCountText = workspace.Professors.Count.ToString();
+        CompletedTimetableCountText = workspace.Rooms.Count.ToString();
+        CurrentIssueCountText = $"오류 {blockingCount} · 경고 {warningCount}";
+        CourseCountText = $"{workspace.Courses.Count}개";
+        ProfessorCountText = $"{workspace.Professors.Count}명";
+        RoomCountText = $"{workspace.Rooms.Count}개";
+        RuleCountText = $"{SchedulerDisplayText.BuildRules(_context).Count}개";
+        NextTaskText = GetNextTask(hasCoreData, blockingCount, workspace.SavedTimetables.Count);
 
         RecentTimetables.Clear();
-        foreach (var timetable in MockData.Timetables.OrderByDescending(item => item.UpdatedAt).Take(3))
-        {
+        foreach (var timetable in workspace.SavedTimetables.OrderByDescending(item => item.CreatedAt).Take(3))
             RecentTimetables.Add(new DashboardTimetableItem(timetable));
-        }
 
         UnreadNotifications.Clear();
-        foreach (var notification in MockData.Notifications.Where(item => !item.IsRead).OrderByDescending(item => item.CreatedAt).Take(5))
-        {
-            UnreadNotifications.Add(new DashboardActivityItem(notification.Title, $"{notification.Severity} · {notification.CreatedAt:MM-dd HH:mm}\n{notification.Description}"));
-        }
+        foreach (var issue in issues.Where(issue => issue.BlocksSave).Take(5))
+            UnreadNotifications.Add(new DashboardActivityItem(issue.Title, $"{issue.RuleCode}\n{issue.Description}"));
 
         RecentHistoryEntries.Clear();
-        var currentProjectId = MockData.AppState.CurrentProjectId;
-        var historySource = MockData.HistoryEntries.Where(item => item.ProjectId == currentProjectId).ToList();
-        var displayedHistory = historySource.Count > 0
-            ? historySource.AsEnumerable()
-            : MockData.HistoryEntries.AsEnumerable();
-        foreach (var entry in displayedHistory.OrderByDescending(item => item.ChangedAt).Take(5))
-        {
-            RecentHistoryEntries.Add(new DashboardActivityItem(entry.Summary, $"{entry.Action} · {entry.ChangedAt:MM-dd HH:mm}\n{entry.TargetDisplay}"));
-        }
+        foreach (var timetable in workspace.SavedTimetables.OrderByDescending(item => item.CreatedAt).Take(5))
+            RecentHistoryEntries.Add(new DashboardActivityItem("저장 시간표", $"{timetable.Name}\n{timetable.CreatedAt:MM-dd HH:mm}"));
 
         TimetableEmptyState.Visibility = RecentTimetables.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         RecentTimetablesListView.Visibility = RecentTimetables.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -99,39 +97,46 @@ public sealed partial class HomeDashboardPage : Page, INotifyPropertyChanged
         Bindings.Update();
     }
 
-    private static string GetNextTask(MockProject? project)
+    private static string GetNextTask(bool hasCoreData, int blockingCount, int savedTimetableCount)
     {
-        if (project is null) return "새 프로젝트를 만들고 교과목·교수·강의실 정보를 입력하세요.";
-        if (project.ErrorCount > 0) return $"오류 {project.ErrorCount}건을 먼저 확인한 뒤 자동 편성을 시작하세요.";
-        if (project.WarningCount > 0) return $"경고 {project.WarningCount}건을 검토하고 준비 상태를 확인하세요.";
-        return "입력 데이터가 준비되었습니다. 자동 편성 설정을 검토하세요.";
+        if (!hasCoreData)
+            return "교과목, 교수, 강의실 데이터를 먼저 DB에 입력하거나 Excel에서 가져오세요.";
+        if (blockingCount > 0)
+            return $"생성 전 차단 오류 {blockingCount}건을 준비 상태 화면에서 확인하세요.";
+        if (savedTimetableCount == 0)
+            return "입력 데이터가 준비되었습니다. 자동 편성 설정에서 시간표를 생성하세요.";
+        return "저장된 시간표를 조회하거나 새 후보를 다시 생성할 수 있습니다.";
     }
 
-    private void NewProjectButton_Click(object sender, RoutedEventArgs e) => NavigationService.Instance.Navigate(AppRoute.NewProjectMethod);
-    private void OpenSavedTimetableButton_Click(object sender, RoutedEventArgs e) => NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
+    private void NewProjectButton_Click(object sender, RoutedEventArgs e) =>
+        NavigationService.Instance.Navigate(AppRoute.NewProjectMethod);
+
+    private void OpenSavedTimetableButton_Click(object sender, RoutedEventArgs e) =>
+        NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
+
     private void NavigateButton_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is Button { Tag: string routeKey }) NavigationService.Instance.Navigate(routeKey);
+        if (sender is Button { Tag: string routeKey })
+            NavigationService.Instance.Navigate(routeKey);
     }
 
     private void OpenTimetableButton_Click(object sender, RoutedEventArgs e)
     {
         if (sender is Button { Tag: string timetableId })
-        {
-            MockData.SetCurrentTimetable(timetableId);
-            NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
-        }
+            _context.SelectSavedTimetable(timetableId);
+
+        NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
     }
 }
 
 public sealed class DashboardTimetableItem
 {
-    public DashboardTimetableItem(MockTimetable timetable)
+    public DashboardTimetableItem(SavedTimetableRecord timetable)
     {
         Id = timetable.Id;
         Name = timetable.Name;
-        Status = timetable.Status;
-        Summary = $"오류 {timetable.ErrorCount} · 경고 {timetable.WarningCount} · {timetable.UpdatedAt:yyyy-MM-dd HH:mm}";
+        Status = "저장됨";
+        Summary = $"수업 {timetable.Assignments.Count} · Cross {timetable.ManualCrossLinks?.Count ?? 0} · {timetable.CreatedAt:yyyy-MM-dd HH:mm}";
     }
 
     public string Id { get; }
@@ -142,7 +147,12 @@ public sealed class DashboardTimetableItem
 
 public sealed class DashboardActivityItem
 {
-    public DashboardActivityItem(string title, string summary) { Title = title; Summary = summary; }
+    public DashboardActivityItem(string title, string summary)
+    {
+        Title = title;
+        Summary = summary;
+    }
+
     public string Title { get; }
     public string Summary { get; }
 }

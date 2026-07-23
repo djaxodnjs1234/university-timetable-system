@@ -1,12 +1,10 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using TimetableScheduler.Controls;
+using TimetableScheduler.Data;
 using TimetableScheduler.Domain;
-using TimetableScheduler.Mock;
-using TimetableScheduler.Mock.Models;
+using TimetableScheduler.Services;
 using TimetableScheduler.Solver;
 using TimetableScheduler.ViewModel.Grid;
 
@@ -26,48 +24,11 @@ public sealed partial class TimetableViewerPage : Page
         Room,
     }
 
-    private static readonly IReadOnlyDictionary<string, string> CourseNames = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        ["CSE101"] = "객체지향프로그래밍",
-        ["CSE201"] = "자료구조",
-        ["CSE202"] = "웹프로그래밍",
-        ["CSE203"] = "컴퓨터구조",
-        ["CSE204"] = "모바일프로그래밍",
-        ["CSE205"] = "오픈소스SW",
-        ["CSE301"] = "알고리즘",
-        ["CSE302"] = "운영체제",
-        ["CSE303"] = "데이터베이스",
-        ["CSE304"] = "소프트웨어공학",
-        ["CSE305"] = "정보보호",
-        ["CSE306"] = "프로그래밍언어론",
-        ["CSE401"] = "컴퓨터네트워크",
-        ["CSE402"] = "인공지능",
-        ["CSE403"] = "머신러닝",
-        ["CSE404"] = "캡스톤디자인",
-        ["CSE405"] = "클라우드컴퓨팅",
-        ["CSE406"] = "졸업프로젝트",
-        ["CSE407"] = "빅데이터분석",
-        ["CSE408"] = "전공세미나",
-    };
-
-    private static readonly IReadOnlyDictionary<string, string> ProfessorNames = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        ["prof-kim"] = "김교수",
-        ["prof-lee"] = "이교수",
-        ["prof-park"] = "박교수",
-        ["prof-choi"] = "최교수",
-        ["prof-jung"] = "정교수",
-        ["prof-han"] = "한교수",
-        ["prof-yoon"] = "윤교수",
-        ["prof-cho"] = "조교수",
-        ["prof-jang"] = "장교수",
-        ["prof-lim"] = "임교수",
-    };
-
-    private readonly MockDataStore _mockData = MockDataStore.Instance;
+    private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
     private readonly UnifiedTimetableViewModel _unifiedGrid = new() { ExpandAllGrades = true };
     private readonly TimetableGridViewModel _filteredGrid = new();
-    private MockTimetable? _currentTimetable;
+    private SavedTimetableRecord? _currentTimetable;
+    private AppData _snapshot = AppData.Empty();
     private IReadOnlyList<SolutionAssignment> _assignments = Array.Empty<SolutionAssignment>();
     private IReadOnlyList<Course> _courses = Array.Empty<Course>();
     private IReadOnlyList<Professor> _professors = Array.Empty<Professor>();
@@ -92,29 +53,55 @@ public sealed partial class TimetableViewerPage : Page
         RenderTimetable();
     }
 
+    protected override void OnNavigatedTo(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
+    {
+        base.OnNavigatedTo(e);
+        _context.RefreshWorkspace();
+        RenderTimetable();
+    }
+
     private void RenderTimetable()
     {
-        var timetable = _mockData.CurrentTimetable
-            ?? _mockData.Timetables.FirstOrDefault(item => item.Assignments.Count > 0);
+        var record = _context.SelectSavedTimetable(
+            _context.Selection.SelectedTimetable?.Id
+            ?? _context.LastGeneratedTimetable?.Id);
 
-        if (timetable is null)
+        if (record is null)
         {
             _currentTimetable = null;
+            _snapshot = AppData.Empty();
             _assignments = Array.Empty<SolutionAssignment>();
             _courses = Array.Empty<Course>();
             _professors = Array.Empty<Professor>();
             _rooms = Array.Empty<Room>();
             ViewerTimetableGrid.SetGrid((UnifiedTimetableViewModel?)null, "");
             ViewerSummaryText.Text = "표시할 저장 시간표가 없습니다.";
+            ViewerPageHeader.Title = "저장 시간표";
+            ViewerDataStatusBadge.Value = "저장 시간표 없음";
+            ViewerDataStatusBadge.Variant = "Warning";
+            ViewerErrorBadge.Value = "오류 -";
+            ViewerWarningBadge.Value = "경고 -";
             return;
         }
 
-        _mockData.SetCurrentTimetable(timetable.Id);
-        _currentTimetable = timetable;
-        _assignments = BuildAssignments(timetable).ToList();
-        _courses = _mockData.Courses.Select(ToDomainCourse).ToList();
-        _professors = _mockData.Professors.Select(ToDomainProfessor).ToList();
-        _rooms = _mockData.Rooms.Select(ToDomainRoom).ToList();
+        _currentTimetable = record;
+        _snapshot = SchedulerDisplayText.ResolveSavedSnapshot(record.SnapshotJson);
+        if (_snapshot.Courses.Count == 0)
+            _snapshot = _context.Workspace.SchedulingSnapshot();
+
+        _assignments = SchedulerDisplayText.SavedAssignments(record);
+        _courses = _snapshot.Courses;
+        _professors = _snapshot.Professors;
+        _rooms = _snapshot.Rooms;
+
+        var savedRow = new SavedTimetableDisplayRow(record, _context.Workspace);
+        ViewerPageHeader.Title = record.Name;
+        ViewerDataStatusBadge.Value = savedRow.Status;
+        ViewerDataStatusBadge.Variant = savedRow.ErrorCount == 0 ? "Success" : "Error";
+        ViewerErrorBadge.Value = savedRow.ErrorCount == 0 ? "오류 없음" : $"오류 {savedRow.ErrorCount}건";
+        ViewerErrorBadge.Variant = savedRow.ErrorCount == 0 ? "Success" : "Error";
+        ViewerWarningBadge.Value = savedRow.WarningCount == 0 ? "경고 없음" : $"경고 {savedRow.WarningCount}건";
+        ViewerWarningBadge.Variant = savedRow.WarningCount == 0 ? "Success" : "Warning";
 
         PopulateFilterOptions();
         RenderCurrentView();
@@ -138,8 +125,13 @@ public sealed partial class TimetableViewerPage : Page
 
         if (_viewerMode == TimetableViewerMode.Unified)
         {
-            _unifiedGrid.Render(visibleAssignments, visibleCourses, _professors, _rooms);
-            _unifiedGrid.SetConflictVisuals(BuildViolationLabels(_currentTimetable), Array.Empty<ConflictConnector>());
+            _unifiedGrid.Render(
+                visibleAssignments,
+                visibleCourses,
+                _professors,
+                _rooms,
+                _snapshot.SchedulePolicy,
+                _currentTimetable.LunchPeriodsByDay);
             ViewerTimetableGrid.SetGrid(_unifiedGrid, "");
             columnCount = _unifiedGrid.DayGroups.Sum(day => Math.Max(1, day.TotalWidth)) + 2;
         }
@@ -150,7 +142,9 @@ public sealed partial class TimetableViewerPage : Page
                 visibleCourses,
                 BuildModeAcceptPredicate(),
                 _professors,
-                _rooms);
+                _rooms,
+                _snapshot.SchedulePolicy,
+                _currentTimetable.LunchPeriodsByDay);
             ViewerTimetableGrid.SetGrid(_filteredGrid, "");
         }
 
@@ -188,7 +182,7 @@ public sealed partial class TimetableViewerPage : Page
             courseIds.Contains(assignment.CourseId)
             && (string.IsNullOrWhiteSpace(roomId)
                 || string.Equals(assignment.RoomId, roomId, StringComparison.Ordinal))
-            && StatusMatches(assignment, status));
+            && StatusMatches(status));
     }
 
     private Func<Course, string, bool>? BuildModeAcceptPredicate()
@@ -207,22 +201,8 @@ public sealed partial class TimetableViewerPage : Page
         };
     }
 
-    private bool StatusMatches(SolutionAssignment assignment, string status)
-    {
-        if (string.IsNullOrWhiteSpace(status))
-            return true;
-
-        var savedAssignment = _currentTimetable?.Assignments.FirstOrDefault(item =>
-            string.Equals(item.Id, assignment.AssignmentId, StringComparison.Ordinal));
-
-        return status switch
-        {
-            "error" => savedAssignment?.HasError == true,
-            "warning" => savedAssignment?.HasWarning == true && savedAssignment?.HasError != true,
-            "normal" => savedAssignment is not null && !savedAssignment.HasError && !savedAssignment.HasWarning,
-            _ => true,
-        };
-    }
+    private static bool StatusMatches(string status) =>
+        string.IsNullOrWhiteSpace(status) || status == "normal";
 
     private void PopulateFilterOptions()
     {
@@ -255,12 +235,7 @@ public sealed partial class TimetableViewerPage : Page
             section);
         SetComboOptions(
             ViewerStatusFilterComboBox,
-            new[]
-            {
-                ("정상", "normal"),
-                ("경고", "warning"),
-                ("오류", "error"),
-            },
+            new[] { ("정상", "normal") },
             status);
         _isUpdatingFilters = false;
     }
@@ -290,11 +265,7 @@ public sealed partial class TimetableViewerPage : Page
     }
 
     private static ComboBoxItem CreateComboItem(string label, string tag) =>
-        new()
-        {
-            Content = label,
-            Tag = tag,
-        };
+        new() { Content = label, Tag = tag };
 
     private void SetViewerMode(TimetableViewerMode mode)
     {
@@ -335,9 +306,7 @@ public sealed partial class TimetableViewerPage : Page
         var resourceKey = isActive ? "AccentButtonStyle" : "GhostButtonStyle";
         if (Application.Current.Resources.TryGetValue(resourceKey, out var value)
             && value is Style style)
-        {
             button.Style = style;
-        }
     }
 
     private void UpdateSummary(
@@ -353,7 +322,7 @@ public sealed partial class TimetableViewerPage : Page
         ViewerSummaryText.Text =
             $"{_currentTimetable?.Name ?? "시간표"} · {ModeLabel(_viewerMode)} {ModeScopeLabel()} · " +
             $"{visibleAssignments.Count}개 교시 배정 · {blockCount}개 수업 블록 · {visibleCourses.Count}개 과목 · " +
-            $"{columnCount}열 · 15행 · {Math.Round(_zoomScale * 100):0}%";
+            $"{columnCount}열 · {Math.Round(_zoomScale * 100):0}%";
     }
 
     private void ApplyZoomScale(double scale)
@@ -408,10 +377,9 @@ public sealed partial class TimetableViewerPage : Page
 
     private void ViewerSafeCommandButton_Click(object sender, RoutedEventArgs e)
     {
-        var commandName = sender is Button button ? button.Content?.ToString() : "선택한 기능";
+        var commandName = sender is Button button ? button.Content?.ToString() : "선택 기능";
         SelectedClassTitleText.Text = $"{commandName}";
-        SelectedClassDetailText.Text =
-            "이 조회 화면에서는 시간표 표시가 우선이라, 해당 부가 기능은 앱이 종료되지 않도록 안전 처리했습니다.";
+        SelectedClassDetailText.Text = "이 기능은 화면 이동 또는 후속 작업으로 안전하게 처리됩니다.";
     }
 
     private static string? SelectedTag(ComboBox comboBox)
@@ -456,16 +424,14 @@ public sealed partial class TimetableViewerPage : Page
             _ => "통합",
         };
 
-    private string ModeScopeLabel()
-    {
-        return _viewerMode switch
+    private string ModeScopeLabel() =>
+        _viewerMode switch
         {
             TimetableViewerMode.Grade => $"({GradeScopeLabel(SelectedGradeFilter())})",
             TimetableViewerMode.Professor => $"({SelectedLabel(ViewerProfessorFilterComboBox)})",
             TimetableViewerMode.Room => $"({SelectedLabel(ViewerRoomFilterComboBox)})",
             _ => "",
         };
-    }
 
     private static string SelectedLabel(ComboBox comboBox) =>
         comboBox.SelectedItem is ComboBoxItem item && item.Content is not null
@@ -475,91 +441,12 @@ public sealed partial class TimetableViewerPage : Page
     private static string GradeScopeLabel(int? grade) =>
         grade is int value ? GradeLabel(value) : "전체";
 
-    private static IEnumerable<SolutionAssignment> BuildAssignments(MockTimetable timetable)
-    {
-        foreach (var assignment in timetable.Assignments)
-        {
-            var day = DayIndex(assignment.Day);
-            if (day < 0)
-                continue;
-
-            var duration = Math.Max(1, assignment.Duration);
-            foreach (var period in Enumerable.Range(assignment.StartPeriod, duration)
-                         .Where(period => period >= 1 && period <= SchedulePeriods.LastPeriod))
-            {
-                foreach (var roomId in assignment.RoomIds.DefaultIfEmpty(string.Empty))
-                    yield return new SolutionAssignment(
-                        assignment.CourseId,
-                        day,
-                        period,
-                        roomId,
-                        assignment.Id);
-            }
-        }
-    }
-
-    private static Course ToDomainCourse(MockCourse course) =>
-        new()
-        {
-            Id = course.Id,
-            Name = CourseNames.TryGetValue(course.Code, out var cleanName) ? cleanName : course.Name,
-            Grade = course.Grade,
-            HoursPerWeek = course.WeeklyHours,
-            CourseType = RequiredCourseCodes.Contains(course.Code) ? "전공필수" : "전공선택",
-            ProfessorId = course.PrimaryProfessorId,
-            ExpectedEnrollment = course.ExpectedEnrollment,
-            Section = SectionNumber(course.Section),
-            Department = "컴퓨터공학과",
-            FixedRooms = course.FixedRoomIds.ToList(),
-            UnavailableRooms = course.UnavailableRoomIds.ToList(),
-            BlockStructure = ParseBlockStructure(course.BlockStructure).ToList(),
-            IsFixed = course.IsFixed,
-            CoteachProfs = course.CoteachProfessorIds.ToList(),
-        };
-
-    private static Professor ToDomainProfessor(MockProfessor professor) =>
-        new()
-        {
-            Id = professor.Id,
-            Name = ProfessorNames.TryGetValue(professor.Id, out var cleanName) ? cleanName : professor.Name,
-        };
-
-    private static Room ToDomainRoom(MockRoom room) =>
-        new()
-        {
-            Id = room.Id,
-            Name = CleanRoomName(room),
-            Capacity = room.Capacity,
-            IsLab = room.IsLaboratory,
-        };
-
-    private IReadOnlyDictionary<UnifiedCellKey, string> BuildViolationLabels(MockTimetable timetable)
-    {
-        var labelsByAssignmentId = timetable.Assignments
-            .Where(assignment => assignment.HasError || assignment.HasWarning)
-            .ToDictionary(
-                assignment => assignment.Id,
-                assignment => assignment.HasError
-                    ? "오류"
-                    : string.IsNullOrWhiteSpace(assignment.WarningCode) ? "경고" : assignment.WarningCode,
-                StringComparer.Ordinal);
-
-        var labels = new Dictionary<UnifiedCellKey, string>();
-        foreach (var cell in _unifiedGrid.Cells)
-        {
-            if (labelsByAssignmentId.TryGetValue(cell.Assignment.AssignmentId, out var label))
-                labels[new UnifiedCellKey(cell.Day, cell.Period, cell.Grade, cell.SubColumnIdx)] = label;
-        }
-
-        return labels;
-    }
-
     private void ViewerTimetableGrid_CellTapped(object? sender, TimetableGridCellTappedEventArgs args)
     {
         if (args.Assignment is null)
         {
             SelectedClassTitleText.Text = $"{DayLabel(args.Day)} {args.Period}교시";
-            SelectedClassDetailText.Text = "선택한 칸에는 배정된 수업이 없습니다.";
+            SelectedClassDetailText.Text = "선택한 칸에 배정된 수업이 없습니다.";
             return;
         }
 
@@ -568,54 +455,8 @@ public sealed partial class TimetableViewerPage : Page
         SelectedClassDetailText.Text =
             $"{DayLabel(args.Day)} {args.Period}교시\n" +
             $"{GradeLabel(args.Grade)} · {assignment.CourseType}\n" +
-            $"교수: {BlankFallback(assignment.ProfessorLine, "미지정")}\n" +
-            $"강의실: {BlankFallback(assignment.RoomsLabel.Replace("\n", ", "), "미지정")}";
-    }
-
-    private static readonly IReadOnlySet<string> RequiredCourseCodes = new HashSet<string>(StringComparer.Ordinal)
-    {
-        "CSE101",
-        "CSE201",
-        "CSE301",
-        "CSE302",
-        "CSE401",
-    };
-
-    private static IEnumerable<int> ParseBlockStructure(string value)
-    {
-        foreach (var part in value.Split('+', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-            if (int.TryParse(part, out var length) && length > 0)
-                yield return length;
-    }
-
-    private static int SectionNumber(string section)
-    {
-        var text = (section ?? string.Empty).Trim();
-        if (text.Length == 0)
-            return 1;
-        var first = char.ToUpperInvariant(text[0]);
-        return first is >= 'A' and <= 'Z' ? first - 'A' + 1 : 1;
-    }
-
-    private static int DayIndex(string day) =>
-        day switch
-        {
-            "MON" => 0,
-            "TUE" => 1,
-            "WED" => 2,
-            "THU" => 3,
-            "FRI" => 4,
-            _ => -1,
-        };
-
-    private static string CleanRoomName(MockRoom room)
-    {
-        var building = room.Id.Contains("-sci-", StringComparison.Ordinal)
-            ? "자연관"
-            : room.Id.Contains("-conv-", StringComparison.Ordinal)
-                ? "통합관"
-                : "공학관";
-        return $"{building} {room.Number}";
+            $"교수: {BlankFallback(assignment.ProfessorLine, "미정")}\n" +
+            $"강의실: {BlankFallback(assignment.RoomsLabel.Replace("\n", ", "), "미정")}";
     }
 
     private static string AssignmentTitle(CellAssignment assignment)

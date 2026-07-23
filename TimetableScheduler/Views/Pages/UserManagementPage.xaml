@@ -7,7 +7,7 @@
         <StackPanel MaxWidth="1200" Spacing="{StaticResource Space24}" HorizontalAlignment="Center">
             <c:AppBreadcrumb />
             <c:PageHeader
-                Eyebrow="USERS"
+                Eyebrow="사용자"
                 Title="사용자 관리"
                 Description="현재 앱은 로컬 단일 사용자 작업공간으로 동작합니다." />
             <Border Style="{StaticResource SurfaceCardStyle}">

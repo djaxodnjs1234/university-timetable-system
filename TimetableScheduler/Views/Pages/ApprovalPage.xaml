@@ -7,7 +7,7 @@
         <StackPanel MaxWidth="1600" Spacing="{StaticResource Space24}" HorizontalAlignment="Center">
             <c:AppBreadcrumb />
             <c:PageHeader
-                Eyebrow="APPROVAL"
+                Eyebrow="승인"
                 Title="시간표 승인 및 확정"
                 Description="승인 워크플로는 아직 실제 데이터 소스가 연결되어 있지 않습니다." />
 

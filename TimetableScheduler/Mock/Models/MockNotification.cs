@@ -1,2 +1,0 @@
-using System; namespace TimetableScheduler.Mock.Models;
-public sealed class MockNotification { public string Id { get; set; } = string.Empty; public string Category { get; set; } = string.Empty; public string Severity { get; set; } = string.Empty; public string Title { get; set; } = string.Empty; public string Description { get; set; } = string.Empty; public string ProjectName { get; set; } = string.Empty; public DateTimeOffset CreatedAt { get; set; } public bool IsRead { get; set; } }

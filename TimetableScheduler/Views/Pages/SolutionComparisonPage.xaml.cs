@@ -1,1 +1,187 @@
-using System.Collections.ObjectModel;using System.Linq;using Microsoft.UI.Xaml.Controls;using Microsoft.UI.Xaml.Navigation;using TimetableScheduler.Mock;using TimetableScheduler.Mock.Models;using TimetableScheduler.Utilities;namespace TimetableScheduler.Views.Pages;public sealed partial class SolutionComparisonPage:Page{public MockDataStore MockData{get;}=MockDataStore.Instance;public ObservableCollection<MockSolution> FilteredSolutions{get;}=new();public MockSolution? SelectedSolution{get;private set;}bool _isInitialized,_isApplyingFilters,_isRestoringSelection;public SolutionComparisonPage(){InitializeComponent();_isInitialized=true;Apply();}string V(ComboBox b)=>(b.SelectedItem as ComboBoxItem)?.Content?.ToString()??"전체";void Apply(){if(!_isInitialized||_isApplyingFilters)return;try{_isApplyingFilters=true;var source=MockData.Solutions.Where(x=>string.IsNullOrWhiteSpace(MockData.AppState.CurrentProjectId)||x.ProjectId==MockData.AppState.CurrentProjectId).ToList();if(source.Count==0)source=MockData.Solutions.ToList();var q=source.Where(x=>MockFilterHelper.ContainsIgnoreCase($"{x.Id} {x.Rank} {x.Summary} {MockData.FindTimetable(x.TimetableId)?.Name} {MockData.FindProject(x.ProjectId)?.Name}",SolutionSearchBox.Text)&&(!RecommendedOnlyToggle.IsOn||x.IsRecommended)&&(!ErrorFreeOnlyToggle.IsOn||x.HardErrorCount==0)&&(!KeptOnlyToggle.IsOn||x.IsKept)&&(!SelectedOnlyToggle.IsOn||x.IsSelected)&&MatchWarning(x.WarningCount));q=V(SolutionSortComboBox) switch{"종합 점수 높은 순"=>q.OrderByDescending(x=>x.TotalScore).ThenBy(x=>x.Rank),"종합 점수 낮은 순"=>q.OrderBy(x=>x.TotalScore).ThenBy(x=>x.Rank),"경고 적은 순"=>q.OrderBy(x=>x.WarningCount).ThenBy(x=>x.Rank),"교수 공강 적은 순"=>q.OrderBy(x=>x.ProfessorGapHours).ThenBy(x=>x.Rank),"강의실 활용률 높은 순"=>q.OrderByDescending(x=>x.RoomUtilizationPercent).ThenBy(x=>x.Rank),"기존 시간표 변경량 적은 순"=>q.OrderBy(x=>x.ChangePercent).ThenBy(x=>x.Rank),"월요일 오전 수업 적은 순"=>q.OrderBy(x=>x.MondayMorningCount).ThenBy(x=>x.Rank),"금요일 오후 수업 적은 순"=>q.OrderBy(x=>x.FridayAfternoonCount).ThenBy(x=>x.Rank),_=>q.OrderBy(x=>x.Rank)};var old=SelectedSolution?.Id;FilteredSolutions.Clear();foreach(var x in q)FilteredSolutions.Add(x);SolutionResultCountText.Text=$"전체 {source.Count}개 중 {FilteredSolutions.Count}개 표시";SelectedSolution=FilteredSolutions.FirstOrDefault(x=>x.Id==old)??FilteredSolutions.FirstOrDefault(x=>x.Id==MockData.AppState.CurrentSolutionId)??FilteredSolutions.FirstOrDefault();_isRestoringSelection=true;SolutionListView.SelectedItem=SelectedSolution;_isRestoringSelection=false;if(SelectedSolution is not null){MockData.SetCurrentSolution(SelectedSolution.Id);MockData.SetCurrentTimetable(SelectedSolution.TimetableId);}SolutionListView.Visibility=FilteredSolutions.Count==0?Microsoft.UI.Xaml.Visibility.Collapsed:Microsoft.UI.Xaml.Visibility.Visible;SolutionEmptyState.Visibility=FilteredSolutions.Count==0?Microsoft.UI.Xaml.Visibility.Visible:Microsoft.UI.Xaml.Visibility.Collapsed;Detail();}finally{_isApplyingFilters=false;}}bool MatchWarning(int n)=>V(SolutionWarningFilterComboBox) switch{"0개"=>n==0,"1~2개"=>n is >=1 and <=2,"3~5개"=>n is >=3 and <=5,"6개 이상"=>n>=6,_=>true};void Detail(){var x=SelectedSolution;SolutionDetailSelectionEmptyState.Visibility=x is null?Microsoft.UI.Xaml.Visibility.Visible:Microsoft.UI.Xaml.Visibility.Collapsed;SolutionDetailContentPanel.Visibility=x is null?Microsoft.UI.Xaml.Visibility.Collapsed:Microsoft.UI.Xaml.Visibility.Visible;if(x is not null){var t=MockData.FindTimetable(x.TimetableId);SolutionDetailName.Text=$"후보 {x.Rank} · {x.Id}";SolutionDetailInfo.Text=$"점수 {x.TotalScore} · Hard 오류 {x.HardErrorCount} · 경고 {x.WarningCount}\n공강 {x.ProfessorGapHours}시간 · 활용률 {x.RoomUtilizationPercent}% · 변경 {x.ChangePercent}%\n추천 {(x.IsRecommended?"예":"아니오")} · 보관 {(x.IsKept?"예":"아니오")} · 선택됨 {(x.IsSelected?"예":"아니오")}\n{x.Summary}\n연결 시간표: {t?.Name??"연결 시간표를 찾을 수 없습니다."} · 상태 {t?.Status??"-"} · 수업 {t?.Assignments.Count??0} · Cross {t?.CrossLinks.Count??0}";}}void Search_TextChanged(AutoSuggestBox s,AutoSuggestBoxTextChangedEventArgs e)=>Apply();void Toggle_Toggled(object s,Microsoft.UI.Xaml.RoutedEventArgs e)=>Apply();void Filter_SelectionChanged(object s,SelectionChangedEventArgs e)=>Apply();void Reset_Click(object s,Microsoft.UI.Xaml.RoutedEventArgs e){SolutionSearchBox.Text="";RecommendedOnlyToggle.IsOn=ErrorFreeOnlyToggle.IsOn=KeptOnlyToggle.IsOn=SelectedOnlyToggle.IsOn=false;SolutionWarningFilterComboBox.SelectedIndex=0;SolutionSortComboBox.SelectedIndex=0;Apply();}void List_SelectionChanged(object s,SelectionChangedEventArgs e){if(!_isApplyingFilters&&!_isRestoringSelection){SelectedSolution=SolutionListView.SelectedItem as MockSolution;if(SelectedSolution is not null){MockData.SetCurrentSolution(SelectedSolution.Id);MockData.SetCurrentTimetable(SelectedSolution.TimetableId);}Detail();}}protected override void OnNavigatedTo(NavigationEventArgs e){base.OnNavigatedTo(e);Apply();}}
+using System.Collections.ObjectModel;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Navigation;
+using TimetableScheduler.Navigation;
+using TimetableScheduler.Services;
+
+namespace TimetableScheduler.Views.Pages;
+
+public sealed partial class SolutionComparisonPage : Page
+{
+    private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
+    private bool _isInitialized;
+    private bool _isApplyingFilters;
+    private bool _isRestoringSelection;
+
+    public ObservableCollection<SolutionDisplayRow> FilteredSolutions { get; } = new();
+    public SolutionDisplayRow? SelectedSolution { get; private set; }
+
+    public SolutionComparisonPage()
+    {
+        InitializeComponent();
+        _isInitialized = true;
+        Apply();
+    }
+
+    protected override void OnNavigatedTo(NavigationEventArgs e)
+    {
+        base.OnNavigatedTo(e);
+        Apply();
+    }
+
+    private string V(ComboBox comboBox) =>
+        (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "전체";
+
+    private void Apply()
+    {
+        if (!_isInitialized || _isApplyingFilters)
+            return;
+
+        try
+        {
+            _isApplyingFilters = true;
+            var previous = SelectedSolution?.Rank;
+            var workspace = _context.Workspace;
+            var source = _context.Results.SolutionCards
+                .Select(card => new SolutionDisplayRow(card, workspace))
+                .ToList();
+
+            ComparisonTotalMetric.Value = source.Count.ToString();
+            ComparisonErrorFreeMetric.Value = source.Count(row => row.HardErrorCount == 0).ToString();
+            ComparisonRecommendedMetric.Value = source.Count(row => row.IsRecommended).ToString();
+            ComparisonBestScoreMetric.Value = source.Count == 0
+                ? "-"
+                : source.Max(row => row.TotalScore).ToString("0.###");
+
+            var query = source.Where(row =>
+                Contains(row.SearchText, SolutionSearchBox.Text)
+                && (!RecommendedOnlyToggle.IsOn || row.IsRecommended)
+                && (!ErrorFreeOnlyToggle.IsOn || row.HardErrorCount == 0)
+                && (!KeptOnlyToggle.IsOn || row.IsKept)
+                && (!SelectedOnlyToggle.IsOn || row.IsSelected)
+                && MatchWarning(row.WarningCount));
+
+            query = Sort(query);
+
+            FilteredSolutions.Clear();
+            foreach (var row in query)
+                FilteredSolutions.Add(row);
+
+            SolutionResultCountText.Text = $"전체 {source.Count}개 중 {FilteredSolutions.Count}개 표시";
+            SelectedSolution = FilteredSolutions.FirstOrDefault(row => row.Rank == previous)
+                ?? FilteredSolutions.FirstOrDefault(row => row.Card.Solution == _context.Results.SelectedSolution)
+                ?? FilteredSolutions.FirstOrDefault();
+            _isRestoringSelection = true;
+            SolutionListView.SelectedItem = SelectedSolution;
+            _isRestoringSelection = false;
+
+            if (SelectedSolution is not null)
+                _context.Results.SelectedSolution = SelectedSolution.Card.Solution;
+
+            SolutionListView.Visibility = FilteredSolutions.Count == 0
+                ? Microsoft.UI.Xaml.Visibility.Collapsed
+                : Microsoft.UI.Xaml.Visibility.Visible;
+            SolutionEmptyState.Visibility = FilteredSolutions.Count == 0
+                ? Microsoft.UI.Xaml.Visibility.Visible
+                : Microsoft.UI.Xaml.Visibility.Collapsed;
+            Detail();
+        }
+        finally
+        {
+            _isApplyingFilters = false;
+        }
+    }
+
+    private IEnumerable<SolutionDisplayRow> Sort(IEnumerable<SolutionDisplayRow> query)
+    {
+        var sort = V(SolutionSortComboBox);
+        if (sort.Contains("낮", StringComparison.CurrentCultureIgnoreCase))
+            return query.OrderBy(row => row.TotalScore).ThenBy(row => row.Rank);
+        if (sort.Contains("경고", StringComparison.CurrentCultureIgnoreCase))
+            return query.OrderBy(row => row.WarningCount).ThenBy(row => row.Rank);
+        if (sort.Contains("높", StringComparison.CurrentCultureIgnoreCase)
+            || sort.Contains("점수", StringComparison.CurrentCultureIgnoreCase))
+            return query.OrderByDescending(row => row.TotalScore).ThenBy(row => row.Rank);
+
+        return query.OrderBy(row => row.Rank);
+    }
+
+    private bool MatchWarning(int count)
+    {
+        var value = V(SolutionWarningFilterComboBox);
+        if (IsAll(value))
+            return true;
+
+        return value switch
+        {
+            not null when value.StartsWith("0", StringComparison.Ordinal) => count == 0,
+            not null when value.StartsWith("1", StringComparison.Ordinal) => count is >= 1 and <= 2,
+            not null when value.StartsWith("3", StringComparison.Ordinal) => count is >= 3 and <= 5,
+            not null when value.Contains("6", StringComparison.Ordinal) => count >= 6,
+            _ => true,
+        };
+    }
+
+    private void Detail()
+    {
+        var row = SelectedSolution;
+        SolutionDetailSelectionEmptyState.Visibility = row is null
+            ? Microsoft.UI.Xaml.Visibility.Visible
+            : Microsoft.UI.Xaml.Visibility.Collapsed;
+        SolutionDetailContentPanel.Visibility = row is null
+            ? Microsoft.UI.Xaml.Visibility.Collapsed
+            : Microsoft.UI.Xaml.Visibility.Visible;
+
+        if (row is null)
+            return;
+
+        SolutionDetailName.Text = $"후보 {row.Rank} · {row.Id}";
+        SolutionDetailInfo.Text =
+            $"점수 {row.TotalScore}\n" +
+            $"Hard 오류 {row.HardErrorCount} · 경고 {row.WarningCount}\n" +
+            $"수업 배정 {row.AssignmentCount}개\n" +
+            $"추천 {(row.IsRecommended ? "예" : "아니오")} · 보관 {(row.IsKept ? "예" : "아니오")} · 선택됨 {(row.IsSelected ? "예" : "아니오")}\n" +
+            row.Summary;
+    }
+
+    private static bool Contains(string? source, string? query) =>
+        string.IsNullOrWhiteSpace(query)
+        || source?.Contains(query.Trim(), StringComparison.CurrentCultureIgnoreCase) == true;
+
+    private static bool IsAll(string? value) =>
+        string.IsNullOrWhiteSpace(value)
+        || value.Contains("전체", StringComparison.CurrentCultureIgnoreCase)
+        || value.Contains("모든", StringComparison.CurrentCultureIgnoreCase);
+
+    private void Search_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) =>
+        Apply();
+
+    private void Toggle_Toggled(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) =>
+        Apply();
+
+    private void Filter_SelectionChanged(object sender, SelectionChangedEventArgs args) =>
+        Apply();
+
+    private void Reset_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs args)
+    {
+        SolutionSearchBox.Text = "";
+        RecommendedOnlyToggle.IsOn = false;
+        ErrorFreeOnlyToggle.IsOn = false;
+        KeptOnlyToggle.IsOn = false;
+        SelectedOnlyToggle.IsOn = false;
+        SolutionWarningFilterComboBox.SelectedIndex = 0;
+        SolutionSortComboBox.SelectedIndex = 0;
+        Apply();
+    }
+
+    private void List_SelectionChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (_isApplyingFilters || _isRestoringSelection)
+            return;
+
+        SelectedSolution = SolutionListView.SelectedItem as SolutionDisplayRow;
+        if (SelectedSolution is not null)
+            _context.Results.SelectedSolution = SelectedSolution.Card.Solution;
+        Detail();
+    }
+}

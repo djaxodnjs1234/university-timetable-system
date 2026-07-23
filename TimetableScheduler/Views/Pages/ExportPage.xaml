@@ -7,7 +7,7 @@
         <StackPanel MaxWidth="1600" Spacing="{StaticResource Space24}" HorizontalAlignment="Center">
             <c:AppBreadcrumb />
             <c:PageHeader
-                Eyebrow="EXPORT"
+                Eyebrow="내보내기"
                 Title="시간표 내보내기"
                 Description="현재 시간표를 Excel 파일로 내보냅니다." />
 

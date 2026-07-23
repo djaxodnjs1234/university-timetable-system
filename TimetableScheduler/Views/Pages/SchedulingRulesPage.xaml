@@ -18,10 +18,10 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <c:MetricCard Label="전체 규칙" Value="19" Detail="등록된 제약" Variant="Info" />
-                <c:MetricCard Grid.Column="1" Label="Hard 규칙" Value="12" Detail="필수 제약" Variant="Error" />
-                <c:MetricCard Grid.Column="2" Label="활성 규칙" Value="19" Detail="현재 적용" Variant="Success" />
-                <c:MetricCard Grid.Column="3" Label="필수 규칙" Value="12" Detail="가중치 100" Variant="Warning" />
+                <c:MetricCard x:Name="RuleTotalMetric" Label="전체 규칙" Detail="등록된 제약" Variant="Info" />
+                <c:MetricCard x:Name="RuleHardMetric" Grid.Column="1" Label="Hard 규칙" Detail="필수 제약" Variant="Error" />
+                <c:MetricCard x:Name="RuleEnabledMetric" Grid.Column="2" Label="활성 규칙" Detail="현재 적용" Variant="Success" />
+                <c:MetricCard x:Name="RuleRequiredMetric" Grid.Column="3" Label="필수 규칙" Detail="필수 입력" Variant="Warning" />
             </Grid>
 
             <Border Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">

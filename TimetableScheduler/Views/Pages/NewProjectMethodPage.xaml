@@ -5,7 +5,7 @@
     <ScrollViewer Padding="{StaticResource CardPadding}">
         <StackPanel MaxWidth="{StaticResource DesktopContentMaxWidth}" HorizontalAlignment="Center" Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
-            <c:PageHeader Eyebrow="NEW PROJECT" Title="새 프로젝트 만들기" Description="프로젝트를 시작할 방식을 선택하세요." />
+            <c:PageHeader Eyebrow="새 프로젝트" Title="새 프로젝트 만들기" Description="프로젝트를 시작할 방식을 선택하세요." />
             <c:StepIndicator />
 
             <Grid ColumnSpacing="{StaticResource Space24}">
@@ -15,8 +15,14 @@
                 </Grid.ColumnDefinitions>
                 <c:DataPanel Title="시작 방식 선택" Description="현재 학기 데이터의 출발점을 정합니다.">
                     <Grid RowSpacing="{StaticResource Space16}" ColumnSpacing="{StaticResource Space16}">
-                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
                         <Border x:Name="BlankProjectMethodCard" Style="{StaticResource SurfaceCardStyle}" Background="{StaticResource AccentLimeSoftBrush}">
                             <StackPanel Spacing="{StaticResource Space8}">
                                 <TextBlock Text="새로 시작" Style="{StaticResource SectionTitleTextStyle}" />

@@ -5,7 +5,7 @@
     <ScrollViewer Padding="{StaticResource CardPadding}">
         <StackPanel MaxWidth="{StaticResource DesktopContentMaxWidth}" HorizontalAlignment="Center" Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
-            <c:PageHeader Eyebrow="DATA IMPORT" Title="Excel 가져오기" Description="개설강좌 데이터를 검토해 편성 데이터에 반영합니다." />
+            <c:PageHeader Eyebrow="데이터 가져오기" Title="Excel 가져오기" Description="개설강좌 데이터를 검토해 편성 데이터에 반영합니다." />
             <c:StepIndicator />
             <Grid ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="13*" /><ColumnDefinition Width="7*" /></Grid.ColumnDefinitions>
@@ -17,7 +17,7 @@
                             <Border x:Name="ExcelDropZone" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Background="{StaticResource SurfaceSubtleBrush}" Padding="{StaticResource CardPadding}">
                                 <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource Space8}">
                                     <TextBlock Text="파일을 여기에 끌어놓거나 선택하세요" Style="{StaticResource BodyTextStyle}" TextAlignment="Center" />
-                                    <TextBlock Text="Mock 가져오기 흐름에서는 파일 상태만 표시합니다." Style="{StaticResource CaptionTextStyle}" TextAlignment="Center" TextWrapping="Wrap" />
+                                    <TextBlock Text="가져오기 후 데이터는 로컬 DB에 저장되어 관리 화면에 표시됩니다." Style="{StaticResource CaptionTextStyle}" TextAlignment="Center" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Border>
                             <Button x:Name="SelectExcelFileButton" Content="파일 다시 선택" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.Name="Excel 파일 선택" HorizontalAlignment="Left" />
@@ -46,7 +46,7 @@
                     <Border Style="{StaticResource InspectorPanelBorderStyle}">
                         <StackPanel Spacing="{StaticResource Space12}">
                             <TextBlock Text="가져오기 미리보기" Style="{StaticResource SectionTitleTextStyle}" />
-                            <c:MockDataTable />
+                            <TextBlock Text="가져온 데이터는 DB 저장 후 교과목, 교수, 강의실 화면에서 표시됩니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                             <RadioButton x:Name="OverwriteExistingRadioButton" Content="기존 항목 덮어쓰기" />
                             <RadioButton x:Name="AddNewOnlyRadioButton" Content="새 항목만 추가" IsChecked="True" />
                             <RadioButton x:Name="SkipDuplicateRadioButton" Content="중복 항목 건너뛰기" />
@@ -58,7 +58,7 @@
                             <CheckBox x:Name="CreateMissingProfessorCheckBox" Content="교수 자동 생성" />
                             <CheckBox x:Name="CreateMissingRoomCheckBox" Content="없는 강의실 자동 생성" />
                             <CheckBox x:Name="ExcludeErrorRowsCheckBox" Content="오류 행 제외" />
-                            <TextBlock Text="가져오기 결과는 다음 단계에서 Mock 상태로 안내됩니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                            <TextBlock Text="가져오기 결과는 DB 저장 후 준비 상태 화면에서 다시 검증됩니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
                 </StackPanel>
