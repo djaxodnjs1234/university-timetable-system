@@ -325,6 +325,7 @@ public sealed partial class ManualEditPage : Page
             return;
         }
 
+        _context.Manual.EnsureBreakdownViewsRendered();
         ManualScopeComboBox.ItemsSource = _viewMode switch
         {
             ManualViewMode.Grade => _context.Manual.GradeViews.ToList(),

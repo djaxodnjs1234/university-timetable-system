@@ -19,6 +19,10 @@ public sealed partial class ProfessorManagementPage : Page
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
     private readonly ObservableCollection<ProfessorListRow> _professorsView = new();
     private bool _isRefreshing;
+    private bool _hasRenderedList;
+    private long _lastListRevision = -1;
+    private string _lastListQuery = "";
+    private string? _lastPreferredProfessorId;
 
     private ProfessorItem? SelectedProfessorItem { get; set; }
     private DataInputViewModel Input => _context.Input;
@@ -49,6 +53,15 @@ public sealed partial class ProfessorManagementPage : Page
         {
             preferredProfessorId ??= SelectedProfessorItem?.Professor.Id;
             var query = ProfessorSearchBox.Text?.Trim() ?? "";
+            var revision = Input.Workspace.Revision;
+            if (_hasRenderedList
+                && _lastListRevision == revision
+                && string.Equals(_lastListQuery, query, StringComparison.Ordinal)
+                && string.Equals(_lastPreferredProfessorId, preferredProfessorId, StringComparison.Ordinal))
+            {
+                return;
+            }
+
             var rows = Input.ProfessorItems
                 .Where(item => string.IsNullOrWhiteSpace(query) || ProfessorSearchText(item).Contains(query, StringComparison.CurrentCultureIgnoreCase))
                 .OrderBy(item => SortNumericFirst(item.Professor.Id))
@@ -73,6 +86,10 @@ public sealed partial class ProfessorManagementPage : Page
             SelectedProfessorItem = selectedRow?.Item;
             ProfessorListView.SelectedItem = selectedRow;
             BuildDetail();
+            _hasRenderedList = true;
+            _lastListRevision = revision;
+            _lastListQuery = query;
+            _lastPreferredProfessorId = preferredProfessorId;
         }
         finally
         {

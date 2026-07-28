@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
+using TimetableScheduler.Data;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
 
@@ -12,6 +13,8 @@ public sealed partial class SavedTimetablePage : Page
     private bool _isInitialized;
     private bool _isApplyingFilters;
     private bool _isRestoringSelection;
+    private readonly Dictionary<string, SavedTimetableDisplayRow> _rowCache = new(StringComparer.Ordinal);
+    private long _rowCacheRevision = -1;
 
     public ObservableCollection<SavedTimetableDisplayRow> FilteredTimetables { get; } = new();
     public SavedTimetableDisplayRow? SelectedTimetable { get; private set; }
@@ -41,8 +44,48 @@ public sealed partial class SavedTimetablePage : Page
         SetOptions(SavedTimetableAuthorFilterComboBox, rows.Select(row => row.AuthorUserId).Distinct().OrderBy(text => text));
     }
 
-    private List<SavedTimetableDisplayRow> Rows() =>
-        _context.Workspace.SavedTimetables.Select(record => new SavedTimetableDisplayRow(record, _context.Workspace)).ToList();
+    private List<SavedTimetableDisplayRow> Rows()
+    {
+        if (_rowCacheRevision != _context.Workspace.Revision)
+        {
+            _rowCache.Clear();
+            _rowCacheRevision = _context.Workspace.Revision;
+        }
+
+        AppData? fallbackSnapshot = null;
+        return _context.Workspace.SavedTimetables
+            .Select(record =>
+            {
+                var key = CacheKey(record, _context.Workspace.Revision);
+                if (_rowCache.TryGetValue(key, out var cached))
+                    return cached;
+
+                var row = new SavedTimetableDisplayRow(
+                    record,
+                    _context.Workspace,
+                    () => fallbackSnapshot ??= _context.Workspace.SchedulingSnapshot());
+                _rowCache[key] = row;
+                return row;
+            })
+            .ToList();
+    }
+
+    private static string CacheKey(SavedTimetableRecord record, long workspaceRevision)
+    {
+        var hash = new HashCode();
+        hash.Add(workspaceRevision);
+        hash.Add(record.Id, StringComparer.Ordinal);
+        hash.Add(record.CreatedAt);
+        hash.Add(record.Name, StringComparer.Ordinal);
+        hash.Add(record.SnapshotJson ?? "", StringComparer.Ordinal);
+        foreach (var assignment in record.Assignments)
+            hash.Add(assignment);
+        foreach (var link in record.ManualCrossLinks ?? Array.Empty<SavedManualCrossLinkRow>())
+            hash.Add(link);
+        foreach (var pair in (record.LunchPeriodsByDay ?? new Dictionary<int, int>()).OrderBy(pair => pair.Key))
+            hash.Add(pair);
+        return hash.ToHashCode().ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
 
     private static void SetOptions(ComboBox comboBox, IEnumerable<string> values)
     {

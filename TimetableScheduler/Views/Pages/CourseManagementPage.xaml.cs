@@ -18,6 +18,10 @@ public sealed partial class CourseManagementPage : Page
     private readonly List<CheckListItem> _fixedRoomItems = new();
     private bool _isRefreshing;
     private bool _isBuildingDetail;
+    private bool _hasRenderedList;
+    private long _lastListRevision = -1;
+    private string _lastListQuery = "";
+    private string? _lastPreferredBaseId;
     private FixedSlotEditorControl? _fixedSlotEditor;
 
     private ObservableCollection<CourseGroupListRow> CourseGroupsView { get; } = new();
@@ -51,6 +55,15 @@ public sealed partial class CourseManagementPage : Page
         {
             preferredBaseId ??= SelectedCourseGroup?.BaseId;
             var query = CourseSearchBox.Text?.Trim() ?? "";
+            var revision = Input.Workspace.Revision;
+            if (_hasRenderedList
+                && _lastListRevision == revision
+                && string.Equals(_lastListQuery, query, StringComparison.Ordinal)
+                && string.Equals(_lastPreferredBaseId, preferredBaseId, StringComparison.Ordinal))
+            {
+                return;
+            }
+
             var rows = Input.CourseGroups
                 .Where(item => string.IsNullOrWhiteSpace(query) || CourseSearchText(item).Contains(query, StringComparison.CurrentCultureIgnoreCase))
                 .OrderBy(item => SortNumericFirst(item.BaseId))
@@ -73,6 +86,10 @@ public sealed partial class CourseManagementPage : Page
             SelectedCourseGroup = selectedRow?.Item;
             CourseListView.SelectedItem = selectedRow;
             BuildDetail();
+            _hasRenderedList = true;
+            _lastListRevision = revision;
+            _lastListQuery = query;
+            _lastPreferredBaseId = preferredBaseId;
         }
         finally
         {

@@ -746,6 +746,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     public ObservableCollection<NamedGridViewModel> GradeViews { get; } = new();
     public ObservableCollection<NamedGridViewModel> RoomViews { get; } = new();
     public ObservableCollection<NamedGridViewModel> ProfessorViews { get; } = new();
+    private bool _breakdownViewsDirty = true;
 
     public ObservableCollection<ConflictDisplayItem> Conflicts { get; } = new();
     public ObservableCollection<ConflictDisplayItem> ConflictGroups { get; } = new();
@@ -5497,6 +5498,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
     private void Rerender()
     {
+        _breakdownViewsDirty = true;
         Grid.SetCrossParallelOrder(BuildCrossParallelOrder());
         Grid.Render(
             _working,
@@ -5506,7 +5508,6 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             SessionSchedulePolicy,
             _lunchPeriodsByDay);
         Grid.SetCrossLinkLabels(BuildCrossLinkLabels());
-        RenderBreakdownViews();
         RefreshConflicts();
         OnPropertyChanged(nameof(HasUnsavedChanges));
     }
@@ -6934,6 +6935,15 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         }
 
         return false;
+    }
+
+    public void EnsureBreakdownViewsRendered()
+    {
+        if (!_breakdownViewsDirty)
+            return;
+
+        RenderBreakdownViews();
+        _breakdownViewsDirty = false;
     }
 
     private void RenderBreakdownViews()

@@ -170,6 +170,10 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     private List<string> _selectedCrossCandidateIds = new();
     private AppData _backBaselineSnapshot = AppData.Empty();
     private bool _hasGeneratedSolutionsForCurrentInput;
+    private WorkspaceService? _lastRebuiltWorkspace;
+    private long _lastRebuiltWorkspaceRevision = -1;
+    private WorkspaceService? _backBaselineWorkspace;
+    private long _backBaselineRevision = -1;
 
     public override string Title => "정보 입력";
 
@@ -1099,11 +1103,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
 
     public override void OnNavigatedTo()
     {
-        SyncLunchPolicySelection();
-        RebuildProfessorItems();
-        RebuildCourseGroups();
-        RebuildRoomItems();
-        RebuildCrossManager();
+        RefreshDisplayData();
     }
 
     private void SyncLunchPolicySelection()
@@ -1120,21 +1120,13 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         _solver = solver;
         _workspaceChangedHandler = (_, _) =>
         {
-            SyncLunchPolicySelection();
             SolveCommand.NotifyCanExecuteChanged();
-            RebuildProfessorItems();
-            RebuildCourseGroups();
-            RebuildRoomItems();
-            RebuildCrossManager();
+            RefreshDisplayData(force: true);
         };
         _workspace = workspace;
         _workspace.Changed += _workspaceChangedHandler;
         SetBackBaseline(_workspace.Snapshot());
-        SyncLunchPolicySelection();
-        RebuildProfessorItems();
-        RebuildCourseGroups();
-        RebuildRoomItems();
-        RebuildCrossManager();
+        RefreshDisplayData(force: true);
     }
 
     private void SwitchWorkspace(WorkspaceService target)
@@ -1145,15 +1137,29 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         _workspace.Changed += _workspaceChangedHandler;
         OnPropertyChanged(nameof(Workspace));
         OnPropertyChanged(nameof(IsSessionMode));
-        SyncLunchPolicySelection();
-        RebuildProfessorItems();
-        RebuildCourseGroups();
-        RebuildRoomItems();
-        RebuildCrossManager();
+        RefreshDisplayData(force: true);
         SolveCommand.NotifyCanExecuteChanged();
         SelectedItem = null;
         IsSolveComplete = false;
         StatusMessage = "";
+    }
+
+    private void RefreshDisplayData(bool force = false)
+    {
+        SyncLunchPolicySelection();
+        if (!force
+            && ReferenceEquals(_lastRebuiltWorkspace, _workspace)
+            && _lastRebuiltWorkspaceRevision == _workspace.Revision)
+        {
+            return;
+        }
+
+        RebuildProfessorItems();
+        RebuildCourseGroups();
+        RebuildRoomItems();
+        RebuildCrossManager();
+        _lastRebuiltWorkspace = _workspace;
+        _lastRebuiltWorkspaceRevision = _workspace.Revision;
     }
 
     public void LoadForNewTimetable()
@@ -2351,11 +2357,23 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         _hasGeneratedSolutionsForCurrentInput = false;
     }
 
-    private bool HasBackBaselineChanges() =>
-        !string.Equals(SnapshotKey(_backBaselineSnapshot), SnapshotKey(_workspace.Snapshot()), StringComparison.Ordinal);
+    private bool HasBackBaselineChanges()
+    {
+        if (ReferenceEquals(_backBaselineWorkspace, _workspace)
+            && _backBaselineRevision == _workspace.Revision)
+        {
+            return false;
+        }
 
-    private void SetBackBaseline(AppData snapshot) =>
+        return !string.Equals(SnapshotKey(_backBaselineSnapshot), SnapshotKey(_workspace.Snapshot()), StringComparison.Ordinal);
+    }
+
+    private void SetBackBaseline(AppData snapshot)
+    {
+        _backBaselineWorkspace = _workspace;
+        _backBaselineRevision = _workspace.Revision;
         _backBaselineSnapshot = CloneSnapshot(snapshot);
+    }
 
     private static AppData CloneSnapshot(AppData snapshot) => new(
         snapshot.Courses.Select(CloneCourse).ToList(),

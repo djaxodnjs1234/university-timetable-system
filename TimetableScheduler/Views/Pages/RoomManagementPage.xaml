@@ -60,7 +60,7 @@
                     Title="강의실 목록"
                     Description="Excel 가져오기 항목은 WPF와 같은 데이터로 편집됩니다.">
                     <Grid>
-                        <ListView x:Name="RoomListView" SelectionChanged="RoomListView_SelectionChanged">
+                        <ListView x:Name="RoomListView" MaxHeight="680" SelectionChanged="RoomListView_SelectionChanged">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <Grid Padding="{StaticResource InputPadding}" ColumnSpacing="{StaticResource Space12}">

@@ -49,7 +49,7 @@ public sealed partial class SolutionPreviewPage : Page
         SolutionPreviewGrid.SetGrid(_context.Results.Unified, "");
 
         var card = _context.Results.SolutionCards.FirstOrDefault(item => item.Solution == selected);
-        var row = card is null ? null : new SolutionDisplayRow(card, _context.Workspace);
+        var row = card is null ? null : new SolutionDisplayRow(card, _context.Workspace, _context.Results.CurrentSnapshot);
         var totalRooms = _context.Results.CurrentSnapshot.Rooms.Count;
         var usedRooms = selected.Assignment
             .Select(assignment => assignment.RoomId)

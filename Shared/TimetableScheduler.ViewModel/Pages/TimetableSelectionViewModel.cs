@@ -130,49 +130,8 @@ public sealed partial class TimetableSelectionViewModel : PageViewModelBase
             lunchPeriodsByDay);
 
         GradeViews.Clear();
-        foreach (var g in AcademicLevels.AllGrades)
-        {
-            var vm = new TimetableGridViewModel();
-            vm.Render(
-                assignments,
-                courses,
-                (c, _) => c.Grade == g,
-                professors,
-                rooms,
-                schedulePolicy,
-                lunchPeriodsByDay);
-            GradeViews.Add(new NamedGridViewModel(g.ToString(), AcademicLevels.DisplayName(g), vm));
-        }
-
         RoomViews.Clear();
-        foreach (var r in rooms)
-        {
-            var vm = new TimetableGridViewModel();
-            vm.Render(
-                assignments,
-                courses,
-                (_, rid) => rid == r.Id,
-                professors,
-                rooms,
-                schedulePolicy,
-                lunchPeriodsByDay);
-            RoomViews.Add(new NamedGridViewModel(r.Id, r.Name, vm));
-        }
-
         ProfessorViews.Clear();
-        foreach (var p in professors)
-        {
-            var vm = new TimetableGridViewModel();
-            vm.Render(
-                assignments,
-                courses,
-                (c, _) => IsCourseTaughtBy(c, p.Id),
-                professors,
-                rooms,
-                schedulePolicy,
-                lunchPeriodsByDay);
-            ProfessorViews.Add(new NamedGridViewModel(p.Id, p.Name, vm));
-        }
     }
 
     private static bool IsCourseTaughtBy(Course course, string professorId) =>

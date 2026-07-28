@@ -66,7 +66,7 @@
                 </Grid.ColumnDefinitions>
                 <c:DataPanel Title="저장 시간표 목록" Description="최근 수정 순으로 저장된 시간표와 검증 상태를 표시합니다.">
                     <Grid>
-                        <ListView x:Name="SavedTimetableListView" ItemsSource="{x:Bind FilteredTimetables,Mode=OneWay}" SelectionChanged="List_SelectionChanged" AutomationProperties.Name="저장 시간표 목록">
+                        <ListView x:Name="SavedTimetableListView" MaxHeight="720" ItemsSource="{x:Bind FilteredTimetables,Mode=OneWay}" SelectionChanged="List_SelectionChanged" AutomationProperties.Name="저장 시간표 목록">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <Grid Padding="{StaticResource InsetPadding12}" ColumnSpacing="{StaticResource Space12}">

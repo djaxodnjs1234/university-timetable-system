@@ -60,7 +60,7 @@
                     Title="교수 목록"
                     Description="Excel 가져오기 항목은 WPF처럼 흐린 배경으로 표시됩니다.">
                     <Grid>
-                        <ListView x:Name="ProfessorListView" SelectionChanged="ProfessorListView_SelectionChanged">
+                        <ListView x:Name="ProfessorListView" MaxHeight="680" SelectionChanged="ProfessorListView_SelectionChanged">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <Grid Padding="{StaticResource InputPadding}" ColumnSpacing="{StaticResource Space12}">

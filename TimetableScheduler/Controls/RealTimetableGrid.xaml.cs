@@ -91,6 +91,13 @@ public sealed partial class RealTimetableGrid : UserControl
 
     public void SetGrid(TimetableGridViewModel? model, string title = "시간표")
     {
+        if (ReferenceEquals(_model, model)
+            && _unifiedModel is null
+            && string.Equals(TitleText.Text, title, StringComparison.Ordinal))
+        {
+            return;
+        }
+
         UnsubscribeModels();
         _model = model;
         if (_model is not null)
@@ -102,6 +109,13 @@ public sealed partial class RealTimetableGrid : UserControl
 
     public void SetGrid(UnifiedTimetableViewModel? model, string title = "시간표")
     {
+        if (ReferenceEquals(_unifiedModel, model)
+            && _model is null
+            && string.Equals(TitleText.Text, title, StringComparison.Ordinal))
+        {
+            return;
+        }
+
         UnsubscribeModels();
         _unifiedModel = model;
         if (_unifiedModel is not null)
@@ -1205,4 +1219,3 @@ public sealed record TimetableGridCellTappedEventArgs(
 public sealed record TimetableGridCellDropEventArgs(
     TimetableGridCellTappedEventArgs Source,
     TimetableGridCellTappedEventArgs Target);
-

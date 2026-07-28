@@ -137,10 +137,14 @@ public sealed class SolutionDisplayRow
     public string SearchText => $"{Id} {Summary} {TotalScore}";
 
     public SolutionDisplayRow(SolutionCardViewModel card, WorkspaceService workspace)
+        : this(card, workspace, workspace.SchedulingSnapshot())
+    {
+    }
+
+    public SolutionDisplayRow(SolutionCardViewModel card, WorkspaceService workspace, AppData snapshot)
     {
         Card = card;
         Summary = SchedulerDisplayText.SolutionSummary(card.Solution, workspace);
-        var snapshot = workspace.SchedulingSnapshot();
         var conflicts = ConflictDetector.Detect(
             card.Solution.Assignment,
             snapshot.Courses,
@@ -174,11 +178,19 @@ public sealed class SavedTimetableDisplayRow
     public string SearchText => $"{Id} {Name} {Status} {Year} {Semester} {Department} {Author}";
 
     public SavedTimetableDisplayRow(SavedTimetableRecord record, WorkspaceService workspace)
+        : this(record, workspace, workspace.SchedulingSnapshot)
+    {
+    }
+
+    public SavedTimetableDisplayRow(
+        SavedTimetableRecord record,
+        WorkspaceService workspace,
+        Func<AppData> fallbackSnapshotFactory)
     {
         Record = record;
         var snapshot = SchedulerDisplayText.ResolveSavedSnapshot(record.SnapshotJson);
         if (snapshot.Courses.Count == 0)
-            snapshot = workspace.SchedulingSnapshot();
+            snapshot = fallbackSnapshotFactory();
 
         var conflicts = ConflictDetector.Detect(
             SchedulerDisplayText.SavedAssignments(record),

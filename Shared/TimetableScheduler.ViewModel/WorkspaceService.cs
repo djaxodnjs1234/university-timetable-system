@@ -27,6 +27,7 @@ public sealed class WorkspaceService
 
     /// <summary>True for a session workspace (snapshot-backed, no DB persistence).</summary>
     public bool IsSession => _repo == null;
+    public long Revision { get; private set; }
 
     public event EventHandler? Changed;
 
@@ -488,5 +489,9 @@ public sealed class WorkspaceService
         RaiseChanged();
     }
 
-    private void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);
+    private void RaiseChanged()
+    {
+        Revision++;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
 }

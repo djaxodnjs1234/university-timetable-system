@@ -57,6 +57,9 @@ public sealed class NavigationService
 
         try
         {
+            if (parameter is null && NavigateToExistingBackStackRoute(route))
+                return true;
+
             var navigated = _frame.Navigate(route.PageType, parameter);
             if (!navigated)
                 RaiseNavigationFailed($"{route.Title} 페이지로 이동하지 못했습니다.");
@@ -92,24 +95,83 @@ public sealed class NavigationService
 
     public bool NavigateReplacingCurrent(string routeKey, object? parameter = null)
     {
-        if (!Navigate(routeKey, parameter) || _frame is null)
+        if (_frame is null)
             return false;
+
+        if (!AppRouteRegistry.TryGetByKey(routeKey, out AppRouteDefinition route))
+            return false;
+
+        if (_currentRouteKey == routeKey)
+            return true;
+
+        try
+        {
+            if (parameter is null && NavigateToExistingBackStackRoute(route))
+                return true;
+
+            if (!NavigateNew(route, parameter))
+                return false;
+        }
+        catch (Exception ex)
+        {
+            RaiseNavigationFailed($"{route.Title} 페이지를 열 수 없습니다. {ex.Message}");
+            App.ReportUnhandledException(ex, $"{route.Title} 페이지 이동 실패");
+            return false;
+        }
 
         if (_frame.BackStack.Count > 0)
             _frame.BackStack.RemoveAt(_frame.BackStack.Count - 1);
-        if (AppRouteRegistry.TryGetByKey(routeKey, out AppRouteDefinition route))
-        {
-            Navigated?.Invoke(this, new NavigationChangedEventArgs
-            {
-                RouteKey = route.Key,
-                PageType = route.PageType,
-                Title = route.Title,
-                Section = route.Section,
-                Breadcrumb = route.Breadcrumb,
-                CanGoBack = CanGoBack
-            });
-        }
+
+        RaiseNavigated(route);
         return true;
+    }
+
+    private bool NavigateNew(AppRouteDefinition route, object? parameter)
+    {
+        if (_frame is null)
+            return false;
+
+        var navigated = _frame.Navigate(route.PageType, parameter);
+        if (!navigated)
+            RaiseNavigationFailed($"{route.Title} 페이지로 이동하지 못했습니다.");
+        return navigated;
+    }
+
+    private bool NavigateToExistingBackStackRoute(AppRouteDefinition route)
+    {
+        if (_frame is null)
+            return false;
+
+        var targetIndex = LastBackStackIndexOf(route.Key);
+        if (targetIndex < 0)
+            return false;
+
+        for (var index = _frame.BackStack.Count - 1; index > targetIndex; index--)
+            _frame.BackStack.RemoveAt(index);
+
+        if (!_frame.CanGoBack)
+            return false;
+
+        _frame.GoBack();
+        return true;
+    }
+
+    private int LastBackStackIndexOf(string routeKey)
+    {
+        if (_frame is null)
+            return -1;
+
+        for (var index = _frame.BackStack.Count - 1; index >= 0; index--)
+        {
+            var entry = _frame.BackStack[index];
+            if (AppRouteRegistry.TryGetByPageType(entry.SourcePageType, out AppRouteDefinition route) &&
+                route.Key == routeKey)
+            {
+                return index;
+            }
+        }
+
+        return -1;
     }
 
     private void Frame_Navigated(object sender, NavigationEventArgs e)
@@ -124,15 +186,7 @@ public sealed class NavigationService
             if (e.Content is not null && AppRouteRegistry.TryGetByPageType(e.Content.GetType(), out AppRouteDefinition route))
             {
                 _currentRouteKey = route.Key;
-                Navigated?.Invoke(this, new NavigationChangedEventArgs
-                {
-                    RouteKey = route.Key,
-                    PageType = route.PageType,
-                    Title = route.Title,
-                    Section = route.Section,
-                    Breadcrumb = route.Breadcrumb,
-                    CanGoBack = CanGoBack
-                });
+                RaiseNavigated(route);
             }
         }
         catch (Exception ex)
@@ -160,5 +214,18 @@ public sealed class NavigationService
         {
             // Navigation failure reporting must not bring down the shell.
         }
+    }
+
+    private void RaiseNavigated(AppRouteDefinition route)
+    {
+        Navigated?.Invoke(this, new NavigationChangedEventArgs
+        {
+            RouteKey = route.Key,
+            PageType = route.PageType,
+            Title = route.Title,
+            Section = route.Section,
+            Breadcrumb = route.Breadcrumb,
+            CanGoBack = CanGoBack
+        });
     }
 }

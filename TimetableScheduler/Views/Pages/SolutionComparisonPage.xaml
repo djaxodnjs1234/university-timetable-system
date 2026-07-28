@@ -74,7 +74,7 @@
                 </Grid.ColumnDefinitions>
                 <c:DataPanel Title="후보 목록" Description="품질 지표와 연결 시간표를 비교해 작업할 후보를 선택하세요.">
                     <Grid>
-                        <ListView x:Name="SolutionListView" ItemsSource="{x:Bind FilteredSolutions,Mode=OneWay}" SelectionChanged="List_SelectionChanged" AutomationProperties.Name="후보 목록">
+                        <ListView x:Name="SolutionListView" MaxHeight="720" ItemsSource="{x:Bind FilteredSolutions,Mode=OneWay}" SelectionChanged="List_SelectionChanged" AutomationProperties.Name="후보 목록">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <Grid Padding="{StaticResource InsetPadding12}" ColumnSpacing="{StaticResource Space12}">

@@ -63,6 +63,7 @@
                     <Grid>
                         <ListView
                             x:Name="CourseListView"
+                            MaxHeight="720"
                             SelectionChanged="CourseListView_SelectionChanged">
                             <ListView.ItemTemplate>
                                 <DataTemplate>

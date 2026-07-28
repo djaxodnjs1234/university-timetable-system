@@ -13,6 +13,10 @@ public sealed partial class RoomManagementPage : Page
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
     private readonly ObservableCollection<RoomListRow> _roomsView = new();
     private bool _isRefreshing;
+    private bool _hasRenderedList;
+    private long _lastListRevision = -1;
+    private string _lastListQuery = "";
+    private string? _lastPreferredRoomId;
 
     private RoomItem? SelectedRoomItem { get; set; }
     private DataInputViewModel Input => _context.Input;
@@ -43,6 +47,15 @@ public sealed partial class RoomManagementPage : Page
         {
             preferredRoomId ??= SelectedRoomItem?.Room.Id;
             var query = RoomSearchBox.Text?.Trim() ?? "";
+            var revision = Input.Workspace.Revision;
+            if (_hasRenderedList
+                && _lastListRevision == revision
+                && string.Equals(_lastListQuery, query, StringComparison.Ordinal)
+                && string.Equals(_lastPreferredRoomId, preferredRoomId, StringComparison.Ordinal))
+            {
+                return;
+            }
+
             var rows = Input.RoomItems
                 .Where(item => string.IsNullOrWhiteSpace(query) || RoomSearchText(item).Contains(query, StringComparison.CurrentCultureIgnoreCase))
                 .OrderBy(item => SortNumericFirst(item.Room.Id))
@@ -65,6 +78,10 @@ public sealed partial class RoomManagementPage : Page
             SelectedRoomItem = selectedRow?.Item;
             RoomListView.SelectedItem = selectedRow;
             BuildDetail();
+            _hasRenderedList = true;
+            _lastListRevision = revision;
+            _lastListQuery = query;
+            _lastPreferredRoomId = preferredRoomId;
         }
         finally
         {

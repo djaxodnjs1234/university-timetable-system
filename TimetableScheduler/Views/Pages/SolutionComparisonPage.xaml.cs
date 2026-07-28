@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
+using TimetableScheduler.ViewModel.Pages;
 
 namespace TimetableScheduler.Views.Pages;
 
@@ -12,6 +13,8 @@ public sealed partial class SolutionComparisonPage : Page
     private bool _isInitialized;
     private bool _isApplyingFilters;
     private bool _isRestoringSelection;
+    private readonly Dictionary<SolutionCardViewModel, SolutionDisplayRow> _rowCache = new();
+    private long _rowCacheRevision = -1;
 
     public ObservableCollection<SolutionDisplayRow> FilteredSolutions { get; } = new();
     public SolutionDisplayRow? SelectedSolution { get; private set; }
@@ -42,8 +45,23 @@ public sealed partial class SolutionComparisonPage : Page
             _isApplyingFilters = true;
             var previous = SelectedSolution?.Rank;
             var workspace = _context.Workspace;
+            if (_rowCacheRevision != workspace.Revision)
+            {
+                _rowCache.Clear();
+                _rowCacheRevision = workspace.Revision;
+            }
+
+            var snapshot = _context.Results.CurrentSnapshot;
             var source = _context.Results.SolutionCards
-                .Select(card => new SolutionDisplayRow(card, workspace))
+                .Select(card =>
+                {
+                    if (_rowCache.TryGetValue(card, out var cached))
+                        return cached;
+
+                    var row = new SolutionDisplayRow(card, workspace, snapshot);
+                    _rowCache[card] = row;
+                    return row;
+                })
                 .ToList();
 
             ComparisonTotalMetric.Value = source.Count.ToString();
