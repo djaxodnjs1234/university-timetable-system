@@ -126,6 +126,7 @@
                                     <c:RealTimetableGrid x:Name="SavedTimetablePreviewGrid" />
                                 </StackPanel>
                             </Border>
+                            <Button x:Name="OpenSavedTimetableButton" Content="선택한 시간표 열기" Click="OpenSavedTimetableButton_Click" Style="{StaticResource AccentButtonStyle}" />
                         </StackPanel>
                     </Grid>
                 </Border>

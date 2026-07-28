@@ -11,9 +11,9 @@
             <StackPanel Spacing="16">
                 <TextBlock Text="TIMETABLE AI" FontSize="22" FontWeight="Bold" />
                 <TextBlock Text="로컬 작업공간 모드" FontSize="{StaticResource SectionTitleSize}" FontWeight="SemiBold" />
-                <TextBlock Text="현재 WinUI 마이그레이션 범위에는 계정 로그인 서비스가 포함되어 있지 않습니다." Foreground="{StaticResource InkSecondaryBrush}" TextWrapping="Wrap" />
-                <TextBlock Text="앱은 로컬 DB를 사용해 바로 실행됩니다." Foreground="{StaticResource InkMutedBrush}" TextWrapping="Wrap" />
-                <Button x:Name="LoginButton" Content="계속" Style="{StaticResource AccentButtonStyle}" AutomationProperties.Name="계속" IsEnabled="False" />
+                <TextBlock Text="이 앱은 계정 인증 없이 로컬 작업공간을 엽니다." Foreground="{StaticResource InkSecondaryBrush}" TextWrapping="Wrap" />
+                <TextBlock Text="계속을 누르면 현재 SQLite 작업공간의 홈으로 이동합니다." Foreground="{StaticResource InkMutedBrush}" TextWrapping="Wrap" />
+                <Button x:Name="LoginButton" Content="로컬 작업공간 열기" Style="{StaticResource AccentButtonStyle}" AutomationProperties.Name="로컬 작업공간 열기" />
                 <TextBlock Text="TIMETABLE AI · v1.0.0" Foreground="{StaticResource InkMutedBrush}" FontSize="12" HorizontalAlignment="Center" />
             </StackPanel>
         </Border>

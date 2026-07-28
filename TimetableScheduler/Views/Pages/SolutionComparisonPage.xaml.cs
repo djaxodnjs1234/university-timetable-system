@@ -133,7 +133,11 @@ public sealed partial class SolutionComparisonPage : Page
             : Microsoft.UI.Xaml.Visibility.Visible;
 
         if (row is null)
+        {
+            OpenSolutionPreviewButton.IsEnabled = false;
+            ToolTipService.SetToolTip(OpenSolutionPreviewButton, "후보를 선택하면 미리보기를 열 수 있습니다.");
             return;
+        }
 
         SolutionDetailName.Text = $"후보 {row.Rank} · {row.Id}";
         SolutionDetailInfo.Text =
@@ -142,6 +146,8 @@ public sealed partial class SolutionComparisonPage : Page
             $"수업 배정 {row.AssignmentCount}개\n" +
             $"추천 {(row.IsRecommended ? "예" : "아니오")} · 보관 {(row.IsKept ? "예" : "아니오")} · 선택됨 {(row.IsSelected ? "예" : "아니오")}\n" +
             row.Summary;
+        OpenSolutionPreviewButton.IsEnabled = true;
+        ToolTipService.SetToolTip(OpenSolutionPreviewButton, "선택한 후보의 시간표를 확인합니다.");
     }
 
     private static bool Contains(string? source, string? query) =>
@@ -183,5 +189,11 @@ public sealed partial class SolutionComparisonPage : Page
         if (SelectedSolution is not null)
             _context.Results.SelectedSolution = SelectedSolution.Card.Solution;
         Detail();
+    }
+
+    private void OpenSolutionPreviewButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    {
+        if (SelectedSolution is not null)
+            NavigationService.Instance.Navigate(AppRoute.SolutionPreview);
     }
 }

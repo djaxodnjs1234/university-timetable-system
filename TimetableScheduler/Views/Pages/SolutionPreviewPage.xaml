@@ -19,30 +19,7 @@
                 <c:MetricCard x:Name="PreviewWarningMetric" Grid.Column="2" Label="경고" Detail="검토 권장" Variant="Warning" />
                 <c:MetricCard x:Name="PreviewRoomUsageMetric" Grid.Column="3" Label="강의실 활용률" Detail="DB 강의실 기준" Variant="Info" />
             </Grid>
-            <Border Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
-                <StackPanel Spacing="{StaticResource Space12}">
-                    <Grid ColumnSpacing="{StaticResource Space8}">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                        <Button x:Name="UnifiedViewButton" Content="통합 시간표" Style="{StaticResource AccentButtonStyle}" />
-                        <Button x:Name="GradeViewButton" Grid.Column="1" Content="학년별" Style="{StaticResource GhostButtonStyle}" />
-                        <Button x:Name="ProfessorViewButton" Grid.Column="2" Content="교수별" Style="{StaticResource GhostButtonStyle}" />
-                        <Button x:Name="RoomViewButton" Grid.Column="3" Content="강의실별" Style="{StaticResource GhostButtonStyle}" />
-                        <AutoSuggestBox x:Name="SolutionCourseSearchBox" Grid.Column="4" PlaceholderText="교과목 검색" />
-                        <ComboBox x:Name="SolutionGradeFilterComboBox" Grid.Column="5" Header="학년" />
-                        <ComboBox x:Name="SolutionProfessorFilterComboBox" Grid.Column="6" Header="교수" />
-                    </Grid>
-                    <Grid ColumnSpacing="{StaticResource Space8}">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                        <ComboBox x:Name="SolutionRoomFilterComboBox" Header="강의실" />
-                        <Button x:Name="ZoomInSolutionButton" Grid.Column="1" Content="＋" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="확대" />
-                        <Button x:Name="ZoomOutSolutionButton" Grid.Column="2" Content="－" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="축소" />
-                        <Button x:Name="FitSolutionButton" Grid.Column="3" Content="맞춤" Style="{StaticResource OutlineButtonStyle}" />
-                        <Button x:Name="ToggleLegendButton" Grid.Column="4" Content="범례" Style="{StaticResource OutlineButtonStyle}" />
-                        <Button x:Name="ToggleMinimapButton" Grid.Column="5" Content="미니맵" Style="{StaticResource OutlineButtonStyle}" />
-                    </Grid>
-                    <Button x:Name="PrintPreviewSolutionButton" Content="인쇄 미리보기" Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Right" />
-                </StackPanel>
-            </Border>
+            <TextBlock Text="현재 후보의 통합 시간표와 품질 지표를 확인할 수 있습니다." Style="{StaticResource CaptionTextStyle}" />
             <Grid ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                 <c:DataPanel Title="시간표 미리보기" Description="과목명 · 분반 · 교수 · 강의실 순서로 블록 정보를 확인합니다.">
@@ -67,11 +44,14 @@
                 <Button x:Name="PreviousSolutionButton" Content="‹ 이전 후보" Style="{StaticResource OutlineButtonStyle}" />
                 <TextBlock x:Name="SolutionPreviewPositionText" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
                 <Button x:Name="NextSolutionButton" Content="다음 후보 ›" Style="{StaticResource OutlineButtonStyle}" />
-                <Button x:Name="KeepCurrentSolutionButton" Content="후보 보관" Style="{StaticResource SecondaryButtonStyle}" />
-                <Button x:Name="SelectCurrentSolutionButton" Content="이 안 선택" Style="{StaticResource AccentButtonStyle}" />
-                <Button x:Name="EditCurrentSolutionButton" Content="수동 편집" Style="{StaticResource OutlineButtonStyle}" />
+                <Button x:Name="KeepCurrentSolutionButton" Content="시간표로 저장" Style="{StaticResource SecondaryButtonStyle}" />
+                <Button x:Name="SelectCurrentSolutionButton" Content="이 후보 선택하고 보기" Style="{StaticResource AccentButtonStyle}" />
                 <Button x:Name="BackToSolutionComparisonButton" Content="비교로 돌아가기" Style="{StaticResource GhostButtonStyle}" />
             </StackPanel>
+            <Grid HorizontalAlignment="Right" ColumnSpacing="{StaticResource Space8}">
+                <ProgressRing x:Name="SaveProgressRing" Width="20" Height="20" Visibility="Collapsed" />
+                <TextBlock x:Name="SaveStatusText" Grid.Column="1" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
+            </Grid>
         </StackPanel>
     </ScrollViewer>
 </Page>

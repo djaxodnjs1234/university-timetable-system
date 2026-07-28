@@ -90,6 +90,28 @@ public sealed class NavigationService
 
     public bool NavigateHome() => Navigate(AppRoute.Home);
 
+    public bool NavigateReplacingCurrent(string routeKey, object? parameter = null)
+    {
+        if (!Navigate(routeKey, parameter) || _frame is null)
+            return false;
+
+        if (_frame.BackStack.Count > 0)
+            _frame.BackStack.RemoveAt(_frame.BackStack.Count - 1);
+        if (AppRouteRegistry.TryGetByKey(routeKey, out AppRouteDefinition route))
+        {
+            Navigated?.Invoke(this, new NavigationChangedEventArgs
+            {
+                RouteKey = route.Key,
+                PageType = route.PageType,
+                Title = route.Title,
+                Section = route.Section,
+                Breadcrumb = route.Breadcrumb,
+                CanGoBack = CanGoBack
+            });
+        }
+        return true;
+    }
+
     private void Frame_Navigated(object sender, NavigationEventArgs e)
     {
         try

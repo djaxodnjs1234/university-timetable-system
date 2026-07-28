@@ -8,6 +8,8 @@ namespace TimetableScheduler.Views.Pages;
 public sealed partial class SolutionPreviewPage : Page
 {
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
+    private string? _savedRecordId;
+    private bool _isSaving;
 
     public SolutionPreviewPage()
     {
@@ -15,6 +17,8 @@ public sealed partial class SolutionPreviewPage : Page
         NavigationIntent.Attach(this);
         KeepCurrentSolutionButton.Click += KeepCurrentSolutionButton_Click;
         SelectCurrentSolutionButton.Click += SelectCurrentSolutionButton_Click;
+        PreviousSolutionButton.Click += (_, _) => MoveSelection(-1);
+        NextSolutionButton.Click += (_, _) => MoveSelection(1);
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -38,6 +42,7 @@ public sealed partial class SolutionPreviewPage : Page
             PreviewErrorMetric.Value = "-";
             PreviewWarningMetric.Value = "-";
             PreviewRoomUsageMetric.Value = "-";
+            SetActionState(false);
             return;
         }
 
@@ -72,21 +77,94 @@ public sealed partial class SolutionPreviewPage : Page
             $"교수 {_context.Results.CurrentSnapshot.Professors.Count}명 · " +
             $"강의실 {totalRooms}개";
         SolutionPreviewPositionText.Text = $"후보 {row?.Rank ?? 0} / {_context.Results.Solutions.Count}";
+        SetActionState(true);
+    }
+
+    private void SetActionState(bool hasSolution)
+    {
+        KeepCurrentSolutionButton.IsEnabled = hasSolution && !_isSaving && _savedRecordId is null;
+        KeepCurrentSolutionButton.Visibility = _savedRecordId is null
+            ? Microsoft.UI.Xaml.Visibility.Visible
+            : Microsoft.UI.Xaml.Visibility.Collapsed;
+        SelectCurrentSolutionButton.IsEnabled = hasSolution && !_isSaving;
+        SelectCurrentSolutionButton.Content = _savedRecordId is null
+            ? "이 후보 선택하고 보기"
+            : "저장한 시간표 보기";
+        PreviousSolutionButton.IsEnabled = hasSolution && _context.Results.Solutions.Count > 1;
+        NextSolutionButton.IsEnabled = PreviousSolutionButton.IsEnabled;
+    }
+
+    private void MoveSelection(int offset)
+    {
+        var solutions = _context.Results.Solutions;
+        var index = solutions.IndexOf(_context.Results.SelectedSolution!);
+        if (index < 0 || solutions.Count < 2)
+            return;
+
+        _context.Results.SelectedSolution = solutions[(index + offset + solutions.Count) % solutions.Count];
+        _savedRecordId = null;
+        SaveStatusText.Text = "";
+        Render();
     }
 
     private void KeepCurrentSolutionButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
-        var record = _context.SaveSelectedGeneratedTimetable();
-        if (record is not null)
-            KeepCurrentSolutionButton.Content = "DB 저장됨";
+        SaveSelectedCandidate();
     }
 
     private void SelectCurrentSolutionButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
-        var record = _context.SaveSelectedGeneratedTimetable();
-        if (record is not null)
-            _context.SelectSavedTimetable(record.Id);
+        var record = EnsureSavedCandidate();
+        if (record is null)
+            return;
 
+        _context.SelectSavedTimetable(record.Id);
         NavigationService.Instance.Navigate(AppRoute.TimetableViewer);
+    }
+
+    private void SaveSelectedCandidate()
+    {
+        if (EnsureSavedCandidate() is not null)
+            Render();
+    }
+
+    private TimetableScheduler.Data.SavedTimetableRecord? EnsureSavedCandidate()
+    {
+        if (_isSaving || _context.Results.SelectedSolution is null)
+            return null;
+
+        if (!string.IsNullOrWhiteSpace(_savedRecordId))
+            return _context.SelectSavedTimetable(_savedRecordId);
+
+        _isSaving = true;
+        SaveProgressRing.IsActive = true;
+        SaveProgressRing.Visibility = Microsoft.UI.Xaml.Visibility.Visible;
+        SetActionState(true);
+        try
+        {
+            var record = _context.SaveSelectedGeneratedTimetable();
+            if (record is null)
+            {
+                SaveStatusText.Text = "저장할 후보를 찾지 못했습니다. 후보 비교에서 다시 선택하세요.";
+                return null;
+            }
+
+            _savedRecordId = record.Id;
+            _context.SelectSavedTimetable(record.Id);
+            SaveStatusText.Text = "로컬 DB에 저장했습니다. 저장한 시간표를 바로 확인할 수 있습니다.";
+            return record;
+        }
+        catch (Exception)
+        {
+            SaveStatusText.Text = "시간표 저장에 실패했습니다. 입력 상태를 확인한 뒤 다시 시도하세요.";
+            return null;
+        }
+        finally
+        {
+            _isSaving = false;
+            SaveProgressRing.IsActive = false;
+            SaveProgressRing.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
+            SetActionState(_context.Results.SelectedSolution is not null);
+        }
     }
 }

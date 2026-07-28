@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
+using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
 
 namespace TimetableScheduler.Views.Pages;
@@ -133,6 +134,8 @@ public sealed partial class SavedTimetablePage : Page
         if (row is null)
         {
             SavedTimetablePreviewGrid.SetGrid((TimetableScheduler.ViewModel.Grid.UnifiedTimetableViewModel?)null, "");
+            OpenSavedTimetableButton.IsEnabled = false;
+            ToolTipService.SetToolTip(OpenSavedTimetableButton, "시간표를 선택하면 열 수 있습니다.");
             return;
         }
 
@@ -145,6 +148,8 @@ public sealed partial class SavedTimetablePage : Page
             $"생성 {row.UpdatedAt:yyyy-MM-dd HH:mm}";
         _context.Selection.SelectedTimetable = row.Record;
         SavedTimetablePreviewGrid.SetGrid(_context.Selection.Preview, "");
+        OpenSavedTimetableButton.IsEnabled = true;
+        ToolTipService.SetToolTip(OpenSavedTimetableButton, "선택한 저장 시간표를 조회합니다.");
     }
 
     private static bool Contains(string? source, string? query) =>
@@ -202,5 +207,14 @@ public sealed partial class SavedTimetablePage : Page
         if (SelectedTimetable is not null)
             _context.Selection.SelectedTimetable = SelectedTimetable.Record;
         Detail();
+    }
+
+    private void OpenSavedTimetableButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    {
+        if (SelectedTimetable is null)
+            return;
+
+        _context.SelectSavedTimetable(SelectedTimetable.Id);
+        NavigationService.Instance.Navigate(AppRoute.TimetableViewer);
     }
 }

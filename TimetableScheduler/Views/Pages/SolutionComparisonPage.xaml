@@ -131,6 +131,7 @@
                             <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
                                 <TextBlock Text="연결 시간표 정보 · 기존 미리보기" Style="{StaticResource BodyTextStyle}" />
                             </Border>
+                            <Button x:Name="OpenSolutionPreviewButton" Content="선택한 후보 미리보기" Click="OpenSolutionPreviewButton_Click" Style="{StaticResource AccentButtonStyle}" />
                         </StackPanel>
                     </Grid>
                 </Border>

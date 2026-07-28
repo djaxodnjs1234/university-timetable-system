@@ -461,7 +461,7 @@ public static class SchedulerDisplayText
 
         try
         {
-            var snapshot = JsonSerializer.Deserialize<AppData>(snapshotJson);
+            var snapshot = JsonSerializer.Deserialize(snapshotJson, SchedulerJsonContext.Default.AppData);
             if (snapshot == null || !snapshot.Courses.All(IsValidSavedCourse))
                 return AppData.Empty();
 

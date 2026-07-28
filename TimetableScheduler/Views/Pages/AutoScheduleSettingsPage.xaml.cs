@@ -99,6 +99,10 @@ public sealed partial class AutoScheduleSettingsPage : Page
         InputIssueSummaryText.Text = blockingIssues == 0
             ? "생성을 차단하는 입력 오류가 없습니다."
             : $"생성을 차단하는 오류 {blockingIssues}건을 준비 오류 화면에서 확인하세요.";
+        StartAutoScheduleButton.IsEnabled = blockingIssues == 0;
+        ToolTipService.SetToolTip(StartAutoScheduleButton, blockingIssues == 0
+            ? "현재 설정으로 후보 생성을 시작합니다."
+            : "준비 오류를 해결한 뒤 자동 편성을 시작할 수 있습니다.");
     }
 
     private void StartAutoScheduleButton_Click(object sender, RoutedEventArgs e)

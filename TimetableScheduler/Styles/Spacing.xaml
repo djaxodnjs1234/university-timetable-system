@@ -12,16 +12,16 @@
 
     <CornerRadius x:Key="RadiusSmall">8</CornerRadius>
     <CornerRadius x:Key="RadiusInput">8</CornerRadius>
-    <CornerRadius x:Key="RadiusButton">12</CornerRadius>
+    <CornerRadius x:Key="RadiusButton">10</CornerRadius>
     <CornerRadius x:Key="RadiusPanel">16</CornerRadius>
-    <CornerRadius x:Key="RadiusCard">20</CornerRadius>
+    <CornerRadius x:Key="RadiusCard">16</CornerRadius>
     <CornerRadius x:Key="RadiusLarge">24</CornerRadius>
     <CornerRadius x:Key="RadiusFlyout">16</CornerRadius>
 
     <Thickness x:Key="BorderThicknessThin">1</Thickness>
-    <Thickness x:Key="CardPadding">24</Thickness>
+    <Thickness x:Key="CardPadding">20</Thickness>
     <Thickness x:Key="InsetPadding12">12</Thickness>
-    <Thickness x:Key="ButtonPadding">16,10</Thickness>
+    <Thickness x:Key="ButtonPadding">16,9</Thickness>
     <Thickness x:Key="InputPadding">12,8</Thickness>
     <x:Double x:Key="ShadowBlurWeak">12</x:Double>
     <x:Double x:Key="ShadowOpacityWeak">0.08</x:Double>

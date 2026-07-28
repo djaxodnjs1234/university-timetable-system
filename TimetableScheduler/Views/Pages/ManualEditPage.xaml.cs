@@ -128,7 +128,6 @@ public sealed partial class ManualEditPage : Page
         AddRoomComboBox.SelectionChanged += AddRoomComboBox_SelectionChanged;
         ProfessorChangeComboBox.SelectionChanged += ProfessorChangeComboBox_SelectionChanged;
         CoteachProfessorComboBox.SelectionChanged += CoteachProfessorComboBox_SelectionChanged;
-        SelectedCoteachProfessorComboBox.SelectionChanged += SelectedCoteachProfessorComboBox_SelectionChanged;
         DeleteEntireSelectedCourseCheckBox.Checked += DeleteEntireSelectedCourseCheckBox_Changed;
         DeleteEntireSelectedCourseCheckBox.Unchecked += DeleteEntireSelectedCourseCheckBox_Changed;
         ManualBlockKindComboBox.SelectionChanged += ManualBlockKindComboBox_SelectionChanged;
@@ -562,10 +561,6 @@ public sealed partial class ManualEditPage : Page
             return;
 
         _context.Manual.SelectedCoteachProfessorId = option.ProfessorId;
-    }
-
-    private void SelectedCoteachProfessorComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
     }
 
     private void RemoveCoteachProfessorButton_Click(object sender, RoutedEventArgs e)

@@ -77,7 +77,7 @@ public sealed partial class AutoScheduleProgressPage : Page
                     ? "생성은 완료되었지만 저장할 후보가 없습니다."
                     : $"DB 저장 완료: {record.Name}";
                 ProgressPreviewGrid.SetGrid(_context.Results.Unified, "");
-                NavigationService.Instance.Navigate(AppRoute.SolutionComparison);
+                NavigationService.Instance.NavigateReplacingCurrent(AppRoute.SolutionComparison);
                 return;
             }
 

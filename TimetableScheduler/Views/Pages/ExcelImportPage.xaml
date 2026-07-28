@@ -12,34 +12,19 @@
                 <StackPanel Spacing="{StaticResource Space16}">
                     <c:DataPanel Title="파일 선택" Description="현재 선택된 입력 파일과 가져오기 단계를 확인합니다.">
                         <StackPanel Spacing="{StaticResource Space12}">
-                            <TextBlock Text="timetable_input_2026.xlsx" Style="{StaticResource BodyStrongTextStyle}" />
-                            <TextBlock Text="C:\Data\timetable_input_2026.xlsx · 2.4 MB" Style="{StaticResource CaptionTextStyle}" />
-                            <Border x:Name="ExcelDropZone" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Background="{StaticResource SurfaceSubtleBrush}" Padding="{StaticResource CardPadding}">
+                            <TextBlock x:Name="SelectedExcelFileText" Text="선택된 파일이 없습니다." Style="{StaticResource BodyStrongTextStyle}" />
+                            <TextBlock x:Name="ExcelImportStatusText" Text="지원 형식의 Excel 파일을 선택하세요." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                            <Border x:Name="ExcelDropZone" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Background="{StaticResource SurfaceSubtleBrush}" CornerRadius="{StaticResource RadiusPanel}" Padding="{StaticResource CardPadding}">
                                 <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource Space8}">
-                                    <TextBlock Text="파일을 여기에 끌어놓거나 선택하세요" Style="{StaticResource BodyTextStyle}" TextAlignment="Center" />
+                                    <TextBlock Text="가져올 Excel 파일을 선택하세요" Style="{StaticResource BodyTextStyle}" TextAlignment="Center" />
                                     <TextBlock Text="가져오기 후 데이터는 로컬 DB에 저장되어 관리 화면에 표시됩니다." Style="{StaticResource CaptionTextStyle}" TextAlignment="Center" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Border>
                             <Button x:Name="SelectExcelFileButton" Content="파일 다시 선택" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.Name="Excel 파일 선택" HorizontalAlignment="Left" />
                         </StackPanel>
                     </c:DataPanel>
-                    <c:DataPanel Title="열 매핑 검토" Description="가져올 데이터 유형과 열 연결 상태를 확인합니다.">
-                        <Grid ColumnSpacing="{StaticResource Space12}">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                            <StackPanel Spacing="{StaticResource Space12}">
-                                <ComboBox x:Name="ExcelSheetComboBox" Header="시트 선택"><ComboBoxItem Content="개설강좌" /><ComboBoxItem Content="교수" /><ComboBoxItem Content="강의실" /><ComboBoxItem Content="편성 규칙" /></ComboBox>
-                                <ComboBox x:Name="CourseCodeColumnComboBox" Header="교과목 코드" />
-                                <ComboBox x:Name="CourseNameColumnComboBox" Header="교과목명" />
-                                <ComboBox x:Name="GradeColumnComboBox" Header="학년" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Spacing="{StaticResource Space12}">
-                                <ComboBox x:Name="SectionColumnComboBox" Header="분반" />
-                                <ComboBox x:Name="HoursColumnComboBox" Header="주당 시수" />
-                                <ComboBox x:Name="ProfessorColumnComboBox" Header="담당 교수" />
-                                <ComboBox x:Name="EnrollmentColumnComboBox" Header="수강 인원" />
-                                <ComboBox x:Name="RoomColumnComboBox" Header="고정 강의실" />
-                            </StackPanel>
-                        </Grid>
+                    <c:DataPanel Title="가져오기 형식" Description="첫 번째 시트의 필수 열을 읽어 교과목·교수·강의실을 기존 DB 작업공간에 반영합니다.">
+                        <TextBlock Text="필수 열: 이수 대상 학년, 이수 구분, 교과목명, 학점, 교과목코드, 담당교수, 수강학과, 강의시간(강의실)" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                     </c:DataPanel>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Spacing="{StaticResource Space16}">
@@ -47,17 +32,12 @@
                         <StackPanel Spacing="{StaticResource Space12}">
                             <TextBlock Text="가져오기 미리보기" Style="{StaticResource SectionTitleTextStyle}" />
                             <TextBlock Text="가져온 데이터는 DB 저장 후 교과목, 교수, 강의실 화면에서 표시됩니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                            <RadioButton x:Name="OverwriteExistingRadioButton" Content="기존 항목 덮어쓰기" />
-                            <RadioButton x:Name="AddNewOnlyRadioButton" Content="새 항목만 추가" IsChecked="True" />
-                            <RadioButton x:Name="SkipDuplicateRadioButton" Content="중복 항목 건너뛰기" />
+                            <TextBlock Text="가져오기는 현재 WorkspaceService의 기존 동작에 따라 교과목·교수·강의실 입력을 파일 내용으로 교체합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource SurfaceCardStyle}">
                         <StackPanel Spacing="{StaticResource Space8}">
                             <TextBlock Text="오류 · 경고 요약" Style="{StaticResource SectionTitleTextStyle}" />
-                            <CheckBox x:Name="CreateMissingProfessorCheckBox" Content="교수 자동 생성" />
-                            <CheckBox x:Name="CreateMissingRoomCheckBox" Content="없는 강의실 자동 생성" />
-                            <CheckBox x:Name="ExcludeErrorRowsCheckBox" Content="오류 행 제외" />
                             <TextBlock Text="가져오기 결과는 DB 저장 후 준비 상태 화면에서 다시 검증됩니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
@@ -66,8 +46,8 @@
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space12}">
                 <Button x:Name="CancelExcelImportButton" Content="취소" Style="{StaticResource GhostButtonStyle}" />
                 <Button x:Name="PreviousExcelStepButton" Content="이전" Style="{StaticResource OutlineButtonStyle}" />
-                <Button x:Name="NextExcelStepButton" Content="다음" Style="{StaticResource OutlineButtonStyle}" />
-                <Button x:Name="ExecuteExcelImportButton" Content="가져오기" Style="{StaticResource AccentButtonStyle}" />
+                <Button x:Name="NextExcelStepButton" Content="준비 상태로" Style="{StaticResource OutlineButtonStyle}" />
+                <Button x:Name="ExecuteExcelImportButton" Content="가져오기" Style="{StaticResource AccentButtonStyle}" IsEnabled="False" ToolTipService.ToolTip="Excel 파일을 선택하면 가져올 수 있습니다." />
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

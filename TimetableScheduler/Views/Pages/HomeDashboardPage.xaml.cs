@@ -34,6 +34,7 @@ public sealed partial class HomeDashboardPage : Page, INotifyPropertyChanged
     public string RoomCountText { get; private set; } = "0개";
     public string RuleCountText { get; private set; } = "0개";
     public string NextTaskText { get; private set; } = "DB 입력 상태를 확인하세요.";
+    private string _primaryRoute = AppRoute.ExcelImport;
 
     public HomeDashboardPage()
     {
@@ -93,6 +94,11 @@ public sealed partial class HomeDashboardPage : Page, INotifyPropertyChanged
 
         TimetableEmptyState.Visibility = RecentTimetables.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         RecentTimetablesListView.Visibility = RecentTimetables.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        StartSchedulingButton.IsEnabled = hasCoreData && blockingCount == 0;
+        ToolTipService.SetToolTip(StartSchedulingButton, StartSchedulingButton.IsEnabled
+            ? "자동 편성 설정을 엽니다."
+            : "교과목, 교수, 강의실을 준비하고 준비 오류를 해결한 뒤 자동 편성을 시작할 수 있습니다.");
+        ConfigurePrimaryAction(hasCoreData, blockingCount, _context.Results.Solutions.Count, workspace.SavedTimetables.Count);
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
         Bindings.Update();
     }
@@ -108,11 +114,63 @@ public sealed partial class HomeDashboardPage : Page, INotifyPropertyChanged
         return "저장된 시간표를 조회하거나 새 후보를 다시 생성할 수 있습니다.";
     }
 
-    private void NewProjectButton_Click(object sender, RoutedEventArgs e) =>
-        NavigationService.Instance.Navigate(AppRoute.NewProjectMethod);
+    private void ConfigurePrimaryAction(bool hasCoreData, int blockingCount, int solutionCount, int savedCount)
+    {
+        if (!hasCoreData)
+        {
+            _primaryRoute = AppRoute.ExcelImport;
+            NewProjectButton.Content = "Excel에서 데이터 가져오기";
+            OpenSavedTimetableButton.Content = "직접 데이터 입력";
+            OpenSavedTimetableButton.Visibility = Visibility.Visible;
+            return;
+        }
 
-    private void OpenSavedTimetableButton_Click(object sender, RoutedEventArgs e) =>
-        NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
+        if (blockingCount > 0)
+        {
+            _primaryRoute = AppRoute.ReadinessIssues;
+            NewProjectButton.Content = "준비 문제 확인";
+            OpenSavedTimetableButton.Content = "편성 데이터 수정";
+            OpenSavedTimetableButton.Visibility = Visibility.Visible;
+            return;
+        }
+
+        if (solutionCount > 0)
+        {
+            _primaryRoute = AppRoute.SolutionComparison;
+            NewProjectButton.Content = "후보 비교";
+            OpenSavedTimetableButton.Content = "새로 자동 편성";
+            OpenSavedTimetableButton.Visibility = Visibility.Visible;
+            return;
+        }
+
+        if (savedCount > 0)
+        {
+            _primaryRoute = AppRoute.TimetableViewer;
+            NewProjectButton.Content = "최근 시간표 열기";
+            OpenSavedTimetableButton.Content = "저장 시간표 목록";
+            OpenSavedTimetableButton.Visibility = Visibility.Visible;
+            return;
+        }
+
+        _primaryRoute = AppRoute.AutoScheduleSettings;
+        NewProjectButton.Content = "자동 편성 시작";
+        OpenSavedTimetableButton.Visibility = Visibility.Collapsed;
+    }
+
+    private void NewProjectButton_Click(object sender, RoutedEventArgs e) =>
+        NavigationService.Instance.Navigate(_primaryRoute);
+
+    private void OpenSavedTimetableButton_Click(object sender, RoutedEventArgs e)
+    {
+        var route = _primaryRoute switch
+        {
+            AppRoute.ExcelImport => AppRoute.CourseManagement,
+            AppRoute.ReadinessIssues => AppRoute.CourseManagement,
+            AppRoute.SolutionComparison => AppRoute.AutoScheduleSettings,
+            _ => AppRoute.SavedTimetable
+        };
+        NavigationService.Instance.Navigate(route);
+    }
 
     private void NavigateButton_Click(object sender, RoutedEventArgs e)
     {
