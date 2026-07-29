@@ -8,12 +8,71 @@
             MaxWidth="520"
             HorizontalAlignment="Center"
             VerticalAlignment="Center">
-            <StackPanel Spacing="16">
-                <TextBlock Text="TIMETABLE AI" FontSize="22" FontWeight="Bold" />
-                <TextBlock Text="로컬 작업공간 모드" FontSize="{StaticResource SectionTitleSize}" FontWeight="SemiBold" />
-                <TextBlock Text="이 앱은 계정 인증 없이 로컬 작업공간을 엽니다." Foreground="{StaticResource InkSecondaryBrush}" TextWrapping="Wrap" />
-                <TextBlock Text="계속을 누르면 현재 SQLite 작업공간의 홈으로 이동합니다." Foreground="{StaticResource InkMutedBrush}" TextWrapping="Wrap" />
-                <Button x:Name="LoginButton" Content="로컬 작업공간 열기" Style="{StaticResource AccentButtonStyle}" AutomationProperties.Name="로컬 작업공간 열기" />
+            <StackPanel Spacing="{StaticResource Space16}">
+                <StackPanel Spacing="{StaticResource Space4}">
+                    <TextBlock Text="TIMETABLE AI" FontSize="22" FontWeight="Bold" />
+                    <TextBlock Text="로그인" FontSize="{StaticResource SectionTitleSize}" FontWeight="SemiBold" />
+                    <TextBlock Text="학교 계정으로 작업 공간에 접속합니다." Foreground="{StaticResource InkSecondaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <StackPanel Spacing="{StaticResource Space12}">
+                    <TextBox
+                        x:Name="AccountTextBox"
+                        Header="아이디 또는 이메일"
+                        PlaceholderText="user@school.ac.kr"
+                        AutomationProperties.Name="아이디 또는 이메일" />
+                    <PasswordBox
+                        x:Name="PasswordInput"
+                        Header="비밀번호"
+                        AutomationProperties.Name="비밀번호" />
+                    <TextBlock
+                        x:Name="LoginErrorText"
+                        Text="아이디와 비밀번호를 입력해 주세요."
+                        Foreground="{StaticResource ErrorBrush}"
+                        Visibility="Collapsed"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+
+                <Grid ColumnSpacing="{StaticResource Space8}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button
+                        x:Name="LoginButton"
+                        Content="로그인"
+                        Click="LoginButton_Click"
+                        Style="{StaticResource AccentButtonStyle}"
+                        HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="로그인" />
+                    <Button
+                        x:Name="RegisterButton"
+                        Grid.Column="1"
+                        Content="회원가입"
+                        Click="RegisterButton_Click"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="회원가입" />
+                    <Button
+                        x:Name="SkipLoginButton"
+                        Grid.Column="2"
+                        Content="넘어가기"
+                        Click="SkipLoginButton_Click"
+                        Style="{StaticResource OutlineButtonStyle}"
+                        HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="개발 단계 넘어가기" />
+                </Grid>
+
+                <Border
+                    Background="{StaticResource SurfaceSubtleBrush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="{StaticResource BorderThicknessThin}"
+                    CornerRadius="{StaticResource RadiusSmall}"
+                    Padding="{StaticResource InputPadding}">
+                    <TextBlock Text="개발 단계에서는 넘어가기로 기존 작업 공간에 바로 들어갈 수 있습니다." Foreground="{StaticResource InkMutedBrush}" TextWrapping="Wrap" />
+                </Border>
+
                 <TextBlock Text="TIMETABLE AI · v1.0.0" Foreground="{StaticResource InkMutedBrush}" FontSize="12" HorizontalAlignment="Center" />
             </StackPanel>
         </Border>

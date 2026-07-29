@@ -6,12 +6,14 @@ using Microsoft.Extensions.DependencyInjection;
 using TimetableScheduler.Data;
 using TimetableScheduler.ViewModel;
 using TimetableScheduler.ViewModel.Pages;
+using TimetableScheduler.ViewModel.Services;
 
 namespace TimetableScheduler.Services;
 
 public sealed class SchedulerAppContext
 {
     private static readonly TimeSpan WorkspaceReloadCooldown = TimeSpan.FromSeconds(5);
+    private readonly SqliteRepository _repo;
     private DateTime _lastWorkspaceReloadAt = DateTime.MinValue;
     private IReadOnlyList<ReadinessIssueDisplayRow>? _readinessIssuesCache;
 
@@ -20,15 +22,18 @@ public sealed class SchedulerAppContext
     public ResultsViewModel Results { get; }
     public TimetableSelectionViewModel Selection { get; }
     public ManualEditViewModel Manual { get; }
+    public SchedulerCurrentUser CurrentUser { get; private set; } = SchedulerCurrentUser.Development;
     public SavedTimetableRecord? LastGeneratedTimetable { get; private set; }
 
     public SchedulerAppContext(
+        SqliteRepository repo,
         WorkspaceService workspace,
         DataInputViewModel input,
         ResultsViewModel results,
         TimetableSelectionViewModel selection,
         ManualEditViewModel manual)
     {
+        _repo = repo;
         Workspace = workspace;
         Input = input;
         Results = results;
@@ -39,6 +44,82 @@ public sealed class SchedulerAppContext
         {
             Results.SetSolutions(ranked, Input.CurrentSnapshot());
         };
+    }
+
+    public void SignIn(string accountId, bool isDevelopmentSkip)
+    {
+        var normalizedAccountId = string.IsNullOrWhiteSpace(accountId)
+            ? "dev@local"
+            : accountId.Trim();
+        var name = isDevelopmentSkip
+            ? "개발 사용자"
+            : DisplayNameFromAccount(normalizedAccountId);
+
+        CurrentUser = new SchedulerCurrentUser(
+            name,
+            isDevelopmentSkip ? "개발 단계" : "학교 계정",
+            normalizedAccountId);
+    }
+
+    public void SignOut()
+    {
+        CurrentUser = SchedulerCurrentUser.Development;
+    }
+
+    public IReadOnlyList<AppUserRecord> GetRegisteredUsers() => _repo.LoadUsers();
+
+    public bool TrySignIn(string accountId, string password, out string message)
+    {
+        message = "";
+        var normalizedAccountId = NormalizeAccountId(accountId);
+        if (string.IsNullOrWhiteSpace(normalizedAccountId) || string.IsNullOrWhiteSpace(password))
+        {
+            message = "아이디와 비밀번호를 입력해 주세요.";
+            return false;
+        }
+
+        var user = _repo.FindUserByCredentials(normalizedAccountId, password);
+        if (user == null)
+        {
+            message = "아이디 또는 비밀번호가 일치하지 않습니다.";
+            return false;
+        }
+
+        CurrentUser = new SchedulerCurrentUser(
+            user.DisplayName,
+            "가입 사용자",
+            user.Id);
+        return true;
+    }
+
+    public bool TryRegister(string accountId, string password, out string message)
+    {
+        message = "";
+        var normalizedAccountId = NormalizeAccountId(accountId);
+        if (string.IsNullOrWhiteSpace(normalizedAccountId) || string.IsNullOrWhiteSpace(password))
+        {
+            message = "아이디와 비밀번호를 입력해 주세요.";
+            return false;
+        }
+
+        var displayName = DisplayNameFromAccount(normalizedAccountId);
+        if (!_repo.TryCreateUser(normalizedAccountId, password, displayName))
+        {
+            message = "이미 가입된 아이디입니다.";
+            return false;
+        }
+
+        CurrentUser = new SchedulerCurrentUser(displayName, "가입 사용자", normalizedAccountId);
+        return true;
+    }
+
+    private static string NormalizeAccountId(string accountId) => accountId.Trim();
+
+    private static string DisplayNameFromAccount(string accountId)
+    {
+        var atIndex = accountId.IndexOf('@');
+        var displayName = atIndex > 0 ? accountId[..atIndex] : accountId;
+        return string.IsNullOrWhiteSpace(displayName) ? "사용자" : displayName;
     }
 
     public void RefreshInput() => Input.OnNavigatedTo();
@@ -137,6 +218,12 @@ public sealed class SchedulerAppContext
     }
 }
 
+public sealed record SchedulerCurrentUser(string Name, string Role, string Email)
+{
+    public static SchedulerCurrentUser Development { get; } =
+        new("개발 사용자", "개발 단계", "dev@local");
+}
+
 public static class SchedulerAppServices
 {
     private const string DbFileName = "timetable.db";
@@ -148,6 +235,7 @@ public static class SchedulerAppServices
 
         var services = new ServiceCollection();
         services.AddTimetableScheduler(dbPath);
+        services.AddSingleton<IConflictDialogService, WinUiConflictDialogService>();
         services.AddSingleton<SchedulerAppContext>();
 
         var provider = services.BuildServiceProvider();
