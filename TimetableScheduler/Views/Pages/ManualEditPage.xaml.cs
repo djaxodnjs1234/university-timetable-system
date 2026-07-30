@@ -39,6 +39,13 @@ public sealed partial class ManualEditPage : Page
         Room,
     }
 
+    private enum ManualToolOverlayKind
+    {
+        Inspector,
+        BlockStorage,
+        Validation,
+    }
+
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
     private bool _isUpdatingControls;
     private bool _updatePageQueued;
@@ -148,7 +155,10 @@ public sealed partial class ManualEditPage : Page
         RunFullValidationButton.Click += (_, _) => ExecuteCommand(_context.Manual.ValidateAllCommand);
         ClearSelectionButton.Click += (_, _) => ExecuteCommand(_context.Manual.ClearSelectionCommand);
         DeleteManualBlockButton.Click += (_, _) => ExecuteCommand(_context.Manual.DeleteSelectedBlockCommand);
+        OpenInspectorButton.Click += (_, _) => ShowManualToolOverlay(ManualToolOverlayKind.Inspector);
         OpenBlockStorageButton.Click += (_, _) => OpenBlockStorage(focusEditor: true);
+        OpenValidationStatusButton.Click += (_, _) => ShowManualToolOverlay(ManualToolOverlayKind.Validation);
+        CloseManualToolOverlayButton.Click += (_, _) => HideManualToolOverlay();
         StageSelectedBlockButton.Click += (_, _) =>
             ExecuteStorageCommand(_context.Manual.StageSelectedBlockCommand, openStorage: true);
         ApplyRoomChangeButton.Click += (_, _) => ExecuteCommand(_context.Manual.ApplyRoomChangeCommand);
@@ -289,11 +299,6 @@ public sealed partial class ManualEditPage : Page
     private void UpdatePage()
     {
         var manual = _context.Manual;
-        AssignmentCountMetric.Value = manual.Grid.Cells.Count.ToString();
-        ChangedCountMetric.Value = manual.HasUnsavedChanges ? "있음" : "없음";
-        ErrorCountMetric.Value = manual.ConflictGroups.Count.ToString();
-        StagedCountMetric.Value = manual.StagedBlockCount.ToString();
-
         SelectedCourseText.Text = manual.InspectorAssignment is null
             ? "선택한 수업이 없습니다."
             : $"{manual.InspectorAssignment.CourseName} · {manual.InspectorAssignment.SectionLabel}";
@@ -679,8 +684,29 @@ public sealed partial class ManualEditPage : Page
 
     private void OpenBlockStorage(bool focusEditor)
     {
-        BlockStorageExpander.IsExpanded = true;
-        if (!focusEditor)
+        ShowManualToolOverlay(ManualToolOverlayKind.BlockStorage, focusEditor);
+    }
+
+    private void ShowManualToolOverlay(ManualToolOverlayKind kind, bool focusEditor = false)
+    {
+        ManualToolOverlay.Visibility = Visibility.Visible;
+        InspectorOverlayContent.Visibility = kind == ManualToolOverlayKind.Inspector
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        StagingDropHost.Visibility = kind == ManualToolOverlayKind.BlockStorage
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        ValidationOverlayContent.Visibility = kind == ManualToolOverlayKind.Validation
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        ManualToolOverlayTitle.Text = kind switch
+        {
+            ManualToolOverlayKind.BlockStorage => "블럭 보관함",
+            ManualToolOverlayKind.Validation => "검증 상태",
+            _ => "선택 정보",
+        };
+
+        if (kind != ManualToolOverlayKind.BlockStorage || !focusEditor)
             return;
 
         DispatcherQueue.TryEnqueue(() =>
@@ -688,6 +714,11 @@ public sealed partial class ManualEditPage : Page
             NewBlockCourseNameTextBox.Focus(FocusState.Programmatic);
             NewBlockCourseNameTextBox.SelectAll();
         });
+    }
+
+    private void HideManualToolOverlay()
+    {
+        ManualToolOverlay.Visibility = Visibility.Collapsed;
     }
 
     private void ExecuteStorageCommand(

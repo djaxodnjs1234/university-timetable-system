@@ -23,8 +23,7 @@
             <Grid Grid.Column="1" Background="{StaticResource CanvasBrush}">
                 <Grid
                     x:Name="ShellContentHost"
-                    MaxWidth="{StaticResource DesktopContentMaxWidth}"
-                    HorizontalAlignment="Center">
+                    HorizontalAlignment="Stretch">
                     <Frame
                         x:Name="ShellContentFrame"
                         IsNavigationStackEnabled="True"

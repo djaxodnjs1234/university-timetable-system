@@ -63,6 +63,11 @@ public sealed partial class RealTimetableGrid : UserControl
     private bool _dragOperationErrorReported;
     private bool _dragPreviewStarted;
     private bool _suppressNextTap;
+    private Border? _dragHoverBorder;
+    private Border? _dragHoverOverlay;
+    private UIElement? _dragHoverOriginalChild;
+    private bool _dragHoverWrappedChild;
+    private string _dragHoverSignature = "";
 
     public event EventHandler<TimetableGridCellTappedEventArgs>? CellTapped;
     public event EventHandler<TimetableGridCellTappedEventArgs>? CrossAddRequested;
@@ -527,12 +532,8 @@ public sealed partial class RealTimetableGrid : UserControl
                 && model.EditStates.TryGetValue(key, out var state))
             {
                 border.Background = ResolveMoveStateBrush(state.State);
-                border.BorderBrush = state.State is ManualMoveCellState.Blocked or ManualMoveCellState.Warning
-                    ? _violationTextBrush
-                    : _lineBrush;
-                border.BorderThickness = state.State is ManualMoveCellState.Blocked or ManualMoveCellState.Warning
-                    ? new Thickness(ScaleValue(1))
-                    : new Thickness(ScaleValue(0.5));
+                border.BorderBrush = _lineBrush;
+                border.BorderThickness = new Thickness(ScaleValue(0.5));
                 if (!string.IsNullOrWhiteSpace(state.Reason))
                     ToolTipService.SetToolTip(border, state.Reason);
             }
@@ -685,6 +686,7 @@ public sealed partial class RealTimetableGrid : UserControl
         border.DragStarting += OnUnifiedCellDragStarting;
         border.DropCompleted += OnUnifiedCellDropCompleted;
         border.DragOver += OnUnifiedCellDragOver;
+        border.DragLeave += OnUnifiedCellDragLeave;
         border.Drop += OnUnifiedCellDrop;
     }
 
@@ -713,6 +715,7 @@ public sealed partial class RealTimetableGrid : UserControl
         border.Tag = args;
         border.AllowDrop = true;
         border.DragOver += OnUnifiedCellDragOver;
+        border.DragLeave += OnUnifiedCellDragLeave;
         border.Drop += OnUnifiedCellDrop;
     }
 
@@ -766,8 +769,11 @@ public sealed partial class RealTimetableGrid : UserControl
             var canMove = rawTarget.Assignment == null
                 && IsValidMoveTarget(moveTarget, _dragSource.Assignment)
                 && CanHandleDropMove(moveArgs);
-            var canSwap = !isSameInternalTarget && CanHandleSwapDrop(rawDropArgs);
-            var canCross = !isSameInternalTarget && CanHandleCrossDrop(rawDropArgs);
+            var swapState = GetSwapDropHoverState(rawDropArgs, isSameInternalTarget);
+            var crossState = GetCrossDropHoverState(rawDropArgs, isSameInternalTarget);
+            var canSwap = swapState.CanSwap;
+            var canCross = crossState.CanCreate;
+            ShowDragHoverOverlay(sender as Border, rawTarget, canMove, swapState, crossState, isSameInternalTarget);
             if (canMove || canSwap || canCross)
             {
                 args.AcceptedOperation = DataPackageOperation.Move;
@@ -781,6 +787,12 @@ public sealed partial class RealTimetableGrid : UserControl
             args.Handled = true;
             ReportOperationFailure(ex, "드래그 위치를 확인하지 못했습니다.", oncePerDrag: true);
         }
+    }
+
+    private void OnUnifiedCellDragLeave(object sender, DragEventArgs args)
+    {
+        if (ReferenceEquals(sender, _dragHoverBorder))
+            ClearDragHoverOverlay();
     }
 
     private void OnUnifiedCellDrop(object sender, DragEventArgs args)
@@ -864,6 +876,20 @@ public sealed partial class RealTimetableGrid : UserControl
         && args.Target.Assignment != null
         && (SwapDropHoverEvaluator?.Invoke(args) ?? SwapHoverState.Hidden()).CanSwap;
 
+    private CrossHoverState GetCrossDropHoverState(TimetableGridCellDropEventArgs args, bool isSameInternalTarget) =>
+        !isSameInternalTarget
+        && args.Source.Assignment != null
+        && args.Target.Assignment != null
+            ? CrossDropHoverEvaluator?.Invoke(args) ?? CrossHoverState.Hidden()
+            : CrossHoverState.Hidden();
+
+    private SwapHoverState GetSwapDropHoverState(TimetableGridCellDropEventArgs args, bool isSameInternalTarget) =>
+        !isSameInternalTarget
+        && args.Source.Assignment != null
+        && args.Target.Assignment != null
+            ? SwapDropHoverEvaluator?.Invoke(args) ?? SwapHoverState.Hidden()
+            : SwapHoverState.Hidden();
+
     private void QueueDragMovePreviewStarted(TimetableGridCellTappedEventArgs source)
     {
         DispatcherQueue.TryEnqueue(() =>
@@ -889,6 +915,7 @@ public sealed partial class RealTimetableGrid : UserControl
 
     private void ClearDragState()
     {
+        ClearDragHoverOverlay();
         var shouldRenderAfterDrag = _renderAfterDrag;
         var previewStarted = _dragPreviewStarted;
         _renderAfterDrag = false;
@@ -955,12 +982,8 @@ public sealed partial class RealTimetableGrid : UserControl
         var overlay = new Border
         {
             Background = ResolveMoveStateBrush(state.State),
-            BorderBrush = state.State is ManualMoveCellState.Blocked or ManualMoveCellState.Warning
-                ? _violationTextBrush
-                : _transparentBrush,
-            BorderThickness = state.State is ManualMoveCellState.Blocked or ManualMoveCellState.Warning
-                ? new Thickness(ScaleValue(1))
-                : new Thickness(0),
+            BorderBrush = _transparentBrush,
+            BorderThickness = new Thickness(0),
             CornerRadius = new CornerRadius(ScaleValue(5)),
             Margin = new Thickness(ScaleValue(2)),
             Opacity = 0.62,
@@ -969,6 +992,121 @@ public sealed partial class RealTimetableGrid : UserControl
         if (!string.IsNullOrWhiteSpace(state.Reason))
             ToolTipService.SetToolTip(overlay, state.Reason);
         return overlay;
+    }
+
+    private void ShowDragHoverOverlay(
+        Border? border,
+        TimetableGridCellTappedEventArgs target,
+        bool canMove,
+        SwapHoverState swapState,
+        CrossHoverState crossState,
+        bool isSameInternalTarget)
+    {
+        if (border == null || isSameInternalTarget)
+        {
+            ClearDragHoverOverlay();
+            return;
+        }
+
+        var canDrop = canMove || swapState.CanSwap || crossState.CanCreate;
+        var state = new EditCellState(
+            canDrop ? ManualMoveCellState.Movable : ManualMoveCellState.Blocked,
+            DragHoverReason(canMove, swapState, crossState, canDrop));
+        var signature = string.Join(
+            ":",
+            target.Day,
+            target.Period,
+            target.Grade,
+            target.SubColumnIdx,
+            canDrop ? "ok" : "blocked",
+            state.Reason);
+
+        if (ReferenceEquals(border, _dragHoverBorder)
+            && string.Equals(signature, _dragHoverSignature, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        ClearDragHoverOverlay();
+
+        var overlay = CreateMoveStateOverlay(state);
+        if (border.Child is Grid existingHost)
+        {
+            existingHost.Children.Add(overlay);
+            _dragHoverWrappedChild = false;
+        }
+        else
+        {
+            var originalChild = border.Child;
+            border.Child = null;
+            var host = new Grid();
+            if (originalChild != null)
+                host.Children.Add(originalChild);
+            host.Children.Add(overlay);
+            border.Child = host;
+            _dragHoverOriginalChild = originalChild;
+            _dragHoverWrappedChild = true;
+        }
+
+        _dragHoverBorder = border;
+        _dragHoverOverlay = overlay;
+        _dragHoverSignature = signature;
+    }
+
+    private static string DragHoverReason(
+        bool canMove,
+        SwapHoverState swapState,
+        CrossHoverState crossState,
+        bool canDrop)
+    {
+        if (canMove)
+            return "이동 가능";
+        if (swapState.CanSwap)
+            return swapState.Reason;
+        if (crossState.CanCreate)
+            return crossState.Reason;
+        if (!string.IsNullOrWhiteSpace(swapState.Reason))
+            return swapState.Reason;
+        if (!string.IsNullOrWhiteSpace(crossState.Reason))
+            return crossState.Reason;
+        return canDrop ? "배치 가능" : "이 위치에는 배치할 수 없습니다.";
+    }
+
+    private void ClearDragHoverOverlay()
+    {
+        try
+        {
+            if (_dragHoverBorder != null && _dragHoverOverlay != null)
+            {
+                if (_dragHoverWrappedChild)
+                {
+                    if (_dragHoverBorder.Child is Grid host)
+                    {
+                        host.Children.Remove(_dragHoverOverlay);
+                        if (_dragHoverOriginalChild != null)
+                            host.Children.Remove(_dragHoverOriginalChild);
+                    }
+
+                    _dragHoverBorder.Child = _dragHoverOriginalChild;
+                }
+                else if (_dragHoverBorder.Child is Grid host)
+                {
+                    host.Children.Remove(_dragHoverOverlay);
+                }
+            }
+        }
+        catch
+        {
+            // Drag visual cleanup must not interrupt the drag/drop pipeline.
+        }
+        finally
+        {
+            _dragHoverBorder = null;
+            _dragHoverOverlay = null;
+            _dragHoverOriginalChild = null;
+            _dragHoverWrappedChild = false;
+            _dragHoverSignature = "";
+        }
     }
 
     private Border CreateViolationBadge(string label) =>

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using TimetableScheduler.Data;
@@ -10,7 +11,6 @@ namespace TimetableScheduler.Views.Pages;
 public sealed partial class SavedTimetablePage : Page
 {
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
-    private bool _isInitialized;
     private bool _isApplyingFilters;
     private bool _isRestoringSelection;
     private readonly Dictionary<string, SavedTimetableDisplayRow> _rowCache = new(StringComparer.Ordinal);
@@ -22,8 +22,6 @@ public sealed partial class SavedTimetablePage : Page
     public SavedTimetablePage()
     {
         InitializeComponent();
-        Init();
-        _isInitialized = true;
         Apply();
     }
 
@@ -31,17 +29,7 @@ public sealed partial class SavedTimetablePage : Page
     {
         base.OnNavigatedTo(e);
         _context.RefreshWorkspace();
-        Init();
         Apply();
-    }
-
-    private void Init()
-    {
-        var rows = Rows();
-        SetOptions(SavedTimetableYearFilterComboBox, rows.Select(row => row.Year).Distinct().OrderBy(text => text));
-        SetOptions(SavedTimetableSemesterFilterComboBox, rows.Select(row => row.Semester).Distinct().OrderBy(text => text));
-        SetOptions(SavedTimetableStatusFilterComboBox, rows.Select(row => row.Status).Distinct().OrderBy(text => text));
-        SetOptions(SavedTimetableAuthorFilterComboBox, rows.Select(row => row.AuthorUserId).Distinct().OrderBy(text => text));
     }
 
     private List<SavedTimetableDisplayRow> Rows()
@@ -87,34 +75,9 @@ public sealed partial class SavedTimetablePage : Page
         return hash.ToHashCode().ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    private static void SetOptions(ComboBox comboBox, IEnumerable<string> values)
-    {
-        var selected = (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
-        comboBox.Items.Clear();
-        comboBox.Items.Add(new ComboBoxItem { Content = "전체" });
-        foreach (var value in values.Where(value => !string.IsNullOrWhiteSpace(value)))
-            comboBox.Items.Add(new ComboBoxItem { Content = value });
-        comboBox.SelectedIndex = 0;
-
-        if (string.IsNullOrWhiteSpace(selected))
-            return;
-
-        foreach (var item in comboBox.Items.OfType<ComboBoxItem>())
-        {
-            if (string.Equals(item.Content?.ToString(), selected, StringComparison.Ordinal))
-            {
-                comboBox.SelectedItem = item;
-                return;
-            }
-        }
-    }
-
-    private string V(ComboBox comboBox) =>
-        (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "전체";
-
     private void Apply()
     {
-        if (!_isInitialized || _isApplyingFilters)
+        if (_isApplyingFilters)
             return;
 
         try
@@ -122,24 +85,13 @@ public sealed partial class SavedTimetablePage : Page
             _isApplyingFilters = true;
             var previous = SelectedTimetable?.Id ?? _context.Selection.SelectedTimetable?.Id;
             var rows = Rows();
-            SavedTotalMetric.Value = rows.Count.ToString();
-            SavedErrorFreeMetric.Value = rows.Count(row => row.ErrorCount == 0).ToString();
-            SavedConfirmedMetric.Value = rows.Count(row => row.Status.Contains("확정", StringComparison.CurrentCultureIgnoreCase) || row.Status.Contains("confirmed", StringComparison.CurrentCultureIgnoreCase)).ToString();
-            SavedAssignmentMetric.Value = rows.Sum(row => row.AssignmentCount).ToString();
-            var query = rows.Where(row =>
-                Contains(row.SearchText, SavedTimetableSearchBox.Text)
-                && (IsAll(V(SavedTimetableYearFilterComboBox)) || row.Year == V(SavedTimetableYearFilterComboBox))
-                && (IsAll(V(SavedTimetableSemesterFilterComboBox)) || row.Semester == V(SavedTimetableSemesterFilterComboBox))
-                && (IsAll(V(SavedTimetableStatusFilterComboBox)) || row.Status == V(SavedTimetableStatusFilterComboBox))
-                && (IsAll(V(SavedTimetableAuthorFilterComboBox)) || row.AuthorUserId == V(SavedTimetableAuthorFilterComboBox))
-                && MatchesError(row.ErrorCount, V(SavedTimetableErrorFilterComboBox))
-                && MatchesError(row.WarningCount, V(SavedTimetableWarningFilterComboBox)));
+            var query = rows.Where(row => Contains(row.SearchText, SavedTimetableSearchBox.Text));
 
             FilteredTimetables.Clear();
             foreach (var row in query.OrderByDescending(row => row.UpdatedAt))
                 FilteredTimetables.Add(row);
 
-            SavedTimetableResultCountText.Text = $"전체 {rows.Count}개 중 {FilteredTimetables.Count}개 표시";
+            SavedTimetableResultCountText.Text = $"전체 {rows.Count}개 중 {FilteredTimetables.Count}개";
             var selected = FilteredTimetables.FirstOrDefault(row => row.Id == previous)
                 ?? FilteredTimetables.FirstOrDefault();
             _isRestoringSelection = true;
@@ -147,16 +99,14 @@ public sealed partial class SavedTimetablePage : Page
             SavedTimetableListView.SelectedItem = selected;
             _isRestoringSelection = false;
 
-            if (selected is not null)
-                _context.Selection.SelectedTimetable = selected.Record;
+            UpdateSelectionActions();
 
             SavedTimetableListView.Visibility = FilteredTimetables.Count == 0
-                ? Microsoft.UI.Xaml.Visibility.Collapsed
-                : Microsoft.UI.Xaml.Visibility.Visible;
+                ? Visibility.Collapsed
+                : Visibility.Visible;
             SavedTimetableEmptyState.Visibility = FilteredTimetables.Count == 0
-                ? Microsoft.UI.Xaml.Visibility.Visible
-                : Microsoft.UI.Xaml.Visibility.Collapsed;
-            Detail();
+                ? Visibility.Visible
+                : Visibility.Collapsed;
         }
         finally
         {
@@ -164,80 +114,28 @@ public sealed partial class SavedTimetablePage : Page
         }
     }
 
-    private void Detail()
+    private void UpdateSelectionActions()
     {
         var row = SelectedTimetable;
-        SavedTimetableDetailSelectionEmptyState.Visibility = row is null
-            ? Microsoft.UI.Xaml.Visibility.Visible
-            : Microsoft.UI.Xaml.Visibility.Collapsed;
-        SavedTimetableDetailContentPanel.Visibility = row is null
-            ? Microsoft.UI.Xaml.Visibility.Collapsed
-            : Microsoft.UI.Xaml.Visibility.Visible;
+        OpenSavedTimetableButton.IsEnabled = row is not null;
+        ToolTipService.SetToolTip(
+            OpenSavedTimetableButton,
+            row is null ? "시간표를 선택하면 열 수 있습니다." : "선택한 시간표를 조회합니다.");
 
-        if (row is null)
-        {
-            SavedTimetablePreviewGrid.SetGrid((TimetableScheduler.ViewModel.Grid.UnifiedTimetableViewModel?)null, "");
-            OpenSavedTimetableButton.IsEnabled = false;
-            ToolTipService.SetToolTip(OpenSavedTimetableButton, "시간표를 선택하면 열 수 있습니다.");
-            return;
-        }
-
-        SavedTimetableDetailName.Text = row.Name;
-        SavedTimetableDetailInfo.Text =
-            $"{row.Id}\n" +
-            $"{row.AcademicYear}-{row.Semester} · {row.Department} · {row.Status}\n" +
-            $"작성자: {row.AuthorUserId}\n" +
-            $"오류 {row.ErrorCount} · 경고 {row.WarningCount} · 수업 {row.AssignmentCount} · Cross {row.CrossLinkCount}\n" +
-            $"생성 {row.UpdatedAt:yyyy-MM-dd HH:mm}";
-        _context.Selection.SelectedTimetable = row.Record;
-        SavedTimetablePreviewGrid.SetGrid(_context.Selection.Preview, "");
-        OpenSavedTimetableButton.IsEnabled = true;
-        ToolTipService.SetToolTip(OpenSavedTimetableButton, "선택한 저장 시간표를 조회합니다.");
+        if (row is not null)
+            _context.Selection.SelectedTimetable = row.Record;
     }
 
     private static bool Contains(string? source, string? query) =>
         string.IsNullOrWhiteSpace(query)
         || source?.Contains(query.Trim(), StringComparison.CurrentCultureIgnoreCase) == true;
 
-    private static bool IsAll(string? value) =>
-        string.IsNullOrWhiteSpace(value)
-        || value.Contains("전체", StringComparison.CurrentCultureIgnoreCase)
-        || value.Contains("모든", StringComparison.CurrentCultureIgnoreCase);
-
-    private static bool MatchesError(int count, string? option)
-    {
-        if (IsAll(option))
-            return true;
-
-        return option switch
-        {
-            not null when option.Contains("있음", StringComparison.CurrentCultureIgnoreCase) => count > 0,
-            not null when option.Contains("없음", StringComparison.CurrentCultureIgnoreCase) => count == 0,
-            _ => true,
-        };
-    }
-
     private void Search_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) =>
         Apply();
 
-    private void Filter_SelectionChanged(object sender, SelectionChangedEventArgs args) =>
-        Apply();
-
-    private void Reset_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs args)
+    private void Reset_Click(object sender, RoutedEventArgs args)
     {
         SavedTimetableSearchBox.Text = "";
-        foreach (var comboBox in new[]
-                 {
-                     SavedTimetableYearFilterComboBox,
-                     SavedTimetableSemesterFilterComboBox,
-                     SavedTimetableStatusFilterComboBox,
-                     SavedTimetableAuthorFilterComboBox,
-                     SavedTimetableErrorFilterComboBox,
-                     SavedTimetableWarningFilterComboBox
-                 })
-        {
-            comboBox.SelectedIndex = 0;
-        }
         Apply();
     }
 
@@ -247,12 +145,10 @@ public sealed partial class SavedTimetablePage : Page
             return;
 
         SelectedTimetable = SavedTimetableListView.SelectedItem as SavedTimetableDisplayRow;
-        if (SelectedTimetable is not null)
-            _context.Selection.SelectedTimetable = SelectedTimetable.Record;
-        Detail();
+        UpdateSelectionActions();
     }
 
-    private void OpenSavedTimetableButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    private void OpenSavedTimetableButton_Click(object sender, RoutedEventArgs e)
     {
         if (SelectedTimetable is null)
             return;

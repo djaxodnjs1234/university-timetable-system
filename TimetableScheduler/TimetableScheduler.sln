@@ -15,6 +15,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimetableScheduler.Scoring"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimetableScheduler.ViewModel", "..\Shared\TimetableScheduler.ViewModel\TimetableScheduler.ViewModel.csproj", "{0AAB644C-341D-41DF-9C89-D3C5DDA51E00}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimetableScheduler.Data.Tests", "..\tests\TimetableScheduler.Data.Tests\TimetableScheduler.Data.Tests.csproj", "{222AE5F8-B8A0-415C-BE0D-3AA3D9AA64F5}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|ARM64 = Debug|ARM64
@@ -97,6 +99,18 @@ Global
 		{0AAB644C-341D-41DF-9C89-D3C5DDA51E00}.Release|x64.Build.0 = Release|Any CPU
 		{0AAB644C-341D-41DF-9C89-D3C5DDA51E00}.Release|x86.ActiveCfg = Release|Any CPU
 		{0AAB644C-341D-41DF-9C89-D3C5DDA51E00}.Release|x86.Build.0 = Release|Any CPU
+		{222AE5F8-B8A0-415C-BE0D-3AA3D9AA64F5}.Debug|ARM64.ActiveCfg = Debug|Any CPU
+		{222AE5F8-B8A0-415C-BE0D-3AA3D9AA64F5}.Debug|ARM64.Build.0 = Debug|Any CPU
+		{222AE5F8-B8A0-415C-BE0D-3AA3D9AA64F5}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{222AE5F8-B8A0-415C-BE0D-3AA3D9AA64F5}.Debug|x64.Build.0 = Debug|Any CPU
+		{222AE5F8-B8A0-415C-BE0D-3AA3D9AA64F5}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{222AE5F8-B8A0-415C-BE0D-3AA3D9AA64F5}.Debug|x86.Build.0 = Debug|Any CPU
+		{222AE5F8-B8A0-415C-BE0D-3AA3D9AA64F5}.Release|ARM64.ActiveCfg = Release|Any CPU
+		{222AE5F8-B8A0-415C-BE0D-3AA3D9AA64F5}.Release|ARM64.Build.0 = Release|Any CPU
+		{222AE5F8-B8A0-415C-BE0D-3AA3D9AA64F5}.Release|x64.ActiveCfg = Release|Any CPU
+		{222AE5F8-B8A0-415C-BE0D-3AA3D9AA64F5}.Release|x64.Build.0 = Release|Any CPU
+		{222AE5F8-B8A0-415C-BE0D-3AA3D9AA64F5}.Release|x86.ActiveCfg = Release|Any CPU
+		{222AE5F8-B8A0-415C-BE0D-3AA3D9AA64F5}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

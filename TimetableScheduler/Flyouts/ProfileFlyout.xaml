@@ -17,15 +17,15 @@
                 CornerRadius="{StaticResource RadiusSmall}"
                 Padding="{StaticResource InputPadding}">
                 <TextBlock
-                    Text="프로필 메뉴는 왼쪽 설정 메뉴의 실제 화면으로 이동합니다."
+                    Text="프로필 메뉴를 왼쪽 설정 화면과 연결했습니다."
                     Style="{StaticResource CaptionTextStyle}"
                     TextWrapping="WrapWholeWords" />
             </Border>
 
-            <Button x:Name="AccountProfileButton" Content="계정·프로필" Click="AccountProfileButton_Click" HorizontalContentAlignment="Left" Style="{StaticResource GhostButtonStyle}" />
+            <Button x:Name="AccountProfileButton" Content="계정/프로필" Click="AccountProfileButton_Click" HorizontalContentAlignment="Left" Style="{StaticResource GhostButtonStyle}" />
             <Button x:Name="SemesterSettingsButton" Content="학기 설정" Click="SemesterSettingsButton_Click" HorizontalContentAlignment="Left" Style="{StaticResource GhostButtonStyle}" />
             <Button x:Name="AppSettingsButton" Content="앱 설정" Click="AppSettingsButton_Click" HorizontalContentAlignment="Left" Style="{StaticResource GhostButtonStyle}" />
-            <Button x:Name="BackupRestoreButton" Content="백업·복원" Click="BackupRestoreButton_Click" HorizontalContentAlignment="Left" Style="{StaticResource GhostButtonStyle}" />
+            <Button x:Name="BackupRestoreButton" Content="백업/복원" Click="BackupRestoreButton_Click" HorizontalContentAlignment="Left" Style="{StaticResource GhostButtonStyle}" />
             <Button x:Name="ProfileHelpButton" Content="도움말" Click="ProfileHelpButton_Click" HorizontalContentAlignment="Left" Style="{StaticResource GhostButtonStyle}" />
             <Border Height="1" Background="{StaticResource BorderSubtleBrush}" />
             <Button x:Name="LogoutButton" Content="로그아웃" Click="LogoutButton_Click" Foreground="{StaticResource ErrorBrush}" HorizontalContentAlignment="Left" Style="{StaticResource GhostButtonStyle}" />
