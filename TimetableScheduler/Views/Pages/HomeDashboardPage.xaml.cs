@@ -14,7 +14,7 @@ public sealed partial class HomeDashboardPage : Page, INotifyPropertyChanged
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
 
     public ObservableCollection<DashboardTimetableItem> RecentTimetables { get; } = new();
-    public ObservableCollection<DashboardActivityItem> UnreadNotifications { get; } = new();
+    public ObservableCollection<DashboardActivityItem> PriorityIssues { get; } = new();
     public ObservableCollection<DashboardActivityItem> RecentHistoryEntries { get; } = new();
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -84,9 +84,9 @@ public sealed partial class HomeDashboardPage : Page, INotifyPropertyChanged
         foreach (var timetable in workspace.SavedTimetables.OrderByDescending(item => item.CreatedAt).Take(3))
             RecentTimetables.Add(new DashboardTimetableItem(timetable));
 
-        UnreadNotifications.Clear();
+        PriorityIssues.Clear();
         foreach (var issue in issues.Where(issue => issue.BlocksSave).Take(5))
-            UnreadNotifications.Add(new DashboardActivityItem(issue.Title, $"{issue.RuleCode}\n{issue.Description}"));
+            PriorityIssues.Add(new DashboardActivityItem(issue.Title, $"{issue.RuleCode}\n{issue.Description}"));
 
         RecentHistoryEntries.Clear();
         foreach (var timetable in workspace.SavedTimetables.OrderByDescending(item => item.CreatedAt).Take(5))

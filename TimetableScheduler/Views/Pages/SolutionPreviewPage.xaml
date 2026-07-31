@@ -1,9 +1,9 @@
-<Page x:Class="TimetableScheduler.Views.Pages.SolutionPreviewPage"
+﻿<Page x:Class="TimetableScheduler.Views.Pages.SolutionPreviewPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:c="using:TimetableScheduler.Controls">
     <ScrollViewer Padding="{StaticResource CardPadding}">
-        <StackPanel MaxWidth="{StaticResource DesktopContentMaxWidth}" HorizontalAlignment="Center" Spacing="{StaticResource Space24}">
+        <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
             <c:PageHeader Eyebrow="후보 미리보기" Title="후보 1 상세 미리보기" Description="시간표 구성과 주요 평가 지표를 확인하세요." />
             <Grid>

@@ -3,29 +3,31 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:c="using:TimetableScheduler.Controls">
-    <ScrollViewer Padding="32">
-        <StackPanel MaxWidth="1600" Spacing="{StaticResource Space24}" HorizontalAlignment="Center">
+    <ScrollViewer Padding="{StaticResource CardPadding}">
+        <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
             <c:PageHeader
                 Eyebrow="승인"
                 Title="시간표 승인 및 확정"
-                Description="승인 워크플로는 아직 실제 데이터 소스가 연결되어 있지 않습니다." />
+                Description="저장된 시간표를 검토하고 승인 또는 최종 확정합니다." />
 
             <InfoBar
+                x:Name="ApprovalInfoBar"
                 IsOpen="True"
                 Severity="Informational"
-                Message="현재 화면은 저장 시간표 미리보기만 제공합니다. 승인, 반려, 확정 저장은 WPF 마이그레이션 범위 밖이라 비활성화했습니다." />
+                Message="저장된 시간표를 불러오는 중입니다." />
 
-            <Grid ColumnSpacing="24">
+            <Grid ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="420" />
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="2*" />
                 </Grid.ColumnDefinitions>
 
                 <Border Grid.Column="0" Style="{StaticResource SurfaceCardStyle}">
                     <StackPanel Spacing="12">
                         <TextBlock Text="저장 시간표 미리보기" FontSize="{StaticResource CardTitleSize}" FontWeight="SemiBold" />
                         <TextBlock x:Name="ApprovalSummaryText" TextWrapping="Wrap" />
+                        <TextBlock x:Name="ApprovalStateText" Style="{StaticResource CaptionTextStyle}" Foreground="{StaticResource InkSecondaryBrush}" TextWrapping="Wrap" />
                         <c:RealTimetableGrid x:Name="ApprovalTimetableGrid" />
                     </StackPanel>
                 </Border>
@@ -33,22 +35,22 @@
                 <Border Grid.Column="1" Style="{StaticResource SurfaceCardStyle}">
                     <StackPanel Spacing="10">
                         <TextBlock Text="승인 패널" FontSize="{StaticResource CardTitleSize}" FontWeight="SemiBold" />
-                        <TextBox x:Name="ApprovalReviewCommentTextBox" Header="검토 의견" IsEnabled="False" />
-                        <CheckBox x:Name="ReviewCompletedCheckBox" Content="검토 완료" IsEnabled="False" />
-                        <TextBox x:Name="WarningApprovalReasonTextBox" Header="경고 예외 승인 사유" IsEnabled="False" />
-                        <ComboBox x:Name="ApproverComboBox" Header="승인자" IsEnabled="False" />
-                        <DatePicker x:Name="ApprovalDatePicker" Header="승인 예정일" IsEnabled="False" />
-                        <Button x:Name="ViewApprovalChangesButton" Content="변경 내역 보기" Style="{StaticResource OutlineButtonStyle}" IsEnabled="False" />
-                        <Button x:Name="ComparePreviousVersionButton" Content="이전 버전 비교" Style="{StaticResource SecondaryButtonStyle}" IsEnabled="False" />
+                        <TextBox x:Name="ApprovalReviewCommentTextBox" Header="검토 의견" AcceptsReturn="True" MinHeight="96" TextWrapping="Wrap" />
+                        <CheckBox x:Name="ReviewCompletedCheckBox" Content="검토 완료" />
+                        <TextBox x:Name="WarningApprovalReasonTextBox" Header="경고 예외 승인 사유" TextWrapping="Wrap" />
+                        <ComboBox x:Name="ApproverComboBox" Header="승인자" />
+                        <DatePicker x:Name="ApprovalDatePicker" Header="승인일" />
+                        <Button x:Name="ViewApprovalChangesButton" Content="변경 내역 보기" Style="{StaticResource OutlineButtonStyle}" Click="ViewApprovalChangesButton_Click" />
+                        <Button x:Name="ComparePreviousVersionButton" Content="시간표 조회에서 비교" Style="{StaticResource SecondaryButtonStyle}" Click="ComparePreviousVersionButton_Click" />
                     </StackPanel>
                 </Border>
             </Grid>
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                <Button x:Name="RequestRevisionButton" Content="수정 요청" Style="{StaticResource OutlineButtonStyle}" IsEnabled="False" />
-                <Button x:Name="RejectTimetableButton" Content="반려" Style="{StaticResource DangerButtonStyle}" IsEnabled="False" />
-                <Button x:Name="ApproveTimetableButton" Content="승인" Style="{StaticResource SecondaryButtonStyle}" IsEnabled="False" />
-                <Button x:Name="ConfirmTimetableButton" Content="최종 확정" Style="{StaticResource AccentButtonStyle}" IsEnabled="False" />
+                <Button x:Name="RequestRevisionButton" Content="수정 요청" Style="{StaticResource OutlineButtonStyle}" Click="RequestRevisionButton_Click" />
+                <Button x:Name="RejectTimetableButton" Content="반려" Style="{StaticResource DangerButtonStyle}" Click="RejectTimetableButton_Click" />
+                <Button x:Name="ApproveTimetableButton" Content="승인" Style="{StaticResource SecondaryButtonStyle}" Click="ApproveTimetableButton_Click" />
+                <Button x:Name="ConfirmTimetableButton" Content="최종 확정" Style="{StaticResource AccentButtonStyle}" Click="ConfirmTimetableButton_Click" />
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

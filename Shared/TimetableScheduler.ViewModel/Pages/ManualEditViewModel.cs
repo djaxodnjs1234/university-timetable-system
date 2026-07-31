@@ -3907,6 +3907,135 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     public bool HandleStagedBlockDrop(int targetDay, int targetPeriod, int targetGrade, int targetSubColumnIdx) =>
         TryPlaceSelectedStagedBlock(targetDay, targetPeriod, targetGrade, targetSubColumnIdx);
 
+    public SwapHoverState EvaluateStagedSwapDropHover(
+        int targetDay,
+        int targetPeriod,
+        int targetGrade,
+        int targetSubColumnIdx,
+        CellAssignment? target)
+    {
+        var item = SelectedStagedBlock;
+        if (item == null || target == null)
+            return SwapHoverState.Hidden();
+
+        var reason = ValidateStagedSwap(item, targetDay, targetPeriod, targetGrade, targetSubColumnIdx, target);
+        return reason == null
+            ? SwapHoverState.Available("교환 가능: 보관함 블럭을 이 위치에 넣고 대상 블럭을 보관함으로 뺍니다.")
+            : SwapHoverState.Hidden(reason);
+    }
+
+    public CrossHoverState EvaluateStagedCrossDropHover(
+        int targetDay,
+        int targetPeriod,
+        int targetGrade,
+        int targetSubColumnIdx,
+        CellAssignment? target)
+    {
+        var item = SelectedStagedBlock;
+        if (item == null || target == null)
+            return CrossHoverState.Hidden();
+
+        var reason = ValidateStagedCross(
+            item,
+            targetDay,
+            targetPeriod,
+            targetGrade,
+            targetSubColumnIdx,
+            target,
+            out _);
+        return reason == null
+            ? CrossHoverState.Available("크로스 가능: 보관함 블럭을 이 시간에 넣고 대상 수업과 Cross를 만듭니다.")
+            : CrossHoverState.Hidden(reason);
+    }
+
+    public bool HandleStagedSwapDrop(
+        int targetDay,
+        int targetPeriod,
+        int targetGrade,
+        int targetSubColumnIdx,
+        CellAssignment? target)
+    {
+        var item = SelectedStagedBlock;
+        if (item == null || target == null)
+            return false;
+
+        var validationReason = ValidateStagedSwap(item, targetDay, targetPeriod, targetGrade, targetSubColumnIdx, target);
+        if (validationReason != null)
+        {
+            StatusMessage = validationReason;
+            return false;
+        }
+
+        if (!TryBuildStagedSwapCandidate(item, target, targetDay, targetPeriod, out var candidate, out var targetStagedBlock, out var reason))
+        {
+            StatusMessage = reason;
+            return false;
+        }
+
+        var snapshot = CaptureSnapshot();
+        var targetKey = BuildManualCrossAssignmentKey(target, targetDay, targetPeriod);
+        ApplyTargetGradeToStagedBlockCourse(item, targetGrade);
+        _working = candidate;
+        StagedBlocks.Remove(item);
+        StagedBlocks.Add(targetStagedBlock);
+        var removedLinks = _workingCrossLinks.RemoveAll(link => link.Contains(targetKey));
+        NotifyStagedBlocksChanged();
+        SelectedStagedBlock = null;
+        MarkUserEditedAfterLoad();
+        Rerender();
+        PushUndoSnapshot(snapshot);
+        StatusMessage = $"{item.Title} 블럭을 {DayName(targetDay)} {FormatPeriodRange(targetPeriod, targetPeriod + item.RowSpan - 1)}에 넣고 "
+            + $"{targetStagedBlock.Title} 블럭을 보관함으로 뺐습니다."
+            + (removedLinks > 0 ? " 기존 크로스가 해제되었습니다." : "");
+        return true;
+    }
+
+    public bool HandleStagedCrossDrop(
+        int targetDay,
+        int targetPeriod,
+        int targetGrade,
+        int targetSubColumnIdx,
+        CellAssignment? target)
+    {
+        var item = SelectedStagedBlock;
+        if (item == null || target == null)
+            return false;
+
+        var validationReason = ValidateStagedCross(
+            item,
+            targetDay,
+            targetPeriod,
+            targetGrade,
+            targetSubColumnIdx,
+            target,
+            out var normalizedTarget);
+        if (validationReason != null)
+        {
+            StatusMessage = validationReason;
+            return false;
+        }
+
+        if (!TryBuildPlacedCandidate(item, normalizedTarget.Day, normalizedTarget.Period, out var candidate, out var reason))
+        {
+            StatusMessage = reason;
+            return false;
+        }
+
+        var snapshot = CaptureSnapshot();
+        ApplyTargetGradeToStagedBlockCourse(item, normalizedTarget.Grade);
+        var link = BuildStagedCrossLink(item.Assignment, normalizedTarget.Assignment, normalizedTarget.Day, normalizedTarget.Period);
+        AddManualCrossLinkIfMissing(link);
+        _working = candidate;
+        StagedBlocks.Remove(item);
+        NotifyStagedBlocksChanged();
+        SelectedStagedBlock = null;
+        MarkUserEditedAfterLoad();
+        Rerender();
+        PushUndoSnapshot(snapshot);
+        StatusMessage = $"크로스가 설정되었습니다: {CourseSectionDisplayName(item.Assignment)} ↔ {CourseSectionDisplayName(normalizedTarget.Assignment)}";
+        return true;
+    }
+
     private void ApplyTargetGradeToStagedBlockCourse(StagedBlockItem item, int targetGrade)
     {
         if (item.Assignment.Grade > 0)
@@ -4017,6 +4146,190 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             return false;
         }
 
+        AddStagedBlockRows(candidate, item, targetDay, targetPeriod);
+
+        return true;
+    }
+
+    private string? ValidateStagedSwap(
+        StagedBlockItem item,
+        int targetDay,
+        int targetPeriod,
+        int targetGrade,
+        int targetSubColumnIdx,
+        CellAssignment target)
+    {
+        var basicReason = ValidateStagedOccupiedTarget(
+            item,
+            targetDay,
+            targetPeriod,
+            targetGrade,
+            targetSubColumnIdx,
+            target,
+            requireCrossReady: false);
+        if (basicReason != null)
+            return basicReason;
+
+        if (!TryGetMovingAssignments(target, targetDay, targetPeriod, out _, out var identityReason))
+            return identityReason;
+
+        if (!TryBuildStagedSwapCandidate(item, target, targetDay, targetPeriod, out var candidate, out _, out var candidateReason))
+            return candidateReason;
+
+        if (item.Assignment.Grade > 0
+            && WouldCreateOneHourAboveMultiHourPattern(candidate, new[] { item.CourseId, target.CourseId }))
+            return OneHourAboveTwoHourBlockedReason;
+
+        return null;
+    }
+
+    private string? ValidateStagedCross(
+        StagedBlockItem item,
+        int targetDay,
+        int targetPeriod,
+        int targetGrade,
+        int targetSubColumnIdx,
+        CellAssignment target,
+        out CrossTargetStart normalizedTarget)
+    {
+        normalizedTarget = default;
+        if (!TryNormalizeCrossTarget(target, targetDay, targetPeriod, targetGrade, targetSubColumnIdx, out normalizedTarget))
+            return CrossTimeRangeMismatchReason;
+
+        var basicReason = ValidateStagedOccupiedTarget(
+            item,
+            normalizedTarget.Day,
+            normalizedTarget.Period,
+            normalizedTarget.Grade,
+            normalizedTarget.SubColumnIdx,
+            normalizedTarget.Assignment,
+            requireCrossReady: true);
+        if (basicReason != null)
+            return basicReason;
+
+        var stagedKey = BuildManualCrossAssignmentKey(item.Assignment, normalizedTarget.Day, normalizedTarget.Period);
+        var targetKey = BuildManualCrossAssignmentKey(normalizedTarget.Assignment, normalizedTarget.Day, normalizedTarget.Period);
+        if (ManualCrossAssignmentMatches(stagedKey, targetKey))
+            return "현재 선택한 수업입니다.";
+        if (IsAlreadyCrossed(stagedKey, targetKey))
+            return "이미 크로스가 설정된 수업입니다.";
+        if (!TryBuildPlacedCandidate(item, normalizedTarget.Day, normalizedTarget.Period, out _, out var candidateReason))
+            return candidateReason;
+
+        return null;
+    }
+
+    private string? ValidateStagedOccupiedTarget(
+        StagedBlockItem item,
+        int targetDay,
+        int targetPeriod,
+        int targetGrade,
+        int targetSubColumnIdx,
+        CellAssignment target,
+        bool requireCrossReady)
+    {
+        var assignment = item.Assignment;
+        var effectiveGrade = assignment.Grade > 0 ? assignment.Grade : targetGrade;
+        if (target.Grade != effectiveGrade)
+            return requireCrossReady
+                ? "같은 학년 수업끼리만 크로스를 만들 수 있습니다."
+                : "보관한 블럭은 같은 학년 칸에만 넣을 수 있습니다.";
+
+        if (!string.IsNullOrWhiteSpace(assignment.AssignmentId)
+            && string.Equals(assignment.AssignmentId, target.AssignmentId, StringComparison.Ordinal))
+            return "현재 선택한 수업입니다.";
+
+        if (ResolveCourseForCellAssignment(assignment) == null || ResolveCourseForCellAssignment(target) == null)
+            return "수업 정보를 확인할 수 없습니다.";
+
+        var targetPeriods = GetOccupiedPeriods(targetPeriod, assignment.RowSpan);
+        if (targetPeriods.Any(p => !Constants.Periods.Contains(p)))
+            return "수업 블록이 시간표 범위를 벗어납니다.";
+        if (IsCrossDisplayOnlyColumn(targetDay, targetPeriod, targetGrade, targetSubColumnIdx)
+            && !IsSameMovingCell(
+                new UnifiedCell(targetDay, targetPeriod, targetGrade, targetSubColumnIdx, target),
+                target,
+                targetDay,
+                targetPeriod))
+            return CrossDisplayColumnBlockedReason;
+        if (WouldCreatePatternAroundTarget(assignment, targetDay, targetPeriod, targetGrade))
+            return OneHourAboveTwoHourBlockedReason;
+
+        var blockingCells = GetBlockingCellsForStagedPlacement(
+            item,
+            targetDay,
+            targetPeriods,
+            targetGrade,
+            target,
+            targetDay,
+            targetPeriod);
+        if (blockingCells.Count > 0)
+        {
+            var blockingCourses = blockingCells
+                .Select(c => ResolveCourseForCellAssignment(c.Assignment))
+                .Where(c => c != null)
+                .Cast<Course>()
+                .ToList();
+            if (blockingCourses.Any(c => c.IsFixed))
+                return "고정 수업이 있는 시간으로는 넣을 수 없습니다.";
+
+            return BlockRangeOverlapBlockedReason;
+        }
+
+        return null;
+    }
+
+    private List<UnifiedCell> GetBlockingCellsForStagedPlacement(
+        StagedBlockItem item,
+        int targetDay,
+        IReadOnlyList<int> targetPeriods,
+        int targetGrade,
+        CellAssignment ignoredTarget,
+        int ignoredTargetDay,
+        int ignoredTargetPeriod) =>
+        Grid.Cells
+            .Where(c => c.Day == targetDay
+                && c.Grade == targetGrade
+                && targetPeriods.Any(p => p >= c.Period && p < c.Period + c.Assignment.RowSpan))
+            .Where(c => !IsSameMovingCell(c, ignoredTarget, ignoredTargetDay, ignoredTargetPeriod))
+            .ToList();
+
+    private bool TryBuildStagedSwapCandidate(
+        StagedBlockItem item,
+        CellAssignment target,
+        int targetDay,
+        int targetPeriod,
+        out List<SolutionAssignment> candidate,
+        out StagedBlockItem targetStagedBlock,
+        out string reason)
+    {
+        candidate = _working.ToList();
+        targetStagedBlock = null!;
+        reason = "";
+        if (item.Assignments.Count == 0)
+        {
+            reason = "보관한 블럭의 배치 정보를 찾을 수 없습니다.";
+            return false;
+        }
+
+        if (!TryGetMovingAssignments(target, targetDay, targetPeriod, out var targetAssignments, out reason))
+            return false;
+
+        var targetSet = targetAssignments.ToHashSet();
+        candidate = _working
+            .Where(a => !targetSet.Contains(a))
+            .ToList();
+        AddStagedBlockRows(candidate, item, targetDay, targetPeriod);
+        targetStagedBlock = BuildStagedBlockItem(target, targetDay, targetPeriod, targetAssignments);
+        return true;
+    }
+
+    private static void AddStagedBlockRows(
+        List<SolutionAssignment> candidate,
+        StagedBlockItem item,
+        int targetDay,
+        int targetPeriod)
+    {
         foreach (var row in item.Assignments)
         {
             candidate.Add(new SolutionAssignment(
@@ -4026,9 +4339,23 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                 row.RoomId,
                 row.AssignmentId));
         }
-
-        return true;
     }
+
+    private static ManualCrossLink BuildStagedCrossLink(
+        CellAssignment staged,
+        CellAssignment target,
+        int day,
+        int period) =>
+        new(
+            staged.CourseId,
+            target.CourseId,
+            day,
+            period,
+            staged.RowSpan,
+            period,
+            target.RowSpan,
+            BuildManualCrossAssignmentKey(staged, day, period),
+            BuildManualCrossAssignmentKey(target, day, period));
 
     private ManualMoveValidationResult ValidateGeneralManualMove(
         CellAssignment assignment,

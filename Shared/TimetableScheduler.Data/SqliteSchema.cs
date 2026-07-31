@@ -55,6 +55,13 @@ CREATE TABLE IF NOT EXISTS AppSettings (
     SchedulePolicyJson TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS AppUsers (
+    Id          TEXT PRIMARY KEY,
+    Password    TEXT NOT NULL,
+    DisplayName TEXT NOT NULL,
+    CreatedAt   TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS SavedTimetables (
     Id              TEXT PRIMARY KEY,
     Name            TEXT NOT NULL,

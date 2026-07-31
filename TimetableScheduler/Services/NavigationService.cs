@@ -1,4 +1,6 @@
 using System;
+using System.Reflection;
+using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using TimetableScheduler.Navigation;
@@ -67,7 +69,7 @@ public sealed class NavigationService
         }
         catch (Exception ex)
         {
-            RaiseNavigationFailed($"{route.Title} 페이지를 열 수 없습니다. {ex.Message}");
+            RaiseNavigationFailed(BuildPageOpenError(route.Title, ex));
             App.ReportUnhandledException(ex, $"{route.Title} 페이지 이동 실패");
             return false;
         }
@@ -114,7 +116,7 @@ public sealed class NavigationService
         }
         catch (Exception ex)
         {
-            RaiseNavigationFailed($"{route.Title} 페이지를 열 수 없습니다. {ex.Message}");
+            RaiseNavigationFailed(BuildPageOpenError(route.Title, ex));
             App.ReportUnhandledException(ex, $"{route.Title} 페이지 이동 실패");
             return false;
         }
@@ -200,8 +202,30 @@ public sealed class NavigationService
     {
         e.Handled = true;
         var exception = e.Exception;
-        RaiseNavigationFailed($"{e.SourcePageType?.Name ?? "알 수 없는"} 페이지를 열 수 없습니다. {exception.Message}");
+        RaiseNavigationFailed(BuildPageOpenError(e.SourcePageType?.Name ?? "알 수 없는", exception));
         App.ReportUnhandledException(exception, "페이지 생성 실패");
+    }
+
+    private static string BuildPageOpenError(string pageTitle, Exception exception)
+    {
+        var root = UnwrapException(exception);
+        if (root is XamlParseException)
+        {
+            return $"{pageTitle} 페이지 XAML 로딩 오류: {root.Message} 리소스 키, 스타일 이름, XAML 속성을 확인해 주세요.";
+        }
+
+        return $"{pageTitle} 페이지를 열 수 없습니다. {root.Message}";
+    }
+
+    private static Exception UnwrapException(Exception exception)
+    {
+        while (exception.InnerException is not null
+            && exception is TargetInvocationException or TypeInitializationException)
+        {
+            exception = exception.InnerException;
+        }
+
+        return exception;
     }
 
     private void RaiseNavigationFailed(string message)

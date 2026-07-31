@@ -167,7 +167,7 @@ public sealed class SavedTimetableDisplayRow
     public int AcademicYear => Record.CreatedAt.Year;
     public string Year => Record.CreatedAt.Year.ToString();
     public string Semester => "-";
-    public string Author => "local";
+    public string Author => "";
     public string AuthorUserId => Author;
     public int ErrorCount { get; }
     public int WarningCount { get; }
@@ -175,7 +175,8 @@ public sealed class SavedTimetableDisplayRow
     public int CrossLinkCount => Record.ManualCrossLinks?.Count ?? 0;
     public DateTime UpdatedAt => Record.CreatedAt;
     public string UpdatedAtDisplay => Record.CreatedAt.ToString("yyyy-MM-dd HH:mm");
-    public string SearchText => $"{Id} {Name} {Status} {Year} {Semester} {Department} {Author}";
+    public string CreatedAtDisplayText => $"만든 날짜 {UpdatedAtDisplay}";
+    public string SearchText => $"{Id} {Name} {Status} {Year} {Semester} {Department}";
 
     public SavedTimetableDisplayRow(SavedTimetableRecord record, WorkspaceService workspace)
         : this(record, workspace, workspace.SchedulingSnapshot)

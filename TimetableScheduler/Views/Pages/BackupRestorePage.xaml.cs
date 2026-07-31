@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Navigation;
 using TimetableScheduler.Services;
 using Windows.Storage;
 using Windows.Storage.Pickers;
@@ -19,17 +20,17 @@ public sealed partial class BackupRestorePage : Page
         _context = App.GetRequiredService<SchedulerAppContext>();
 
         CreateBackupNowButton.Click += async (_, _) => await CreateBackupAsync();
-        ExportBackupButton.Click += async (_, _) => await CreateBackupAsync();
         RestoreFromFileButton.Click += async (_, _) => await RestoreFromFileAsync();
 
-        BackupPathTextBox.Text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-        BackupListView.Items.Clear();
-        BackupListView.Items.Add(new ListViewItem
-        {
-            Content = "수동 백업/복원만 활성화되어 있습니다. 자동 백업 목록은 아직 제공하지 않습니다."
-        });
+        BackupPathTextBlock.Text = "아직 백업 또는 불러오기 작업을 하지 않았습니다.";
+        RenderWorkspaceScope();
+    }
 
-        DisableUnsupportedDesignerControls();
+    protected override void OnNavigatedTo(NavigationEventArgs e)
+    {
+        base.OnNavigatedTo(e);
+        _context.RefreshWorkspace();
+        RenderWorkspaceScope();
     }
 
     private async Task CreateBackupAsync()
@@ -51,7 +52,10 @@ public sealed partial class BackupRestorePage : Page
             CachedFileManager.DeferUpdates(file);
             _context.Workspace.ExportDatabase(file.Path);
             await CachedFileManager.CompleteUpdatesAsync(file);
-            BackupPathTextBox.Text = file.Path;
+            BackupPathTextBlock.Text = file.Path;
+            BackupRestoreInfoBar.Severity = InfoBarSeverity.Success;
+            BackupRestoreInfoBar.Message = "백업 파일을 만들었습니다.";
+            BackupRestoreInfoBar.IsOpen = true;
             await ShowMessageAsync("백업 완료", $"백업 파일을 만들었습니다.\n{file.Path}");
         }
         catch (Exception ex)
@@ -90,7 +94,11 @@ public sealed partial class BackupRestorePage : Page
             if (_context.Workspace.SavedTimetables.Count > 0)
                 _context.StartManualEditFromSavedTimetable(_context.Workspace.SavedTimetables[0]);
 
-            BackupPathTextBox.Text = file.Path;
+            BackupPathTextBlock.Text = file.Path;
+            RenderWorkspaceScope();
+            BackupRestoreInfoBar.Severity = InfoBarSeverity.Success;
+            BackupRestoreInfoBar.Message = "백업 DB를 불러왔습니다.";
+            BackupRestoreInfoBar.IsOpen = true;
             await ShowMessageAsync("복원 완료", "백업 DB를 복원하고 작업 데이터를 다시 불러왔습니다.");
         }
         catch (Exception ex)
@@ -137,29 +145,10 @@ public sealed partial class BackupRestorePage : Page
         InitializeWithWindow.Initialize(picker, hwnd);
     }
 
-    private void DisableUnsupportedDesignerControls()
+    private void RenderWorkspaceScope()
     {
-        AutoBackupToggle.IsEnabled = false;
-        BackupFrequencyComboBox.IsEnabled = false;
-        BackupTimePicker.IsEnabled = false;
-        BackupRetentionCountNumberBox.IsEnabled = false;
-        BackupRetentionDaysNumberBox.IsEnabled = false;
-        SelectBackupPathButton.IsEnabled = false;
-        AllowNetworkBackupToggle.IsEnabled = false;
-        ValidateBeforeBackupCheckBox.IsEnabled = false;
-        NotifyBackupCompletionCheckBox.IsEnabled = false;
-        IncludeProjectDataCheckBox.IsEnabled = false;
-        IncludeCoursesCheckBox.IsEnabled = false;
-        IncludeProfessorsCheckBox.IsEnabled = false;
-        IncludeRoomsCheckBox.IsEnabled = false;
-        IncludeRulesCheckBox.IsEnabled = false;
-        IncludeSavedTimetablesCheckBox.IsEnabled = false;
-        IncludeChangeHistoryCheckBox.IsEnabled = false;
-        IncludeUserSettingsCheckBox.IsEnabled = false;
-        RestoreSelectedBackupButton.IsEnabled = false;
-        OpenBackupLocationButton.IsEnabled = false;
-        DeleteBackupButton.IsEnabled = false;
-        VerifyBackupIntegrityButton.IsEnabled = false;
-        SaveBackupSettingsButton.IsEnabled = false;
+        BackupCourseMetric.Value = _context.Workspace.Courses.Count.ToString();
+        BackupProfessorMetric.Value = _context.Workspace.Professors.Count.ToString();
+        BackupSavedMetric.Value = _context.Workspace.SavedTimetables.Count.ToString();
     }
 }
