@@ -1,9 +1,11 @@
 using System;
+using System.Collections.ObjectModel;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Microsoft.Extensions.DependencyInjection;
 using TimetableScheduler.Data;
+using TimetableScheduler.Navigation;
 using TimetableScheduler.ViewModel;
 using TimetableScheduler.ViewModel.Pages;
 using TimetableScheduler.ViewModel.Services;
@@ -22,8 +24,10 @@ public sealed class SchedulerAppContext
     public ResultsViewModel Results { get; }
     public TimetableSelectionViewModel Selection { get; }
     public ManualEditViewModel Manual { get; }
+    public ObservableCollection<SchedulerActivityRecord> ActivityRecords { get; } = new();
     public SchedulerCurrentUser CurrentUser { get; private set; } = SchedulerCurrentUser.Development;
     public SavedTimetableRecord? LastGeneratedTimetable { get; private set; }
+    private readonly Dictionary<string, TimetableApprovalState> _approvalStates = new(StringComparer.Ordinal);
 
     public SchedulerAppContext(
         SqliteRepository repo,
@@ -185,6 +189,12 @@ public sealed class SchedulerAppContext
 
         LastGeneratedTimetable = record;
         Selection.SelectedTimetable = record;
+        RecordActivity(
+            "시간표 저장",
+            record.Name,
+            $"자동 생성 결과를 저장했습니다. 수업 {record.Assignments.Count}개.",
+            AppRoute.TimetableViewer,
+            record.Id);
         _lastWorkspaceReloadAt = DateTime.UtcNow;
         InvalidateReadinessIssues();
         return record;
@@ -216,6 +226,129 @@ public sealed class SchedulerAppContext
             ?? Workspace.SavedTimetables.FirstOrDefault();
         return StartManualEditFromSavedTimetable(record);
     }
+
+    public SchedulerActivityRecord RecordActivity(
+        string category,
+        string title,
+        string description,
+        string? routeKey = null,
+        string? timetableId = null)
+    {
+        var record = new SchedulerActivityRecord(
+            DateTime.Now,
+            category,
+            title,
+            description,
+            routeKey,
+            timetableId);
+        ActivityRecords.Insert(0, record);
+        return record;
+    }
+
+    public IReadOnlyList<SchedulerActivityRecord> BuildActivityHistory()
+    {
+        var savedActivityIds = ActivityRecords
+            .Where(record => string.Equals(record.Category, "시간표 저장", StringComparison.Ordinal)
+                && !string.IsNullOrWhiteSpace(record.TimetableId))
+            .Select(record => record.TimetableId!)
+            .ToHashSet(StringComparer.Ordinal);
+        var savedRows = Workspace.SavedTimetables
+            .Where(record => !savedActivityIds.Contains(record.Id))
+            .Select(record =>
+            new SchedulerActivityRecord(
+                record.CreatedAt,
+                "시간표 저장",
+                record.Name,
+                $"저장 시간표를 만들었습니다. 수업 {record.Assignments.Count}개 · Cross {record.ManualCrossLinks?.Count ?? 0}개.",
+                AppRoute.TimetableViewer,
+                record.Id));
+
+        return ActivityRecords
+            .Concat(savedRows)
+            .OrderByDescending(record => record.CreatedAt)
+            .ToList();
+    }
+
+    public TimetableApprovalState? GetApprovalState(string? timetableId) =>
+        string.IsNullOrWhiteSpace(timetableId)
+            ? null
+            : _approvalStates.GetValueOrDefault(timetableId);
+
+    public TimetableApprovalState ApproveTimetable(
+        SavedTimetableRecord record,
+        string reviewer,
+        string comment)
+    {
+        var state = new TimetableApprovalState(
+            record.Id,
+            record.Name,
+            "승인됨",
+            reviewer,
+            comment,
+            DateTime.Now,
+            IsConfirmed: false);
+        _approvalStates[record.Id] = state;
+        RecordActivity(
+            "승인",
+            record.Name,
+            string.IsNullOrWhiteSpace(comment)
+                ? $"{reviewer} 사용자가 시간표를 승인했습니다."
+                : $"{reviewer} 사용자가 시간표를 승인했습니다. 의견: {comment}",
+            AppRoute.Approval,
+            record.Id);
+        return state;
+    }
+
+    public TimetableApprovalState RejectTimetable(
+        SavedTimetableRecord record,
+        string reviewer,
+        string comment)
+    {
+        var state = new TimetableApprovalState(
+            record.Id,
+            record.Name,
+            "반려",
+            reviewer,
+            comment,
+            DateTime.Now,
+            IsConfirmed: false);
+        _approvalStates[record.Id] = state;
+        RecordActivity(
+            "반려",
+            record.Name,
+            string.IsNullOrWhiteSpace(comment)
+                ? $"{reviewer} 사용자가 시간표를 반려했습니다."
+                : $"{reviewer} 사용자가 시간표를 반려했습니다. 의견: {comment}",
+            AppRoute.Approval,
+            record.Id);
+        return state;
+    }
+
+    public TimetableApprovalState ConfirmTimetable(
+        SavedTimetableRecord record,
+        string reviewer,
+        string comment)
+    {
+        var state = new TimetableApprovalState(
+            record.Id,
+            record.Name,
+            "최종 확정",
+            reviewer,
+            comment,
+            DateTime.Now,
+            IsConfirmed: true);
+        _approvalStates[record.Id] = state;
+        Selection.SelectedTimetable = record;
+        RecordActivity(
+            "확정",
+            record.Name,
+            string.IsNullOrWhiteSpace(comment)
+                ? $"{reviewer} 사용자가 시간표를 최종 확정했습니다."
+                : $"{reviewer} 사용자가 시간표를 최종 확정했습니다. 의견: {comment}",
+            AppRoute.Export,
+            record.Id);
+        return state;
+    }
 }
 
 public sealed record SchedulerCurrentUser(string Name, string Role, string Email)
@@ -223,6 +356,23 @@ public sealed record SchedulerCurrentUser(string Name, string Role, string Email
     public static SchedulerCurrentUser Development { get; } =
         new("개발 사용자", "개발 단계", "dev@local");
 }
+
+public sealed record SchedulerActivityRecord(
+    DateTime CreatedAt,
+    string Category,
+    string Title,
+    string Description,
+    string? RouteKey = null,
+    string? TimetableId = null);
+
+public sealed record TimetableApprovalState(
+    string TimetableId,
+    string TimetableName,
+    string Status,
+    string Reviewer,
+    string Comment,
+    DateTime UpdatedAt,
+    bool IsConfirmed);
 
 public static class SchedulerAppServices
 {

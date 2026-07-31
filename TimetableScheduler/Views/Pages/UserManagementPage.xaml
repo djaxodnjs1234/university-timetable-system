@@ -1,10 +1,10 @@
-<Page
+﻿<Page
     x:Class="TimetableScheduler.Views.Pages.UserManagementPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:c="using:TimetableScheduler.Controls">
     <ScrollViewer Padding="{StaticResource CardPadding}">
-        <StackPanel MaxWidth="{StaticResource DesktopContentMaxWidth}" HorizontalAlignment="Center" Spacing="{StaticResource Space24}">
+        <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
             <c:PageHeader
                 Eyebrow="설정"

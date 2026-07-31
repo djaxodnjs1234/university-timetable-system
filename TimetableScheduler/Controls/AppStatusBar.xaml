@@ -43,7 +43,6 @@
             </StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="{StaticResource Space8}">
                 <TextBlock x:Name="ZoomLevelText" Text="100%" Style="{StaticResource CaptionTextStyle}" Visibility="Collapsed" />
-                <Button x:Name="ShortcutHintButton" Content="⌨" Style="{StaticResource ToolbarButtonStyle}" ToolTipService.ToolTip="키보드 단축키" />
                 <TextBlock x:Name="AppVersionText" Text="v1.0.0" Style="{StaticResource CaptionTextStyle}" Visibility="Collapsed" />
             </StackPanel>
         </Grid>

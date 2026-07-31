@@ -21,6 +21,7 @@ public sealed partial class ShellPage : Page
         ShellTitleBar.PaneToggleRequested += ShellTitleBar_PaneToggleRequested;
         ShellTitleBar.RecentActivityRequested += ShellTitleBar_RecentActivityRequested;
         ShellTitleBar.HelpRequested += ShellTitleBar_HelpRequested;
+        ShellTitleBar.NoticeRequested += ShellTitleBar_NoticeRequested;
         ShellTitleBar.ProfileNavigationRequested += ShellTitleBar_ProfileNavigationRequested;
         ShellTitleBar.LogoutRequested += ShellTitleBar_LogoutRequested;
         NavigationService.Instance.Navigated += NavigationService_Navigated;
@@ -92,6 +93,9 @@ public sealed partial class ShellPage : Page
 
     private void ShellTitleBar_HelpRequested(object? sender, System.EventArgs e) =>
         NavigateSafely(AppRoute.Help, "도움말 이동 오류");
+
+    private void ShellTitleBar_NoticeRequested(object? sender, System.EventArgs e) =>
+        NavigateSafely(AppRoute.Notices, "공지사항 이동 오류");
 
     private void ShellTitleBar_ProfileNavigationRequested(object? sender, string routeKey) =>
         NavigateSafely(routeKey, "프로필 메뉴 이동 오류");

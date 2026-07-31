@@ -2,14 +2,27 @@
     x:Class="TimetableScheduler.Controls.RealTimetableGrid"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <StackPanel Spacing="12">
+    <Grid RowSpacing="12" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
         <TextBlock
             x:Name="TitleText"
             Text="시간표"
             FontSize="18"
             FontWeight="SemiBold" />
-        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-            <Grid x:Name="TimetableRootGrid" MinWidth="760" />
+        <ScrollViewer
+            x:Name="TimetableScrollViewer"
+            Grid.Row="1"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch"
+            HorizontalScrollBarVisibility="Auto"
+            HorizontalScrollMode="Enabled"
+            VerticalScrollBarVisibility="Auto"
+            VerticalScrollMode="Enabled"
+            ZoomMode="Disabled">
+            <Grid x:Name="TimetableRootGrid" HorizontalAlignment="Left" MinWidth="760" />
         </ScrollViewer>
-    </StackPanel>
+    </Grid>
 </UserControl>

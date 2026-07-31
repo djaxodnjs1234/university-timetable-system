@@ -23,7 +23,7 @@
             </Border>
 
             <Button x:Name="AccountProfileButton" Content="계정/프로필" Click="AccountProfileButton_Click" HorizontalContentAlignment="Left" Style="{StaticResource GhostButtonStyle}" />
-            <Button x:Name="SemesterSettingsButton" Content="학기 설정" Click="SemesterSettingsButton_Click" HorizontalContentAlignment="Left" Style="{StaticResource GhostButtonStyle}" />
+            <Button x:Name="SemesterSettingsButton" Content="편성 정책" Click="SemesterSettingsButton_Click" HorizontalContentAlignment="Left" Style="{StaticResource GhostButtonStyle}" />
             <Button x:Name="AppSettingsButton" Content="앱 설정" Click="AppSettingsButton_Click" HorizontalContentAlignment="Left" Style="{StaticResource GhostButtonStyle}" />
             <Button x:Name="BackupRestoreButton" Content="백업/복원" Click="BackupRestoreButton_Click" HorizontalContentAlignment="Left" Style="{StaticResource GhostButtonStyle}" />
             <Button x:Name="ProfileHelpButton" Content="도움말" Click="ProfileHelpButton_Click" HorizontalContentAlignment="Left" Style="{StaticResource GhostButtonStyle}" />

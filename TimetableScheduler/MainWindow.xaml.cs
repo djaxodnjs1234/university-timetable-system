@@ -12,6 +12,7 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         Title = "TIMETABLE AI";
+        AppAppearanceSettings.ApplyTheme(this, AppAppearanceSettings.LoadTheme());
         RootFrame.Navigated += RootFrame_Navigated;
         RootFrame.Navigate(typeof(LoginPage));
     }

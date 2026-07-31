@@ -32,5 +32,4 @@ public static class AppRoute
     public const string AppSettings = "settings.app";
     public const string Help = "support.help";
     public const string Notices = "support.notices";
-    public const string KeyboardShortcuts = "support.shortcuts";
 }

@@ -15,5 +15,6 @@
 
 ## Verification
 
+- Removed all remaining `DesktopContentMaxWidth` constraints from `TimetableScheduler/Views` and `TimetableScheduler/Controls`; `rg "DesktopContentMaxWidth" TimetableScheduler/Views TimetableScheduler/Controls -n` returned no matches.
 - `dotnet build TimetableScheduler/TimetableScheduler.csproj -p:Platform=x64 -p:OutDir=C:\tmp\uts-full-width-manual-validation-x64\ -clp:ErrorsOnly` passed with 0 errors and 0 warnings.
 - `dotnet test tests/TimetableScheduler.Data.Tests/TimetableScheduler.Data.Tests.csproj --logger "console;verbosity=minimal"` passed: 5 passed, 0 failed.

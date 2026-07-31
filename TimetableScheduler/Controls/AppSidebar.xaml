@@ -26,7 +26,6 @@
                             <Setter Target="TimetableSectionText.Visibility" Value="Collapsed" />
                             <Setter Target="SettingsSectionText.Visibility" Value="Collapsed" />
                             <Setter Target="SupportSectionText.Visibility" Value="Collapsed" />
-                            <Setter Target="SidebarUserText.Visibility" Value="Collapsed" />
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
@@ -34,7 +33,6 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <Grid Margin="{StaticResource InputPadding}">
@@ -81,7 +79,7 @@
                     <Button x:Name="ExportNavigationButton" Tag="timetable.export" Content="↥   내보내기" Click="NavigationButton_Click" AutomationProperties.Name="내보내기" ToolTipService.ToolTip="내보내기" />
 
                     <TextBlock x:Name="SettingsSectionText" Text="설정" Style="{StaticResource CaptionTextStyle}" />
-                    <Button x:Name="SemesterSettingsNavigationButton" Tag="settings.semester" Content="◫   학기 설정" Click="NavigationButton_Click" AutomationProperties.Name="학기 설정" ToolTipService.ToolTip="학기 설정" />
+                    <Button x:Name="SemesterSettingsNavigationButton" Tag="settings.semester" Content="◫   편성 정책" Click="NavigationButton_Click" AutomationProperties.Name="편성 정책" ToolTipService.ToolTip="편성 정책" />
                     <Button x:Name="UserManagementNavigationButton" Tag="settings.users" Content="♙   사용자·권한 관리" Click="NavigationButton_Click" AutomationProperties.Name="사용자·권한 관리" ToolTipService.ToolTip="사용자·권한 관리" />
                     <Button x:Name="ChangeHistoryNavigationButton" Tag="settings.history" Content="◷   변경 이력" Click="NavigationButton_Click" AutomationProperties.Name="변경 이력" ToolTipService.ToolTip="변경 이력" />
                     <Button x:Name="BackupRestoreNavigationButton" Tag="settings.backup" Content="↻   백업·복원" Click="NavigationButton_Click" AutomationProperties.Name="백업·복원" ToolTipService.ToolTip="백업·복원" />
@@ -90,23 +88,9 @@
                     <TextBlock x:Name="SupportSectionText" Text="지원" Style="{StaticResource CaptionTextStyle}" />
                     <Button x:Name="HelpNavigationButton" Tag="support.help" Content="?   도움말" Click="NavigationButton_Click" AutomationProperties.Name="도움말" ToolTipService.ToolTip="도움말" />
                     <Button x:Name="NoticeNavigationButton" Tag="support.notices" Content="♧   공지사항" Click="NavigationButton_Click" AutomationProperties.Name="공지사항 열기" ToolTipService.ToolTip="공지사항" />
-                    <Button x:Name="KeyboardShortcutsNavigationButton" Tag="support.shortcuts" Content="⌨   키보드 단축키" Click="NavigationButton_Click" AutomationProperties.Name="키보드 단축키 열기" ToolTipService.ToolTip="키보드 단축키" />
                 </StackPanel>
             </ScrollViewer>
 
-            <StackPanel Grid.Row="2" Spacing="{StaticResource Space8}" Margin="{StaticResource InputPadding}">
-                <Border Height="1" Background="{StaticResource BorderBrush}" />
-                <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <Ellipse Width="34" Height="34" Fill="{StaticResource SurfaceSubtleBrush}" />
-                    <StackPanel x:Name="SidebarUserText" Grid.Column="1" Margin="{StaticResource InputPadding}">
-                        <TextBlock Text="홍길동" Style="{StaticResource BodyStrongTextStyle}" />
-                        <TextBlock Text="학과 관리자 · 컴퓨터공학과" Style="{StaticResource CaptionTextStyle}" />
-                    </StackPanel>
-                    <Button x:Name="SidebarMoreButton" Grid.Column="2" Content="⋮" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="더보기" AutomationProperties.Name="사용자 더보기" />
-                </Grid>
-                <Button x:Name="SidebarProfileButton" Content="프로필" Visibility="Collapsed" AutomationProperties.Name="사이드바 프로필" ToolTipService.ToolTip="프로필" />
-            </StackPanel>
         </Grid>
     </Border>
 </UserControl>

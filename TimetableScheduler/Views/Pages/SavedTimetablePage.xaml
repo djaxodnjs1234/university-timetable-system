@@ -44,39 +44,75 @@
                 </Grid>
             </Border>
 
-            <c:DataPanel Grid.Row="3" Title="시간표 목록" Description="" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                <Grid RowSpacing="{StaticResource Space12}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+            <Grid Grid.Row="3" ColumnSpacing="{StaticResource Space16}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="360" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
 
-                    <ListView
-                        x:Name="SavedTimetableListView"
-                        MaxHeight="760"
-                        ItemsSource="{x:Bind FilteredTimetables,Mode=OneWay}"
-                        SelectionChanged="List_SelectionChanged"
-                        AutomationProperties.Name="시간표 목록">
-                        <ListView.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Padding="{StaticResource InsetPadding12}" Spacing="{StaticResource Space4}">
-                                    <TextBlock Text="{Binding Name}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Text="{Binding CreatedAtDisplayText}" Style="{StaticResource CaptionTextStyle}" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ListView.ItemTemplate>
-                    </ListView>
+                <c:DataPanel Title="시간표 목록" Description="" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                    <Grid RowSpacing="{StaticResource Space12}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
 
-                    <c:EmptyState x:Name="SavedTimetableEmptyState" Visibility="Collapsed" />
+                        <ListView
+                            x:Name="SavedTimetableListView"
+                            MaxHeight="760"
+                            ItemsSource="{x:Bind FilteredTimetables,Mode=OneWay}"
+                            SelectionChanged="List_SelectionChanged"
+                            AutomationProperties.Name="시간표 목록">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Padding="{StaticResource InsetPadding12}" Spacing="{StaticResource Space4}">
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding CreatedAtDisplayText}" Style="{StaticResource CaptionTextStyle}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
 
-                    <Button
-                        x:Name="OpenSavedTimetableButton"
-                        Grid.Row="1"
-                        Content="선택한 시간표 열기"
-                        Click="OpenSavedTimetableButton_Click"
-                        HorizontalAlignment="Right"
-                        Style="{StaticResource AccentButtonStyle}" />
-                </Grid>
-            </c:DataPanel>
+                        <c:EmptyState x:Name="SavedTimetableEmptyState" Visibility="Collapsed" />
+
+                        <Button
+                            x:Name="OpenSavedTimetableButton"
+                            Grid.Row="1"
+                            Content="선택한 시간표 열기"
+                            Click="OpenSavedTimetableButton_Click"
+                            HorizontalAlignment="Right"
+                            Style="{StaticResource AccentButtonStyle}" />
+                    </Grid>
+                </c:DataPanel>
+
+                <c:DataPanel
+                    Grid.Column="1"
+                    Title="미리보기"
+                    Description="목록에서 선택한 시간표를 작게 확인합니다."
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch">
+                    <Grid RowSpacing="{StaticResource Space12}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Spacing="{StaticResource Space4}">
+                            <TextBlock x:Name="SavedTimetablePreviewTitleText" Text="시간표를 선택하세요." Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="SavedTimetablePreviewDetailText" Text="선택한 시간표가 오른쪽에 작게 표시됩니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="WrapWholeWords" />
+                        </StackPanel>
+
+                        <Grid Grid.Row="1" MinHeight="420">
+                            <c:RealTimetableGrid x:Name="SavedTimetablePreviewGrid" />
+                            <TextBlock
+                                x:Name="SavedTimetablePreviewEmptyText"
+                                Text="미리볼 시간표가 없습니다."
+                                Style="{StaticResource BodyTextStyle}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center" />
+                        </Grid>
+                    </Grid>
+                </c:DataPanel>
+            </Grid>
     </Grid>
 </Page>

@@ -1,9 +1,9 @@
-<Page x:Class="TimetableScheduler.Views.Pages.SemesterSettingsPage"
+﻿<Page x:Class="TimetableScheduler.Views.Pages.SemesterSettingsPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:c="using:TimetableScheduler.Controls">
     <ScrollViewer Padding="{StaticResource CardPadding}">
-        <StackPanel MaxWidth="{StaticResource DesktopContentMaxWidth}" HorizontalAlignment="Center" Spacing="{StaticResource Space24}">
+        <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
             <c:PageHeader Eyebrow="설정" Title="편성 정책" Description="DB에서 지원하는 편성 정책만 표시합니다." />
             <Grid ColumnSpacing="{StaticResource Space16}">

@@ -5,12 +5,16 @@ using Microsoft.UI.Xaml.Navigation;
 using TimetableScheduler.Data;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
+using TimetableScheduler.ViewModel.Grid;
 
 namespace TimetableScheduler.Views.Pages;
 
 public sealed partial class SavedTimetablePage : Page
 {
+    private const double PreviewZoomScale = 0.5;
+
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
+    private readonly UnifiedTimetableViewModel _previewGrid = new() { ExpandAllGrades = true };
     private bool _isApplyingFilters;
     private bool _isRestoringSelection;
     private readonly Dictionary<string, SavedTimetableDisplayRow> _rowCache = new(StringComparer.Ordinal);
@@ -124,6 +128,50 @@ public sealed partial class SavedTimetablePage : Page
 
         if (row is not null)
             _context.Selection.SelectedTimetable = row.Record;
+
+        RenderSelectedPreview(row);
+    }
+
+    private void RenderSelectedPreview(SavedTimetableDisplayRow? row)
+    {
+        if (row is null)
+        {
+            SavedTimetablePreviewTitleText.Text = "시간표를 선택하세요.";
+            SavedTimetablePreviewDetailText.Text = "선택한 시간표가 오른쪽에 작게 표시됩니다.";
+            SavedTimetablePreviewGrid.MinimumTimetableColumns = 0;
+            SavedTimetablePreviewGrid.SetGrid((UnifiedTimetableViewModel?)null, "");
+            SavedTimetablePreviewGrid.Visibility = Visibility.Collapsed;
+            SavedTimetablePreviewEmptyText.Visibility = Visibility.Visible;
+            return;
+        }
+
+        var record = row.Record;
+        var snapshot = ResolveSnapshot(record);
+        var assignments = SchedulerDisplayText.SavedAssignments(record);
+        _previewGrid.Render(
+            assignments,
+            snapshot.Courses,
+            snapshot.Professors,
+            snapshot.Rooms,
+            snapshot.SchedulePolicy,
+            record.LunchPeriodsByDay);
+        SavedTimetablePreviewGrid.MinimumTimetableColumns = _previewGrid.DayGroups
+            .Sum(group => Math.Max(1, group.TotalWidth));
+        SavedTimetablePreviewGrid.ZoomScale = PreviewZoomScale;
+        SavedTimetablePreviewGrid.SetGrid(_previewGrid, "");
+        SavedTimetablePreviewGrid.Visibility = Visibility.Visible;
+        SavedTimetablePreviewEmptyText.Visibility = Visibility.Collapsed;
+        SavedTimetablePreviewTitleText.Text = record.Name;
+        SavedTimetablePreviewDetailText.Text =
+            $"{row.CreatedAtDisplayText} · 수업 {row.AssignmentCount}개 · 오류 {row.ErrorCount}건 · 경고 {row.WarningCount}건";
+    }
+
+    private AppData ResolveSnapshot(SavedTimetableRecord record)
+    {
+        var snapshot = SchedulerDisplayText.ResolveSavedSnapshot(record.SnapshotJson);
+        return snapshot.Courses.Count == 0
+            ? _context.Workspace.SchedulingSnapshot()
+            : snapshot;
     }
 
     private static bool Contains(string? source, string? query) =>

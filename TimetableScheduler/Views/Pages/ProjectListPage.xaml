@@ -1,9 +1,9 @@
-<Page x:Class="TimetableScheduler.Views.Pages.ProjectListPage"
+﻿<Page x:Class="TimetableScheduler.Views.Pages.ProjectListPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:c="using:TimetableScheduler.Controls">
     <ScrollViewer Padding="{StaticResource CardPadding}">
-        <StackPanel MaxWidth="{StaticResource DesktopContentMaxWidth}" HorizontalAlignment="Center" Spacing="{StaticResource Space24}">
+        <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
             <c:PageHeader Eyebrow="프로젝트 허브" Title="프로젝트" Description="현재 DB 작업공간의 프로젝트 상태와 준비도를 확인합니다." />
             <Grid ColumnSpacing="{StaticResource Space16}">

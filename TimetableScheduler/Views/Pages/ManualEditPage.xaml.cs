@@ -11,6 +11,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 using TimetableScheduler.Controls;
+using TimetableScheduler.Data;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
 using TimetableScheduler.ViewModel.Grid;
@@ -25,9 +26,10 @@ namespace TimetableScheduler.Views.Pages;
 
 public sealed partial class ManualEditPage : Page
 {
-    private const double MinZoomScale = 0.5;
-    private const double MaxZoomScale = 2.0;
+    private const double MinZoomScale = 0.7;
+    private const double MaxZoomScale = 2.8;
     private const double ZoomStep = 0.1;
+    private const double BaseVisualZoomScale = 0.7;
     private const int StagedBlocksPerRow = 2;
     private const double StagedBlockPeriodHeight = 42.0;
 
@@ -49,6 +51,7 @@ public sealed partial class ManualEditPage : Page
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
     private bool _isUpdatingControls;
     private bool _updatePageQueued;
+    private bool _savingCopyRequested;
     private ManualViewMode _viewMode = ManualViewMode.Unified;
     private double _zoomScale = 1.0;
     private double _stagedDragClickY;
@@ -213,6 +216,8 @@ public sealed partial class ManualEditPage : Page
             _context.EnsureManualEditLoaded();
             _context.Manual.PropertyChanged -= Manual_PropertyChanged;
             _context.Manual.PropertyChanged += Manual_PropertyChanged;
+            _context.Manual.SavedRequested -= Manual_SavedRequested;
+            _context.Manual.SavedRequested += Manual_SavedRequested;
             _context.Manual.Grid.Rebuilt -= ManualGrid_Rebuilt;
             _context.Manual.Grid.Rebuilt += ManualGrid_Rebuilt;
             _context.Manual.StagedBlocks.CollectionChanged -= StagedBlocks_CollectionChanged;
@@ -237,8 +242,21 @@ public sealed partial class ManualEditPage : Page
     {
         base.OnNavigatedFrom(e);
         _context.Manual.PropertyChanged -= Manual_PropertyChanged;
+        _context.Manual.SavedRequested -= Manual_SavedRequested;
         _context.Manual.Grid.Rebuilt -= ManualGrid_Rebuilt;
         _context.Manual.StagedBlocks.CollectionChanged -= StagedBlocks_CollectionChanged;
+    }
+
+    private void Manual_SavedRequested(object? sender, SavedTimetableRecord record)
+    {
+        _context.RecordActivity(
+            "시간표 저장",
+            record.Name,
+            _savingCopyRequested
+                ? "수동 편집에서 시간표 복사본을 저장했습니다."
+                : "수동 편집에서 시간표를 저장했습니다.",
+            AppRoute.SavedTimetable,
+            record.Id);
     }
 
     private void ManualGrid_Rebuilt(object? sender, EventArgs e)
@@ -645,6 +663,8 @@ public sealed partial class ManualEditPage : Page
     {
         try
         {
+            ManualEditPreviewGrid.MinimumTimetableColumns = grid?.DayGroups
+                .Sum(group => Math.Max(1, group.TotalWidth)) ?? 0;
             ManualEditPreviewGrid.SetGrid(grid, "");
         }
         catch (Exception ex)
@@ -670,7 +690,7 @@ public sealed partial class ManualEditPage : Page
     private void ApplyManualZoomScale(double scale)
     {
         _zoomScale = Math.Clamp(Math.Round(scale * 10) / 10, MinZoomScale, MaxZoomScale);
-        ManualEditPreviewGrid.ZoomScale = _zoomScale;
+        ManualEditPreviewGrid.ZoomScale = _zoomScale * BaseVisualZoomScale;
         ManualZoomPercentText.Text = $"{Math.Round(_zoomScale * 100):0}%";
     }
 
@@ -1229,7 +1249,17 @@ public sealed partial class ManualEditPage : Page
     private void SaveManualTimetableAsButton_Click(object sender, RoutedEventArgs e)
     {
         if (_context.Manual.SaveCopyCommand.CanExecute(null))
-            _context.Manual.SaveCopyCommand.Execute(null);
+        {
+            _savingCopyRequested = true;
+            try
+            {
+                _context.Manual.SaveCopyCommand.Execute(null);
+            }
+            finally
+            {
+                _savingCopyRequested = false;
+            }
+        }
         QueueUpdatePage();
     }
 
@@ -1251,6 +1281,12 @@ public sealed partial class ManualEditPage : Page
 
         _context.Manual.ExportXlsxCommand.Execute(file.Path);
         ManualStatusText.Text = $"Excel 파일을 저장했습니다: {Path.GetFileName(file.Path)}";
+        _context.RecordActivity(
+            "내보내기",
+            _context.Manual.SaveName,
+            $"Excel 파일을 저장했습니다: {Path.GetFileName(file.Path)}",
+            AppRoute.Export,
+            _context.Manual.EditingSavedTimetableId);
     }
 
     private static void SetTextIfDifferent(TextBox textBox, string text)

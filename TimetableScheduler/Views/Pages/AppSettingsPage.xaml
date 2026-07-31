@@ -4,71 +4,48 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:c="using:TimetableScheduler.Controls">
     <ScrollViewer Padding="{StaticResource CardPadding}">
-        <StackPanel MaxWidth="{StaticResource DesktopContentMaxWidth}" HorizontalAlignment="Center" Spacing="{StaticResource Space24}">
+        <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
             <c:PageHeader
                 Eyebrow="설정"
                 Title="앱 설정"
-                Description="현재 WinUI 앱에서 실제로 적용되는 표시 설정과 작업공간 상태입니다." />
-
-            <Grid ColumnSpacing="{StaticResource Space16}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <c:MetricCard x:Name="AppSettingsCourseMetric" Label="교과목" Detail="현재 DB" Variant="Info" />
-                <c:MetricCard x:Name="AppSettingsProfessorMetric" Grid.Column="1" Label="교수" Detail="현재 DB" Variant="Accent" />
-                <c:MetricCard x:Name="AppSettingsRoomMetric" Grid.Column="2" Label="강의실" Detail="현재 DB" Variant="Success" />
-                <c:MetricCard x:Name="AppSettingsSavedMetric" Grid.Column="3" Label="저장 시간표" Detail="현재 DB" Variant="Warning" />
-            </Grid>
+                Description="앱 전체에 적용되는 테마와 언어를 관리합니다." />
 
             <Grid ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="3*" />
-                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Spacing="{StaticResource Space16}">
-                    <c:DataPanel Title="표시 설정" Description="현재 수동편집 화면과 연결된 사용자 표시 설정입니다.">
-                        <StackPanel Spacing="{StaticResource Space12}">
-                            <ToggleSwitch
-                                x:Name="ShowAdditionalRoomInfoToggle"
-                                Header="수동편집 강의실 상세 표시"
-                                Toggled="ShowAdditionalRoomInfoToggle_Toggled" />
-                            <TextBlock
-                                Text="이 값은 수동편집 화면의 강의실 상세 표시 옵션과 동일하게 적용됩니다."
-                                Style="{StaticResource CaptionTextStyle}"
-                                Foreground="{StaticResource InkSecondaryBrush}"
-                                TextWrapping="Wrap" />
-                        </StackPanel>
-                    </c:DataPanel>
-
-                    <c:DataPanel Title="알림" Description="현재 앱에서 제공하는 알림 범위입니다.">
-                        <StackPanel Spacing="{StaticResource Space12}">
-                            <c:StatusBadge x:Name="NotificationStatusBadge" Variant="Info" />
-                            <TextBlock
-                                Text="현재 알림은 홈 대시보드의 준비 오류 요약과 상단 상태 배지로만 표시됩니다. 별도 알람 시간, 푸시 알림, 소리 설정은 지원하지 않으므로 프로필 메뉴에서는 알림 설정 항목을 제거했습니다."
-                                Style="{StaticResource BodyTextStyle}"
-                                TextWrapping="Wrap" />
-                        </StackPanel>
-                    </c:DataPanel>
-                </StackPanel>
-
-                <Border Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}">
+                <c:DataPanel Title="테마" Description="앱 화면 테마를 선택합니다.">
                     <StackPanel Spacing="{StaticResource Space12}">
-                        <TextBlock Text="작업공간 상태" Style="{StaticResource SectionTitleTextStyle}" />
-                        <c:StatusBadge x:Name="AppSettingsStatusBadge" Variant="Info" />
-                        <TextBlock x:Name="AppSettingsScopeText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                        <Border Height="1" Background="{StaticResource BorderSubtleBrush}" />
-                        <TextBlock Text="테마·언어" Style="{StaticResource SectionTitleTextStyle}" />
+                        <ComboBox
+                            x:Name="ThemeComboBox"
+                            Header="테마"
+                            DisplayMemberPath="Display"
+                            SelectionChanged="ThemeComboBox_SelectionChanged" />
                         <TextBlock
-                            Text="현재 빌드는 고정 테마와 한국어 UI로 동작합니다. 실제 테마/언어 전환 기능이 없기 때문에 프로필 메뉴의 테마 설정과 언어 설정 항목은 제거했습니다."
-                            Style="{StaticResource BodyTextStyle}"
+                            x:Name="ThemeStatusText"
+                            Style="{StaticResource CaptionTextStyle}"
+                            Foreground="{StaticResource InkSecondaryBrush}"
                             TextWrapping="Wrap" />
                     </StackPanel>
-                </Border>
+                </c:DataPanel>
+
+                <c:DataPanel Grid.Column="1" Title="언어" Description="앱 표시 언어를 확인합니다.">
+                    <StackPanel Spacing="{StaticResource Space12}">
+                        <ComboBox
+                            x:Name="LanguageComboBox"
+                            Header="언어"
+                            DisplayMemberPath="Display"
+                            IsEnabled="False" />
+                        <TextBlock
+                            Text="현재 제공 언어는 한국어입니다."
+                            Style="{StaticResource CaptionTextStyle}"
+                            Foreground="{StaticResource InkSecondaryBrush}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </c:DataPanel>
             </Grid>
         </StackPanel>
     </ScrollViewer>

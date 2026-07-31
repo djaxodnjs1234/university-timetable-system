@@ -1,9 +1,9 @@
-<Page x:Class="TimetableScheduler.Views.Pages.AutoScheduleFailurePage"
+﻿<Page x:Class="TimetableScheduler.Views.Pages.AutoScheduleFailurePage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:c="using:TimetableScheduler.Controls">
     <ScrollViewer Padding="{StaticResource CardPadding}">
-        <StackPanel MaxWidth="{StaticResource DesktopContentMaxWidth}" HorizontalAlignment="Center" Spacing="{StaticResource Space24}">
+        <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
             <c:PageHeader Eyebrow="자동 편성" Title="시간표 후보를 생성하지 못했습니다" Description="현재 DB 준비 문제를 해결한 뒤 다시 시도하세요." />
             <c:StepIndicator />

@@ -19,6 +19,7 @@ public sealed partial class AppTitleBar : UserControl
     public event EventHandler? PaneToggleRequested;
     public event EventHandler? RecentActivityRequested;
     public event EventHandler? HelpRequested;
+    public event EventHandler? NoticeRequested;
     public event EventHandler? LogoutRequested;
     public event EventHandler<string>? ProfileNavigationRequested;
 
@@ -34,6 +35,7 @@ public sealed partial class AppTitleBar : UserControl
     private void AppPaneToggleButton_Click(object sender, RoutedEventArgs e) => PaneToggleRequested?.Invoke(this, EventArgs.Empty);
     private void RecentActivityButton_Click(object sender, RoutedEventArgs e) => RecentActivityRequested?.Invoke(this, EventArgs.Empty);
     private void TitleBarHelpButton_Click(object sender, RoutedEventArgs e) => HelpRequested?.Invoke(this, EventArgs.Empty);
+    private void NoticeButton_Click(object sender, RoutedEventArgs e) => NoticeRequested?.Invoke(this, EventArgs.Empty);
 
     private void ProfileMenu_NavigationRequested(object? sender, string routeKey)
     {

@@ -11,10 +11,11 @@ namespace TimetableScheduler.Views.Pages;
 
 public sealed partial class TimetableViewerPage : Page
 {
-    private const double MinZoomScale = 0.5;
-    private const double MaxZoomScale = 2.0;
+    private const double MinZoomScale = 0.7;
+    private const double MaxZoomScale = 2.8;
     private const double ZoomStep = 0.1;
-    private const double OverviewZoomScale = 0.7;
+    private const double BaseVisualZoomScale = 0.7;
+    private const double OverviewZoomScale = 1.0;
 
     private enum TimetableViewerMode
     {
@@ -26,6 +27,7 @@ public sealed partial class TimetableViewerPage : Page
 
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
     private readonly UnifiedTimetableViewModel _unifiedGrid = new() { ExpandAllGrades = true };
+    private readonly UnifiedTimetableViewModel _layoutReferenceGrid = new() { ExpandAllGrades = true };
     private readonly TimetableGridViewModel _filteredGrid = new();
     private SavedTimetableRecord? _currentTimetable;
     private AppData _snapshot = AppData.Empty();
@@ -73,6 +75,7 @@ public sealed partial class TimetableViewerPage : Page
             _courses = Array.Empty<Course>();
             _professors = Array.Empty<Professor>();
             _rooms = Array.Empty<Room>();
+            ViewerTimetableGrid.MinimumTimetableColumns = 0;
             ViewerTimetableGrid.SetGrid((UnifiedTimetableViewModel?)null, "");
             ViewerPageHeader.Title = "시간표 조회";
             ViewerPageHeader.Description = "표시할 저장 시간표가 없습니다.";
@@ -88,6 +91,7 @@ public sealed partial class TimetableViewerPage : Page
         _courses = _snapshot.Courses;
         _professors = _snapshot.Professors;
         _rooms = _snapshot.Rooms;
+        UpdateMinimumTimetableColumns();
 
         var savedRow = new SavedTimetableDisplayRow(record, _context.Workspace);
         ViewerPageHeader.Title = record.Name;
@@ -113,12 +117,15 @@ public sealed partial class TimetableViewerPage : Page
 
         var visibleCourses = BuildVisibleCourses().ToList();
         var visibleAssignments = BuildVisibleAssignments(visibleCourses).ToList();
+        var keptUnifiedFallback = _viewerMode != TimetableViewerMode.Unified
+            && visibleAssignments.Count == 0
+            && _assignments.Count > 0;
 
-        if (_viewerMode == TimetableViewerMode.Unified)
+        if (_viewerMode == TimetableViewerMode.Unified || keptUnifiedFallback)
         {
             _unifiedGrid.Render(
-                visibleAssignments,
-                visibleCourses,
+                keptUnifiedFallback ? _assignments : visibleAssignments,
+                keptUnifiedFallback ? _courses : visibleCourses,
                 _professors,
                 _rooms,
                 _snapshot.SchedulePolicy,
@@ -138,7 +145,7 @@ public sealed partial class TimetableViewerPage : Page
             ViewerTimetableGrid.SetGrid(_filteredGrid, "");
         }
 
-        ViewerTimetableGrid.ZoomScale = _zoomScale;
+        ApplyZoomScale(_zoomScale);
         UpdateModeButtons();
     }
 
@@ -256,13 +263,43 @@ public sealed partial class TimetableViewerPage : Page
     private void EnsureScopedFilterForMode()
     {
         _isUpdatingFilters = true;
-        if (_viewerMode == TimetableViewerMode.Grade && SelectedGradeFilter() is null)
-            SelectComboIndexIfAvailable(ViewerGradeFilterComboBox, 1);
-        if (_viewerMode == TimetableViewerMode.Professor && string.IsNullOrWhiteSpace(SelectedTag(ViewerProfessorFilterComboBox)))
-            SelectComboIndexIfAvailable(ViewerProfessorFilterComboBox, 1);
-        if (_viewerMode == TimetableViewerMode.Room && string.IsNullOrWhiteSpace(SelectedTag(ViewerRoomFilterComboBox)))
-            SelectComboIndexIfAvailable(ViewerRoomFilterComboBox, 1);
-        _isUpdatingFilters = false;
+        try
+        {
+            if (_viewerMode == TimetableViewerMode.Unified)
+            {
+                SelectComboIndexIfAvailable(ViewerGradeFilterComboBox, 0);
+                SelectComboIndexIfAvailable(ViewerProfessorFilterComboBox, 0);
+                SelectComboIndexIfAvailable(ViewerRoomFilterComboBox, 0);
+                SelectComboIndexIfAvailable(ViewerSectionFilterComboBox, 0);
+                return;
+            }
+
+            if (_viewerMode == TimetableViewerMode.Grade)
+            {
+                if (SelectedGradeFilter() is null)
+                    SelectComboIndexIfAvailable(ViewerGradeFilterComboBox, 1);
+                SelectComboIndexIfAvailable(ViewerProfessorFilterComboBox, 0);
+                SelectComboIndexIfAvailable(ViewerRoomFilterComboBox, 0);
+            }
+            else if (_viewerMode == TimetableViewerMode.Professor)
+            {
+                SelectComboIndexIfAvailable(ViewerGradeFilterComboBox, 0);
+                if (string.IsNullOrWhiteSpace(SelectedTag(ViewerProfessorFilterComboBox)))
+                    SelectComboIndexIfAvailable(ViewerProfessorFilterComboBox, 1);
+                SelectComboIndexIfAvailable(ViewerRoomFilterComboBox, 0);
+            }
+            else if (_viewerMode == TimetableViewerMode.Room)
+            {
+                SelectComboIndexIfAvailable(ViewerGradeFilterComboBox, 0);
+                SelectComboIndexIfAvailable(ViewerProfessorFilterComboBox, 0);
+                if (string.IsNullOrWhiteSpace(SelectedTag(ViewerRoomFilterComboBox)))
+                    SelectComboIndexIfAvailable(ViewerRoomFilterComboBox, 1);
+            }
+        }
+        finally
+        {
+            _isUpdatingFilters = false;
+        }
     }
 
     private static void SelectComboIndexIfAvailable(ComboBox comboBox, int index)
@@ -273,7 +310,6 @@ public sealed partial class TimetableViewerPage : Page
 
     private void UpdateModeButtons()
     {
-        ViewerModeText.Text = $"현재 보기: {ModeLabel(_viewerMode)}{ModeScopeLabel()}";
         ApplyViewButtonStyle(ViewerUnifiedViewButton, _viewerMode == TimetableViewerMode.Unified);
         ApplyViewButtonStyle(ViewerGradeViewButton, _viewerMode == TimetableViewerMode.Grade);
         ApplyViewButtonStyle(ViewerProfessorViewButton, _viewerMode == TimetableViewerMode.Professor);
@@ -291,8 +327,27 @@ public sealed partial class TimetableViewerPage : Page
     private void ApplyZoomScale(double scale)
     {
         _zoomScale = Math.Clamp(Math.Round(scale * 10) / 10, MinZoomScale, MaxZoomScale);
-        ViewerTimetableGrid.ZoomScale = _zoomScale;
+        ViewerTimetableGrid.ZoomScale = _zoomScale * BaseVisualZoomScale;
         ViewerZoomPercentText.Text = $"{Math.Round(_zoomScale * 100):0}%";
+    }
+
+    private void UpdateMinimumTimetableColumns()
+    {
+        if (_assignments.Count == 0 || _courses.Count == 0)
+        {
+            ViewerTimetableGrid.MinimumTimetableColumns = 0;
+            return;
+        }
+
+        _layoutReferenceGrid.Render(
+            _assignments,
+            _courses,
+            _professors,
+            _rooms,
+            _snapshot.SchedulePolicy,
+            _currentTimetable?.LunchPeriodsByDay);
+        ViewerTimetableGrid.MinimumTimetableColumns = _layoutReferenceGrid.DayGroups
+            .Sum(group => Math.Max(1, group.TotalWidth));
     }
 
     private void ViewerUnifiedViewButton_Click(object sender, RoutedEventArgs e) =>
@@ -361,32 +416,6 @@ public sealed partial class TimetableViewerPage : Page
         var tag = SelectedTag(ViewerSectionFilterComboBox);
         return int.TryParse(tag, out var section) ? section : null;
     }
-
-    private static string ModeLabel(TimetableViewerMode mode) =>
-        mode switch
-        {
-            TimetableViewerMode.Grade => "학년별",
-            TimetableViewerMode.Professor => "교수별",
-            TimetableViewerMode.Room => "강의실별",
-            _ => "통합",
-        };
-
-    private string ModeScopeLabel() =>
-        _viewerMode switch
-        {
-            TimetableViewerMode.Grade => $" ({GradeScopeLabel(SelectedGradeFilter())})",
-            TimetableViewerMode.Professor => $" ({SelectedLabel(ViewerProfessorFilterComboBox)})",
-            TimetableViewerMode.Room => $" ({SelectedLabel(ViewerRoomFilterComboBox)})",
-            _ => "",
-        };
-
-    private static string SelectedLabel(ComboBox comboBox) =>
-        comboBox.SelectedItem is ComboBoxItem item && item.Content is not null
-            ? item.Content.ToString() ?? "전체"
-            : "전체";
-
-    private static string GradeScopeLabel(int? grade) =>
-        grade is int value ? GradeLabel(value) : "전체";
 
     private static string GradeLabel(int grade) =>
         grade == AcademicLevels.GraduateGrade ? "대학원" : $"{grade}학년";

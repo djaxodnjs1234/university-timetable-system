@@ -71,10 +71,7 @@
             </StackPanel>
             <Button x:Name="RecentActivityButton" Grid.Column="5" Content="◷" Click="RecentActivityButton_Click" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="최근 작업" AutomationProperties.Name="최근 작업" />
             <Button x:Name="TitleBarHelpButton" Grid.Column="6" Content="?" Click="TitleBarHelpButton_Click" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="도움말" AutomationProperties.Name="도움말" />
-            <Grid Grid.Column="7">
-                <Button x:Name="NotificationButton" Content="♧" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="알림" AutomationProperties.Name="알림" />
-                <Ellipse x:Name="UnreadNotificationDot" Width="7" Height="7" Fill="{StaticResource ErrorBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False" />
-            </Grid>
+            <Button x:Name="NoticeButton" Grid.Column="7" Content="!" Click="NoticeButton_Click" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="공지사항" AutomationProperties.Name="공지사항" />
             <Button x:Name="ProfileButton" Grid.Column="8" Content="●" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="프로필" AutomationProperties.Name="프로필">
                 <Button.Flyout><Flyout><f:ProfileFlyout x:Name="ProfileMenu" /></Flyout></Button.Flyout>
             </Button>

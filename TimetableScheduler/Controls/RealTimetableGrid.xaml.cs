@@ -49,6 +49,7 @@ public sealed partial class RealTimetableGrid : UserControl
     private TimetableGridViewModel? _model;
     private UnifiedTimetableViewModel? _unifiedModel;
     private double _zoomScale = 1.0;
+    private int _minimumTimetableColumns;
     private Canvas? _conflictConnectorCanvas;
     private IReadOnlyList<ConflictConnector> _conflictConnectorModels = Array.Empty<ConflictConnector>();
     private IReadOnlyDictionary<UnifiedCellKey, Border> _conflictConnectorBlockBorders =
@@ -57,6 +58,7 @@ public sealed partial class RealTimetableGrid : UserControl
     private bool _conflictConnectorRedrawQueued;
     private bool _renderQueued;
     private bool _renderAfterDrag;
+    private bool _scrollOffsetClampQueued;
     private TimetableGridCellTappedEventArgs? _dragSource;
     private int _dragGrabbedPeriodOffset;
     private bool _dragIsExternal;
@@ -103,6 +105,20 @@ public sealed partial class RealTimetableGrid : UserControl
                 return;
 
             _zoomScale = clamped;
+            Render();
+        }
+    }
+
+    public int MinimumTimetableColumns
+    {
+        get => _minimumTimetableColumns;
+        set
+        {
+            var normalized = Math.Max(0, value);
+            if (_minimumTimetableColumns == normalized)
+                return;
+
+            _minimumTimetableColumns = normalized;
             Render();
         }
     }
@@ -214,10 +230,13 @@ public sealed partial class RealTimetableGrid : UserControl
             if (_unifiedModel is not null)
             {
                 RenderUnified();
-                return;
+            }
+            else
+            {
+                RenderSimple();
             }
 
-            RenderSimple();
+            QueueScrollOffsetClamp();
         }
         catch (Exception ex)
         {
@@ -257,9 +276,48 @@ public sealed partial class RealTimetableGrid : UserControl
     {
         ResetConflictConnectorOverlayState();
         ClearDragState();
+        TimetableRootGrid.Width = double.NaN;
+        TimetableRootGrid.MinWidth = 0;
         TimetableRootGrid.Children.Clear();
         TimetableRootGrid.ColumnDefinitions.Clear();
         TimetableRootGrid.RowDefinitions.Clear();
+    }
+
+    private void QueueScrollOffsetClamp()
+    {
+        if (_scrollOffsetClampQueued)
+            return;
+
+        _scrollOffsetClampQueued = true;
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            _scrollOffsetClampQueued = false;
+            ClampScrollOffsets();
+        });
+    }
+
+    private void ClampScrollOffsets()
+    {
+        TimetableScrollViewer.UpdateLayout();
+        var maxHorizontalOffset = Math.Max(0, TimetableScrollViewer.ExtentWidth - TimetableScrollViewer.ViewportWidth);
+        var maxVerticalOffset = Math.Max(0, TimetableScrollViewer.ExtentHeight - TimetableScrollViewer.ViewportHeight);
+        var nextHorizontalOffset = Math.Min(TimetableScrollViewer.HorizontalOffset, maxHorizontalOffset);
+        var nextVerticalOffset = Math.Min(TimetableScrollViewer.VerticalOffset, maxVerticalOffset);
+
+        if (double.IsNaN(nextHorizontalOffset) || double.IsInfinity(nextHorizontalOffset))
+            nextHorizontalOffset = 0;
+        if (double.IsNaN(nextVerticalOffset) || double.IsInfinity(nextVerticalOffset))
+            nextVerticalOffset = 0;
+
+        if (Math.Abs(nextHorizontalOffset - TimetableScrollViewer.HorizontalOffset) > 0.1
+            || Math.Abs(nextVerticalOffset - TimetableScrollViewer.VerticalOffset) > 0.1)
+        {
+            TimetableScrollViewer.ChangeView(
+                nextHorizontalOffset,
+                nextVerticalOffset,
+                null,
+                disableAnimation: true);
+        }
     }
 
     private void RenderSimple()
@@ -270,12 +328,10 @@ public sealed partial class RealTimetableGrid : UserControl
         var periods = _model?.Periods.ToList() ?? SchedulePeriods.All.ToList();
         var hasAssignment = _model?.Cells.Any(cell => cell.Items.Count > 0) == true;
 
-        AddLabelColumns();
-        foreach (var _ in days)
-            TimetableRootGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(ScaleValue(DayColumnWidth)) });
+        var widthColumns = Math.Max(days.Count, MinimumTimetableColumns);
+        AddTimetableColumns(days.Count, widthColumns);
 
         AddRows(periods.Count);
-        TimetableRootGrid.MinWidth = ScaleValue(PeriodColumnWidth + TimeColumnWidth + days.Count * DayColumnWidth);
 
         AddHeaderCell("교시", 0, 0, rowSpan: 2);
         AddHeaderCell("시간", 0, 1, rowSpan: 2);
@@ -325,12 +381,10 @@ public sealed partial class RealTimetableGrid : UserControl
         var totalTimetableColumns = dayGroups.Sum(day => Math.Max(1, day.TotalWidth));
         var blockBorders = new Dictionary<UnifiedCellKey, Border>();
 
-        AddLabelColumns();
-        foreach (var _ in Enumerable.Range(0, totalTimetableColumns))
-            TimetableRootGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(ScaleValue(DayColumnWidth)) });
+        var widthColumns = Math.Max(totalTimetableColumns, MinimumTimetableColumns);
+        AddTimetableColumns(totalTimetableColumns, widthColumns);
 
         AddRows(periods.Count);
-        TimetableRootGrid.MinWidth = ScaleValue(PeriodColumnWidth + TimeColumnWidth + totalTimetableColumns * DayColumnWidth);
 
         AddHeaderCell("교시", 0, 0, rowSpan: 2);
         AddHeaderCell("시간", 0, 1, rowSpan: 2);
@@ -412,6 +466,29 @@ public sealed partial class RealTimetableGrid : UserControl
     {
         TimetableRootGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(ScaleValue(PeriodColumnWidth)) });
         TimetableRootGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(ScaleValue(TimeColumnWidth)) });
+    }
+
+    private void AddTimetableColumns(int visibleTimetableColumns, int widthTimetableColumns)
+    {
+        AddLabelColumns();
+
+        var visibleColumns = Math.Max(1, visibleTimetableColumns);
+        var widthColumns = Math.Max(visibleColumns, widthTimetableColumns);
+        var targetWidth = ScaleValue(PeriodColumnWidth + TimeColumnWidth + widthColumns * DayColumnWidth);
+        var useFillColumns = widthColumns > visibleColumns;
+
+        TimetableRootGrid.Width = targetWidth;
+        TimetableRootGrid.MinWidth = targetWidth;
+        foreach (var _ in Enumerable.Range(0, visibleColumns))
+        {
+            TimetableRootGrid.ColumnDefinitions.Add(new ColumnDefinition
+            {
+                Width = useFillColumns
+                    ? new GridLength(1, GridUnitType.Star)
+                    : new GridLength(ScaleValue(DayColumnWidth)),
+                MinWidth = ScaleValue(DayColumnWidth),
+            });
+        }
     }
 
     private void AddRows(int periodCount)

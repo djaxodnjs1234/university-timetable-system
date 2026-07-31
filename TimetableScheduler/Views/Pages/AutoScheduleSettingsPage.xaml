@@ -1,9 +1,9 @@
-<Page x:Class="TimetableScheduler.Views.Pages.AutoScheduleSettingsPage"
+﻿<Page x:Class="TimetableScheduler.Views.Pages.AutoScheduleSettingsPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:c="using:TimetableScheduler.Controls">
     <ScrollViewer Padding="{StaticResource CardPadding}">
-        <StackPanel MaxWidth="{StaticResource DesktopContentMaxWidth}" HorizontalAlignment="Center" Spacing="{StaticResource Space24}">
+        <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
             <c:PageHeader Eyebrow="자동 편성" Title="자동 편성 설정" Description="DB 입력 데이터를 확인하고 지원되는 생성 설정을 선택합니다." />
             <c:StepIndicator />
