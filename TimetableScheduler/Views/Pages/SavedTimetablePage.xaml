@@ -62,6 +62,7 @@
                             MaxHeight="760"
                             ItemsSource="{x:Bind FilteredTimetables,Mode=OneWay}"
                             SelectionChanged="List_SelectionChanged"
+                            DoubleTapped="List_DoubleTapped"
                             AutomationProperties.Name="시간표 목록">
                             <ListView.ItemTemplate>
                                 <DataTemplate>

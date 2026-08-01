@@ -21,9 +21,6 @@ public sealed partial class ShellPage : Page
         ShellTitleBar.PaneToggleRequested += ShellTitleBar_PaneToggleRequested;
         ShellTitleBar.RecentActivityRequested += ShellTitleBar_RecentActivityRequested;
         ShellTitleBar.HelpRequested += ShellTitleBar_HelpRequested;
-        ShellTitleBar.NoticeRequested += ShellTitleBar_NoticeRequested;
-        ShellTitleBar.ProfileNavigationRequested += ShellTitleBar_ProfileNavigationRequested;
-        ShellTitleBar.LogoutRequested += ShellTitleBar_LogoutRequested;
         NavigationService.Instance.Navigated += NavigationService_Navigated;
         NavigationService.Instance.NavigationFailed += NavigationService_NavigationFailed;
         App.UnhandledErrorOccurred += App_UnhandledErrorOccurred;
@@ -31,8 +28,6 @@ public sealed partial class ShellPage : Page
         if (ShellContentFrame.Content is null)
             NavigationService.Instance.Navigate(AppRoute.Home);
     }
-
-    public event System.EventHandler? LogoutRequested;
 
     private void ShellSidebar_NavigationRequested(object? sender, string routeKey)
     {
@@ -93,15 +88,6 @@ public sealed partial class ShellPage : Page
 
     private void ShellTitleBar_HelpRequested(object? sender, System.EventArgs e) =>
         NavigateSafely(AppRoute.Help, "도움말 이동 오류");
-
-    private void ShellTitleBar_NoticeRequested(object? sender, System.EventArgs e) =>
-        NavigateSafely(AppRoute.Notices, "공지사항 이동 오류");
-
-    private void ShellTitleBar_ProfileNavigationRequested(object? sender, string routeKey) =>
-        NavigateSafely(routeKey, "프로필 메뉴 이동 오류");
-
-    private void ShellTitleBar_LogoutRequested(object? sender, System.EventArgs e) =>
-        LogoutRequested?.Invoke(this, System.EventArgs.Empty);
 
     private void NavigateSafely(string routeKey, string context)
     {

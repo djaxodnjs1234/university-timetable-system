@@ -415,46 +415,6 @@ public sealed class SqliteRepository
         conn.Execute("DELETE FROM SavedTimetables WHERE Id = @Id", new { Id = id });
     }
 
-    public bool TryCreateUser(string id, string password, string displayName)
-    {
-        using var conn = Open();
-        var createdAt = DateTime.Now.ToString("O");
-        var rows = conn.Execute(
-            @"INSERT OR IGNORE INTO AppUsers
-              (Id, Password, DisplayName, CreatedAt)
-              VALUES (@Id, @Password, @DisplayName, @CreatedAt)",
-            new
-            {
-                Id = id,
-                Password = password,
-                DisplayName = displayName,
-                CreatedAt = createdAt,
-            });
-        return rows > 0;
-    }
-
-    public AppUserRecord? FindUserByCredentials(string id, string password)
-    {
-        using var conn = Open();
-        var row = conn.QueryFirstOrDefault<AppUserRow>(
-            @"SELECT Id, Password, DisplayName, CreatedAt
-              FROM AppUsers
-              WHERE Id = @Id AND Password = @Password",
-            new { Id = id, Password = password });
-        return row?.ToRecord();
-    }
-
-    public IReadOnlyList<AppUserRecord> LoadUsers()
-    {
-        using var conn = Open();
-        return conn.Query<AppUserRow>(
-                @"SELECT Id, Password, DisplayName, CreatedAt
-                  FROM AppUsers
-                  ORDER BY CreatedAt DESC, Id")
-            .Select(row => row.ToRecord())
-            .ToList();
-    }
-
     private SqliteConnection Open()
     {
         var conn = new SqliteConnection(_connStr);
@@ -497,20 +457,6 @@ public sealed class SqliteRepository
     {
         public string Id { get; set; } = "";
         public string BaseIdsJson { get; set; } = "[]";
-    }
-
-    private sealed class AppUserRow
-    {
-        public string Id { get; set; } = "";
-        public string Password { get; set; } = "";
-        public string DisplayName { get; set; } = "";
-        public string CreatedAt { get; set; } = "";
-
-        public AppUserRecord ToRecord() => new(
-            Id,
-            Password,
-            DisplayName,
-            DateTime.TryParse(CreatedAt, out var parsed) ? parsed : DateTime.MinValue);
     }
 
     private static Course ToCourse(CourseRow r) => new()

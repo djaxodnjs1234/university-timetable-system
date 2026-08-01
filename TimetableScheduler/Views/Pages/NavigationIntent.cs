@@ -13,7 +13,6 @@ public static class NavigationIntent
     private static readonly ConditionalWeakTable<Page, object> AttachedPages = new();
     private static readonly IReadOnlyDictionary<string, string> Routes = new Dictionary<string, string>(StringComparer.Ordinal)
     {
-        ["LoginButton"] = AppRoute.Home,
         ["NextNewProjectButton"] = AppRoute.NewProjectSetup,
         ["NextSetupButton"] = AppRoute.ProjectReadiness,
         ["NextExcelStepButton"] = AppRoute.ProjectReadiness,

@@ -204,4 +204,15 @@ public sealed partial class SavedTimetablePage : Page
         _context.SelectSavedTimetable(SelectedTimetable.Id);
         NavigationService.Instance.Navigate(AppRoute.TimetableViewer);
     }
+
+    private void List_DoubleTapped(object sender, Microsoft.UI.Xaml.Input.DoubleTappedRoutedEventArgs e)
+    {
+        if (SelectedTimetable is null)
+            return;
+
+        if (!_context.StartManualEditFromSavedTimetable(SelectedTimetable.Record))
+            return;
+
+        NavigationService.Instance.Navigate(AppRoute.ManualEdit);
+    }
 }

@@ -85,8 +85,7 @@ public sealed partial class AppSidebar : UserControl
             CourseManagementNavigationButton, ProfessorManagementNavigationButton, RoomManagementNavigationButton, SchedulingRulesNavigationButton, ExcelImportNavigationButton, ReadinessIssuesNavigationButton,
             AutoScheduleSettingsNavigationButton, AutoScheduleProgressNavigationButton, AutoScheduleFailureNavigationButton, SolutionComparisonNavigationButton, SolutionPreviewNavigationButton,
             SavedTimetableNavigationButton, TimetableViewerNavigationButton, ManualEditNavigationButton, ValidationReportNavigationButton, ApprovalNavigationButton, ExportNavigationButton,
-            SemesterSettingsNavigationButton, UserManagementNavigationButton, ChangeHistoryNavigationButton, BackupRestoreNavigationButton, AppSettingsNavigationButton, HelpNavigationButton,
-            NoticeNavigationButton
+            SemesterSettingsNavigationButton, ChangeHistoryNavigationButton, BackupRestoreNavigationButton, AppSettingsNavigationButton, HelpNavigationButton
         ];
 
         _navigationButtons.AddRange(buttons);

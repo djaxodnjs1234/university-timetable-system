@@ -44,6 +44,7 @@ public sealed partial class ManualEditPage : Page
     private enum ManualToolOverlayKind
     {
         Inspector,
+        BlockEditor,
         BlockStorage,
         Validation,
     }
@@ -56,6 +57,7 @@ public sealed partial class ManualEditPage : Page
     private double _zoomScale = 1.0;
     private double _stagedDragClickY;
     private bool _suppressNextStagedTap;
+    private bool _isBlockEditorAdvancedVisible;
 
     public ManualEditPage()
     {
@@ -156,30 +158,28 @@ public sealed partial class ManualEditPage : Page
         ManualRedoButton.Click += (_, _) => ExecuteCommand(_context.Manual.RedoCommand);
         ManualResetButton.Click += (_, _) => ExecuteCommand(_context.Manual.ResetCommand);
         RunFullValidationButton.Click += (_, _) => ExecuteCommand(_context.Manual.ValidateAllCommand);
-        ClearSelectionButton.Click += (_, _) => ExecuteCommand(_context.Manual.ClearSelectionCommand);
         DeleteManualBlockButton.Click += (_, _) => ExecuteCommand(_context.Manual.DeleteSelectedBlockCommand);
         OpenInspectorButton.Click += (_, _) => ShowManualToolOverlay(ManualToolOverlayKind.Inspector);
-        OpenBlockStorageButton.Click += (_, _) => OpenBlockStorage(focusEditor: true);
+        OpenBlockEditorButton.Click += (_, _) => OpenBlockEditor(focusEditor: true);
+        OpenBlockStorageButton.Click += (_, _) => OpenBlockStorage();
+        OpenBlockEditorFromInspectorButton.Click += (_, _) => OpenBlockEditor(focusEditor: true);
         OpenValidationStatusButton.Click += (_, _) => ShowManualToolOverlay(ManualToolOverlayKind.Validation);
         CloseManualToolOverlayButton.Click += (_, _) => HideManualToolOverlay();
         StageSelectedBlockButton.Click += (_, _) =>
             ExecuteStorageCommand(_context.Manual.StageSelectedBlockCommand, openStorage: true);
-        ApplyRoomChangeButton.Click += (_, _) => ExecuteCommand(_context.Manual.ApplyRoomChangeCommand);
-        ApplyProfessorChangeButton.Click += (_, _) => ExecuteCommand(_context.Manual.ApplyPrimaryProfessorChangeCommand);
-        AddCoteachProfessorButton.Click += (_, _) => ExecuteCommand(_context.Manual.AddCoteachProfessorCommand);
-        RemoveAssignedRoomButton.Click += RemoveAssignedRoomButton_Click;
-        AddRoomButton.Click += (_, _) => ExecuteCommand(_context.Manual.AddSelectedRoomToAssignmentCommand);
-        RemoveCoteachProfessorButton.Click += RemoveCoteachProfessorButton_Click;
-        ClearStagedSelectionButton.Click += (_, _) =>
-            ExecuteStorageCommand(_context.Manual.ClearStagedBlockSelectionCommand, openStorage: true);
-        UpdateStagedBlockButton.Click += (_, _) =>
-            ExecuteStorageCommand(_context.Manual.UpdateSelectedStagedBlockCommand, openStorage: true);
         DeleteStagedBlockButton.Click += (_, _) =>
             ExecuteStorageCommand(_context.Manual.DeleteSelectedStagedBlockCommand, openStorage: true);
+        ApplyBlockEditorToSelectionButton.Click += (_, _) =>
+            ExecuteStorageCommand(_context.Manual.ApplyBlockEditorToSelectionCommand, openStorage: false);
         AddManualBlockButton.Click += (_, _) =>
-            ExecuteStorageCommand(_context.Manual.AddManualBlockToStagingCommand, openStorage: true);
+            ExecuteStorageCommand(_context.Manual.AddManualBlockToStagingCommand, openStorage: false);
         ResetManualBlockButton.Click += (_, _) =>
-            ExecuteStorageCommand(_context.Manual.ResetManualBlockEditorCommand, openStorage: true, focusEditor: true);
+            ExecuteStorageCommand(_context.Manual.ResetManualBlockEditorCommand, openStorage: false, focusEditor: true);
+        ToggleBlockEditorAdvancedButton.Click += (_, _) =>
+        {
+            _isBlockEditorAdvancedVisible = !_isBlockEditorAdvancedVisible;
+            UpdateBlockEditorAdvancedVisibility();
+        };
         ManualZoomOutButton.Click += (_, _) => ApplyManualZoomScale(_zoomScale - ZoomStep);
         ManualZoomInButton.Click += (_, _) => ApplyManualZoomScale(_zoomScale + ZoomStep);
         ManualZoomResetButton.Click += (_, _) => ApplyManualZoomScale(1.0);
@@ -188,23 +188,21 @@ public sealed partial class ManualEditPage : Page
         ExportManualExcelButton.Click += ExportManualExcelButton_Click;
         ManualSaveNameTextBox.TextChanged += ManualSaveNameTextBox_TextChanged;
         ShowAdditionalRoomInfoToggle.Toggled += ShowAdditionalRoomInfoToggle_Toggled;
-        RoomReplacementComboBox.SelectionChanged += RoomReplacementComboBox_SelectionChanged;
-        AssignedRoomComboBox.SelectionChanged += AssignedRoomComboBox_SelectionChanged;
-        AddRoomComboBox.SelectionChanged += AddRoomComboBox_SelectionChanged;
-        ProfessorChangeComboBox.SelectionChanged += ProfessorChangeComboBox_SelectionChanged;
-        CoteachProfessorComboBox.SelectionChanged += CoteachProfessorComboBox_SelectionChanged;
         DeleteEntireSelectedCourseCheckBox.Checked += DeleteEntireSelectedCourseCheckBox_Changed;
         DeleteEntireSelectedCourseCheckBox.Unchecked += DeleteEntireSelectedCourseCheckBox_Changed;
         ManualBlockKindComboBox.SelectionChanged += ManualBlockKindComboBox_SelectionChanged;
         NewBlockCourseNameTextBox.TextChanged += NewBlockCourseNameTextBox_TextChanged;
         NewBlockProfessorNameTextBox.TextChanged += NewBlockProfessorNameTextBox_TextChanged;
+        NewBlockCoteachProfessorNamesTextBox.TextChanged += NewBlockCoteachProfessorNamesTextBox_TextChanged;
         NewBlockRoomNameTextBox.TextChanged += NewBlockRoomNameTextBox_TextChanged;
+        NewBlockSharedRoomNamesTextBox.TextChanged += NewBlockSharedRoomNamesTextBox_TextChanged;
         NewBlockGradeComboBox.SelectionChanged += NewBlockGradeComboBox_SelectionChanged;
         NewBlockRowSpanComboBox.SelectionChanged += NewBlockRowSpanComboBox_SelectionChanged;
         NewBlockStructureEnabledCheckBox.Checked += NewBlockStructureEnabledCheckBox_Changed;
         NewBlockStructureEnabledCheckBox.Unchecked += NewBlockStructureEnabledCheckBox_Changed;
         NewBlockStructureComboBox.SelectionChanged += NewBlockStructureComboBox_SelectionChanged;
         NewBlockSectionCountTextBox.TextChanged += NewBlockSectionCountTextBox_TextChanged;
+        UpdateBlockEditorAdvancedVisibility();
         ApplyManualZoomScale(_zoomScale);
     }
 
@@ -346,42 +344,6 @@ public sealed partial class ManualEditPage : Page
         try
         {
             var manual = _context.Manual;
-            var roomOptions = manual.ReplacementRoomOptions.ToList();
-            RoomReplacementComboBox.ItemsSource = roomOptions;
-            RoomReplacementComboBox.SelectedItem = roomOptions.FirstOrDefault(option =>
-                string.Equals(option.RoomId, manual.SelectedReplacementRoomId, StringComparison.Ordinal))
-                ?? roomOptions.FirstOrDefault();
-
-            var professorOptions = manual.ProfessorOptions.ToList();
-            ProfessorChangeComboBox.ItemsSource = professorOptions;
-            ProfessorChangeComboBox.SelectedItem = professorOptions.FirstOrDefault(option =>
-                string.Equals(option.ProfessorId, manual.SelectedPrimaryProfessorId, StringComparison.Ordinal))
-                ?? professorOptions.FirstOrDefault();
-
-            var coteachOptions = manual.AddableCoteachProfessorOptions.ToList();
-            CoteachProfessorComboBox.ItemsSource = coteachOptions;
-            CoteachProfessorComboBox.SelectedItem = coteachOptions.FirstOrDefault(option =>
-                string.Equals(option.ProfessorId, manual.SelectedCoteachProfessorId, StringComparison.Ordinal))
-                ?? coteachOptions.FirstOrDefault();
-
-            var assignedRoomOptions = manual.AssignedRoomOptions.ToList();
-            AssignedRoomComboBox.ItemsSource = assignedRoomOptions;
-            AssignedRoomComboBox.SelectedItem = assignedRoomOptions.FirstOrDefault(option =>
-                string.Equals(option.RoomId, manual.SelectedOldRoomId, StringComparison.Ordinal))
-                ?? assignedRoomOptions.FirstOrDefault();
-            RemoveAssignedRoomButton.IsEnabled = assignedRoomOptions.Count > 0 && manual.HasInspectorSelection;
-
-            var addRoomOptions = manual.AddableRoomOptions.ToList();
-            AddRoomComboBox.ItemsSource = addRoomOptions;
-            AddRoomComboBox.SelectedItem = addRoomOptions.FirstOrDefault(option =>
-                string.Equals(option.RoomId, manual.SelectedRoomToAddId, StringComparison.Ordinal))
-                ?? addRoomOptions.FirstOrDefault();
-            AddRoomButton.IsEnabled = addRoomOptions.Count > 0 && manual.HasInspectorSelection;
-
-            var selectedCoteachOptions = manual.SelectedCoteachProfessorOptions.ToList();
-            SelectedCoteachProfessorComboBox.ItemsSource = selectedCoteachOptions;
-            SelectedCoteachProfessorComboBox.SelectedItem = selectedCoteachOptions.FirstOrDefault();
-            RemoveCoteachProfessorButton.IsEnabled = selectedCoteachOptions.Count > 0 && manual.HasInspectorSelection;
             DeleteEntireSelectedCourseCheckBox.IsChecked = manual.DeleteEntireSelectedCourse;
             DeleteEntireSelectedCourseCheckBox.IsEnabled = manual.HasInspectorSelection;
         }
@@ -406,7 +368,9 @@ public sealed partial class ManualEditPage : Page
 
             SetTextIfDifferent(NewBlockCourseNameTextBox, manual.NewBlockCourseName);
             SetTextIfDifferent(NewBlockProfessorNameTextBox, manual.NewBlockProfessorName);
+            SetTextIfDifferent(NewBlockCoteachProfessorNamesTextBox, manual.NewBlockCoteachProfessorNames);
             SetTextIfDifferent(NewBlockRoomNameTextBox, manual.NewBlockRoomName);
+            SetTextIfDifferent(NewBlockSharedRoomNamesTextBox, manual.NewBlockSharedRoomNames);
             SetTextIfDifferent(NewBlockSectionCountTextBox, manual.NewBlockSectionCount.ToString());
 
             NewBlockGradeComboBox.ItemsSource = manual.ManualBlockGradeOptions.ToList();
@@ -420,12 +384,23 @@ public sealed partial class ManualEditPage : Page
             NewBlockStructureComboBox.SelectedItem = structureOptions.FirstOrDefault(option =>
                 string.Equals(option, manual.NewBlockStructureText, StringComparison.Ordinal))
                 ?? structureOptions.FirstOrDefault();
-            NewBlockStructureComboBox.IsEnabled = manual.IsNewBlockStructureEnabled;
+            var isTimetableBlockSelected = manual.SelectedAssignment != null;
+            ManualBlockKindComboBox.IsEnabled = !isTimetableBlockSelected;
+            NewBlockGradeComboBox.IsEnabled = !isTimetableBlockSelected;
+            NewBlockRowSpanComboBox.IsEnabled = !isTimetableBlockSelected;
+            NewBlockStructureEnabledCheckBox.IsEnabled = !isTimetableBlockSelected;
+            NewBlockStructureComboBox.IsEnabled = !isTimetableBlockSelected && manual.IsNewBlockStructureEnabled;
+            NewBlockSectionCountTextBox.IsEnabled = !isTimetableBlockSelected;
             ManualBlockStatusText.Text = manual.ManualBlockStatusMessage;
+            BlockEditorTargetText.Text = manual.SelectedStagedBlock is { } staged
+                ? $"보관함 블럭: {staged.Title}"
+                : manual.SelectedAssignment is { } assignment
+                    ? $"선택 블럭: {assignment.TitleLabel}"
+                    : "";
 
-            ClearStagedSelectionButton.IsEnabled = manual.ClearStagedBlockSelectionCommand.CanExecute(null);
-            UpdateStagedBlockButton.IsEnabled = manual.UpdateSelectedStagedBlockCommand.CanExecute(null);
+            StageSelectedBlockButton.IsEnabled = manual.StageSelectedBlockCommand.CanExecute(null);
             DeleteStagedBlockButton.IsEnabled = manual.DeleteSelectedStagedBlockCommand.CanExecute(null);
+            ApplyBlockEditorToSelectionButton.IsEnabled = manual.ApplyBlockEditorToSelectionCommand.CanExecute(null);
             AddManualBlockButton.IsEnabled = manual.AddManualBlockToStagingCommand.CanExecute(null);
             ResetManualBlockButton.IsEnabled = manual.ResetManualBlockEditorCommand.CanExecute(null);
         }
@@ -433,6 +408,16 @@ public sealed partial class ManualEditPage : Page
         {
             _isUpdatingControls = false;
         }
+    }
+
+    private void UpdateBlockEditorAdvancedVisibility()
+    {
+        BlockEditorAdvancedFields.Visibility = _isBlockEditorAdvancedVisible
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        ToggleBlockEditorAdvancedButton.Content = _isBlockEditorAdvancedVisible
+            ? "고급 기능 숨기기"
+            : "고급 기능 표시 (팀티칭 / 공동 강의실)";
     }
 
     private void RebuildStagedBlockCards()
@@ -702,9 +687,14 @@ public sealed partial class ManualEditPage : Page
         ManualRoomViewButton.Style = ViewStyle(_viewMode == ManualViewMode.Room);
     }
 
-    private void OpenBlockStorage(bool focusEditor)
+    private void OpenBlockStorage()
     {
-        ShowManualToolOverlay(ManualToolOverlayKind.BlockStorage, focusEditor);
+        ShowManualToolOverlay(ManualToolOverlayKind.BlockStorage);
+    }
+
+    private void OpenBlockEditor(bool focusEditor)
+    {
+        ShowManualToolOverlay(ManualToolOverlayKind.BlockEditor, focusEditor);
     }
 
     private void ShowManualToolOverlay(ManualToolOverlayKind kind, bool focusEditor = false)
@@ -713,7 +703,14 @@ public sealed partial class ManualEditPage : Page
         InspectorOverlayContent.Visibility = kind == ManualToolOverlayKind.Inspector
             ? Visibility.Visible
             : Visibility.Collapsed;
-        StagingDropHost.Visibility = kind == ManualToolOverlayKind.BlockStorage
+        StagingDropHost.Visibility = kind is ManualToolOverlayKind.BlockStorage or ManualToolOverlayKind.BlockEditor
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        StagingDropHost.AllowDrop = kind == ManualToolOverlayKind.BlockStorage;
+        BlockStorageOverlayContent.Visibility = kind == ManualToolOverlayKind.BlockStorage
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        BlockEditorOverlayContent.Visibility = kind == ManualToolOverlayKind.BlockEditor
             ? Visibility.Visible
             : Visibility.Collapsed;
         ValidationOverlayContent.Visibility = kind == ManualToolOverlayKind.Validation
@@ -721,12 +718,13 @@ public sealed partial class ManualEditPage : Page
             : Visibility.Collapsed;
         ManualToolOverlayTitle.Text = kind switch
         {
+            ManualToolOverlayKind.BlockEditor => "블럭 편집기",
             ManualToolOverlayKind.BlockStorage => "블럭 보관함",
             ManualToolOverlayKind.Validation => "검증 상태",
             _ => "선택 정보",
         };
 
-        if (kind != ManualToolOverlayKind.BlockStorage || !focusEditor)
+        if (kind != ManualToolOverlayKind.BlockEditor || !focusEditor)
             return;
 
         DispatcherQueue.TryEnqueue(() =>
@@ -751,13 +749,17 @@ public sealed partial class ManualEditPage : Page
             if (command.CanExecute(null))
                 command.Execute(null);
             if (openStorage)
-                OpenBlockStorage(focusEditor);
+                OpenBlockStorage();
+            else if (focusEditor)
+                OpenBlockEditor(focusEditor: true);
             QueueUpdatePage();
         }
         catch (Exception ex)
         {
             if (openStorage)
-                OpenBlockStorage(focusEditor);
+                OpenBlockStorage();
+            else if (focusEditor)
+                OpenBlockEditor(focusEditor: true);
             ManualBlockStatusText.Text = "블럭 보관함 기능을 실행하지 못했습니다.";
             App.ReportUnhandledException(ex, "블럭 보관함 기능 오류");
         }
@@ -969,59 +971,6 @@ public sealed partial class ManualEditPage : Page
             "드래그 미리보기 종료 중 오류가 발생했습니다.");
     }
 
-    private void RoomReplacementComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_isUpdatingControls || RoomReplacementComboBox.SelectedItem is not ManualEditViewModel.RoomOption option)
-            return;
-
-        _context.Manual.NewRoomId = option.RoomId;
-        _context.Manual.SelectedReplacementRoomId = option.RoomId;
-    }
-
-    private void AssignedRoomComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_isUpdatingControls || AssignedRoomComboBox.SelectedItem is not ManualEditViewModel.RoomOption option)
-            return;
-
-        _context.Manual.SelectedOldRoomId = option.RoomId;
-    }
-
-    private void AddRoomComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_isUpdatingControls || AddRoomComboBox.SelectedItem is not ManualEditViewModel.RoomOption option)
-            return;
-
-        _context.Manual.SelectedRoomToAddId = option.RoomId;
-    }
-
-    private void RemoveAssignedRoomButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (AssignedRoomComboBox.SelectedItem is ManualEditViewModel.RoomOption option)
-            ExecuteCommand(_context.Manual.RemoveAssignedRoomCommand, option.RoomId);
-    }
-
-    private void ProfessorChangeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_isUpdatingControls || ProfessorChangeComboBox.SelectedItem is not ManualEditViewModel.ProfessorOption option)
-            return;
-
-        _context.Manual.SelectedPrimaryProfessorId = option.ProfessorId;
-    }
-
-    private void CoteachProfessorComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_isUpdatingControls || CoteachProfessorComboBox.SelectedItem is not ManualEditViewModel.ProfessorOption option)
-            return;
-
-        _context.Manual.SelectedCoteachProfessorId = option.ProfessorId;
-    }
-
-    private void RemoveCoteachProfessorButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (SelectedCoteachProfessorComboBox.SelectedItem is ManualEditViewModel.ProfessorOption option)
-            ExecuteCommand(_context.Manual.RemoveCoteachProfessorCommand, option.ProfessorId);
-    }
-
     private void DeleteEntireSelectedCourseCheckBox_Changed(object sender, RoutedEventArgs e)
     {
         if (!_isUpdatingControls)
@@ -1180,10 +1129,22 @@ public sealed partial class ManualEditPage : Page
             _context.Manual.NewBlockProfessorName = NewBlockProfessorNameTextBox.Text;
     }
 
+    private void NewBlockCoteachProfessorNamesTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!_isUpdatingControls)
+            _context.Manual.NewBlockCoteachProfessorNames = NewBlockCoteachProfessorNamesTextBox.Text;
+    }
+
     private void NewBlockRoomNameTextBox_TextChanged(object sender, TextChangedEventArgs e)
     {
         if (!_isUpdatingControls)
             _context.Manual.NewBlockRoomName = NewBlockRoomNameTextBox.Text;
+    }
+
+    private void NewBlockSharedRoomNamesTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!_isUpdatingControls)
+            _context.Manual.NewBlockSharedRoomNames = NewBlockSharedRoomNamesTextBox.Text;
     }
 
     private void NewBlockGradeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)

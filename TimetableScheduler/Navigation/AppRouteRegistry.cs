@@ -38,12 +38,10 @@ public static class AppRouteRegistry
         new(AppRoute.Export, typeof(ExportPage), "내보내기", "시간표", "홈 > 시간표 > 내보내기", AppRoute.Export),
 
         new(AppRoute.SemesterSettings, typeof(SemesterSettingsPage), "편성 정책", "설정", "홈 > 설정 > 편성 정책", AppRoute.SemesterSettings),
-        new(AppRoute.UserManagement, typeof(UserManagementPage), "사용자·권한 관리", "설정", "홈 > 설정 > 사용자·권한 관리", AppRoute.UserManagement),
         new(AppRoute.ChangeHistory, typeof(ChangeHistoryPage), "변경 이력", "설정", "홈 > 설정 > 변경 이력", AppRoute.ChangeHistory),
         new(AppRoute.BackupRestore, typeof(BackupRestorePage), "백업·복원", "설정", "홈 > 설정 > 백업 및 복원", AppRoute.BackupRestore),
         new(AppRoute.AppSettings, typeof(AppSettingsPage), "앱 설정", "설정", "홈 > 설정 > 앱 설정", AppRoute.AppSettings),
-        new(AppRoute.Help, typeof(HelpPage), "도움말", "지원", "홈 > 도움말", AppRoute.Help),
-        new(AppRoute.Notices, typeof(NoticePage), "공지사항", "지원", "홈 > 지원 > 공지사항", AppRoute.Notices)
+        new(AppRoute.Help, typeof(HelpPage), "도움말", "지원", "홈 > 도움말", AppRoute.Help)
     ];
 
     public static IReadOnlyList<AppRouteDefinition> Routes => RouteDefinitions;
@@ -75,7 +73,7 @@ public static class AppRouteRegistry
             throw new InvalidOperationException("중복된 PageType Route가 있습니다.");
         if (RouteDefinitions.Any(route => !typeof(Page).IsAssignableFrom(route.PageType)))
             throw new InvalidOperationException("모든 Route PageType은 Microsoft.UI.Xaml.Controls.Page를 상속해야 합니다.");
-        if (RouteDefinitions.Count != 30)
-            throw new InvalidOperationException("전체 사용자용 Shell Route 수는 30개여야 합니다.");
+        if (RouteDefinitions.Count != 28)
+            throw new InvalidOperationException("전체 사용자용 Shell Route 수는 28개여야 합니다.");
     }
 }

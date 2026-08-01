@@ -80,14 +80,12 @@
 
                     <TextBlock x:Name="SettingsSectionText" Text="설정" Style="{StaticResource CaptionTextStyle}" />
                     <Button x:Name="SemesterSettingsNavigationButton" Tag="settings.semester" Content="◫   편성 정책" Click="NavigationButton_Click" AutomationProperties.Name="편성 정책" ToolTipService.ToolTip="편성 정책" />
-                    <Button x:Name="UserManagementNavigationButton" Tag="settings.users" Content="♙   사용자·권한 관리" Click="NavigationButton_Click" AutomationProperties.Name="사용자·권한 관리" ToolTipService.ToolTip="사용자·권한 관리" />
                     <Button x:Name="ChangeHistoryNavigationButton" Tag="settings.history" Content="◷   변경 이력" Click="NavigationButton_Click" AutomationProperties.Name="변경 이력" ToolTipService.ToolTip="변경 이력" />
                     <Button x:Name="BackupRestoreNavigationButton" Tag="settings.backup" Content="↻   백업·복원" Click="NavigationButton_Click" AutomationProperties.Name="백업·복원" ToolTipService.ToolTip="백업·복원" />
                     <Button x:Name="AppSettingsNavigationButton" Tag="settings.app" Content="⚙   앱 설정" Click="NavigationButton_Click" AutomationProperties.Name="앱 설정" ToolTipService.ToolTip="앱 설정" />
 
                     <TextBlock x:Name="SupportSectionText" Text="지원" Style="{StaticResource CaptionTextStyle}" />
                     <Button x:Name="HelpNavigationButton" Tag="support.help" Content="?   도움말" Click="NavigationButton_Click" AutomationProperties.Name="도움말" ToolTipService.ToolTip="도움말" />
-                    <Button x:Name="NoticeNavigationButton" Tag="support.notices" Content="♧   공지사항" Click="NavigationButton_Click" AutomationProperties.Name="공지사항 열기" ToolTipService.ToolTip="공지사항" />
                 </StackPanel>
             </ScrollViewer>
 

@@ -91,7 +91,7 @@ public sealed partial class ApprovalPage : Page
         if (ApproverComboBox.Items.Count > 0)
             return;
 
-        ApproverComboBox.Items.Add(_context.CurrentUser.Name);
+        ApproverComboBox.Items.Add("담당자");
         ApproverComboBox.Items.Add("학과 관리자");
         ApproverComboBox.Items.Add("학사 담당자");
         ApproverComboBox.SelectedIndex = 0;
@@ -122,7 +122,7 @@ public sealed partial class ApprovalPage : Page
 
     private string ReviewerName() =>
         ApproverComboBox.SelectedItem?.ToString()
-        ?? _context.CurrentUser.Name;
+        ?? "담당자";
 
     private string ApprovalComment()
     {
