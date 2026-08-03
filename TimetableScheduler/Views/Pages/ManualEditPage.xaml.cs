@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Specialized;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.UI.Text;
@@ -18,9 +17,7 @@ using TimetableScheduler.ViewModel.Grid;
 using TimetableScheduler.ViewModel.Pages;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Foundation;
-using Windows.Storage.Pickers;
 using Windows.UI;
-using WinRT.Interop;
 
 namespace TimetableScheduler.Views.Pages;
 
@@ -1224,30 +1221,25 @@ public sealed partial class ManualEditPage : Page
         QueueUpdatePage();
     }
 
-    private async void ExportManualExcelButton_Click(object sender, RoutedEventArgs e)
+    private void ExportManualExcelButton_Click(object sender, RoutedEventArgs e)
     {
-        if (!_context.Manual.ExportXlsxCommand.CanExecute(null))
+        if (!_context.Manual.SaveTimetableCommand.CanExecute(null))
         {
-            ManualStatusText.Text = "내보낼 시간표가 없습니다.";
+            ManualStatusText.Text = "시간표 이름을 입력한 뒤 저장하고 내보낼 수 있습니다.";
             return;
         }
 
-        var picker = new FileSavePicker();
-        picker.FileTypeChoices.Add("Excel 통합 문서", new List<string> { ".xlsx" });
-        picker.SuggestedFileName = _context.Manual.ExportFileNameBase;
-        InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(App.MainWindow));
-        var file = await picker.PickSaveFileAsync();
-        if (file is null)
+        if (!_context.Manual.SaveCurrentForExport())
             return;
 
-        _context.Manual.ExportXlsxCommand.Execute(file.Path);
-        ManualStatusText.Text = $"Excel 파일을 저장했습니다: {Path.GetFileName(file.Path)}";
-        _context.RecordActivity(
-            "내보내기",
-            _context.Manual.SaveName,
-            $"Excel 파일을 저장했습니다: {Path.GetFileName(file.Path)}",
-            AppRoute.Export,
-            _context.Manual.EditingSavedTimetableId);
+        var record = _context.SelectSavedTimetable(_context.Manual.EditingSavedTimetableId);
+        if (record is null)
+        {
+            ManualStatusText.Text = "내보낼 저장 시간표를 찾을 수 없습니다.";
+            return;
+        }
+
+        NavigationService.Instance.Navigate(AppRoute.Export);
     }
 
     private static void SetTextIfDifferent(TextBox textBox, string text)

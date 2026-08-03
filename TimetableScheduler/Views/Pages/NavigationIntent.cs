@@ -37,8 +37,6 @@ public static class NavigationIntent
         ["OpenManualEditButton"] = AppRoute.ManualEdit,
         ["OpenValidationReportButton"] = AppRoute.ValidationReport,
         ["ExportViewerExcelButton"] = AppRoute.Export,
-        ["RunFullValidationButton"] = AppRoute.ValidationReport,
-        ["ExportManualExcelButton"] = AppRoute.Export,
         ["ViewApprovalChangesButton"] = AppRoute.ChangeHistory,
         ["ComparePreviousVersionButton"] = AppRoute.TimetableViewer,
         ["RequestRevisionButton"] = AppRoute.ManualEdit,

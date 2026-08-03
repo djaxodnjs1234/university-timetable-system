@@ -30,10 +30,6 @@ public sealed partial class SemesterSettingsPage : Page
     {
         _isRendering = true;
         var workspace = _context.Workspace;
-        SemesterCourseMetric.Value = workspace.Courses.Count.ToString();
-        SemesterProfessorMetric.Value = workspace.Professors.Count.ToString();
-        SemesterRoomMetric.Value = workspace.Rooms.Count.ToString();
-        SemesterSavedMetric.Value = workspace.SavedTimetables.Count.ToString();
         LunchPolicyComboBox.SelectedItem = _context.Input.LunchPolicyOptions.FirstOrDefault(option => option.Mode == workspace.SchedulePolicy.LunchMode);
         SchedulePolicyDescriptionText.Text = $"현재 점심시간 정책: {workspace.SchedulePolicy.LunchMode}";
         SemesterStatusBadge.Value = workspace.Courses.Count == 0 ? "교과목 입력 없음" : "DB 정책 불러옴";

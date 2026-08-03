@@ -6,18 +6,6 @@
         <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
             <c:PageHeader Eyebrow="설정" Title="편성 정책" Description="DB에서 지원하는 편성 정책만 표시합니다." />
-            <Grid ColumnSpacing="{StaticResource Space16}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <c:MetricCard x:Name="SemesterCourseMetric" Label="교과목" Detail="DB 항목" />
-                <c:MetricCard x:Name="SemesterProfessorMetric" Grid.Column="1" Label="교수" Detail="DB 항목" />
-                <c:MetricCard x:Name="SemesterRoomMetric" Grid.Column="2" Label="강의실" Detail="DB 항목" />
-                <c:MetricCard x:Name="SemesterSavedMetric" Grid.Column="3" Label="저장 시간표" Detail="DB 항목" />
-            </Grid>
             <Grid ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="3*" />
