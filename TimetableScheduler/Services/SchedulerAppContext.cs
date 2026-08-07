@@ -76,10 +76,13 @@ public sealed class SchedulerAppContext
         if (Results.SelectedSolution == null)
             return false;
 
+        var resolvedSaveName = string.IsNullOrWhiteSpace(saveName)
+            ? $"수동 편집 시간표 {DateTime.Now:yyyy-MM-dd HH:mm}"
+            : saveName;
         Manual.LoadFromSnapshot(
             Results.CurrentSnapshot,
             Results.SelectedSolution,
-            saveName);
+            resolvedSaveName);
         return true;
     }
 
@@ -91,6 +94,12 @@ public sealed class SchedulerAppContext
         Selection.SelectedTimetable = record;
         Input.LoadForExistingTimetable(record);
         Manual.LoadFromSavedTimetable(record);
+        RecordActivity(
+            "시간표 불러오기",
+            record.Name,
+            "수동 편집에서 저장된 시간표를 불러왔습니다.",
+            AppRoute.ManualEdit,
+            record.Id);
         return true;
     }
 
@@ -162,7 +171,61 @@ public sealed class SchedulerAppContext
             routeKey,
             timetableId);
         ActivityRecords.Insert(0, record);
+        if (!string.IsNullOrWhiteSpace(timetableId)
+            && Workspace.SavedTimetables.Any(item => string.Equals(item.Id, timetableId, StringComparison.Ordinal)))
+        {
+            Workspace.AddSavedTimetableActivity(new SavedTimetableActivityRecord(
+                Guid.NewGuid().ToString(),
+                timetableId,
+                record.CreatedAt,
+                category,
+                description,
+                routeKey));
+        }
         return record;
+    }
+
+    public void RecordActivityForSelectedTimetable(
+        string category,
+        string description,
+        string? routeKey = null)
+    {
+        var timetable = Selection.SelectedTimetable;
+        if (timetable is null)
+            return;
+
+        RecordActivity(category, timetable.Name, description, routeKey, timetable.Id);
+    }
+
+    public IReadOnlyList<SchedulerActivityRecord> BuildTimetableActivityHistory(string timetableId)
+    {
+        var timetable = Workspace.SavedTimetables
+            .FirstOrDefault(item => string.Equals(item.Id, timetableId, StringComparison.Ordinal));
+        if (timetable is null)
+            return Array.Empty<SchedulerActivityRecord>();
+
+        var history = Workspace.GetSavedTimetableActivities(timetableId)
+            .Select(activity => new SchedulerActivityRecord(
+                activity.CreatedAt,
+                activity.Category,
+                timetable.Name,
+                activity.Description,
+                activity.RouteKey,
+                timetableId))
+            .ToList();
+        if (history.Count > 0)
+            return history;
+
+        return new[]
+        {
+            new SchedulerActivityRecord(
+                timetable.CreatedAt,
+                "시간표 저장",
+                timetable.Name,
+                "저장된 시간표입니다.",
+                AppRoute.TimetableViewer,
+                timetable.Id),
+        };
     }
 
     public IReadOnlyList<SchedulerActivityRecord> BuildActivityHistory()

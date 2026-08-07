@@ -46,6 +46,33 @@ public sealed class SqliteRepositorySavedTimetableTests : IDisposable
         Assert.Equal("a2", loadedLink.TargetAssignmentId);
     }
 
+    [Fact]
+    public void SavedTimetableActivities_AreStoredPerTimetableAndIncludedInBackup()
+    {
+        var source = CreateRepository("source-activities.db");
+        source.EnsureCreated();
+        var snapshot = BuildSnapshot();
+        source.UpsertSavedTimetable(BuildSavedTimetable(snapshot));
+        source.AddSavedTimetableActivity(new SavedTimetableActivityRecord(
+            "activity-1",
+            "saved-1",
+            new DateTime(2026, 8, 7, 10, 30, 0, DateTimeKind.Utc),
+            "수동 편집",
+            "'자료구조' 수업을 1일차 1교시에서 1일차 3교시로 옮겼습니다.",
+            "timetable.manual"));
+        var backupPath = Path.Combine(_tempDir, "activities-backup.db");
+
+        source.ExportTo(backupPath);
+        var target = CreateRepository("target-activities.db");
+        target.EnsureCreated();
+        target.ReplaceWith(backupPath);
+
+        var activity = Assert.Single(target.LoadSavedTimetableActivities("saved-1"));
+        Assert.Equal("수동 편집", activity.Category);
+        Assert.Equal("timetable.manual", activity.RouteKey);
+        Assert.Contains("옮겼습니다", activity.Description);
+    }
+
     public void Dispose()
     {
         SqliteConnection.ClearAllPools();

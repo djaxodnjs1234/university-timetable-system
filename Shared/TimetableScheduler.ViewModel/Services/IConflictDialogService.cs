@@ -50,7 +50,7 @@ public sealed record ValidationCheckItem(
 {
     public IReadOnlyList<ConflictItem> DetailConflicts => Conflicts ?? Array.Empty<ConflictItem>();
 
-    public string TierTitle => "전체 검증";
+    public string TierTitle => "최종 검증";
 
     public string CountText => ErrorCount > 0 ? $"{ErrorCount}건" : "";
 

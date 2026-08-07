@@ -312,9 +312,21 @@ public sealed partial class ProfessorManagementPage : Page
 
     private void AddProfessorButton_Click(object sender, RoutedEventArgs e)
     {
+        var professorIds = Input.Workspace.Professors
+            .Select(professor => professor.Id)
+            .ToHashSet(StringComparer.Ordinal);
         Input.SelectProfessorCommand.Execute(null);
         Input.NewName = NewProfessorNameTextBox.Text;
         Execute(Input.AddNewCommand, null);
+        var addedProfessor = Input.Workspace.Professors
+            .FirstOrDefault(professor => !professorIds.Contains(professor.Id));
+        if (addedProfessor is not null)
+        {
+            _context.RecordActivityForSelectedTimetable(
+                "교수 추가",
+                $"'{addedProfessor.Name}' 교수를 추가했습니다.",
+                TimetableScheduler.Navigation.AppRoute.ProfessorManagement);
+        }
         NewProfessorNameTextBox.Text = "";
         _context.InvalidateReadinessIssues();
         RefreshList();

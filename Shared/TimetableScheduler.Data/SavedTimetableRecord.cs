@@ -9,6 +9,14 @@ public sealed record SavedTimetableRecord(
     string? SnapshotJson = null,
     IReadOnlyDictionary<int, int>? LunchPeriodsByDay = null);
 
+public sealed record SavedTimetableActivityRecord(
+    string Id,
+    string SavedTimetableId,
+    DateTime CreatedAt,
+    string Category,
+    string Description,
+    string? RouteKey = null);
+
 public sealed record SavedManualCrossLinkRow(
     string SourceCourseId,
     int SourceGrade,

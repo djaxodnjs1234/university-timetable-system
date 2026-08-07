@@ -306,11 +306,11 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         {
             var stagedMessage = $"보관함에 빠져 있는 블럭 {StagedBlocks.Count}개를 시간표에 다시 넣어야 합니다.";
             _dialog.ShowValidationResult(
-                "전체 검증",
+                "최종 검증",
                 stagedMessage,
                 validationConflicts,
                 BuildValidationCheckItems(validationConflicts, StagedBlocks.Count));
-            StatusMessage = $"전체 검증: 1건 에러 - {stagedMessage}";
+            StatusMessage = $"최종 검증: 1건 에러 - {stagedMessage}";
             return;
         }
 
@@ -320,13 +320,13 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             : "전체 제약조건을 충족합니다.";
 
         _dialog.ShowValidationResult(
-            "전체 검증",
+            "최종 검증",
             message,
             validationConflicts,
             BuildValidationCheckItems(validationConflicts, StagedBlocks.Count));
         StatusMessage = errorCount > 0
-            ? $"전체 검증: {errorCount}건 에러"
-            : "전체 검증: 전체 제약조건을 충족합니다.";
+            ? $"최종 검증: {errorCount}건 에러"
+            : "최종 검증: 전체 제약조건을 충족합니다.";
     }
 
     private IReadOnlyList<ConflictItem> GetFullValidationConflicts(bool strictManualCrossValidation = false)
@@ -760,6 +760,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     public bool HasUserEditedAfterLoad => _hasUserEditedAfterLoad;
     public bool LastCrossCleanupExecuted => _lastCrossCleanupExecuted;
     public string LastCrossCleanupSkipReason => _lastCrossCleanupSkipReason;
+
     public IReadOnlyList<CrossGroup> WorkingCrossGroups => _workingCrossGroups;
     public IReadOnlyList<string> PendingCrossExportLabels =>
         _workingCrossLinks.Select(FormatCrossLink).ToList();
@@ -7546,7 +7547,9 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         }
 
         ProfessorViews.Clear();
-        foreach (var p in professors)
+        foreach (var p in professors.Where(professor => _working.Any(assignment =>
+                     ResolveCourseForAssignment(assignment) is { } course
+                     && IsCourseTaughtBy(course, professor.Id))))
         {
             var vm = new TimetableGridViewModel();
             vm.Render(

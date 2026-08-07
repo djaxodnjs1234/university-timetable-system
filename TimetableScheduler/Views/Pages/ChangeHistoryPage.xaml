@@ -8,10 +8,15 @@
             <c:AppBreadcrumb />
             <c:PageHeader
                 Eyebrow="변경 이력"
-                Title="변경 이력"
-                Description="현재 작업 중 발생한 승인, 확정, 저장 기록과 저장 시간표 기록을 확인합니다." />
+                Title="시간표 변경 이력"
+                Description="시간표 하나를 선택해 불러오기, 교수 추가, 수동 편집과 저장 기록을 확인합니다." />
             <Border Style="{StaticResource SurfaceCardStyle}">
                 <StackPanel Spacing="{StaticResource Space12}">
+                    <ComboBox
+                        x:Name="HistoryTimetableComboBox"
+                        Header="시간표"
+                        DisplayMemberPath="Name"
+                        SelectionChanged="HistoryTimetableComboBox_SelectionChanged" />
                     <TextBlock x:Name="HistorySummaryText" FontSize="{StaticResource CardTitleSize}" FontWeight="SemiBold" />
                     <ListView x:Name="HistoryListView" ItemsSource="{x:Bind HistoryRows, Mode=OneWay}" SelectionMode="None" BorderThickness="0">
                         <ListView.ItemTemplate>
@@ -26,10 +31,7 @@
                                         <TextBlock Text="{Binding Category}" Style="{StaticResource BodyStrongTextStyle}" />
                                         <TextBlock Text="{Binding CreatedAtText}" Style="{StaticResource CaptionTextStyle}" Foreground="{StaticResource InkSecondaryBrush}" />
                                     </StackPanel>
-                                    <StackPanel Grid.Column="1" Spacing="{StaticResource Space4}">
-                                        <TextBlock Text="{Binding Title}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{Binding Description}" Style="{StaticResource CaptionTextStyle}" TextWrapping="WrapWholeWords" />
-                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{Binding Description}" Style="{StaticResource CaptionTextStyle}" TextWrapping="WrapWholeWords" />
                                     <Button Grid.Column="2" Content="열기" Tag="{Binding ActionTag}" Click="OpenHistoryItemButton_Click" Style="{StaticResource GhostButtonStyle}" />
                                 </Grid>
                             </DataTemplate>

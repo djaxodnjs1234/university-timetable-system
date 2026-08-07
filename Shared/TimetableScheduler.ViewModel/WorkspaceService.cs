@@ -134,6 +134,12 @@ public sealed class WorkspaceService
         if (item != null) SavedTimetables.Remove(item);
     }
 
+    public IReadOnlyList<SavedTimetableActivityRecord> GetSavedTimetableActivities(string savedTimetableId) =>
+        _repo!.LoadSavedTimetableActivities(savedTimetableId);
+
+    public void AddSavedTimetableActivity(SavedTimetableActivityRecord activity) =>
+        _repo!.AddSavedTimetableActivity(activity);
+
     public void ExportDatabase(string destPath) => _repo!.ExportTo(destPath);
 
     public void ImportDatabase(string sourcePath)

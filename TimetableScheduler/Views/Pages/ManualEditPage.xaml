@@ -6,80 +6,33 @@
     <Grid Padding="{StaticResource CardPadding}" RowSpacing="{StaticResource Space12}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <c:AppBreadcrumb />
-        <c:PageHeader
-            Grid.Row="1"
-            Eyebrow="수동 편집"
-            Title="시간표 편집기"
-            Description="시간표에서 직접 이동, 교환, Cross, 보관함 배치를 처리합니다." />
-
-        <Border Grid.Row="2" Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
-            <StackPanel Spacing="{StaticResource Space8}">
-                <Grid ColumnSpacing="{StaticResource Space8}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
+        <Border Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="{StaticResource Space8}">
                     <Button x:Name="ManualUnifiedViewButton" Content="통합" Style="{StaticResource AccentButtonStyle}" />
-                    <Button x:Name="ManualGradeViewButton" Grid.Column="1" Content="학년별" Style="{StaticResource GhostButtonStyle}" />
-                    <Button x:Name="ManualProfessorViewButton" Grid.Column="2" Content="교수별" Style="{StaticResource GhostButtonStyle}" />
-                    <Button x:Name="ManualRoomViewButton" Grid.Column="3" Content="강의실별" Style="{StaticResource GhostButtonStyle}" />
-                    <Button x:Name="ManualUndoButton" Grid.Column="4" Content="↶" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="실행 취소" />
-                    <Button x:Name="ManualRedoButton" Grid.Column="5" Content="↷" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="다시 실행" />
-                    <Button x:Name="ManualResetButton" Grid.Column="6" Content="초기화" Style="{StaticResource OutlineButtonStyle}" />
-                    <Button x:Name="RunFullValidationButton" Grid.Column="7" Content="전체 검증" Style="{StaticResource OutlineButtonStyle}" />
-                    <ComboBox x:Name="ManualScopeComboBox" Grid.Column="8" DisplayMemberPath="Name" HorizontalAlignment="Stretch" />
-                </Grid>
-
-                <Grid ColumnSpacing="{StaticResource Space8}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBox x:Name="ManualSaveNameTextBox" PlaceholderText="시간표 이름" />
-                    <Button x:Name="ManualZoomOutButton" Grid.Column="1" Content="-" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="축소" />
-                    <TextBlock x:Name="ManualZoomPercentText" Grid.Column="2" Text="100%" Style="{StaticResource CaptionTextStyle}" Width="42" TextAlignment="Center" VerticalAlignment="Center" />
-                    <Button x:Name="ManualZoomInButton" Grid.Column="3" Content="+" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="확대" />
-                    <Button x:Name="ManualZoomResetButton" Grid.Column="4" Content="100%" Style="{StaticResource GhostButtonStyle}" ToolTipService.ToolTip="기본 크기" />
-                    <ToggleSwitch x:Name="ShowAdditionalRoomInfoToggle" Grid.Column="5" Header="강의실 상세" />
-                    <Button x:Name="OpenInspectorButton" Grid.Column="6" Content="선택 정보" Style="{StaticResource OutlineButtonStyle}" />
-                    <Button x:Name="OpenBlockEditorButton" Grid.Column="7" Content="블럭 편집기" Style="{StaticResource AccentButtonStyle}" />
-                    <Button x:Name="OpenBlockStorageButton" Grid.Column="8" Content="블럭 보관함" Style="{StaticResource OutlineButtonStyle}" />
-                    <Button x:Name="OpenValidationStatusButton" Grid.Column="9" Content="검증 상태" Style="{StaticResource OutlineButtonStyle}" />
-                </Grid>
-            </StackPanel>
+                    <Button x:Name="ManualGradeViewButton" Content="학년별" Style="{StaticResource GhostButtonStyle}" />
+                    <Button x:Name="ManualProfessorViewButton" Content="교수별" Style="{StaticResource GhostButtonStyle}" />
+                    <ComboBox x:Name="ManualScopeComboBox" Width="150" Height="40" DisplayMemberPath="Name" />
+                    <Button x:Name="ManualUndoButton" Content="↶" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="실행 취소" />
+                    <Button x:Name="ManualRedoButton" Content="↷" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="다시 실행" />
+                    <Button x:Name="ManualResetButton" Content="초기화" Style="{StaticResource OutlineButtonStyle}" />
+                    <Button x:Name="RunFullValidationButton" Content="최종 검증" Style="{StaticResource OutlineButtonStyle}" />
+                    <Button x:Name="ManualZoomOutButton" Content="-" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="축소" />
+                    <TextBlock x:Name="ManualZoomPercentText" Text="100%" Style="{StaticResource CaptionTextStyle}" Width="42" TextAlignment="Center" VerticalAlignment="Center" />
+                    <Button x:Name="ManualZoomInButton" Content="+" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="확대" />
+                    <ToggleSwitch x:Name="ShowAdditionalRoomInfoToggle" Header="강의실 상세" />
+                    <Button x:Name="OpenBlockEditorButton" Content="블럭 편집기" Style="{StaticResource AccentButtonStyle}" />
+                    <Button x:Name="OpenValidationStatusButton" Content="✅" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="위반사항" />
+                </StackPanel>
+            </ScrollViewer>
         </Border>
 
-        <Grid Grid.Row="3">
-            <c:DataPanel
-                Title="시간표 편집기"
-                Description=""
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Stretch">
-                <c:RealTimetableGrid x:Name="ManualEditPreviewGrid" />
-            </c:DataPanel>
+        <Grid Grid.Row="1">
+            <c:RealTimetableGrid x:Name="ManualEditPreviewGrid" />
 
             <Border
                 x:Name="ManualToolOverlay"
@@ -101,95 +54,79 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock x:Name="ManualToolOverlayTitle" Text="선택 정보" Style="{StaticResource SectionTitleTextStyle}" />
-                        <Button x:Name="CloseManualToolOverlayButton" Grid.Column="1" Content="×" Style="{StaticResource IconButtonStyle}" />
+                        <TextBlock x:Name="ManualToolOverlayTitle" Text="블럭 편집기" Style="{StaticResource SectionTitleTextStyle}" />
+                        <Button x:Name="CloseManualToolOverlayButton" Grid.Column="1" Content="✕" Style="{StaticResource IconButtonStyle}" />
                     </Grid>
 
                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <Grid>
-                            <StackPanel x:Name="InspectorOverlayContent" Spacing="{StaticResource Space8}" Visibility="Collapsed">
-                                <TextBlock Text="선택한 수업" Style="{StaticResource SectionTitleTextStyle}" />
-                                <TextBlock x:Name="SelectedCourseText" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
-                                <TextBlock x:Name="SelectedLocationText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                                <TextBlock x:Name="SelectedProfessorText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                                <TextBlock x:Name="SelectedRoomText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                                <TextBlock x:Name="SelectedSlotText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                                <TextBlock x:Name="SelectedConstraintText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                                <Button x:Name="OpenBlockEditorFromInspectorButton" Content="블럭 편집기에서 정보 변경" Style="{StaticResource AccentButtonStyle}" />
+                            <StackPanel x:Name="BlockEditorOverlayContent" Spacing="{StaticResource Space8}" Visibility="Collapsed">
+                                <Border
+                                    x:Name="StagingDropHost"
+                                    Style="{StaticResource SurfaceCardStyle}"
+                                    AllowDrop="True"
+                                    DragOver="StagingDropHost_DragOver"
+                                    Drop="StagingDropHost_Drop">
+                                    <StackPanel Spacing="{StaticResource Space8}">
+                                        <TextBlock Text="보관 블럭" Style="{StaticResource SectionTitleTextStyle}" />
+                                        <TextBlock Text="카드를 선택하거나 시간표로 끌어 놓아 배치하세요." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                                        <ScrollViewer MaxHeight="132" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                            <StackPanel x:Name="StagedBlocksHost" Spacing="{StaticResource Space4}" />
+                                        </ScrollViewer>
+                                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
+                                            <Button x:Name="StageSelectedBlockButton" Content="선택 블럭 보관" Style="{StaticResource SecondaryButtonStyle}" />
+                                            <Button x:Name="DeleteStagedBlockButton" Content="선택 보관 블럭 삭제" Style="{StaticResource DangerButtonStyle}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <TextBlock Text="블럭 편집" Style="{StaticResource SectionTitleTextStyle}" Margin="0,8,0,0" />
+                                <TextBlock x:Name="BlockEditorTargetText" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
+                                <TextBlock Text="보관 블럭 또는 시간표의 수업을 선택하면 현재 정보를 수정할 수 있습니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                                <ComboBox x:Name="ManualBlockKindComboBox" Header="구분" DisplayMemberPath="DisplayName" />
+                                <TextBox x:Name="NewBlockCourseNameTextBox" Header="교과목명" />
+                                <Grid ColumnSpacing="{StaticResource Space8}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="NewBlockProfessorNameTextBox" Header="교수명" />
+                                    <ComboBox x:Name="NewBlockGradeComboBox" Grid.Column="1" Header="학년" />
+                                </Grid>
+                                <Grid ColumnSpacing="{StaticResource Space8}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="NewBlockRowSpanComboBox" Header="수업시수" />
+                                    <TextBox x:Name="NewBlockRoomNameTextBox" Grid.Column="1" Header="강의실" />
+                                </Grid>
+                                <Button x:Name="ToggleBlockEditorAdvancedButton" Content="고급 기능 표시 (팀티칭 / 공동 강의실)" Style="{StaticResource GhostButtonStyle}" HorizontalAlignment="Left" />
+                                <StackPanel x:Name="BlockEditorAdvancedFields" Spacing="{StaticResource Space8}" Visibility="Collapsed">
+                                    <TextBox x:Name="NewBlockCoteachProfessorNamesTextBox" Header="팀티칭 교수 (선택)" PlaceholderText="예: 김교수, 이교수" />
+                                    <TextBox x:Name="NewBlockSharedRoomNamesTextBox" Header="공동 강의실 (선택)" PlaceholderText="예: 101호, 실습실" />
+                                </StackPanel>
+                                <CheckBox x:Name="NewBlockStructureEnabledCheckBox" Content="블럭구조 사용" />
+                                <Grid ColumnSpacing="{StaticResource Space8}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="NewBlockStructureComboBox" Header="블럭구조" />
+                                    <TextBox x:Name="NewBlockSectionCountTextBox" Grid.Column="1" Header="분반 갯수" />
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
+                                    <Button x:Name="ApplyBlockEditorToSelectionButton" Content="선택 블럭에 적용" Style="{StaticResource AccentButtonStyle}" />
+                                    <Button x:Name="AddManualBlockButton" Content="새 블럭 보관" Style="{StaticResource AccentButtonStyle}" />
+                                    <Button x:Name="ResetManualBlockButton" Content="초기화" Style="{StaticResource OutlineButtonStyle}" />
+                                </StackPanel>
+                                <TextBlock x:Name="ManualBlockStatusText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
 
-                            <Border
-                                x:Name="StagingDropHost"
-                                Visibility="Collapsed"
-                                Style="{StaticResource SurfaceCardStyle}"
-                                AllowDrop="True"
-                                DragOver="StagingDropHost_DragOver"
-                                Drop="StagingDropHost_Drop">
-                                <Grid>
-                                    <StackPanel x:Name="BlockStorageOverlayContent" Spacing="{StaticResource Space8}">
-                                    <TextBlock Text="블럭 보관함" Style="{StaticResource SectionTitleTextStyle}" />
-                                    <TextBlock Text="카드를 클릭해 편집하고, 시간표로 끌어 놓아 배치하세요." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                                    <ScrollViewer MaxHeight="132" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                                        <StackPanel x:Name="StagedBlocksHost" Spacing="{StaticResource Space4}" />
-                                    </ScrollViewer>
-                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
-                                        <Button x:Name="StageSelectedBlockButton" Content="선택 블럭 보관" Style="{StaticResource SecondaryButtonStyle}" />
-                                        <Button x:Name="DeleteStagedBlockButton" Content="선택 블럭 삭제" Style="{StaticResource DangerButtonStyle}" />
-                                    </StackPanel>
-                                    </StackPanel>
-
-                                    <StackPanel x:Name="BlockEditorOverlayContent" Spacing="{StaticResource Space8}" Visibility="Collapsed">
-                                    <TextBlock Text="블럭 편집기" Style="{StaticResource SectionTitleTextStyle}" Margin="0,8,0,0" />
-                                    <TextBlock x:Name="BlockEditorTargetText" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
-                                    <TextBlock Text="블럭을 선택하면 현재 정보가 채워집니다. 팀티칭 교수와 공동 강의실은 쉼표로 구분하세요. 시간과 학년은 시간표에서 블럭을 옮겨 변경합니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                                    <ComboBox x:Name="ManualBlockKindComboBox" Header="구분" DisplayMemberPath="DisplayName" />
-                                    <TextBox x:Name="NewBlockCourseNameTextBox" Header="교과목명" />
-                                    <Grid ColumnSpacing="{StaticResource Space8}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBox x:Name="NewBlockProfessorNameTextBox" Header="교수명" />
-                                        <ComboBox x:Name="NewBlockGradeComboBox" Grid.Column="1" Header="학년" />
-                                    </Grid>
-                                    <Grid ColumnSpacing="{StaticResource Space8}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <ComboBox x:Name="NewBlockRowSpanComboBox" Header="수업시수" />
-                                        <TextBox x:Name="NewBlockRoomNameTextBox" Grid.Column="1" Header="강의실" />
-                                    </Grid>
-                                    <Button x:Name="ToggleBlockEditorAdvancedButton" Content="고급 기능 표시 (팀티칭 / 공동 강의실)" Style="{StaticResource GhostButtonStyle}" HorizontalAlignment="Left" />
-                                    <StackPanel x:Name="BlockEditorAdvancedFields" Spacing="{StaticResource Space8}" Visibility="Collapsed">
-                                        <TextBox x:Name="NewBlockCoteachProfessorNamesTextBox" Header="팀티칭 교수 (선택)" PlaceholderText="예: 김교수, 이교수" />
-                                        <TextBox x:Name="NewBlockSharedRoomNamesTextBox" Header="공동 강의실 (선택)" PlaceholderText="예: 101호, 실습실A" />
-                                    </StackPanel>
-                                    <CheckBox x:Name="NewBlockStructureEnabledCheckBox" Content="블럭구조 사용" />
-                                    <Grid ColumnSpacing="{StaticResource Space8}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <ComboBox x:Name="NewBlockStructureComboBox" Header="블럭구조" />
-                                        <TextBox x:Name="NewBlockSectionCountTextBox" Grid.Column="1" Header="분반 개수" />
-                                    </Grid>
-                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
-                                        <Button x:Name="ApplyBlockEditorToSelectionButton" Content="선택 블럭에 적용" Style="{StaticResource AccentButtonStyle}" />
-                                        <Button x:Name="AddManualBlockButton" Content="새 블럭 보관" Style="{StaticResource AccentButtonStyle}" />
-                                        <Button x:Name="ResetManualBlockButton" Content="초기화" Style="{StaticResource OutlineButtonStyle}" />
-                                    </StackPanel>
-                                    <TextBlock x:Name="ManualBlockStatusText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                                </StackPanel>
-                                </Grid>
-                            </Border>
-
                             <StackPanel x:Name="ValidationOverlayContent" Spacing="{StaticResource Space8}" Visibility="Collapsed">
-                                <TextBlock Text="검증 상태" Style="{StaticResource SectionTitleTextStyle}" />
+                                <TextBlock Text="위반사항" Style="{StaticResource SectionTitleTextStyle}" />
                                 <TextBlock x:Name="ManualStatusText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                                 <StackPanel x:Name="ManualConflictGroupsHost" Spacing="{StaticResource Space6}" />
-                                <CheckBox x:Name="DeleteEntireSelectedCourseCheckBox" Content="같은 교과목 전체 삭제" />
-                                <Button x:Name="DeleteManualBlockButton" Content="선택 삭제" Style="{StaticResource DangerButtonStyle}" />
                             </StackPanel>
                         </Grid>
                     </ScrollViewer>
@@ -197,17 +134,10 @@
             </Border>
         </Grid>
 
-        <Grid Grid.Row="4" ColumnSpacing="{StaticResource Space8}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <TextBlock x:Name="ManualEditFooterText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" VerticalAlignment="Center" />
-            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space8}">
-                <Button x:Name="SaveManualTimetableAsButton" Content="다른 이름으로 저장" Style="{StaticResource OutlineButtonStyle}" />
-                <Button x:Name="ExportManualExcelButton" Content="Excel 내보내기" Style="{StaticResource SecondaryButtonStyle}" />
-                <Button x:Name="SaveManualTimetableButton" Content="저장" Style="{StaticResource AccentButtonStyle}" />
-            </StackPanel>
-        </Grid>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space8}">
+            <Button x:Name="SaveManualTimetableAsButton" Content="다른 이름으로 저장" Style="{StaticResource OutlineButtonStyle}" />
+            <Button x:Name="ExportManualExcelButton" Content="Excel 내보내기" Style="{StaticResource SecondaryButtonStyle}" />
+            <Button x:Name="SaveManualTimetableButton" Content="저장" Style="{StaticResource AccentButtonStyle}" />
+        </StackPanel>
     </Grid>
 </Page>

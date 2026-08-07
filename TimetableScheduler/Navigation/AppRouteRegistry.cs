@@ -33,7 +33,7 @@ public static class AppRouteRegistry
         new(AppRoute.SavedTimetable, typeof(SavedTimetablePage), "시간표 목록", "시간표", "홈 > 시간표 > 시간표 목록", AppRoute.SavedTimetable),
         new(AppRoute.TimetableViewer, typeof(TimetableViewerPage), "시간표 조회", "시간표", "홈 > 시간표 > 시간표 조회", AppRoute.TimetableViewer),
         new(AppRoute.ManualEdit, typeof(ManualEditPage), "수동 편집", "시간표", "홈 > 시간표 > 수동 편집", AppRoute.ManualEdit),
-        new(AppRoute.ValidationReport, typeof(ValidationReportPage), "전체 검증 보고서", "시간표", "홈 > 시간표 > 전체 검증", AppRoute.ValidationReport),
+        new(AppRoute.ValidationReport, typeof(ValidationReportPage), "최종 검증 보고서", "시간표", "홈 > 시간표 > 최종 검증", AppRoute.ValidationReport),
         new(AppRoute.Approval, typeof(ApprovalPage), "승인·확정", "시간표", "홈 > 시간표 > 승인·확정", AppRoute.Approval),
         new(AppRoute.Export, typeof(ExportPage), "내보내기", "시간표", "홈 > 시간표 > 내보내기", AppRoute.Export),
 

@@ -74,7 +74,6 @@
                     <Button x:Name="SavedTimetableNavigationButton" Tag="timetable.saved" Content="▦   시간표 목록" Click="NavigationButton_Click" AutomationProperties.Name="시간표 목록" ToolTipService.ToolTip="시간표 목록" />
                     <Button x:Name="TimetableViewerNavigationButton" Tag="timetable.viewer" Content="▤   시간표 조회" Click="NavigationButton_Click" AutomationProperties.Name="시간표 조회" ToolTipService.ToolTip="시간표 조회" />
                     <Button x:Name="ManualEditNavigationButton" Tag="timetable.manual" Content="✎   수동 편집" Click="NavigationButton_Click" AutomationProperties.Name="수동 편집" ToolTipService.ToolTip="수동 편집" />
-                    <Button x:Name="ValidationReportNavigationButton" Tag="timetable.validation" Content="✓   전체 검증 보고서" Click="NavigationButton_Click" AutomationProperties.Name="전체 검증 보고서" ToolTipService.ToolTip="전체 검증 보고서" />
                     <Button x:Name="ApprovalNavigationButton" Tag="timetable.approval" Content="→   승인·확정" Click="NavigationButton_Click" AutomationProperties.Name="승인·확정" ToolTipService.ToolTip="승인·확정" />
                     <Button x:Name="ExportNavigationButton" Tag="timetable.export" Content="↥   내보내기" Click="NavigationButton_Click" AutomationProperties.Name="내보내기" ToolTipService.ToolTip="내보내기" />
 

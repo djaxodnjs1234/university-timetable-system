@@ -411,8 +411,46 @@ public sealed class SqliteRepository
     public void DeleteSavedTimetable(string id)
     {
         using var conn = Open();
+        conn.Execute("DELETE FROM SavedTimetableActivities WHERE SavedTimetableId = @Id", new { Id = id });
         conn.Execute("DELETE FROM SavedTimetableManualCrossLinks WHERE SavedTimetableId = @Id", new { Id = id });
         conn.Execute("DELETE FROM SavedTimetables WHERE Id = @Id", new { Id = id });
+    }
+
+    public IReadOnlyList<SavedTimetableActivityRecord> LoadSavedTimetableActivities(string savedTimetableId)
+    {
+        using var conn = Open();
+        return conn.Query<SavedTimetableActivityRow>(
+                @"SELECT * FROM SavedTimetableActivities
+                  WHERE SavedTimetableId = @SavedTimetableId
+                  ORDER BY CreatedAt DESC",
+                new { SavedTimetableId = savedTimetableId })
+            .Select(row => new SavedTimetableActivityRecord(
+                row.Id,
+                row.SavedTimetableId,
+                DateTime.Parse(row.CreatedAt),
+                row.Category,
+                row.Description,
+                row.RouteKey))
+            .ToList();
+    }
+
+    public void AddSavedTimetableActivity(SavedTimetableActivityRecord activity)
+    {
+        using var conn = Open();
+        conn.Execute(
+            @"INSERT INTO SavedTimetableActivities
+              (Id, SavedTimetableId, CreatedAt, Category, Description, RouteKey)
+              VALUES
+              (@Id, @SavedTimetableId, @CreatedAt, @Category, @Description, @RouteKey)",
+            new
+            {
+                activity.Id,
+                activity.SavedTimetableId,
+                CreatedAt = activity.CreatedAt.ToString("O"),
+                activity.Category,
+                activity.Description,
+                activity.RouteKey,
+            });
     }
 
     private SqliteConnection Open()
@@ -443,6 +481,16 @@ public sealed class SqliteRepository
         public long IsSchoolFixed { get; set; }
         public int SchoolFixedTargetGrade { get; set; }
         public string CoteachProfsJson { get; set; } = "[]";
+    }
+
+    private sealed class SavedTimetableActivityRow
+    {
+        public string Id { get; set; } = "";
+        public string SavedTimetableId { get; set; } = "";
+        public string CreatedAt { get; set; } = "";
+        public string Category { get; set; } = "";
+        public string Description { get; set; } = "";
+        public string? RouteKey { get; set; }
     }
 
     private sealed class ProfessorRow

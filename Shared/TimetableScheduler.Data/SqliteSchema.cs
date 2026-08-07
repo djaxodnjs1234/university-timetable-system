@@ -84,5 +84,14 @@ CREATE TABLE IF NOT EXISTS SavedTimetableManualCrossLinks (
     TargetAssignmentId TEXT NULL,
     CreatedAt       TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS SavedTimetableActivities (
+    Id                TEXT PRIMARY KEY,
+    SavedTimetableId  TEXT NOT NULL,
+    CreatedAt         TEXT NOT NULL,
+    Category          TEXT NOT NULL,
+    Description       TEXT NOT NULL,
+    RouteKey          TEXT NULL
+);
 ";
 }

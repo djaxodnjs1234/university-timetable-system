@@ -108,7 +108,7 @@
                             </Border>
                             <StackPanel Spacing="{StaticResource Space8}">
                                 <TextBlock Text="심각도 · 가중치" Style="{StaticResource CaptionTextStyle}" />
-                                <TextBlock Text="규칙은 읽기 전용이며 자동 편성과 전체 검증에 동일하게 적용됩니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                                <TextBlock Text="규칙은 읽기 전용이며 자동 편성과 최종 검증에 동일하게 적용됩니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
                             <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
                                 <TextBlock Text="필수 · 활성 · 상태" Style="{StaticResource BodyTextStyle}" />

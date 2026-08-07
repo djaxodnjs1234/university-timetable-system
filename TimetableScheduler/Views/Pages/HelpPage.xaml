@@ -60,7 +60,7 @@
                             </StackPanel>
 
                             <StackPanel Spacing="{StaticResource Space4}">
-                                <TextBlock Text="전체 검증 실행하기" Style="{StaticResource BodyStrongTextStyle}" />
+                                <TextBlock Text="최종 검증 실행하기" Style="{StaticResource BodyStrongTextStyle}" />
                                 <TextBlock Text="저장 또는 확정 전 오류와 경고를 확인하고 필요한 항목을 수정합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="WrapWholeWords" />
                             </StackPanel>
 
