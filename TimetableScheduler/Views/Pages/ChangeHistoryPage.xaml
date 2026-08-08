@@ -9,14 +9,9 @@
             <c:PageHeader
                 Eyebrow="변경 이력"
                 Title="시간표 변경 이력"
-                Description="시간표 하나를 선택해 불러오기, 교수 추가, 수동 편집과 저장 기록을 확인합니다." />
+                Description="조회 중인 시간표의 불러오기, 교수 추가, 수동 편집과 저장 기록을 확인합니다." />
             <Border Style="{StaticResource SurfaceCardStyle}">
                 <StackPanel Spacing="{StaticResource Space12}">
-                    <ComboBox
-                        x:Name="HistoryTimetableComboBox"
-                        Header="시간표"
-                        DisplayMemberPath="Name"
-                        SelectionChanged="HistoryTimetableComboBox_SelectionChanged" />
                     <TextBlock x:Name="HistorySummaryText" FontSize="{StaticResource CardTitleSize}" FontWeight="SemiBold" />
                     <ListView x:Name="HistoryListView" ItemsSource="{x:Bind HistoryRows, Mode=OneWay}" SelectionMode="None" BorderThickness="0">
                         <ListView.ItemTemplate>

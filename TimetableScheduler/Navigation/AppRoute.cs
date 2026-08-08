@@ -26,7 +26,7 @@ public static class AppRoute
     public const string Approval = "timetable.approval";
     public const string Export = "timetable.export";
     public const string SemesterSettings = "settings.semester";
-    public const string ChangeHistory = "settings.history";
+    public const string ChangeHistory = "timetable.history";
     public const string BackupRestore = "settings.backup";
     public const string AppSettings = "settings.app";
     public const string Help = "support.help";

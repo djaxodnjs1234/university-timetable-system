@@ -38,6 +38,12 @@
                             HorizontalAlignment="Left"
                             PlaceholderText="교과목명 검색"
                             AutomationProperties.Name="교과목 검색" />
+                        <Button
+                            x:Name="ViewerChangeHistoryButton"
+                            Grid.Column="5"
+                            Content="변경 이력"
+                            Click="ViewerChangeHistoryButton_Click"
+                            Style="{StaticResource OutlineButtonStyle}" />
                     </Grid>
 
                     <Grid ColumnSpacing="{StaticResource Space8}">

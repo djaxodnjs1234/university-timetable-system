@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using TimetableScheduler.Data;
 using TimetableScheduler.Domain;
+using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
 using TimetableScheduler.Solver;
 using TimetableScheduler.ViewModel.Grid;
@@ -77,12 +78,14 @@ public sealed partial class TimetableViewerPage : Page
             _rooms = Array.Empty<Room>();
             ViewerTimetableGrid.MinimumTimetableColumns = 0;
             ViewerTimetableGrid.SetGrid((UnifiedTimetableViewModel?)null, "");
+            ViewerChangeHistoryButton.IsEnabled = false;
             ViewerPageHeader.Title = "시간표 조회";
             ViewerPageHeader.Description = "표시할 저장 시간표가 없습니다.";
             return;
         }
 
         _currentTimetable = record;
+        ViewerChangeHistoryButton.IsEnabled = true;
         _snapshot = SchedulerDisplayText.ResolveSavedSnapshot(record.SnapshotJson);
         if (_snapshot.Courses.Count == 0)
             _snapshot = _context.Workspace.SchedulingSnapshot();
@@ -384,6 +387,15 @@ public sealed partial class TimetableViewerPage : Page
     {
         ApplyZoomScale(OverviewZoomScale);
         RenderCurrentView();
+    }
+
+    private void ViewerChangeHistoryButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_currentTimetable is null)
+            return;
+
+        _context.SelectSavedTimetable(_currentTimetable.Id);
+        NavigationService.Instance.Navigate(AppRoute.ChangeHistory);
     }
 
     private static string? SelectedTag(ComboBox comboBox)

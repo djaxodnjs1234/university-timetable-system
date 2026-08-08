@@ -36,9 +36,9 @@ public static class AppRouteRegistry
         new(AppRoute.ValidationReport, typeof(ValidationReportPage), "최종 검증 보고서", "시간표", "홈 > 시간표 > 최종 검증", AppRoute.ValidationReport),
         new(AppRoute.Approval, typeof(ApprovalPage), "승인·확정", "시간표", "홈 > 시간표 > 승인·확정", AppRoute.Approval),
         new(AppRoute.Export, typeof(ExportPage), "내보내기", "시간표", "홈 > 시간표 > 내보내기", AppRoute.Export),
+        new(AppRoute.ChangeHistory, typeof(ChangeHistoryPage), "변경 이력", "시간표", "홈 > 시간표 > 변경 이력", AppRoute.ChangeHistory),
 
         new(AppRoute.SemesterSettings, typeof(SemesterSettingsPage), "편성 정책", "설정", "홈 > 설정 > 편성 정책", AppRoute.SemesterSettings),
-        new(AppRoute.ChangeHistory, typeof(ChangeHistoryPage), "변경 이력", "설정", "홈 > 설정 > 변경 이력", AppRoute.ChangeHistory),
         new(AppRoute.BackupRestore, typeof(BackupRestorePage), "백업·복원", "설정", "홈 > 설정 > 백업 및 복원", AppRoute.BackupRestore),
         new(AppRoute.AppSettings, typeof(AppSettingsPage), "앱 설정", "설정", "홈 > 설정 > 앱 설정", AppRoute.AppSettings),
         new(AppRoute.Help, typeof(HelpPage), "도움말", "지원", "홈 > 도움말", AppRoute.Help)

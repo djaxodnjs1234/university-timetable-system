@@ -153,8 +153,12 @@ public sealed partial class ApprovalPage : Page
         ApprovalInfoBar.IsOpen = true;
     }
 
-    private void ViewApprovalChangesButton_Click(object sender, RoutedEventArgs e) =>
+    private void ViewApprovalChangesButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (HasRecord(out var record))
+            _context.SelectSavedTimetable(record.Id);
         NavigationService.Instance.Navigate(AppRoute.ChangeHistory);
+    }
 
     private void ComparePreviousVersionButton_Click(object sender, RoutedEventArgs e)
     {

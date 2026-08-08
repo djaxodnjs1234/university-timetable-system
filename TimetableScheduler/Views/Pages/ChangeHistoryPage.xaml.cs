@@ -4,7 +4,6 @@ using System.Linq;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
-using TimetableScheduler.Data;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
 
@@ -13,7 +12,6 @@ namespace TimetableScheduler.Views.Pages;
 public sealed partial class ChangeHistoryPage : Page
 {
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
-    private bool _isRendering;
 
     public ObservableCollection<ChangeHistoryDisplayRow> HistoryRows { get; } = new();
 
@@ -32,46 +30,28 @@ public sealed partial class ChangeHistoryPage : Page
 
     private void Render()
     {
-        _isRendering = true;
-        try
+        var selectedId = _context.Selection.SelectedTimetable?.Id;
+        var selected = _context.Workspace.SavedTimetables
+            .FirstOrDefault(item => string.Equals(item.Id, selectedId, StringComparison.Ordinal));
+
+        HistoryRows.Clear();
+        if (selected is not null)
         {
-            var timetables = _context.Workspace.SavedTimetables.ToList();
-            var selectedId = (HistoryTimetableComboBox.SelectedItem as SavedTimetableRecord)?.Id
-                ?? _context.Selection.SelectedTimetable?.Id;
-            HistoryTimetableComboBox.ItemsSource = timetables;
-            var selected = timetables.FirstOrDefault(item => string.Equals(item.Id, selectedId, StringComparison.Ordinal))
-                ?? timetables.FirstOrDefault();
-            HistoryTimetableComboBox.SelectedItem = selected;
-
-            HistoryRows.Clear();
-            if (selected is not null)
-            {
-                _context.Selection.SelectedTimetable = selected;
-                foreach (var record in _context.BuildTimetableActivityHistory(selected.Id).Take(100))
-                    HistoryRows.Add(new ChangeHistoryDisplayRow(record));
-            }
-
-            HistorySummaryText.Text = selected is null
-                ? "시간표를 먼저 저장하세요."
-                : $"{selected.Name} · 변경 이력 {HistoryRows.Count}건";
-            HistoryListView.Visibility = HistoryRows.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
-            HistoryEmptyState.Visibility = HistoryRows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-            HistoryEmptyState.Title = selected is null ? "저장된 시간표가 없습니다" : "변경 이력이 없습니다";
-            HistoryEmptyState.Description = selected is null
-                ? "시간표를 저장한 뒤 변경 이력을 확인할 수 있습니다."
-                : "이 시간표의 불러오기, 교수 추가, 수동 편집, 저장 기록이 여기에 표시됩니다.";
-            Bindings.Update();
+            _context.Selection.SelectedTimetable = selected;
+            foreach (var record in _context.BuildTimetableActivityHistory(selected.Id).Take(100))
+                HistoryRows.Add(new ChangeHistoryDisplayRow(record));
         }
-        finally
-        {
-            _isRendering = false;
-        }
-    }
 
-    private void HistoryTimetableComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (!_isRendering)
-            Render();
+        HistorySummaryText.Text = selected is null
+            ? "조회할 시간표가 없습니다."
+            : $"{selected.Name} · 변경 이력 {HistoryRows.Count}건";
+        HistoryListView.Visibility = HistoryRows.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        HistoryEmptyState.Visibility = HistoryRows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        HistoryEmptyState.Title = selected is null ? "선택된 시간표가 없습니다" : "변경 이력이 없습니다";
+        HistoryEmptyState.Description = selected is null
+            ? "시간표 목록에서 시간표를 조회한 뒤 변경 이력을 열 수 있습니다."
+            : "이 시간표의 불러오기, 교수 추가, 수동 편집, 저장 기록이 여기에 표시됩니다.";
+        Bindings.Update();
     }
 
     private void OpenHistoryItemButton_Click(object sender, RoutedEventArgs e)
