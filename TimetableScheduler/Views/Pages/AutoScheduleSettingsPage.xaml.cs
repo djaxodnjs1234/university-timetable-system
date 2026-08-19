@@ -98,11 +98,6 @@ public sealed partial class AutoScheduleSettingsPage : Page
     {
         var workspace = _context.Workspace;
         var blockingIssues = issues.Count(issue => issue.BlocksSave);
-        CourseCountMetric.Value = workspace.Courses.Count.ToString();
-        ProfessorCountMetric.Value = workspace.Professors.Count.ToString();
-        RoomCountMetric.Value = workspace.Rooms.Count.ToString();
-        IssueCountMetric.Value = blockingIssues.ToString();
-
         InputSummaryText.Text =
             $"교과목 {workspace.Courses.Count}개 · 교수 {workspace.Professors.Count}명 · 강의실 {workspace.Rooms.Count}개\n" +
             $"후보 {Math.Max(1, _context.Input.TotalSolutions)}개 · 제한 {_context.Input.TimeLimitSec}초\n" +
@@ -172,12 +167,6 @@ public sealed partial class AutoScheduleSettingsPage : Page
     {
         SettingsStepIndicator.SetAvailableWidth(width);
         var narrow = width < 900;
-        SettingsMetricColumn3.Width = narrow ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
-        SettingsMetricColumn4.Width = narrow ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
-        Grid.SetRow(RoomCountMetric, narrow ? 1 : 0);
-        Grid.SetColumn(RoomCountMetric, narrow ? 0 : 2);
-        Grid.SetRow(IssueCountMetric, narrow ? 1 : 0);
-        Grid.SetColumn(IssueCountMetric, narrow ? 1 : 3);
         SettingsInspectorColumn.Width = narrow ? new GridLength(0) : new GridLength(2, GridUnitType.Star);
         Grid.SetRow(SettingsInspector, narrow ? 1 : 0);
         Grid.SetColumn(SettingsInspector, narrow ? 0 : 1);

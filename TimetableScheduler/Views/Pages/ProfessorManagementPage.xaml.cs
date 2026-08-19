@@ -71,13 +71,6 @@ public sealed partial class ProfessorManagementPage : Page
             foreach (var row in rows)
                 _professorsView.Add(new ProfessorListRow(row));
 
-            ProfessorTotalMetric.Value = Input.Workspace.Professors.Count.ToString();
-            ProfessorUnavailableMetric.Value = Input.Workspace.Professors.Count(professor => professor.UnavailableSlots.Count > 0).ToString();
-            ProfessorAssignedMetric.Value = Input.Workspace.Professors.Count(professor =>
-                Input.Workspace.Courses.Any(course => string.Equals(course.ProfessorId, professor.Id, StringComparison.Ordinal))).ToString();
-            ProfessorCoteachMetric.Value = Input.Workspace.Professors.Count(professor =>
-                Input.Workspace.Courses.Any(course => course.CoteachProfs.Contains(professor.Id, StringComparer.Ordinal))).ToString();
-
             ProfessorEmptyState.Visibility = _professorsView.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             ProfessorListView.Visibility = _professorsView.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
 

@@ -13,19 +13,6 @@
                 Title="강의실 관리"
                 Description="선택된 프로젝트의 강의실 유형, 정원, 가용시간을 관리합니다." />
 
-            <Grid ColumnSpacing="{StaticResource Space16}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <c:MetricCard x:Name="RoomTotalMetric" Label="강의실" Detail="전체 강의실" />
-                <c:MetricCard x:Name="RoomLabMetric" Grid.Column="1" Label="실습실" Detail="실습실 표시" Variant="Info" />
-                <c:MetricCard x:Name="RoomNormalMetric" Grid.Column="2" Label="일반" Detail="비실습실" Variant="Success" />
-                <c:MetricCard x:Name="RoomCapacityMetric" Grid.Column="3" Label="수용 인원" Detail="입력값 합계" Variant="Accent" />
-            </Grid>
-
             <Border Style="{StaticResource SearchFilterBarBorderStyle}">
                 <Grid ColumnSpacing="{StaticResource Space8}">
                     <Grid.ColumnDefinitions>

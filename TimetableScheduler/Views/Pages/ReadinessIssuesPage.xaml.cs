@@ -75,10 +75,6 @@ public sealed partial class ReadinessIssuesPage : Page
             _isApplyingFilters = true;
             var previous = SelectedReadinessIssue?.Id;
             var rows = _context.GetReadinessIssues();
-            ReadinessTotalMetric.Value = rows.Count.ToString();
-            ReadinessErrorMetric.Value = rows.Count(row => row.Severity.Contains("오류", StringComparison.CurrentCultureIgnoreCase) || row.Severity.Contains("error", StringComparison.CurrentCultureIgnoreCase)).ToString();
-            ReadinessWarningMetric.Value = rows.Count(row => row.Severity.Contains("경고", StringComparison.CurrentCultureIgnoreCase) || row.Severity.Contains("warning", StringComparison.CurrentCultureIgnoreCase)).ToString();
-            ReadinessBlockingMetric.Value = rows.Count(row => row.BlocksSave).ToString();
             var query = rows.Where(row =>
                 Contains(row.SearchText, ReadinessIssueSearchBox.Text)
                 && (IsAll(V(ReadinessSeverityFilterComboBox)) || row.Severity == V(ReadinessSeverityFilterComboBox))

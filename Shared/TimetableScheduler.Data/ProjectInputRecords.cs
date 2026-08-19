@@ -15,6 +15,24 @@ public static class ProjectScope
     public const string LegacyProjectId = "legacy-workspace";
 }
 
+public sealed class ProjectRecord
+{
+    public string Id { get; set; }
+    public string Name { get; set; }
+    public string DepartmentName { get; set; }
+    public string SemesterName { get; set; }
+    public DateTime CreatedAt { get; set; }
+
+    public ProjectRecord(string id, string name, string departmentName, string semesterName, DateTime createdAt)
+    {
+        Id = id;
+        Name = name;
+        DepartmentName = departmentName;
+        SemesterName = semesterName;
+        CreatedAt = createdAt;
+    }
+}
+
 public sealed record ProfessorTimePreferenceRecord(
     string ProjectId,
     string ProfessorId,

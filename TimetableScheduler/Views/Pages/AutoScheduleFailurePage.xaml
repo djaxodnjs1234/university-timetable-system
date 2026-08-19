@@ -8,18 +8,6 @@
             <c:PageHeader Eyebrow="자동 편성" Title="시간표 후보를 생성하지 못했습니다" Description="현재 DB 준비 문제를 해결한 뒤 다시 시도하세요." />
             <c:StepIndicator />
             <InfoBar x:Name="FailureInfoBar" IsOpen="True" Severity="Error" />
-            <Grid ColumnSpacing="{StaticResource Space16}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <c:MetricCard x:Name="FailureErrorMetric" Label="오류" Detail="차단 문제" Variant="Error" />
-                <c:MetricCard x:Name="FailureWarningMetric" Grid.Column="1" Label="경고" Detail="비차단 문제" Variant="Warning" />
-                <c:MetricCard x:Name="FailureRuleMetric" Grid.Column="2" Label="규칙" Detail="영향받은 규칙" Variant="Error" />
-                <c:MetricCard x:Name="FailureTargetMetric" Grid.Column="3" Label="대상" Detail="영향받은 항목" Variant="Warning" />
-            </Grid>
             <Grid ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="3*" />

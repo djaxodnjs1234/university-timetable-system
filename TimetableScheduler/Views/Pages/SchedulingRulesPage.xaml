@@ -10,19 +10,6 @@
                           Title="편성 규칙 관리"
                           Description="자동 편성과 수동 검증에 적용할 읽기 전용 규칙을 확인합니다." />
 
-            <Grid ColumnSpacing="{StaticResource Space16}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <c:MetricCard x:Name="RuleTotalMetric" Label="전체 규칙" Detail="등록된 제약" Variant="Info" />
-                <c:MetricCard x:Name="RuleHardMetric" Grid.Column="1" Label="Hard 규칙" Detail="필수 제약" Variant="Error" />
-                <c:MetricCard x:Name="RuleEnabledMetric" Grid.Column="2" Label="활성 규칙" Detail="현재 적용" Variant="Success" />
-                <c:MetricCard x:Name="RuleRequiredMetric" Grid.Column="3" Label="필수 규칙" Detail="필수 입력" Variant="Warning" />
-            </Grid>
-
             <Border Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
                 <StackPanel Spacing="{StaticResource Space12}">
                     <Grid ColumnSpacing="{StaticResource Space8}">

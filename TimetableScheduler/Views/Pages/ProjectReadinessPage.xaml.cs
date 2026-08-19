@@ -32,10 +32,6 @@ public sealed partial class ProjectReadinessPage : Page
             workspace.Rooms.Count > 0
         }.Count(value => value);
 
-        ReadinessCourseMetric.Value = workspace.Courses.Count.ToString();
-        ReadinessProfessorMetric.Value = workspace.Professors.Count.ToString();
-        ReadinessRoomMetric.Value = workspace.Rooms.Count.ToString();
-        ReadinessRuleMetric.Value = issues.Count.ToString();
         ProjectReadinessProgressBar.Value = completeGroups / 3d * 100d;
 
         var hasInput = completeGroups == 3;

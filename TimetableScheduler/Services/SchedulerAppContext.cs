@@ -57,6 +57,40 @@ public sealed class SchedulerAppContext
 
     public void RefreshSelection() => Selection.OnNavigatedTo();
 
+    public ProjectRecord StartBlankProject(string name)
+    {
+        var project = Workspace.CreateEmptyProject(name);
+        ResetForProjectChange();
+        return project;
+    }
+
+    public ProjectRecord StartProjectFromExcel(string name) => StartBlankProject(name);
+
+    public ProjectRecord CloneProject(string sourceProjectId, string name)
+    {
+        var project = Workspace.CloneProject(sourceProjectId, name);
+        ResetForProjectChange();
+        return project;
+    }
+
+    public void SelectProject(string projectId)
+    {
+        Workspace.SelectProject(projectId);
+        ResetForProjectChange();
+    }
+
+    private void ResetForProjectChange()
+    {
+        _lastWorkspaceReloadAt = DateTime.UtcNow;
+        LastGeneratedTimetable = null;
+        CurrentSchedulingRun = null;
+        _runLogSequence = 0;
+        Results.SetSolutions(Array.Empty<RankedSolution>(), Workspace.SchedulingSnapshot());
+        RefreshInput();
+        RefreshSelection();
+        InvalidateReadinessIssues();
+    }
+
     public void RefreshWorkspace(bool force = false)
     {
         var now = DateTime.UtcNow;
@@ -189,6 +223,17 @@ public sealed class SchedulerAppContext
         return true;
     }
 
+    public void StartNewManualTimetable()
+    {
+        Selection.SelectedTimetable = null;
+        Manual.LoadFromSnapshot(
+            Workspace.SchedulingSnapshot(),
+            new RankedSolution(
+                Array.Empty<SolutionAssignment>(),
+                new SolutionScore(0, 0, 0, 0, 0)),
+            $"새 시간표 {DateTime.Now:yyyy-MM-dd HH:mm}");
+    }
+
     public bool StartManualEditFromSavedTimetable(SavedTimetableRecord? record)
     {
         if (record == null)
@@ -247,7 +292,7 @@ public sealed class SchedulerAppContext
 
     public bool EnsureManualEditLoaded()
     {
-        if (Manual.Grid.Cells.Count > 0)
+        if (Manual.BaseSolution != null)
             return true;
 
         if (StartManualEditFromSelectedSolution())

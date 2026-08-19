@@ -33,10 +33,6 @@ public sealed partial class AutoScheduleFailurePage : Page
 
         var errors = issues.Where(issue => issue.Severity.Contains("오류", StringComparison.CurrentCultureIgnoreCase) || issue.Severity.Contains("error", StringComparison.CurrentCultureIgnoreCase)).ToList();
         var warnings = issues.Where(issue => issue.Severity.Contains("경고", StringComparison.CurrentCultureIgnoreCase) || issue.Severity.Contains("warning", StringComparison.CurrentCultureIgnoreCase)).ToList();
-        FailureErrorMetric.Value = errors.Count.ToString();
-        FailureWarningMetric.Value = warnings.Count.ToString();
-        FailureRuleMetric.Value = issues.Select(issue => issue.RuleCode).Distinct(StringComparer.Ordinal).Count().ToString();
-        FailureTargetMetric.Value = issues.Select(issue => $"{issue.TargetType}:{issue.TargetDisplay}").Distinct(StringComparer.Ordinal).Count().ToString();
         FailureInfoBar.Message = issues.Count == 0
             ? "현재 보고된 준비 문제가 없습니다. 자동 편성 화면으로 돌아가 실행하세요."
             : $"{issues.Count}건의 준비 문제가 안정적인 자동 편성을 막고 있습니다. 차단 문제를 먼저 해결하세요.";

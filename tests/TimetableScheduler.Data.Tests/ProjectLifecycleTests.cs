@@ -1,0 +1,122 @@
+using Microsoft.Data.Sqlite;
+using TimetableScheduler.Domain;
+using TimetableScheduler.Solver;
+using TimetableScheduler.ViewModel;
+
+namespace TimetableScheduler.Data.Tests;
+
+public sealed class ProjectLifecycleTests : IDisposable
+{
+    private readonly string _tempDir = Path.Combine(Path.GetTempPath(), "TimetableScheduler.ProjectLifecycleTests", Guid.NewGuid().ToString("N"));
+    private readonly string _dbPath;
+
+    public ProjectLifecycleTests()
+    {
+        Directory.CreateDirectory(_tempDir);
+        _dbPath = Path.Combine(_tempDir, "projects.db");
+    }
+
+    [Fact]
+    public void CreateAndCloneProject_KeepInputsConditionsAndSavedTimetablesIndependent()
+    {
+        var repository = new SqliteRepository(_dbPath);
+        repository.EnsureCreated();
+        repository.SaveAll(BuildSourceData());
+        repository.SaveProfessorTimePreferences(ProjectScope.LegacyProjectId, "P1", new[]
+        {
+            new ProfessorTimePreferenceRecord(ProjectScope.LegacyProjectId, "P1", 0, 1, ProjectInputState.Preferred),
+        });
+        repository.SaveRoomAvailability(ProjectScope.LegacyProjectId, "R1", new[]
+        {
+            new RoomAvailabilityRecord(ProjectScope.LegacyProjectId, "R1", 1, 2, false, "시설 점검"),
+        });
+        repository.UpsertSavedTimetable(new SavedTimetableRecord(
+            "saved-source", "원본 시간표", DateTime.UtcNow,
+            new[] { new TimetableAssignmentRow("C1", 0, 1, "R1", "A1") }));
+
+        var blank = repository.CreateProject("빈 프로젝트");
+        var clone = repository.CloneProject(ProjectScope.LegacyProjectId, "복제 프로젝트");
+
+        var blankData = repository.LoadAll(blank.Id);
+        var clonedData = repository.LoadAll(clone.Id);
+        Assert.Empty(blankData.Courses);
+        Assert.Single(clonedData.Courses);
+        Assert.Equal("C1", clonedData.Courses[0].Id);
+        Assert.Single(clonedData.Professors);
+        Assert.Single(clonedData.Rooms);
+        Assert.Single(clonedData.CrossGroups);
+        Assert.Single(clonedData.RetakeScenarios);
+        Assert.Equal(LunchPolicyMode.BanOneOfPeriods4And5, clonedData.SchedulePolicy.LunchMode);
+        Assert.Equal(ProjectInputState.Preferred,
+            Assert.Single(repository.LoadProfessorTimePreferences(clone.Id, "P1")).State);
+        Assert.Equal("시설 점검", Assert.Single(repository.LoadRoomAvailability(clone.Id, "R1")).UnavailableReason);
+        Assert.Empty(repository.LoadSavedTimetables(clone.Id));
+        Assert.Single(repository.LoadSavedTimetables(ProjectScope.LegacyProjectId));
+
+        clonedData.Courses[0].Name = "복제본 과목명";
+        repository.SaveAll(clonedData, clone.Id);
+
+        Assert.Equal("원본 과목명", Assert.Single(repository.LoadAll(ProjectScope.LegacyProjectId).Courses).Name);
+        Assert.Equal("복제본 과목명", Assert.Single(repository.LoadAll(clone.Id).Courses).Name);
+        Assert.Equal(3, repository.LoadProjects().Count);
+    }
+
+    [Fact]
+    public void LoadProjectTimetables_ReturnsEachProjectsSavedTimetablesWithoutSwitchingTheWorkspace()
+    {
+        var repository = new SqliteRepository(_dbPath);
+        var workspace = new WorkspaceService(repository);
+        var legacyTimetable = workspace.SaveTimetable("기존 학기 시간표", Array.Empty<SolutionAssignment>());
+        var newProject = workspace.CreateEmptyProject("새 학기 프로젝트");
+        var newTimetable = workspace.SaveTimetable("새 학기 시간표", Array.Empty<SolutionAssignment>());
+
+        var legacyRows = workspace.LoadProjectTimetables(ProjectScope.LegacyProjectId);
+        var newRows = workspace.LoadProjectTimetables(newProject.Id);
+
+        Assert.Equal(newProject.Id, workspace.ActiveProjectId);
+        Assert.Equal(legacyTimetable.Id, Assert.Single(legacyRows).Id);
+        Assert.Equal(newTimetable.Id, Assert.Single(newRows).Id);
+    }
+
+    public void Dispose()
+    {
+        SqliteConnection.ClearAllPools();
+        if (Directory.Exists(_tempDir))
+            Directory.Delete(_tempDir, recursive: true);
+    }
+
+    private static AppData BuildSourceData() => new(
+        new List<Course>
+        {
+            new()
+            {
+                Id = "C1",
+                Name = "원본 과목명",
+                Grade = 2,
+                HoursPerWeek = 2,
+                CourseType = "전필",
+                ProfessorId = "P1",
+                Section = 1,
+                BlockStructure = new List<int> { 2 },
+            },
+        },
+        new List<Professor>
+        {
+            new() { Id = "P1", Name = "원본 교수" },
+        },
+        new List<Room>
+        {
+            new() { Id = "R1", Name = "원본 강의실", Capacity = 40 },
+        },
+        new List<CrossGroup>
+        {
+            new() { Id = "cross-1", BaseIds = new List<string> { "C1", "C1" } },
+        },
+        new List<RetakeScenario>
+        {
+            new() { CurrentGrade = 3, RetakeBaseId = "C1" },
+        })
+    {
+        SchedulePolicy = new SchedulePolicy { LunchMode = LunchPolicyMode.BanOneOfPeriods4And5 },
+    };
+}

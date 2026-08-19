@@ -9,12 +9,6 @@
                     <VisualState x:Name="NarrowProgress">
                         <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="0" /></VisualState.StateTriggers>
                         <VisualState.Setters>
-                            <Setter Target="ProgressMetricColumn3.Width" Value="0" />
-                            <Setter Target="ProgressMetricColumn4.Width" Value="0" />
-                            <Setter Target="CandidateMetric.(Grid.Row)" Value="1" />
-                            <Setter Target="CandidateMetric.(Grid.Column)" Value="0" />
-                            <Setter Target="ScoreMetric.(Grid.Row)" Value="1" />
-                            <Setter Target="ScoreMetric.(Grid.Column)" Value="1" />
                             <Setter Target="ProgressSideColumn.Width" Value="0" />
                             <Setter Target="ProgressSidePanel.(Grid.Row)" Value="1" />
                             <Setter Target="ProgressSidePanel.(Grid.Column)" Value="0" />
@@ -27,20 +21,6 @@
             <c:AppBreadcrumb />
             <c:PageHeader Eyebrow="자동 편성" Title="시간표 후보 생성 중" Description="DB 입력과 선택한 제약조건을 기준으로 후보를 생성합니다." />
             <c:StepIndicator x:Name="ProgressStepIndicator" CurrentStep="2" />
-
-            <Grid ColumnSpacing="{StaticResource Space16}" RowSpacing="{StaticResource Space16}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition x:Name="ProgressMetricColumn3" Width="*" />
-                    <ColumnDefinition x:Name="ProgressMetricColumn4" Width="*" />
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <c:MetricCard x:Name="ProgressMetric" Label="진행률" Detail="계산 진행률" Variant="Accent" />
-                <c:MetricCard x:Name="ElapsedMetric" Grid.Column="1" Label="경과 시간" Detail="실제 실행 시간" Variant="Info" />
-                <c:MetricCard x:Name="CandidateMetric" Grid.Column="2" Label="생성 후보" Detail="유효 후보" Variant="Success" />
-                <c:MetricCard x:Name="ScoreMetric" Grid.Column="3" Label="최고 점수" Detail="현재 최고 후보" Variant="Success" />
-            </Grid>
 
             <Grid ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>

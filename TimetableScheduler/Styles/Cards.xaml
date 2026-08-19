@@ -6,11 +6,6 @@
         <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
         <Setter Property="BorderThickness" Value="{StaticResource BorderThicknessThin}" />
     </Style>
-    <Style x:Key="MetricCardBorderStyle" TargetType="Border" BasedOn="{StaticResource SurfaceCardStyle}">
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusPanel}" />
-        <Setter Property="Padding" Value="{StaticResource CardPadding}" />
-        <Setter Property="MinWidth" Value="0" />
-    </Style>
     <Style x:Key="DataPanelBorderStyle" TargetType="Border" BasedOn="{StaticResource SurfaceCardStyle}">
         <Setter Property="CornerRadius" Value="{StaticResource RadiusPanel}" />
         <Setter Property="Padding" Value="{StaticResource CardPadding}" />

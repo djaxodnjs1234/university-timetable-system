@@ -74,10 +74,6 @@ public sealed partial class SchedulingRulesPage : Page
             _isApplyingFilters = true;
             var previous = SelectedRule?.Id;
             var rows = SchedulerDisplayText.BuildRules(_context);
-            RuleTotalMetric.Value = rows.Count.ToString();
-            RuleHardMetric.Value = rows.Count(row => row.IsRequired || row.Severity.Contains("Hard", StringComparison.CurrentCultureIgnoreCase)).ToString();
-            RuleEnabledMetric.Value = rows.Count(row => row.IsEnabled).ToString();
-            RuleRequiredMetric.Value = rows.Count(row => row.IsRequired).ToString();
             var query = rows.Where(row =>
                 Contains(row.SearchText, RuleSearchBox.Text)
                 && (IsAll(V(RuleCategoryFilterComboBox)) || row.Category == V(RuleCategoryFilterComboBox))

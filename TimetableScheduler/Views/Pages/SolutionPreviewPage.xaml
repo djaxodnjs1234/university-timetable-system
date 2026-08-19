@@ -12,13 +12,6 @@
                     <TextBlock x:Name="SolutionPreviewCandidateText" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
                 </StackPanel>
             </Grid>
-            <Grid ColumnSpacing="{StaticResource Space16}">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                <c:MetricCard x:Name="PreviewScoreMetric" Label="종합 점수" Detail="선택 후보" Variant="Success" />
-                <c:MetricCard x:Name="PreviewErrorMetric" Grid.Column="1" Label="오류" Detail="Hard 제약" Variant="Success" />
-                <c:MetricCard x:Name="PreviewWarningMetric" Grid.Column="2" Label="경고" Detail="검토 권장" Variant="Warning" />
-                <c:MetricCard x:Name="PreviewRoomUsageMetric" Grid.Column="3" Label="강의실 활용률" Detail="DB 강의실 기준" Variant="Info" />
-            </Grid>
             <TextBlock Text="현재 후보의 통합 시간표와 품질 지표를 확인할 수 있습니다." Style="{StaticResource CaptionTextStyle}" />
             <Grid ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>

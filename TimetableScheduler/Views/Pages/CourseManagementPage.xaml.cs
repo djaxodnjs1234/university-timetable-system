@@ -73,11 +73,6 @@ public sealed partial class CourseManagementPage : Page
             foreach (var row in rows)
                 CourseGroupsView.Add(new CourseGroupListRow(row));
 
-            CourseTotalMetric.Value = Input.CourseGroups.Count.ToString();
-            CourseSectionMetric.Value = Input.Workspace.Courses.Count.ToString();
-            CourseFixedMetric.Value = Input.Workspace.Courses.Count(course => course.IsFixed || course.IsSchoolFixed).ToString();
-            CourseEnrollmentMetric.Value = Input.Workspace.Courses.Sum(course => course.ExpectedEnrollment ?? 0).ToString();
-
             CourseEmptyState.Visibility = CourseGroupsView.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             CourseListView.Visibility = CourseGroupsView.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
 

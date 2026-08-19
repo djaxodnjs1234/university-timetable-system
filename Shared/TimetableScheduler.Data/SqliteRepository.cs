@@ -11,9 +11,13 @@ public sealed class SqliteRepository
     private const int ProjectInputNormalizationVersion = 2;
     private const int RoomAvailabilityReasonVersion = 3;
     private const int SchedulingRunPersistenceVersion = 4;
+    private const int LoginSchemaCleanupVersion = 5;
+    private const int ProjectScopedStorageVersion = 6;
     private const string LegacyProjectId = ProjectScope.LegacyProjectId;
     private const string LegacyDepartmentId = "legacy-department";
     private const string LegacySemesterId = "legacy-semester";
+    private const string NewProjectDepartmentId = "local-department";
+    private const string NewProjectSemesterId = "local-semester";
     private const string LegacyProfessorRoomWhitelistColumn = "Allowed" + "RoomsJson";
     private readonly string _connStr;
 
@@ -51,9 +55,11 @@ public sealed class SqliteRepository
         var requiresInputNormalization = NeedsMigration(ProjectInputNormalizationVersion);
         var requiresRoomReasonMigration = NeedsMigration(RoomAvailabilityReasonVersion);
         var requiresSchedulingRunMigration = NeedsMigration(SchedulingRunPersistenceVersion);
+        var requiresLoginSchemaCleanup = NeedsLoginSchemaCleanup();
+        var requiresProjectScopedStorageMigration = NeedsMigration(ProjectScopedStorageVersion);
         if (requiresProjectMigration)
             LastMigrationBackupPath = CreatePreMigrationBackup();
-        else if (requiresInputNormalization || requiresRoomReasonMigration || requiresSchedulingRunMigration)
+        else if (requiresInputNormalization || requiresRoomReasonMigration || requiresSchedulingRunMigration || requiresLoginSchemaCleanup || requiresProjectScopedStorageMigration)
             LastMigrationBackupPath = CreatePreMigrationBackup();
 
         using var conn = Open();
@@ -65,7 +71,6 @@ public sealed class SqliteRepository
         MigrateLegacyProfessorRoomWhitelistRemoved(conn);
         MigrateRoomMetadata(conn);
         MigrateCourseExpectedEnrollment(conn);
-        MigrateCoursePkIfNeeded(conn);
         MigrateSavedTimetableSnapshot(conn);
         MigrateSavedTimetableLunchPeriods(conn);
         MigrateSavedManualCrossAssignmentIds(conn);
@@ -77,6 +82,11 @@ public sealed class SqliteRepository
             MigrateRoomAvailabilityReason(conn);
         if (!IsMigrationApplied(conn, SchedulingRunPersistenceVersion))
             MigrateSchedulingRunPersistence(conn);
+        var loginSchemaCleanupApplied = IsMigrationApplied(conn, LoginSchemaCleanupVersion);
+        if (requiresLoginSchemaCleanup || !loginSchemaCleanupApplied)
+            MigrateRemoveLoginSchemaArtifacts(conn, LastMigrationBackupPath, loginSchemaCleanupApplied);
+        if (!IsMigrationApplied(conn, ProjectScopedStorageVersion))
+            MigrateToProjectScopedStorage(conn, LastMigrationBackupPath, requiresProjectScopedStorageMigration);
     }
 
     private bool NeedsProjectMigration()
@@ -107,6 +117,15 @@ public sealed class SqliteRepository
             && !IsMigrationApplied(conn, version);
     }
 
+    private bool NeedsLoginSchemaCleanup()
+    {
+        if (!File.Exists(DbPath) || new FileInfo(DbPath).Length == 0)
+            return false;
+
+        using var conn = Open();
+        return TableExists(conn, "AppUsers");
+    }
+
     private static bool HasLegacyDataTables(SqliteConnection conn) =>
         conn.QueryFirstOrDefault<long>(
             "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name IN ('Courses', 'Professors', 'Rooms', 'SavedTimetables')") != 0;
@@ -128,6 +147,11 @@ public sealed class SqliteRepository
         conn.QueryFirstOrDefault<long>(
             "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = @Version",
             new { Version = version }) != 0;
+
+    private static bool TableExists(SqliteConnection conn, string tableName) =>
+        conn.QueryFirstOrDefault<long>(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = @TableName",
+            new { TableName = tableName }) != 0;
 
     private static void MigrateToProjectFoundation(SqliteConnection conn, string? backupPath)
     {
@@ -280,6 +304,51 @@ public sealed class SqliteRepository
         }
     }
 
+    private static void MigrateRemoveLoginSchemaArtifacts(
+        SqliteConnection conn,
+        string? backupPath,
+        bool migrationAlreadyApplied)
+    {
+        var hasLegacyAppUsers = TableExists(conn, "AppUsers");
+        using var tx = conn.BeginTransaction();
+        try
+        {
+            if (hasLegacyAppUsers)
+                conn.Execute("DROP TABLE AppUsers", transaction: tx);
+
+            var foreignKeyIssues = conn.Query("PRAGMA foreign_key_check", transaction: tx).ToList();
+            if (foreignKeyIssues.Count != 0)
+                throw new InvalidOperationException("Login schema cleanup produced foreign-key violations.");
+
+            var integrityResult = conn.QueryFirstOrDefault<string>("PRAGMA integrity_check", transaction: tx);
+            if (!string.Equals(integrityResult, "ok", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Login schema cleanup failed the SQLite integrity check.");
+
+            var appliedAt = DateTime.UtcNow.ToString("O");
+            if (hasLegacyAppUsers && !string.IsNullOrWhiteSpace(backupPath))
+                conn.Execute(@"INSERT INTO MigrationBackups (Id, CreatedAt, FilePath, SchemaFrom, SchemaTo)
+                               VALUES (@Id, @CreatedAt, @FilePath, @SchemaFrom, @SchemaTo)",
+                    new
+                    {
+                        Id = Guid.NewGuid().ToString(),
+                        CreatedAt = appliedAt,
+                        FilePath = backupPath,
+                        SchemaFrom = LoginSchemaCleanupVersion - 1,
+                        SchemaTo = LoginSchemaCleanupVersion,
+                    }, tx);
+
+            if (!migrationAlreadyApplied)
+                conn.Execute("INSERT INTO SchemaMigrations (Version, AppliedAt) VALUES (@Version, @AppliedAt)",
+                    new { Version = LoginSchemaCleanupVersion, AppliedAt = appliedAt }, tx);
+            tx.Commit();
+        }
+        catch
+        {
+            tx.Rollback();
+            throw;
+        }
+    }
+
     private static void MigrateCourseUnavailableRooms(SqliteConnection conn)
     {
         var columns = conn.Query("PRAGMA table_info(Courses)")
@@ -386,36 +455,253 @@ public sealed class SqliteRepository
             conn.Execute("ALTER TABLE Courses ADD COLUMN ExpectedEnrollment INTEGER NULL");
     }
 
-    private static void MigrateCoursePkIfNeeded(SqliteConnection conn)
+    private static void MigrateToProjectScopedStorage(
+        SqliteConnection conn,
+        string? backupPath,
+        bool recordBackup)
     {
-        var ddl = conn.QueryFirstOrDefault<string>(
-            "SELECT sql FROM sqlite_master WHERE type='table' AND name='Courses'");
-        if (ddl == null || ddl.Contains("PRIMARY KEY (Id, Section)")) return;
+        using var tx = conn.BeginTransaction();
+        try
+        {
+            RecreateCoursesWithProjectScopedKey(conn, tx);
+            RecreateProfessorsWithProjectScopedKey(conn, tx);
+            RecreateRoomsWithProjectScopedKey(conn, tx);
+            conn.Execute(SqliteSchema.ProjectScopedStorage, transaction: tx);
+            conn.Execute(@"INSERT OR IGNORE INTO ProjectCrossGroups (ProjectId, Id, BaseIdsJson)
+                           SELECT @ProjectId, Id, BaseIdsJson FROM CrossGroups",
+                new { ProjectId = LegacyProjectId }, tx);
+            conn.Execute(@"INSERT OR IGNORE INTO ProjectRetakeScenarios (ProjectId, CurrentGrade, RetakeBaseId)
+                           SELECT @ProjectId, CurrentGrade, RetakeBaseId FROM RetakeScenarios",
+                new { ProjectId = LegacyProjectId }, tx);
+            conn.Execute(@"INSERT OR IGNORE INTO ProjectSettings (ProjectId, SchedulePolicyJson)
+                           SELECT @ProjectId, SchedulePolicyJson FROM AppSettings WHERE Id = 1",
+                new { ProjectId = LegacyProjectId }, tx);
 
-        // Recreate Courses table with composite primary key, preserving data
-        conn.Execute("CREATE TABLE Courses_v2 (" +
-            "Id TEXT NOT NULL, Name TEXT NOT NULL, Grade INTEGER NOT NULL," +
-            "HoursPerWeek INTEGER NOT NULL, CourseType TEXT NOT NULL," +
-            "ProfessorId TEXT NOT NULL, ExpectedEnrollment INTEGER NULL, Section INTEGER NOT NULL DEFAULT 1," +
-            "Department TEXT NOT NULL, FixedRoomsJson TEXT NOT NULL," +
-            "UnavailableRoomsJson TEXT NOT NULL DEFAULT '[]'," +
-            "BlockStructureJson TEXT NOT NULL, IsFixed INTEGER NOT NULL," +
-            "FixedSlotsJson TEXT NOT NULL," +
-            "IsSchoolFixed INTEGER NOT NULL DEFAULT 0," +
-            "SchoolFixedTargetGrade INTEGER NOT NULL DEFAULT 0," +
-            "CoteachProfsJson TEXT NOT NULL," +
-            "PRIMARY KEY (Id, Section))");
-        conn.Execute(@"INSERT OR IGNORE INTO Courses_v2
-            (Id,Name,Grade,HoursPerWeek,CourseType,ProfessorId,ExpectedEnrollment,Section,Department,
+            var foreignKeyIssues = conn.Query("PRAGMA foreign_key_check", transaction: tx).ToList();
+            if (foreignKeyIssues.Count != 0)
+                throw new InvalidOperationException("Project storage migration produced foreign-key violations.");
+
+            var integrityResult = conn.QueryFirstOrDefault<string>("PRAGMA integrity_check", transaction: tx);
+            if (!string.Equals(integrityResult, "ok", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Project storage migration failed the SQLite integrity check.");
+
+            var appliedAt = DateTime.UtcNow.ToString("O");
+            if (recordBackup && !string.IsNullOrWhiteSpace(backupPath))
+                conn.Execute(@"INSERT INTO MigrationBackups (Id, CreatedAt, FilePath, SchemaFrom, SchemaTo)
+                               VALUES (@Id, @CreatedAt, @FilePath, @SchemaFrom, @SchemaTo)",
+                    new
+                    {
+                        Id = Guid.NewGuid().ToString(),
+                        CreatedAt = appliedAt,
+                        FilePath = backupPath,
+                        SchemaFrom = ProjectScopedStorageVersion - 1,
+                        SchemaTo = ProjectScopedStorageVersion,
+                    }, tx);
+
+            conn.Execute("INSERT INTO SchemaMigrations (Version, AppliedAt) VALUES (@Version, @AppliedAt)",
+                new { Version = ProjectScopedStorageVersion, AppliedAt = appliedAt }, tx);
+            tx.Commit();
+        }
+        catch
+        {
+            tx.Rollback();
+            throw;
+        }
+    }
+
+    private static void RecreateCoursesWithProjectScopedKey(SqliteConnection conn, SqliteTransaction tx)
+    {
+        if (HasPrimaryKey(conn, "Courses", "PRIMARYKEY(ProjectId,Id,Section)", tx))
+            return;
+
+        conn.Execute("CREATE TABLE Courses_v3 (" +
+            "ProjectId TEXT NOT NULL, Id TEXT NOT NULL, Name TEXT NOT NULL, Grade INTEGER NOT NULL," +
+            "HoursPerWeek INTEGER NOT NULL, CourseType TEXT NOT NULL, ProfessorId TEXT NOT NULL," +
+            "ExpectedEnrollment INTEGER NULL, Section INTEGER NOT NULL DEFAULT 1, Department TEXT NOT NULL," +
+            "FixedRoomsJson TEXT NOT NULL, UnavailableRoomsJson TEXT NOT NULL DEFAULT '[]'," +
+            "BlockStructureJson TEXT NOT NULL, IsFixed INTEGER NOT NULL, FixedSlotsJson TEXT NOT NULL," +
+            "IsSchoolFixed INTEGER NOT NULL DEFAULT 0, SchoolFixedTargetGrade INTEGER NOT NULL DEFAULT 0," +
+            "CoteachProfsJson TEXT NOT NULL, PRIMARY KEY (ProjectId, Id, Section))", transaction: tx);
+        conn.Execute(@"INSERT INTO Courses_v3
+            (ProjectId,Id,Name,Grade,HoursPerWeek,CourseType,ProfessorId,ExpectedEnrollment,Section,Department,
              FixedRoomsJson,UnavailableRoomsJson,BlockStructureJson,IsFixed,FixedSlotsJson,
              IsSchoolFixed,SchoolFixedTargetGrade,CoteachProfsJson)
-            SELECT Id,Name,Grade,HoursPerWeek,CourseType,ProfessorId,ExpectedEnrollment,Section,Department,
+            SELECT ProjectId,Id,Name,Grade,HoursPerWeek,CourseType,ProfessorId,ExpectedEnrollment,Section,Department,
                    FixedRoomsJson,UnavailableRoomsJson,BlockStructureJson,IsFixed,FixedSlotsJson,
                    IsSchoolFixed,SchoolFixedTargetGrade,CoteachProfsJson
-            FROM Courses");
-        conn.Execute("DROP TABLE Courses");
-        conn.Execute("ALTER TABLE Courses_v2 RENAME TO Courses");
+            FROM Courses", transaction: tx);
+        conn.Execute("DROP TABLE Courses", transaction: tx);
+        conn.Execute("ALTER TABLE Courses_v3 RENAME TO Courses", transaction: tx);
     }
+
+    private static void RecreateProfessorsWithProjectScopedKey(SqliteConnection conn, SqliteTransaction tx)
+    {
+        if (HasPrimaryKey(conn, "Professors", "PRIMARYKEY(ProjectId,Id)", tx))
+            return;
+
+        conn.Execute("CREATE TABLE Professors_v3 (" +
+            "ProjectId TEXT NOT NULL, Id TEXT NOT NULL, Name TEXT NOT NULL, " +
+            "UnavailableSlotsJson TEXT NOT NULL, UnavailableRoomsJson TEXT NOT NULL DEFAULT '[]', " +
+            "PRIMARY KEY (ProjectId, Id))", transaction: tx);
+        conn.Execute(@"INSERT INTO Professors_v3
+            (ProjectId, Id, Name, UnavailableSlotsJson, UnavailableRoomsJson)
+            SELECT ProjectId, Id, Name, UnavailableSlotsJson, UnavailableRoomsJson
+            FROM Professors", transaction: tx);
+        conn.Execute("DROP TABLE Professors", transaction: tx);
+        conn.Execute("ALTER TABLE Professors_v3 RENAME TO Professors", transaction: tx);
+    }
+
+    private static void RecreateRoomsWithProjectScopedKey(SqliteConnection conn, SqliteTransaction tx)
+    {
+        if (HasPrimaryKey(conn, "Rooms", "PRIMARYKEY(ProjectId,Id)", tx))
+            return;
+
+        conn.Execute("CREATE TABLE Rooms_v2 (" +
+            "ProjectId TEXT NOT NULL, Id TEXT NOT NULL, Name TEXT NOT NULL, " +
+            "IsLab INTEGER NOT NULL DEFAULT 0, Capacity INTEGER NOT NULL DEFAULT 0, " +
+            "IsImportedFromExcel INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (ProjectId, Id))", transaction: tx);
+        conn.Execute(@"INSERT INTO Rooms_v2
+            (ProjectId, Id, Name, IsLab, Capacity, IsImportedFromExcel)
+            SELECT ProjectId, Id, Name, IsLab, Capacity, IsImportedFromExcel
+            FROM Rooms", transaction: tx);
+        conn.Execute("DROP TABLE Rooms", transaction: tx);
+        conn.Execute("ALTER TABLE Rooms_v2 RENAME TO Rooms", transaction: tx);
+    }
+
+    private static bool HasPrimaryKey(
+        SqliteConnection conn,
+        string tableName,
+        string normalizedPrimaryKey,
+        SqliteTransaction transaction)
+    {
+        var ddl = conn.QueryFirstOrDefault<string>(
+            "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = @TableName",
+            new { TableName = tableName }, transaction);
+        var normalizedDdl = string.Concat((ddl ?? string.Empty).Where(character => !char.IsWhiteSpace(character)));
+        return normalizedDdl.Contains(normalizedPrimaryKey, StringComparison.OrdinalIgnoreCase);
+    }
+
+    public IReadOnlyList<ProjectRecord> LoadProjects()
+    {
+        using var conn = Open();
+        return conn.Query<ProjectDbRow>(@"SELECT projects.Id, projects.Name, projects.DepartmentId, projects.SemesterId,
+                                                 projects.CreatedAt, departments.Name AS DepartmentName,
+                                                 semesters.Name AS SemesterName
+                                          FROM Projects projects
+                                          JOIN Departments departments ON departments.Id = projects.DepartmentId
+                                          JOIN Semesters semesters ON semesters.Id = projects.SemesterId
+                                          ORDER BY projects.CreatedAt DESC, projects.Name")
+            .Select(row => row.ToRecord())
+            .ToList();
+    }
+
+    public bool ProjectExists(string projectId)
+    {
+        using var conn = Open();
+        return ProjectExists(conn, projectId);
+    }
+
+    public ProjectRecord CreateProject(string name)
+    {
+        using var conn = Open();
+        using var tx = conn.BeginTransaction();
+        try
+        {
+            conn.Execute("INSERT OR IGNORE INTO Departments (Id, Name) VALUES (@Id, @Name)",
+                new { Id = NewProjectDepartmentId, Name = "로컬 작업공간" }, tx);
+            conn.Execute("INSERT OR IGNORE INTO Semesters (Id, Name) VALUES (@Id, @Name)",
+                new { Id = NewProjectSemesterId, Name = "미지정 학기" }, tx);
+            var project = InsertProject(conn, tx, name, NewProjectDepartmentId, NewProjectSemesterId,
+                "로컬 작업공간", "미지정 학기");
+            tx.Commit();
+            return project;
+        }
+        catch
+        {
+            tx.Rollback();
+            throw;
+        }
+    }
+
+    public ProjectRecord CloneProject(string sourceProjectId, string name)
+    {
+        if (string.IsNullOrWhiteSpace(sourceProjectId))
+            throw new ArgumentException("복제할 원본 프로젝트를 선택하세요.", nameof(sourceProjectId));
+
+        var sourceData = LoadAll(sourceProjectId);
+        using var conn = Open();
+        using var tx = conn.BeginTransaction();
+        try
+        {
+            var source = conn.QueryFirstOrDefault<ProjectDbRow>(@"SELECT projects.Id, projects.Name, projects.DepartmentId,
+                                                                         projects.SemesterId, projects.CreatedAt,
+                                                                         departments.Name AS DepartmentName,
+                                                                         semesters.Name AS SemesterName
+                                                                  FROM Projects projects
+                                                                  JOIN Departments departments ON departments.Id = projects.DepartmentId
+                                                                  JOIN Semesters semesters ON semesters.Id = projects.SemesterId
+                                                                  WHERE projects.Id = @ProjectId",
+                new { ProjectId = sourceProjectId }, tx)
+                ?? throw new InvalidOperationException("복제할 원본 프로젝트를 찾을 수 없습니다.");
+            var project = InsertProject(conn, tx, name, source.DepartmentId, source.SemesterId,
+                source.DepartmentName, source.SemesterName);
+
+            SaveAll(conn, tx, sourceData, project.Id);
+            conn.Execute(@"INSERT INTO ProfessorTimePreferences (ProjectId, ProfessorId, Day, Period, State)
+                           SELECT @DestinationProjectId, ProfessorId, Day, Period, State
+                           FROM ProfessorTimePreferences
+                           WHERE ProjectId = @SourceProjectId",
+                new { DestinationProjectId = project.Id, SourceProjectId = sourceProjectId }, tx);
+            conn.Execute(@"INSERT INTO RoomAvailability (ProjectId, RoomId, Day, Period, IsAvailable, UnavailableReason)
+                           SELECT @DestinationProjectId, RoomId, Day, Period, IsAvailable, UnavailableReason
+                           FROM RoomAvailability
+                           WHERE ProjectId = @SourceProjectId",
+                new { DestinationProjectId = project.Id, SourceProjectId = sourceProjectId }, tx);
+            tx.Commit();
+            return project;
+        }
+        catch
+        {
+            tx.Rollback();
+            throw;
+        }
+    }
+
+    private static ProjectRecord InsertProject(
+        SqliteConnection conn,
+        SqliteTransaction tx,
+        string name,
+        string departmentId,
+        string semesterId,
+        string departmentName,
+        string semesterName)
+    {
+        var normalizedName = name?.Trim();
+        if (string.IsNullOrWhiteSpace(normalizedName))
+            throw new ArgumentException("프로젝트명을 입력하세요.", nameof(name));
+
+        var project = new ProjectRecord(
+            Guid.NewGuid().ToString(),
+            normalizedName,
+            departmentName,
+            semesterName,
+            DateTime.UtcNow);
+        conn.Execute(@"INSERT INTO Projects (Id, DepartmentId, SemesterId, Name, CreatedAt)
+                       VALUES (@Id, @DepartmentId, @SemesterId, @Name, @CreatedAt)",
+            new
+            {
+                project.Id,
+                DepartmentId = departmentId,
+                SemesterId = semesterId,
+                project.Name,
+                CreatedAt = project.CreatedAt.ToString("O"),
+            }, tx);
+        return project;
+    }
+
+    private static bool ProjectExists(SqliteConnection conn, string projectId) =>
+        conn.QueryFirstOrDefault<long>("SELECT COUNT(*) FROM Projects WHERE Id = @ProjectId",
+            new { ProjectId = projectId }) != 0;
 
     public AppData LoadAll(string projectId = LegacyProjectId)
     {
@@ -424,12 +710,15 @@ public sealed class SqliteRepository
         var courses = conn.Query<CourseRow>("SELECT * FROM Courses WHERE ProjectId = @ProjectId", new { ProjectId = projectId }).Select(ToCourse).ToList();
         var profs = conn.Query<ProfessorRow>("SELECT * FROM Professors WHERE ProjectId = @ProjectId", new { ProjectId = projectId }).Select(ToProf).ToList();
         var rooms = conn.Query<Room>("SELECT Id, Name, IsLab, Capacity, IsImportedFromExcel FROM Rooms WHERE ProjectId = @ProjectId", new { ProjectId = projectId }).ToList();
-        var crosses = conn.Query<CrossRow>("SELECT * FROM CrossGroups").Select(ToCross).ToList();
-        var retakes = conn.Query<RetakeScenario>(
-            "SELECT CurrentGrade, RetakeBaseId FROM RetakeScenarios").ToList();
+        var crosses = conn.Query<CrossRow>("SELECT Id, BaseIdsJson FROM ProjectCrossGroups WHERE ProjectId = @ProjectId",
+            new { ProjectId = projectId }).Select(ToCross).ToList();
+        var retakes = conn.Query<RetakeScenario>(@"SELECT CurrentGrade, RetakeBaseId
+                                                   FROM ProjectRetakeScenarios
+                                                   WHERE ProjectId = @ProjectId", new { ProjectId = projectId }).ToList();
 
         var schedulePolicyJson = conn.QueryFirstOrDefault<string?>(
-            "SELECT SchedulePolicyJson FROM AppSettings WHERE Id = 1");
+            "SELECT SchedulePolicyJson FROM ProjectSettings WHERE ProjectId = @ProjectId",
+            new { ProjectId = projectId });
         var schedulePolicy = DeserializeSchedulePolicy(schedulePolicyJson);
 
         return new AppData(courses, profs, rooms, crosses, retakes)
@@ -441,7 +730,23 @@ public sealed class SqliteRepository
     public void SaveAll(AppData data, string projectId = LegacyProjectId)
     {
         using var conn = Open();
+        if (!ProjectExists(conn, projectId))
+            throw new InvalidOperationException("저장할 프로젝트를 찾을 수 없습니다.");
         using var tx = conn.BeginTransaction();
+        try
+        {
+            SaveAll(conn, tx, data, projectId);
+            tx.Commit();
+        }
+        catch
+        {
+            tx.Rollback();
+            throw;
+        }
+    }
+
+    private static void SaveAll(SqliteConnection conn, SqliteTransaction tx, AppData data, string projectId)
+    {
 
         conn.Execute("DELETE FROM Courses WHERE ProjectId = @ProjectId; " +
                      "DELETE FROM Professors WHERE ProjectId = @ProjectId; " +
@@ -469,22 +774,25 @@ public sealed class SqliteRepository
 
         SyncProjectCourseStructure(conn, tx, projectId, data.Courses);
 
+        conn.Execute("DELETE FROM ProjectCrossGroups WHERE ProjectId = @ProjectId; " +
+                     "DELETE FROM ProjectRetakeScenarios WHERE ProjectId = @ProjectId;",
+            new { ProjectId = projectId }, tx);
         foreach (var g in data.CrossGroups)
-            conn.Execute("INSERT INTO CrossGroups (Id,BaseIdsJson) VALUES (@Id,@BaseIdsJson)",
-                new { g.Id, BaseIdsJson = JsonSerializer.Serialize(g.BaseIds) }, tx);
+            conn.Execute(@"INSERT INTO ProjectCrossGroups (ProjectId, Id, BaseIdsJson)
+                           VALUES (@ProjectId, @Id, @BaseIdsJson)",
+                new { ProjectId = projectId, g.Id, BaseIdsJson = JsonSerializer.Serialize(g.BaseIds) }, tx);
 
         foreach (var r in data.RetakeScenarios)
-            conn.Execute("INSERT INTO RetakeScenarios (CurrentGrade,RetakeBaseId) VALUES (@CurrentGrade,@RetakeBaseId)",
-                r, tx);
+            conn.Execute(@"INSERT INTO ProjectRetakeScenarios (ProjectId, CurrentGrade, RetakeBaseId)
+                           VALUES (@ProjectId, @CurrentGrade, @RetakeBaseId)",
+                new { ProjectId = projectId, r.CurrentGrade, r.RetakeBaseId }, tx);
 
         conn.Execute(
-            @"INSERT INTO AppSettings (Id, SchedulePolicyJson)
-              VALUES (1, @SchedulePolicyJson)
-              ON CONFLICT(Id) DO UPDATE SET SchedulePolicyJson = excluded.SchedulePolicyJson",
-            new { SchedulePolicyJson = JsonSerializer.Serialize(data.SchedulePolicy) },
+            @"INSERT INTO ProjectSettings (ProjectId, SchedulePolicyJson)
+              VALUES (@ProjectId, @SchedulePolicyJson)
+              ON CONFLICT(ProjectId) DO UPDATE SET SchedulePolicyJson = excluded.SchedulePolicyJson",
+            new { ProjectId = projectId, SchedulePolicyJson = JsonSerializer.Serialize(data.SchedulePolicy) },
             tx);
-
-        tx.Commit();
     }
 
     private static SchedulePolicy DeserializeSchedulePolicy(string? json)
@@ -515,6 +823,24 @@ public sealed class SqliteRepository
         public string? LunchPeriodsJson { get; set; }
     }
 
+    private sealed class ProjectDbRow
+    {
+        public string Id { get; set; } = "";
+        public string Name { get; set; } = "";
+        public string DepartmentId { get; set; } = "";
+        public string SemesterId { get; set; } = "";
+        public string DepartmentName { get; set; } = "";
+        public string SemesterName { get; set; } = "";
+        public string CreatedAt { get; set; } = "";
+
+        public ProjectRecord ToRecord() => new(
+            Id,
+            Name,
+            DepartmentName,
+            SemesterName,
+            DateTime.Parse(CreatedAt));
+    }
+
     private sealed class SavedManualCrossLinkDbRow
     {
         public string SavedTimetableId { get; set; } = "";
@@ -535,11 +861,14 @@ public sealed class SqliteRepository
         public string? TargetAssignmentId { get; set; }
     }
 
-    public List<SavedTimetableRecord> LoadSavedTimetables()
+    public List<SavedTimetableRecord> LoadSavedTimetables(string projectId = LegacyProjectId)
     {
         using var conn = Open();
         var crossLinks = conn.Query<SavedManualCrossLinkDbRow>(
-                "SELECT * FROM SavedTimetableManualCrossLinks")
+                @"SELECT links.* FROM SavedTimetableManualCrossLinks links
+                  JOIN SavedTimetables timetables ON timetables.Id = links.SavedTimetableId
+                  WHERE timetables.ProjectId = @ProjectId",
+                new { ProjectId = projectId })
             .GroupBy(r => r.SavedTimetableId)
             .ToDictionary(
                 g => g.Key,
@@ -563,7 +892,8 @@ public sealed class SqliteRepository
                     .ToList());
 
         return conn.Query<SavedTimetableRow>(
-                "SELECT * FROM SavedTimetables ORDER BY CreatedAt DESC")
+                "SELECT * FROM SavedTimetables WHERE ProjectId = @ProjectId ORDER BY CreatedAt DESC",
+                new { ProjectId = projectId })
             .Select(r => new SavedTimetableRecord(
                 r.Id,
                 r.Name,
@@ -661,17 +991,18 @@ public sealed class SqliteRepository
         tx.Commit();
     }
 
-    public void UpsertSavedTimetable(SavedTimetableRecord t)
+    public void UpsertSavedTimetable(SavedTimetableRecord t, string projectId = LegacyProjectId)
     {
         using var conn = Open();
         using var tx = conn.BeginTransaction();
         conn.Execute(
             @"INSERT OR REPLACE INTO SavedTimetables
-              (Id, Name, CreatedAt, AssignmentsJson, SnapshotJson, LunchPeriodsJson)
-              VALUES (@Id, @Name, @CreatedAt, @AssignmentsJson, @SnapshotJson, @LunchPeriodsJson)",
+              (Id, ProjectId, Name, CreatedAt, AssignmentsJson, SnapshotJson, LunchPeriodsJson)
+              VALUES (@Id, @ProjectId, @Name, @CreatedAt, @AssignmentsJson, @SnapshotJson, @LunchPeriodsJson)",
             new
             {
                 t.Id,
+                ProjectId = projectId,
                 t.Name,
                 CreatedAt = t.CreatedAt.ToString("O"),
                 AssignmentsJson = JsonSerializer.Serialize(t.Assignments),
@@ -722,12 +1053,19 @@ public sealed class SqliteRepository
         tx.Commit();
     }
 
-    public void DeleteSavedTimetable(string id)
+    public void DeleteSavedTimetable(string id, string projectId = LegacyProjectId)
     {
         using var conn = Open();
-        conn.Execute("DELETE FROM SavedTimetableActivities WHERE SavedTimetableId = @Id", new { Id = id });
-        conn.Execute("DELETE FROM SavedTimetableManualCrossLinks WHERE SavedTimetableId = @Id", new { Id = id });
-        conn.Execute("DELETE FROM SavedTimetables WHERE Id = @Id", new { Id = id });
+        using var tx = conn.BeginTransaction();
+        conn.Execute(@"DELETE FROM SavedTimetableActivities WHERE SavedTimetableId IN (
+                           SELECT Id FROM SavedTimetables WHERE Id = @Id AND ProjectId = @ProjectId)",
+            new { Id = id, ProjectId = projectId }, tx);
+        conn.Execute(@"DELETE FROM SavedTimetableManualCrossLinks WHERE SavedTimetableId IN (
+                           SELECT Id FROM SavedTimetables WHERE Id = @Id AND ProjectId = @ProjectId)",
+            new { Id = id, ProjectId = projectId }, tx);
+        conn.Execute("DELETE FROM SavedTimetables WHERE Id = @Id AND ProjectId = @ProjectId",
+            new { Id = id, ProjectId = projectId }, tx);
+        tx.Commit();
     }
 
     public IReadOnlyList<SavedTimetableActivityRecord> LoadSavedTimetableActivities(string savedTimetableId)
@@ -848,7 +1186,7 @@ public sealed class SqliteRepository
         if (!string.IsNullOrWhiteSpace((string?)run.SavedTimetableId))
         {
             tx.Rollback();
-            return LoadSavedTimetables().First(t => t.Id == (string)run.SavedTimetableId);
+            return LoadSavedTimetables(projectId).First(t => t.Id == (string)run.SavedTimetableId);
         }
         var candidate = conn.QueryFirstOrDefault<dynamic>("SELECT * FROM SchedulingCandidates WHERE Id = @CandidateId AND RunId = @RunId", new { CandidateId = candidateId, RunId = runId }, tx)
             ?? throw new InvalidOperationException("선택한 후보를 찾을 수 없습니다.");

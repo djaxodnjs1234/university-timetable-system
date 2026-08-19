@@ -212,12 +212,12 @@ public sealed class SavedTimetableDisplayRow
 
 public sealed class ProjectDisplayRow
 {
-    public string Id => "local-workspace";
+    public string Id { get; }
     public string Name { get; }
     public string University => "로컬 DB";
-    public string Department => "-";
-    public int AcademicYear => DateTime.Now.Year;
-    public string Semester => "-";
+    public string Department { get; }
+    public int AcademicYear { get; }
+    public string Semester { get; }
     public string AcademicTermDisplay => $"{AcademicYear} / {Semester}";
     public string Status { get; }
     public int ErrorCount { get; }
@@ -227,26 +227,25 @@ public sealed class ProjectDisplayRow
     public string Description { get; }
     public string SearchText => $"{Name} {University} {Department} {AcademicTermDisplay} {Status} {Description}";
 
-    public ProjectDisplayRow(SchedulerAppContext context)
+    public ProjectDisplayRow(ProjectRecord project, bool isActive, AppData data)
     {
-        var workspace = context.Workspace;
-        Name = "DB 시간표 작업공간";
-        ErrorCount = context.GetReadinessIssues().Count(row => row.BlocksSave);
-        WarningCount = context.GetReadinessIssues()
-            .Count(row => !row.BlocksSave && row.RuleCode != "READY");
+        Id = project.Id;
+        Name = project.Name;
+        Department = project.DepartmentName;
+        AcademicYear = project.CreatedAt.Year;
+        Semester = project.SemesterName;
         var completedInputGroups = new[]
         {
-            workspace.Courses.Count > 0,
-            workspace.Professors.Count > 0,
-            workspace.Rooms.Count > 0,
+            data.Courses.Count > 0,
+            data.Professors.Count > 0,
+            data.Rooms.Count > 0,
         }.Count(value => value);
         ProgressPercent = completedInputGroups / 3 * 100;
-        Status = ErrorCount > 0 ? "확인 필요" : "준비됨";
-        UpdatedAtDisplay = workspace.SavedTimetables
-            .OrderByDescending(record => record.CreatedAt)
-            .Select(record => record.CreatedAt.ToString("yyyy-MM-dd HH:mm"))
-            .FirstOrDefault() ?? "-";
-        Description = $"교과목 {workspace.Courses.Count}개, 교수 {workspace.Professors.Count}명, 강의실 {workspace.Rooms.Count}개를 DB에서 읽었습니다.";
+        ErrorCount = 0;
+        WarningCount = completedInputGroups == 3 ? 0 : 1;
+        Status = isActive ? "현재 작업 중" : completedInputGroups == 3 ? "준비됨" : "확인 필요";
+        UpdatedAtDisplay = project.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
+        Description = $"교과목 {data.Courses.Count}개, 교수 {data.Professors.Count}명, 강의실 {data.Rooms.Count}개를 저장했습니다.";
     }
 }
 

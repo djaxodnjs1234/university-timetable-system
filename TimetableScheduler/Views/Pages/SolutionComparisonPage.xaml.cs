@@ -68,13 +68,6 @@ public sealed partial class SolutionComparisonPage : Page
                 })
                 .ToList();
 
-            ComparisonTotalMetric.Value = source.Count.ToString();
-            ComparisonErrorFreeMetric.Value = source.Count(row => row.HardErrorCount == 0).ToString();
-            ComparisonRecommendedMetric.Value = source.Count(row => row.IsRecommended).ToString();
-            ComparisonBestScoreMetric.Value = source.Count == 0
-                ? "-"
-                : source.Max(row => row.TotalScore).ToString("0.###");
-
             var query = source.Where(row =>
                 Contains(row.SearchText, SolutionSearchBox.Text)
                 && (!RecommendedOnlyToggle.IsOn || row.IsRecommended)
@@ -225,12 +218,6 @@ public sealed partial class SolutionComparisonPage : Page
     {
         ComparisonStepIndicator.SetAvailableWidth(width);
         var narrow = width < 980;
-        ComparisonMetricColumn3.Width = narrow ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
-        ComparisonMetricColumn4.Width = narrow ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
-        Grid.SetRow(ComparisonRecommendedMetric, narrow ? 1 : 0);
-        Grid.SetColumn(ComparisonRecommendedMetric, narrow ? 0 : 2);
-        Grid.SetRow(ComparisonBestScoreMetric, narrow ? 1 : 0);
-        Grid.SetColumn(ComparisonBestScoreMetric, narrow ? 1 : 3);
         ComparisonDetailColumn.Width = narrow ? new GridLength(0) : new GridLength(2, GridUnitType.Star);
         Grid.SetRow(SolutionDetailPanel, narrow ? 1 : 0);
         Grid.SetColumn(SolutionDetailPanel, narrow ? 0 : 1);

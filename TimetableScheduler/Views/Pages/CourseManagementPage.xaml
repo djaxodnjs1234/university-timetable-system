@@ -13,19 +13,6 @@
                 Title="교과목 · 분반 관리"
                 Description="선택된 프로젝트의 과목, 분반, 수업 블록과 담당·강의실 조건을 관리합니다." />
 
-            <Grid ColumnSpacing="{StaticResource Space16}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <c:MetricCard x:Name="CourseTotalMetric" Label="교과목" Detail="교과목 그룹" />
-                <c:MetricCard x:Name="CourseSectionMetric" Grid.Column="1" Label="분반" Detail="전체 분반" Variant="Info" />
-                <c:MetricCard x:Name="CourseFixedMetric" Grid.Column="2" Label="고정 수업" Detail="시간 또는 학교고정" Variant="Accent" />
-                <c:MetricCard x:Name="CourseEnrollmentMetric" Grid.Column="3" Label="예상 수강" Detail="입력값 합계" Variant="Success" />
-            </Grid>
-
             <Border Style="{StaticResource SearchFilterBarBorderStyle}">
                 <Grid ColumnSpacing="{StaticResource Space8}">
                     <Grid.ColumnDefinitions>

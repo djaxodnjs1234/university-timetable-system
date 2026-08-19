@@ -112,13 +112,6 @@ public sealed partial class AutoScheduleProgressPage : Page
         var remainingSeconds = Math.Max(0, input.TimeLimitSec - elapsed.TotalSeconds);
 
         AutoScheduleProgressBar.Value = percent;
-        ProgressMetric.Value = $"{percent:0}%";
-        ElapsedMetric.Value = elapsed.ToString(@"mm\:ss");
-        CandidateMetric.Value = $"{input.RankedResults.Count} / {input.TotalSolutions}";
-        ScoreMetric.Value = input.RankedResults.Count == 0
-            ? "-"
-            : Math.Round(input.RankedResults.Max(row => row.Score.Total), 3).ToString("0.###");
-
         CurrentSchedulePhaseText.Text = string.IsNullOrWhiteSpace(input.StatusMessage)
             ? "자동 편성 대기"
             : input.StatusMessage;
@@ -162,12 +155,6 @@ public sealed partial class AutoScheduleProgressPage : Page
     {
         ProgressStepIndicator.SetAvailableWidth(width);
         var narrow = width < 900;
-        ProgressMetricColumn3.Width = narrow ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
-        ProgressMetricColumn4.Width = narrow ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
-        Grid.SetRow(CandidateMetric, narrow ? 1 : 0);
-        Grid.SetColumn(CandidateMetric, narrow ? 0 : 2);
-        Grid.SetRow(ScoreMetric, narrow ? 1 : 0);
-        Grid.SetColumn(ScoreMetric, narrow ? 1 : 3);
         ProgressSideColumn.Width = narrow ? new GridLength(0) : new GridLength(2, GridUnitType.Star);
         Grid.SetRow(ProgressSidePanel, narrow ? 1 : 0);
         Grid.SetColumn(ProgressSidePanel, narrow ? 0 : 1);

@@ -13,13 +13,6 @@
                 </StackPanel>
                 <c:StepIndicator HorizontalAlignment="Left" />
             </Grid>
-            <Grid ColumnSpacing="{StaticResource Space16}">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                <c:MetricCard x:Name="ReadinessCourseMetric" Label="교과목" Detail="DB 입력" Variant="Info" />
-                <c:MetricCard x:Name="ReadinessProfessorMetric" Grid.Column="1" Label="교수" Detail="DB 입력" Variant="Info" />
-                <c:MetricCard x:Name="ReadinessRoomMetric" Grid.Column="2" Label="강의실" Detail="DB 입력" Variant="Info" />
-                <c:MetricCard x:Name="ReadinessRuleMetric" Grid.Column="3" Label="규칙" Detail="검증 결과" Variant="Info" />
-            </Grid>
             <Grid ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="13*" /><ColumnDefinition Width="7*" /></Grid.ColumnDefinitions>
                 <StackPanel Spacing="{StaticResource Space16}">

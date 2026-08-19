@@ -13,19 +13,6 @@
                 Title="교수 · 희망/불가시간 관리"
                 Description="선택된 프로젝트의 교수별 요일·교시 시간 상태를 관리합니다." />
 
-            <Grid ColumnSpacing="{StaticResource Space16}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <c:MetricCard x:Name="ProfessorTotalMetric" Label="교수" Detail="전체 교수" />
-                <c:MetricCard x:Name="ProfessorUnavailableMetric" Grid.Column="1" Label="불가시간" Detail="입력된 교수" Variant="Warning" />
-                <c:MetricCard x:Name="ProfessorAssignedMetric" Grid.Column="2" Label="담당" Detail="주담당 교수" Variant="Info" />
-                <c:MetricCard x:Name="ProfessorCoteachMetric" Grid.Column="3" Label="공동강의" Detail="공동 담당" Variant="Success" />
-            </Grid>
-
             <Border Style="{StaticResource SearchFilterBarBorderStyle}">
                 <Grid ColumnSpacing="{StaticResource Space8}">
                     <Grid.ColumnDefinitions>

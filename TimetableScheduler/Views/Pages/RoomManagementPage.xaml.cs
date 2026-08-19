@@ -65,11 +65,6 @@ public sealed partial class RoomManagementPage : Page
             foreach (var row in rows)
                 _roomsView.Add(new RoomListRow(row));
 
-            RoomTotalMetric.Value = Input.Workspace.Rooms.Count.ToString();
-            RoomLabMetric.Value = Input.Workspace.Rooms.Count(room => room.IsLab).ToString();
-            RoomNormalMetric.Value = Input.Workspace.Rooms.Count(room => !room.IsLab).ToString();
-            RoomCapacityMetric.Value = Input.Workspace.Rooms.Sum(room => room.Capacity).ToString();
-
             RoomEmptyState.Visibility = _roomsView.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             RoomListView.Visibility = _roomsView.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
 

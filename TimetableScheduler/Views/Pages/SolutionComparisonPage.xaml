@@ -10,12 +10,6 @@
                     <VisualState x:Name="NarrowComparison">
                         <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="0" /></VisualState.StateTriggers>
                         <VisualState.Setters>
-                            <Setter Target="ComparisonMetricColumn3.Width" Value="0" />
-                            <Setter Target="ComparisonMetricColumn4.Width" Value="0" />
-                            <Setter Target="ComparisonRecommendedMetric.(Grid.Row)" Value="1" />
-                            <Setter Target="ComparisonRecommendedMetric.(Grid.Column)" Value="0" />
-                            <Setter Target="ComparisonBestScoreMetric.(Grid.Row)" Value="1" />
-                            <Setter Target="ComparisonBestScoreMetric.(Grid.Column)" Value="1" />
                             <Setter Target="ComparisonDetailColumn.Width" Value="0" />
                             <Setter Target="SolutionDetailPanel.(Grid.Row)" Value="1" />
                             <Setter Target="SolutionDetailPanel.(Grid.Column)" Value="0" />
@@ -30,20 +24,6 @@
                           Title="시간표 안 비교"
                           Description="생성된 후보를 비교하고 편집할 시간표를 선택하세요." />
             <c:StepIndicator x:Name="ComparisonStepIndicator" CurrentStep="3" />
-
-            <Grid ColumnSpacing="{StaticResource Space16}" RowSpacing="{StaticResource Space16}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition x:Name="ComparisonMetricColumn3" Width="*" />
-                    <ColumnDefinition x:Name="ComparisonMetricColumn4" Width="*" />
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <c:MetricCard x:Name="ComparisonTotalMetric" Label="전체 후보" Detail="생성된 대안" Variant="Info" />
-                <c:MetricCard x:Name="ComparisonErrorFreeMetric" Grid.Column="1" Label="오류 없는 후보" Detail="Hard 오류 0" Variant="Success" />
-                <c:MetricCard x:Name="ComparisonRecommendedMetric" Grid.Column="2" Label="추천 후보" Detail="우선 검토" Variant="Accent" />
-                <c:MetricCard x:Name="ComparisonBestScoreMetric" Grid.Column="3" Label="최고 점수" Detail="현재 기준" Variant="Info" />
-            </Grid>
 
             <Border Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
                 <StackPanel Spacing="{StaticResource Space12}">

@@ -36,11 +36,12 @@ public sealed partial class ProjectListPage : Page
         {
             _isApplying = true;
             var selected = ProjectListView.SelectedItem as ProjectDisplayRow;
-            var rows = new[] { new ProjectDisplayRow(_context) };
-            ProjectTotalMetric.Value = rows.Length.ToString();
-            ProjectProgressMetric.Value = rows.Count(row => !row.Status.Contains("준비됨", StringComparison.CurrentCultureIgnoreCase) && !row.Status.Contains("complete", StringComparison.CurrentCultureIgnoreCase)).ToString();
-            ProjectReviewMetric.Value = rows.Count(row => row.Status.Contains("확인 필요", StringComparison.CurrentCultureIgnoreCase) || row.Status.Contains("review", StringComparison.CurrentCultureIgnoreCase)).ToString();
-            ProjectIssuesMetric.Value = rows.Sum(row => row.ErrorCount + row.WarningCount).ToString();
+            var rows = _context.Workspace.LoadProjects()
+                .Select(project => new ProjectDisplayRow(
+                    project,
+                    project.Id == _context.Workspace.ActiveProjectId,
+                    _context.Workspace.LoadProjectSnapshot(project.Id)))
+                .ToArray();
             var status = (ProjectStatusFilterComboBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
             var query = rows.Where(row =>
                 Contains(row.SearchText, ProjectSearchBox.Text)
@@ -59,6 +60,7 @@ public sealed partial class ProjectListPage : Page
                 : Microsoft.UI.Xaml.Visibility.Visible;
 
             var restore = FilteredProjects.FirstOrDefault(row => row.Id == selected?.Id)
+                ?? FilteredProjects.FirstOrDefault(row => row.Id == _context.Workspace.ActiveProjectId)
                 ?? FilteredProjects.FirstOrDefault();
             ProjectListView.SelectedItem = restore;
             UpdateDetail(restore);
@@ -76,6 +78,7 @@ public sealed partial class ProjectListPage : Page
             ProjectDetailName.Text = "목록에서 항목을 선택하세요.";
             ProjectDetailInfo.Text = "";
             ProjectDetailStatus.Text = "";
+            OpenSelectedProjectButton.IsEnabled = false;
             return;
         }
 
@@ -87,6 +90,7 @@ public sealed partial class ProjectListPage : Page
             $"수정: {row.UpdatedAtDisplay}\n" +
             $"진행률 {row.ProgressPercent}%";
         ProjectDetailStatus.Text = $"{row.Status} · 오류 {row.ErrorCount} · 경고 {row.WarningCount}";
+        OpenSelectedProjectButton.IsEnabled = row.Id != _context.Workspace.ActiveProjectId;
     }
 
     private static bool Contains(string? source, string? query) =>
@@ -116,5 +120,14 @@ public sealed partial class ProjectListPage : Page
     {
         if (!_isApplying)
             UpdateDetail(ProjectListView.SelectedItem as ProjectDisplayRow);
+    }
+
+    private void OpenSelectedProjectButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs args)
+    {
+        if (ProjectListView.SelectedItem is not ProjectDisplayRow row)
+            return;
+
+        _context.SelectProject(row.Id);
+        ApplyFilters();
     }
 }

@@ -24,7 +24,7 @@ public sealed class WorkspaceService
     public SchedulePolicy SchedulePolicy { get; private set; } = SchedulePolicy.Default;
     private readonly HashSet<string> _importedRoomIds = new(StringComparer.Ordinal);
     public IReadOnlySet<string> ImportedRoomIds => _importedRoomIds;
-    public string ActiveProjectId { get; }
+    public string ActiveProjectId { get; private set; }
 
     /// <summary>True for a session workspace (snapshot-backed, no DB persistence).</summary>
     public bool IsSession => _repo == null;
@@ -87,7 +87,7 @@ public sealed class WorkspaceService
         RetakeScenarios.Clear();
         foreach (var r in data.RetakeScenarios) RetakeScenarios.Add(r);
         SavedTimetables.Clear();
-        foreach (var t in _repo.LoadSavedTimetables()) SavedTimetables.Add(t);
+        foreach (var t in _repo.LoadSavedTimetables(ActiveProjectId)) SavedTimetables.Add(t);
         RaiseChanged();
     }
 
@@ -116,7 +116,7 @@ public sealed class WorkspaceService
             lunchPeriodsByDay == null
                 ? null
                 : new Dictionary<int, int>(lunchPeriodsByDay));
-        _repo!.UpsertSavedTimetable(record);
+        _repo!.UpsertSavedTimetable(record, ActiveProjectId);
         var existing = SavedTimetables.FirstOrDefault(t => t.Id == record.Id);
         if (existing == null)
         {
@@ -132,7 +132,7 @@ public sealed class WorkspaceService
 
     public void DeleteSavedTimetable(string id)
     {
-        _repo!.DeleteSavedTimetable(id);
+        _repo!.DeleteSavedTimetable(id, ActiveProjectId);
         var item = SavedTimetables.FirstOrDefault(t => t.Id == id);
         if (item != null) SavedTimetables.Remove(item);
     }
@@ -185,6 +185,62 @@ public sealed class WorkspaceService
     }
 
     public void ExportDatabase(string destPath) => _repo!.ExportTo(destPath);
+
+    public IReadOnlyList<ProjectRecord> LoadProjects() =>
+        _repo?.LoadProjects() ?? Array.Empty<ProjectRecord>();
+
+    public IReadOnlyList<SavedTimetableRecord> LoadProjectTimetables(string projectId)
+    {
+        if (_repo == null)
+            return string.Equals(projectId, ActiveProjectId, StringComparison.Ordinal)
+                ? SavedTimetables.ToList()
+                : Array.Empty<SavedTimetableRecord>();
+        if (!_repo.ProjectExists(projectId))
+            return Array.Empty<SavedTimetableRecord>();
+
+        return _repo.LoadSavedTimetables(projectId);
+    }
+
+    public AppData LoadProjectSnapshot(string projectId)
+    {
+        if (_repo == null)
+            throw new InvalidOperationException("편집 세션에서는 다른 프로젝트 데이터를 읽을 수 없습니다.");
+        if (!_repo.ProjectExists(projectId))
+            throw new InvalidOperationException("선택한 프로젝트를 찾을 수 없습니다.");
+
+        return _repo.LoadAll(projectId);
+    }
+
+    public void SelectProject(string projectId)
+    {
+        if (_repo == null)
+            throw new InvalidOperationException("저장된 프로젝트가 없는 편집 세션에서는 프로젝트를 전환할 수 없습니다.");
+        if (!_repo.ProjectExists(projectId))
+            throw new InvalidOperationException("선택한 프로젝트를 찾을 수 없습니다.");
+
+        ActiveProjectId = projectId;
+        Reload();
+    }
+
+    public ProjectRecord CreateEmptyProject(string name)
+    {
+        if (_repo == null)
+            throw new InvalidOperationException("편집 세션에서는 프로젝트를 만들 수 없습니다.");
+
+        var project = _repo.CreateProject(name);
+        SelectProject(project.Id);
+        return project;
+    }
+
+    public ProjectRecord CloneProject(string sourceProjectId, string name)
+    {
+        if (_repo == null)
+            throw new InvalidOperationException("편집 세션에서는 프로젝트를 복제할 수 없습니다.");
+
+        var project = _repo.CloneProject(sourceProjectId, name);
+        SelectProject(project.Id);
+        return project;
+    }
 
     public void ImportDatabase(string sourcePath)
     {

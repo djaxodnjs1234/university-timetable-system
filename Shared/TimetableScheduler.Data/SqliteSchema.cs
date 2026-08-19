@@ -91,6 +91,30 @@ CREATE TABLE IF NOT EXISTS RoomAvailability (
 );
 ";
 
+    public const string ProjectScopedStorage = @"
+CREATE TABLE IF NOT EXISTS ProjectCrossGroups (
+    ProjectId   TEXT NOT NULL,
+    Id          TEXT NOT NULL,
+    BaseIdsJson TEXT NOT NULL,
+    PRIMARY KEY (ProjectId, Id),
+    FOREIGN KEY (ProjectId) REFERENCES Projects(Id)
+);
+
+CREATE TABLE IF NOT EXISTS ProjectRetakeScenarios (
+    ProjectId    TEXT NOT NULL,
+    CurrentGrade INTEGER NOT NULL,
+    RetakeBaseId TEXT NOT NULL,
+    PRIMARY KEY (ProjectId, CurrentGrade, RetakeBaseId),
+    FOREIGN KEY (ProjectId) REFERENCES Projects(Id)
+);
+
+CREATE TABLE IF NOT EXISTS ProjectSettings (
+    ProjectId          TEXT PRIMARY KEY,
+    SchedulePolicyJson TEXT NOT NULL,
+    FOREIGN KEY (ProjectId) REFERENCES Projects(Id)
+);
+";
+
     public const string SchedulingRunPersistence = @"
 CREATE TABLE IF NOT EXISTS SchedulingRuns (
     Id TEXT PRIMARY KEY, ProjectId TEXT NOT NULL, CreatedAt TEXT NOT NULL,
@@ -137,6 +161,7 @@ CREATE TABLE IF NOT EXISTS TimetableVersionAssignments (
 
     public const string CreateAll = @"
 CREATE TABLE IF NOT EXISTS Courses (
+    ProjectId         TEXT NOT NULL,
     Id                TEXT NOT NULL,
     Name              TEXT NOT NULL,
     Grade             INTEGER NOT NULL,
@@ -154,22 +179,26 @@ CREATE TABLE IF NOT EXISTS Courses (
     IsSchoolFixed     INTEGER NOT NULL DEFAULT 0,
     SchoolFixedTargetGrade INTEGER NOT NULL DEFAULT 0,
     CoteachProfsJson  TEXT NOT NULL,
-    PRIMARY KEY (Id, Section)
+    PRIMARY KEY (ProjectId, Id, Section)
 );
 
 CREATE TABLE IF NOT EXISTS Professors (
-    Id                   TEXT PRIMARY KEY,
+    ProjectId            TEXT NOT NULL,
+    Id                   TEXT NOT NULL,
     Name                 TEXT NOT NULL,
     UnavailableSlotsJson TEXT NOT NULL,
-    UnavailableRoomsJson TEXT NOT NULL DEFAULT '[]'
+    UnavailableRoomsJson TEXT NOT NULL DEFAULT '[]',
+    PRIMARY KEY (ProjectId, Id)
 );
 
 CREATE TABLE IF NOT EXISTS Rooms (
-    Id                  TEXT PRIMARY KEY,
+    ProjectId           TEXT NOT NULL,
+    Id                  TEXT NOT NULL,
     Name                TEXT NOT NULL,
     IsLab               INTEGER NOT NULL DEFAULT 0,
     Capacity            INTEGER NOT NULL DEFAULT 0,
-    IsImportedFromExcel INTEGER NOT NULL DEFAULT 0
+    IsImportedFromExcel INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (ProjectId, Id)
 );
 
 CREATE TABLE IF NOT EXISTS CrossGroups (
@@ -190,6 +219,7 @@ CREATE TABLE IF NOT EXISTS AppSettings (
 
 CREATE TABLE IF NOT EXISTS SavedTimetables (
     Id              TEXT PRIMARY KEY,
+    ProjectId       TEXT NOT NULL,
     Name            TEXT NOT NULL,
     CreatedAt       TEXT NOT NULL,
     AssignmentsJson TEXT NOT NULL,

@@ -38,10 +38,6 @@ public sealed partial class SolutionPreviewPage : Page
             SolutionPreviewGrid.SetGrid((TimetableScheduler.ViewModel.Grid.UnifiedTimetableViewModel?)null, "");
             SolutionPreviewCandidateText.Text = "생성된 후보가 없습니다.";
             SolutionPreviewContextText.Text = "현재 DB 입력으로 생성된 후보가 없습니다.";
-            PreviewScoreMetric.Value = "-";
-            PreviewErrorMetric.Value = "-";
-            PreviewWarningMetric.Value = "-";
-            PreviewRoomUsageMetric.Value = "-";
             SetActionState(false);
             return;
         }
@@ -60,10 +56,6 @@ public sealed partial class SolutionPreviewPage : Page
         SolutionPreviewStatusBadge.Value = row?.IsRecommended == true ? "추천 후보" : "후보";
         SolutionPreviewStatusBadge.Variant = row?.IsRecommended == true ? "Accent" : "Info";
         SolutionPreviewCandidateText.Text = $"후보 {row?.Rank ?? 0} · 현재 선택";
-        PreviewScoreMetric.Value = row?.TotalScore.ToString("0.###") ?? selected.Score.Total.ToString("0.###");
-        PreviewErrorMetric.Value = (row?.HardErrorCount ?? 0).ToString();
-        PreviewWarningMetric.Value = (row?.WarningCount ?? 0).ToString();
-        PreviewRoomUsageMetric.Value = totalRooms == 0 ? "-" : $"{usedRooms}/{totalRooms}";
         SolutionPreviewErrorBadge.Value = (row?.HardErrorCount ?? 0) == 0 ? "오류 없음" : $"오류 {(row?.HardErrorCount ?? 0)}건";
         SolutionPreviewErrorBadge.Variant = (row?.HardErrorCount ?? 0) == 0 ? "Success" : "Error";
         SolutionPreviewWarningBadge.Value = (row?.WarningCount ?? 0) == 0 ? "경고 없음" : $"경고 {(row?.WarningCount ?? 0)}건";

@@ -36,6 +36,8 @@ public sealed class ProjectMigrationTests : IDisposable
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 2"));
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 3"));
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 4"));
+        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 5"));
+        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 6"));
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM Projects WHERE Id = 'legacy-workspace'"));
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM MigrationBackups"));
         Assert.Equal(0L, Scalar(conn, "SELECT COUNT(*) FROM Courses WHERE ProjectId <> 'legacy-workspace'"));
@@ -45,6 +47,66 @@ public sealed class ProjectMigrationTests : IDisposable
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM ProjectCourses"));
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM ProjectCourseSections"));
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM ProjectCourseBlocks"));
+    }
+
+    [Fact]
+    public void EnsureCreated_MigratesProjectResourcesToProjectScopedKeysWithoutLosingData()
+    {
+        var repository = SeedLegacyWorkspace();
+        RecreateResourcesWithLegacyKeys();
+
+        repository.EnsureCreated();
+
+        Assert.True(File.Exists(repository.LastMigrationBackupPath));
+        var data = repository.LoadAll();
+        Assert.Single(data.Courses);
+        Assert.Single(data.Professors);
+        Assert.Single(data.Rooms);
+
+        using var conn = Open();
+        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 6"));
+        Assert.Contains("PRIMARY KEY (ProjectId, Id, Section)", TableSql(conn, "Courses"));
+        Assert.Contains("PRIMARY KEY (ProjectId, Id)", TableSql(conn, "Professors"));
+        Assert.Contains("PRIMARY KEY (ProjectId, Id)", TableSql(conn, "Rooms"));
+    }
+
+    [Fact]
+    public void EnsureCreated_RemovesLegacyAppUsersWithoutLosingCurrentData()
+    {
+        var repository = SeedLegacyWorkspace();
+        using (var conn = Open())
+        using (var command = conn.CreateCommand())
+        {
+            command.CommandText = @"
+CREATE TABLE AppUsers (
+    Id TEXT PRIMARY KEY,
+    Password TEXT NOT NULL,
+    DisplayName TEXT NOT NULL,
+    CreatedAt TEXT NOT NULL
+);
+INSERT INTO AppUsers (Id, Password, DisplayName, CreatedAt)
+VALUES ('legacy-user', 'legacy-password', 'Legacy User', '2026-08-01T00:00:00Z');
+DELETE FROM SchemaMigrations WHERE Version = 5;";
+            command.ExecuteNonQuery();
+        }
+
+        repository.EnsureCreated();
+
+        Assert.True(File.Exists(repository.LastMigrationBackupPath));
+        var data = repository.LoadAll();
+        var timetable = Assert.Single(repository.LoadSavedTimetables());
+        Assert.Single(data.Courses);
+        Assert.Single(data.Professors);
+        Assert.Single(data.Rooms);
+        Assert.Equal("saved-1", timetable.Id);
+
+        using var check = Open();
+        Assert.Equal(0L, Scalar(check, "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'AppUsers'"));
+        Assert.Equal(1L, Scalar(check, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 5"));
+        Assert.Equal(1L, Scalar(check, "SELECT COUNT(*) FROM MigrationBackups WHERE SchemaFrom = 4 AND SchemaTo = 5"));
+
+        using var backup = Open(repository.LastMigrationBackupPath!);
+        Assert.Equal(1L, Scalar(backup, "SELECT COUNT(*) FROM AppUsers WHERE Id = 'legacy-user'"));
     }
 
     [Fact]
@@ -142,6 +204,9 @@ public sealed class ProjectMigrationTests : IDisposable
         command.CommandText = @"
 DROP TABLE RoomAvailability;
 DROP TABLE ProfessorTimePreferences;
+DROP TABLE ProjectSettings;
+DROP TABLE ProjectRetakeScenarios;
+DROP TABLE ProjectCrossGroups;
 DROP TABLE ProjectCourseBlocks;
 DROP TABLE ProjectCourseSections;
 DROP TABLE ProjectCourses;
@@ -157,9 +222,52 @@ UPDATE SavedTimetables SET ProjectId = '';";
         command.ExecuteNonQuery();
     }
 
+    private void RecreateResourcesWithLegacyKeys()
+    {
+        using var conn = Open();
+        using var command = conn.CreateCommand();
+        command.CommandText = @"
+CREATE TABLE Courses_v5 (
+    Id TEXT NOT NULL, Name TEXT NOT NULL, Grade INTEGER NOT NULL, HoursPerWeek INTEGER NOT NULL,
+    CourseType TEXT NOT NULL, ProfessorId TEXT NOT NULL, ExpectedEnrollment INTEGER NULL,
+    Section INTEGER NOT NULL DEFAULT 1, Department TEXT NOT NULL, FixedRoomsJson TEXT NOT NULL,
+    UnavailableRoomsJson TEXT NOT NULL DEFAULT '[]', BlockStructureJson TEXT NOT NULL,
+    IsFixed INTEGER NOT NULL, FixedSlotsJson TEXT NOT NULL, IsSchoolFixed INTEGER NOT NULL DEFAULT 0,
+    SchoolFixedTargetGrade INTEGER NOT NULL DEFAULT 0, CoteachProfsJson TEXT NOT NULL,
+    ProjectId TEXT NOT NULL, PRIMARY KEY (Id, Section)
+);
+INSERT INTO Courses_v5 SELECT Id, Name, Grade, HoursPerWeek, CourseType, ProfessorId, ExpectedEnrollment,
+    Section, Department, FixedRoomsJson, UnavailableRoomsJson, BlockStructureJson, IsFixed, FixedSlotsJson,
+    IsSchoolFixed, SchoolFixedTargetGrade, CoteachProfsJson, ProjectId FROM Courses;
+DROP TABLE Courses;
+ALTER TABLE Courses_v5 RENAME TO Courses;
+CREATE TABLE Professors_v5 (
+    Id TEXT PRIMARY KEY, Name TEXT NOT NULL, UnavailableSlotsJson TEXT NOT NULL,
+    UnavailableRoomsJson TEXT NOT NULL DEFAULT '[]', ProjectId TEXT NOT NULL
+);
+INSERT INTO Professors_v5 SELECT Id, Name, UnavailableSlotsJson, UnavailableRoomsJson, ProjectId FROM Professors;
+DROP TABLE Professors;
+ALTER TABLE Professors_v5 RENAME TO Professors;
+CREATE TABLE Rooms_v5 (
+    Id TEXT PRIMARY KEY, Name TEXT NOT NULL, IsLab INTEGER NOT NULL DEFAULT 0,
+    Capacity INTEGER NOT NULL DEFAULT 0, IsImportedFromExcel INTEGER NOT NULL DEFAULT 0,
+    ProjectId TEXT NOT NULL
+);
+INSERT INTO Rooms_v5 SELECT Id, Name, IsLab, Capacity, IsImportedFromExcel, ProjectId FROM Rooms;
+DROP TABLE Rooms;
+ALTER TABLE Rooms_v5 RENAME TO Rooms;
+DELETE FROM SchemaMigrations WHERE Version = 6;";
+        command.ExecuteNonQuery();
+    }
+
     private SqliteConnection Open()
     {
-        var conn = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = _dbPath }.ToString());
+        return Open(_dbPath);
+    }
+
+    private static SqliteConnection Open(string dbPath)
+    {
+        var conn = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = dbPath }.ToString());
         conn.Open();
         return conn;
     }
@@ -169,5 +277,13 @@ UPDATE SavedTimetables SET ProjectId = '';";
         using var command = conn.CreateCommand();
         command.CommandText = sql;
         return (long)command.ExecuteScalar()!;
+    }
+
+    private static string TableSql(SqliteConnection conn, string tableName)
+    {
+        using var command = conn.CreateCommand();
+        command.CommandText = "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = @name";
+        command.Parameters.AddWithValue("@name", tableName);
+        return (string)command.ExecuteScalar()!;
     }
 }
