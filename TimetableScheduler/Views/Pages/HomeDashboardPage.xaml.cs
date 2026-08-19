@@ -17,7 +17,19 @@ public sealed partial class HomeDashboardPage : Page
     public HomeDashboardPage()
     {
         InitializeComponent();
+        SizeChanged += (_, args) => ApplyResponsiveLayout(args.NewSize.Width);
         LoadTimetables();
+    }
+
+    private void ApplyResponsiveLayout(double width)
+    {
+        var narrow = width < 760;
+        HeaderActionColumn.Width = narrow ? new GridLength(0) : GridLength.Auto;
+        Grid.SetRow(CreateTimetableButton, narrow ? 1 : 0);
+        Grid.SetColumn(CreateTimetableButton, narrow ? 0 : 1);
+        CreateTimetableButton.HorizontalAlignment = narrow
+            ? HorizontalAlignment.Stretch
+            : HorizontalAlignment.Right;
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -114,7 +126,8 @@ public sealed class HomeSemesterTimetableGroup
     {
         var semester = string.IsNullOrWhiteSpace(semesterName) ? "미지정 학기" : semesterName;
         Title = $"{academicYear}년 · {semester}";
-        Description = "저장된 시간표를 선택해 바로 수동 편집할 수 있습니다.";
+        var projectCount = timetables.Select(row => row.ProjectId).Distinct(StringComparer.Ordinal).Count();
+        Description = $"프로젝트 {projectCount}개에 저장된 시간표";
         CountText = $"{timetables.Count}개";
         Timetables = timetables;
     }
@@ -126,7 +139,10 @@ public sealed class HomeTimetableItem
     public string TimetableId { get; }
     public string Name { get; }
     public string ProjectDisplay { get; }
-    public string Summary { get; }
+    public string AssignmentCountText { get; }
+    public string CrossCountText { get; }
+    public string UpdatedAtDisplay { get; }
+    public string AccessibleName { get; }
     public int AcademicYear { get; }
     public string SemesterName { get; }
     public DateTime CreatedAt { get; }
@@ -137,9 +153,12 @@ public sealed class HomeTimetableItem
         TimetableId = timetable.Id;
         Name = timetable.Name;
         ProjectDisplay = project.Name;
+        AssignmentCountText = $"수업 {timetable.Assignments.Count}개";
+        CrossCountText = $"Cross {timetable.ManualCrossLinks?.Count ?? 0}개";
+        UpdatedAtDisplay = timetable.CreatedAt.ToString("yyyy.MM.dd HH:mm");
+        AccessibleName = $"{timetable.Name}, {project.Name}, 수동 편집";
         AcademicYear = project.CreatedAt.Year;
         SemesterName = project.SemesterName;
         CreatedAt = timetable.CreatedAt;
-        Summary = $"수업 {timetable.Assignments.Count}개 · Cross {timetable.ManualCrossLinks?.Count ?? 0}개 · {timetable.CreatedAt:yyyy-MM-dd HH:mm}";
     }
 }

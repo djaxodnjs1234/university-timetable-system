@@ -56,7 +56,7 @@ public sealed class SqliteRepository
         var requiresRoomReasonMigration = NeedsMigration(RoomAvailabilityReasonVersion);
         var requiresSchedulingRunMigration = NeedsMigration(SchedulingRunPersistenceVersion);
         var requiresLoginSchemaCleanup = NeedsLoginSchemaCleanup();
-        var requiresProjectScopedStorageMigration = NeedsMigration(ProjectScopedStorageVersion);
+        var requiresProjectScopedStorageMigration = NeedsProjectScopedStorageMigration();
         if (requiresProjectMigration)
             LastMigrationBackupPath = CreatePreMigrationBackup();
         else if (requiresInputNormalization || requiresRoomReasonMigration || requiresSchedulingRunMigration || requiresLoginSchemaCleanup || requiresProjectScopedStorageMigration)
@@ -74,7 +74,7 @@ public sealed class SqliteRepository
         MigrateSavedTimetableSnapshot(conn);
         MigrateSavedTimetableLunchPeriods(conn);
         MigrateSavedManualCrossAssignmentIds(conn);
-        if (!IsProjectMigrationApplied(conn))
+        if (!IsProjectMigrationApplied(conn) || !HasProjectFoundationSchema(conn))
             MigrateToProjectFoundation(conn, LastMigrationBackupPath);
         if (!IsMigrationApplied(conn, ProjectInputNormalizationVersion))
             MigrateToProjectInputNormalization(conn);
@@ -85,8 +85,11 @@ public sealed class SqliteRepository
         var loginSchemaCleanupApplied = IsMigrationApplied(conn, LoginSchemaCleanupVersion);
         if (requiresLoginSchemaCleanup || !loginSchemaCleanupApplied)
             MigrateRemoveLoginSchemaArtifacts(conn, LastMigrationBackupPath, loginSchemaCleanupApplied);
-        if (!IsMigrationApplied(conn, ProjectScopedStorageVersion))
-            MigrateToProjectScopedStorage(conn, LastMigrationBackupPath, requiresProjectScopedStorageMigration);
+        if (!IsMigrationApplied(conn, ProjectScopedStorageVersion) || !HasProjectScopedStorageSchema(conn))
+            MigrateToProjectScopedStorage(
+                conn,
+                LastMigrationBackupPath,
+                requiresProjectScopedStorageMigration && !requiresProjectMigration);
     }
 
     private bool NeedsProjectMigration()
@@ -100,10 +103,26 @@ public sealed class SqliteRepository
         if (!migrationsTableExists)
             return HasLegacyDataTables(conn);
 
-        return conn.QueryFirstOrDefault<long>(
+        var migrationApplied = conn.QueryFirstOrDefault<long>(
             "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = @Version",
-            new { Version = ProjectMigrationVersion }) == 0
-            && HasLegacyDataTables(conn);
+            new { Version = ProjectMigrationVersion }) != 0;
+        return HasLegacyDataTables(conn)
+            && (!migrationApplied || !HasProjectFoundationSchema(conn));
+    }
+
+    private bool NeedsProjectScopedStorageMigration()
+    {
+        if (!File.Exists(DbPath) || new FileInfo(DbPath).Length == 0)
+            return false;
+
+        using var conn = Open();
+        var migrationsTableExists = conn.QueryFirstOrDefault<long>(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'SchemaMigrations'") != 0;
+        if (!migrationsTableExists)
+            return false;
+
+        return !IsMigrationApplied(conn, ProjectScopedStorageVersion)
+            || !HasProjectScopedStorageSchema(conn);
     }
 
     private bool NeedsMigration(int version)
@@ -153,6 +172,32 @@ public sealed class SqliteRepository
             "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = @TableName",
             new { TableName = tableName }) != 0;
 
+    private static bool HasProjectIdColumns(SqliteConnection conn) =>
+        new[] { "Courses", "Professors", "Rooms", "SavedTimetables" }
+            .All(tableName => TableHasColumn(conn, tableName, "ProjectId"));
+
+    private static bool HasProjectFoundationSchema(SqliteConnection conn) =>
+        new[] { "SchemaMigrations", "MigrationBackups", "Departments", "Semesters", "Projects" }
+            .All(tableName => TableExists(conn, tableName))
+        && HasProjectIdColumns(conn)
+        && conn.QueryFirstOrDefault<long>(
+            "SELECT COUNT(*) FROM Projects WHERE Id = @ProjectId",
+            new { ProjectId = LegacyProjectId }) != 0;
+
+    private static bool TableHasColumn(SqliteConnection conn, string tableName, string columnName) =>
+        TableExists(conn, tableName)
+        && conn.Query($"PRAGMA table_info({tableName})")
+            .Any(row => string.Equals((string)row.name, columnName, StringComparison.OrdinalIgnoreCase));
+
+    private static bool HasProjectScopedStorageSchema(SqliteConnection conn) =>
+        HasProjectFoundationSchema(conn)
+        && HasPrimaryKey(conn, "Courses", "PRIMARYKEY(ProjectId,Id,Section)")
+        && HasPrimaryKey(conn, "Professors", "PRIMARYKEY(ProjectId,Id)")
+        && HasPrimaryKey(conn, "Rooms", "PRIMARYKEY(ProjectId,Id)")
+        && TableExists(conn, "ProjectCrossGroups")
+        && TableExists(conn, "ProjectRetakeScenarios")
+        && TableExists(conn, "ProjectSettings");
+
     private static void MigrateToProjectFoundation(SqliteConnection conn, string? backupPath)
     {
         using var tx = conn.BeginTransaction();
@@ -195,7 +240,7 @@ public sealed class SqliteRepository
                         SchemaFrom = 0,
                         SchemaTo = ProjectMigrationVersion,
                     }, tx);
-            conn.Execute("INSERT INTO SchemaMigrations (Version, AppliedAt) VALUES (@Version, @AppliedAt)",
+            conn.Execute("INSERT OR IGNORE INTO SchemaMigrations (Version, AppliedAt) VALUES (@Version, @AppliedAt)",
                 new { Version = ProjectMigrationVersion, AppliedAt = createdAt }, tx);
             tx.Commit();
         }
@@ -498,7 +543,7 @@ public sealed class SqliteRepository
                         SchemaTo = ProjectScopedStorageVersion,
                     }, tx);
 
-            conn.Execute("INSERT INTO SchemaMigrations (Version, AppliedAt) VALUES (@Version, @AppliedAt)",
+            conn.Execute("INSERT OR IGNORE INTO SchemaMigrations (Version, AppliedAt) VALUES (@Version, @AppliedAt)",
                 new { Version = ProjectScopedStorageVersion, AppliedAt = appliedAt }, tx);
             tx.Commit();
         }
@@ -572,7 +617,7 @@ public sealed class SqliteRepository
         SqliteConnection conn,
         string tableName,
         string normalizedPrimaryKey,
-        SqliteTransaction transaction)
+        SqliteTransaction? transaction = null)
     {
         var ddl = conn.QueryFirstOrDefault<string>(
             "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = @TableName",

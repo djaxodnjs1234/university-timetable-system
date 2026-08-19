@@ -71,6 +71,25 @@ public sealed class ProjectMigrationTests : IDisposable
     }
 
     [Fact]
+    public void EnsureCreated_RepairsMissingProjectIdWhenMigrationVersionsAreAlreadyRecorded()
+    {
+        var repository = SeedLegacyWorkspace();
+        RecreateCoursesWithoutProjectId();
+
+        repository.EnsureCreated();
+
+        Assert.True(File.Exists(repository.LastMigrationBackupPath));
+        var course = Assert.Single(repository.LoadAll().Courses);
+        Assert.Equal("CS101", course.Id);
+        using var conn = Open();
+        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 1"));
+        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 6"));
+        Assert.Equal("legacy-workspace", ScalarText(conn,
+            "SELECT ProjectId FROM Courses WHERE Id = 'CS101'"));
+        Assert.Contains("PRIMARY KEY (ProjectId, Id, Section)", TableSql(conn, "Courses"));
+    }
+
+    [Fact]
     public void EnsureCreated_RemovesLegacyAppUsersWithoutLosingCurrentData()
     {
         var repository = SeedLegacyWorkspace();
@@ -260,6 +279,33 @@ DELETE FROM SchemaMigrations WHERE Version = 6;";
         command.ExecuteNonQuery();
     }
 
+    private void RecreateCoursesWithoutProjectId()
+    {
+        using var conn = Open();
+        using var command = conn.CreateCommand();
+        command.CommandText = @"
+CREATE TABLE Courses_broken (
+    Id TEXT NOT NULL, Name TEXT NOT NULL, Grade INTEGER NOT NULL, HoursPerWeek INTEGER NOT NULL,
+    CourseType TEXT NOT NULL, ProfessorId TEXT NOT NULL, ExpectedEnrollment INTEGER NULL,
+    Section INTEGER NOT NULL DEFAULT 1, Department TEXT NOT NULL, FixedRoomsJson TEXT NOT NULL,
+    UnavailableRoomsJson TEXT NOT NULL DEFAULT '[]', BlockStructureJson TEXT NOT NULL,
+    IsFixed INTEGER NOT NULL, FixedSlotsJson TEXT NOT NULL, IsSchoolFixed INTEGER NOT NULL DEFAULT 0,
+    SchoolFixedTargetGrade INTEGER NOT NULL DEFAULT 0, CoteachProfsJson TEXT NOT NULL,
+    PRIMARY KEY (Id, Section)
+);
+INSERT INTO Courses_broken
+    (Id, Name, Grade, HoursPerWeek, CourseType, ProfessorId, ExpectedEnrollment, Section, Department,
+     FixedRoomsJson, UnavailableRoomsJson, BlockStructureJson, IsFixed, FixedSlotsJson,
+     IsSchoolFixed, SchoolFixedTargetGrade, CoteachProfsJson)
+SELECT Id, Name, Grade, HoursPerWeek, CourseType, ProfessorId, ExpectedEnrollment, Section, Department,
+       FixedRoomsJson, UnavailableRoomsJson, BlockStructureJson, IsFixed, FixedSlotsJson,
+       IsSchoolFixed, SchoolFixedTargetGrade, CoteachProfsJson
+FROM Courses;
+DROP TABLE Courses;
+ALTER TABLE Courses_broken RENAME TO Courses;";
+        command.ExecuteNonQuery();
+    }
+
     private SqliteConnection Open()
     {
         return Open(_dbPath);
@@ -277,6 +323,13 @@ DELETE FROM SchemaMigrations WHERE Version = 6;";
         using var command = conn.CreateCommand();
         command.CommandText = sql;
         return (long)command.ExecuteScalar()!;
+    }
+
+    private static string ScalarText(SqliteConnection conn, string sql)
+    {
+        using var command = conn.CreateCommand();
+        command.CommandText = sql;
+        return (string)command.ExecuteScalar()!;
     }
 
     private static string TableSql(SqliteConnection conn, string tableName)
