@@ -1,0 +1,59 @@
+<UserControl
+    x:Class="TimetableScheduler.Controls.ProfessorPreferenceMatrix"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:TimetableScheduler.ViewModel">
+    <StackPanel Spacing="12">
+        <StackPanel Orientation="Horizontal" Spacing="16">
+            <TextBlock Text="○ 가능" Foreground="{StaticResource InkSecondaryBrush}" />
+            <TextBlock Text="★ 선호" Foreground="{StaticResource SuccessBrush}" />
+            <TextBlock Text="△ 비선호" Foreground="{StaticResource WarningBrush}" />
+            <TextBlock Text="× 불가" Foreground="{StaticResource ErrorBrush}" />
+        </StackPanel>
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" HorizontalScrollMode="Enabled">
+            <StackPanel MinWidth="520" Spacing="4">
+                <Grid ColumnSpacing="4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="64" />
+                        <ColumnDefinition Width="80" />
+                        <ColumnDefinition Width="80" />
+                        <ColumnDefinition Width="80" />
+                        <ColumnDefinition Width="80" />
+                        <ColumnDefinition Width="80" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="1" Text="월" HorizontalAlignment="Center" Style="{StaticResource LabelTextStyle}" />
+                    <TextBlock Grid.Column="2" Text="화" HorizontalAlignment="Center" Style="{StaticResource LabelTextStyle}" />
+                    <TextBlock Grid.Column="3" Text="수" HorizontalAlignment="Center" Style="{StaticResource LabelTextStyle}" />
+                    <TextBlock Grid.Column="4" Text="목" HorizontalAlignment="Center" Style="{StaticResource LabelTextStyle}" />
+                    <TextBlock Grid.Column="5" Text="금" HorizontalAlignment="Center" Style="{StaticResource LabelTextStyle}" />
+                </Grid>
+                <ItemsRepeater ItemsSource="{x:Bind Model.Rows}">
+                    <ItemsRepeater.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ProfessorPreferenceRow">
+                            <Grid ColumnSpacing="4" Margin="0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="64" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{x:Bind PeriodLabel}" VerticalAlignment="Center" Style="{StaticResource CaptionTextStyle}" />
+                                <ItemsRepeater Grid.Column="1" ItemsSource="{x:Bind Cells}">
+                                    <ItemsRepeater.Layout><StackLayout Orientation="Horizontal" Spacing="4" /></ItemsRepeater.Layout>
+                                    <ItemsRepeater.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ProfessorPreferenceCell">
+                                            <Button Width="80" MinHeight="34" Padding="4" Content="{x:Bind StateLabel, Mode=OneWay}"
+                                                    Tag="{x:Bind}"
+                                                    Click="PreferenceCell_Click"
+                                                    ToolTipService.ToolTip="{x:Bind Tooltip, Mode=OneWay}"
+                                                    AutomationProperties.Name="{x:Bind Tooltip, Mode=OneWay}" />
+                                        </DataTemplate>
+                                    </ItemsRepeater.ItemTemplate>
+                                </ItemsRepeater>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsRepeater.ItemTemplate>
+                </ItemsRepeater>
+            </StackPanel>
+        </ScrollViewer>
+        <TextBlock Text="셀을 선택하면 가능 → 선호 → 비선호 → 불가 순서로 변경됩니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+    </StackPanel>
+</UserControl>

@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -17,12 +18,16 @@ public sealed partial class AutoScheduleProgressPage : Page
     private readonly DispatcherTimer _elapsedTimer;
     private DateTimeOffset _startedAt;
     private bool _started;
+    private string _lastLoggedStatus = "";
+    public ObservableCollection<string> RunLogLines { get; } = new();
 
     public AutoScheduleProgressPage()
     {
         InitializeComponent();
+        SizeChanged += (_, args) => ApplyResponsiveLayout(args.NewSize.Width);
         NavigationIntent.Attach(this);
         StopAutoScheduleButton.Click += StopAutoScheduleButton_Click;
+        RunLogListView.ItemsSource = RunLogLines;
 
         _elapsedTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _elapsedTimer.Tick += (_, _) => UpdateProgressUi();
@@ -36,6 +41,7 @@ public sealed partial class AutoScheduleProgressPage : Page
         _startedAt = DateTimeOffset.Now;
         _elapsedTimer.Start();
         UpdateRunSummary();
+        ReloadRunLogs();
         UpdateProgressUi();
 
         if (_started)
@@ -72,21 +78,20 @@ public sealed partial class AutoScheduleProgressPage : Page
 
             if (_context.Input.IsSolveComplete && _context.Results.SelectedSolution is not null)
             {
-                var record = _context.SaveSelectedGeneratedTimetable();
-                SolverStatusText.Text = record is null
-                    ? "생성은 완료되었지만 저장할 후보가 없습니다."
-                    : $"DB 저장 완료: {record.Name}";
+                SolverStatusText.Text = "후보 생성을 완료했습니다. 후보를 선택하기 전에는 시간표로 저장되지 않습니다.";
                 ProgressPreviewGrid.SetGrid(_context.Results.Unified, "");
                 NavigationService.Instance.NavigateReplacingCurrent(AppRoute.SolutionComparison);
                 return;
             }
 
+            _context.FinishSchedulingRun(_context.Input.StatusMessage == "취소됨" ? "CANCELLED" : "FAILED", _context.Input.StatusMessage);
             NavigationService.Instance.Navigate(AppRoute.AutoScheduleFailure);
         }
         catch (Exception ex)
         {
             App.ReportUnhandledException(ex, "자동 편성 실행 오류");
             SolverStatusText.Text = $"자동 편성 실행 중 오류가 발생했습니다: {ex.Message}";
+            _context.FinishSchedulingRun("FAILED", SolverStatusText.Text);
             NavigationService.Instance.Navigate(AppRoute.AutoScheduleFailure);
         }
         finally
@@ -129,6 +134,12 @@ public sealed partial class AutoScheduleProgressPage : Page
         SolverStatusText.Text = string.IsNullOrWhiteSpace(input.StatusMessage)
             ? "계산 엔진 상태를 기다리는 중입니다."
             : input.StatusMessage;
+        if (!string.IsNullOrWhiteSpace(input.StatusMessage) && input.StatusMessage != _lastLoggedStatus)
+        {
+            _lastLoggedStatus = input.StatusMessage;
+            _context.AddSchedulingRunLog("INFO", input.StatusMessage);
+            ReloadRunLogs();
+        }
         RunStatusBadge.Value = input.IsSolving ? "실행 중" : input.IsSolveComplete ? "생성 완료" : "대기";
         RunStatusBadge.Variant = input.IsSolveComplete ? "Success" : input.IsSolving ? "Info" : "Warning";
 
@@ -144,6 +155,30 @@ public sealed partial class AutoScheduleProgressPage : Page
             $"후보 {input.TotalSolutions}개 · 제한 {input.TimeLimitSec}초\n" +
             $"점심시간: {input.SelectedLunchPolicy?.Display ?? "미선택"}\n" +
             $"재수강 고려: {(input.ConsiderRetakeStudents ? "사용" : "사용 안 함")} · 선호 조건 {enabledSoftRules}개";
+        RunSummaryText.Text += $"\n다양성 {input.DiversityLevel} · 시드 {input.RandomSeed} · 유지율 {input.ExistingTimetableRetentionRate:0.#}% · 선호 가중치 {input.PreferenceWeight:0.##}";
+    }
+
+    private void ApplyResponsiveLayout(double width)
+    {
+        ProgressStepIndicator.SetAvailableWidth(width);
+        var narrow = width < 900;
+        ProgressMetricColumn3.Width = narrow ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
+        ProgressMetricColumn4.Width = narrow ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
+        Grid.SetRow(CandidateMetric, narrow ? 1 : 0);
+        Grid.SetColumn(CandidateMetric, narrow ? 0 : 2);
+        Grid.SetRow(ScoreMetric, narrow ? 1 : 0);
+        Grid.SetColumn(ScoreMetric, narrow ? 1 : 3);
+        ProgressSideColumn.Width = narrow ? new GridLength(0) : new GridLength(2, GridUnitType.Star);
+        Grid.SetRow(ProgressSidePanel, narrow ? 1 : 0);
+        Grid.SetColumn(ProgressSidePanel, narrow ? 0 : 1);
+        ProgressSidePanel.Margin = narrow ? new Thickness(0, 16, 0, 0) : new Thickness(0);
+    }
+
+    private void ReloadRunLogs()
+    {
+        RunLogLines.Clear();
+        foreach (var log in _context.CurrentSchedulingRun?.Logs ?? Array.Empty<TimetableScheduler.Data.SchedulingRunLogRecord>())
+            RunLogLines.Add($"{log.CreatedAt:HH:mm:ss}  [{log.Level}] {log.Message}");
     }
 
     private void Input_PropertyChanged(object? sender, PropertyChangedEventArgs e)

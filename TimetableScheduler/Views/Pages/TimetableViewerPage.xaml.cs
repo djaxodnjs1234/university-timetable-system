@@ -44,6 +44,7 @@ public sealed partial class TimetableViewerPage : Page
     public TimetableViewerPage()
     {
         InitializeComponent();
+        SizeChanged += (_, args) => ViewerStepIndicator.SetAvailableWidth(args.NewSize.Width);
         NavigationIntent.Attach(this);
         ViewerCourseSearchBox.TextChanged += (_, _) =>
         {

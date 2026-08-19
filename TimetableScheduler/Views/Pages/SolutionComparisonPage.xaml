@@ -2,21 +2,43 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:c="using:TimetableScheduler.Controls">
-    <ScrollViewer Padding="{StaticResource CardPadding}">
-        <StackPanel HorizontalAlignment="Stretch"
+    <ScrollViewer Padding="{StaticResource CardPadding}" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
+        <StackPanel x:Name="ComparisonRoot" HorizontalAlignment="Stretch"
                     Spacing="{StaticResource Space24}">
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="ComparisonWidthStates">
+                    <VisualState x:Name="NarrowComparison">
+                        <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="0" /></VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Target="ComparisonMetricColumn3.Width" Value="0" />
+                            <Setter Target="ComparisonMetricColumn4.Width" Value="0" />
+                            <Setter Target="ComparisonRecommendedMetric.(Grid.Row)" Value="1" />
+                            <Setter Target="ComparisonRecommendedMetric.(Grid.Column)" Value="0" />
+                            <Setter Target="ComparisonBestScoreMetric.(Grid.Row)" Value="1" />
+                            <Setter Target="ComparisonBestScoreMetric.(Grid.Column)" Value="1" />
+                            <Setter Target="ComparisonDetailColumn.Width" Value="0" />
+                            <Setter Target="SolutionDetailPanel.(Grid.Row)" Value="1" />
+                            <Setter Target="SolutionDetailPanel.(Grid.Column)" Value="0" />
+                            <Setter Target="SolutionDetailPanel.Margin" Value="0,16,0,0" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="RegularComparison"><VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="1200" /></VisualState.StateTriggers></VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
             <c:AppBreadcrumb />
             <c:PageHeader Eyebrow="후보 비교"
                           Title="시간표 안 비교"
                           Description="생성된 후보를 비교하고 편집할 시간표를 선택하세요." />
+            <c:StepIndicator x:Name="ComparisonStepIndicator" CurrentStep="3" />
 
-            <Grid ColumnSpacing="{StaticResource Space16}">
+            <Grid ColumnSpacing="{StaticResource Space16}" RowSpacing="{StaticResource Space16}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition x:Name="ComparisonMetricColumn3" Width="*" />
+                    <ColumnDefinition x:Name="ComparisonMetricColumn4" Width="*" />
                 </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <c:MetricCard x:Name="ComparisonTotalMetric" Label="전체 후보" Detail="생성된 대안" Variant="Info" />
                 <c:MetricCard x:Name="ComparisonErrorFreeMetric" Grid.Column="1" Label="오류 없는 후보" Detail="Hard 오류 0" Variant="Success" />
                 <c:MetricCard x:Name="ComparisonRecommendedMetric" Grid.Column="2" Label="추천 후보" Detail="우선 검토" Variant="Accent" />
@@ -25,7 +47,8 @@
 
             <Border Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
                 <StackPanel Spacing="{StaticResource Space12}">
-                    <Grid ColumnSpacing="{StaticResource Space8}">
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <Grid MinWidth="920" ColumnSpacing="{StaticResource Space8}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="2*" />
                             <ColumnDefinition Width="Auto" />
@@ -59,6 +82,7 @@
                             <ComboBoxItem Content="금요일 오후 수업 적은 순" />
                         </ComboBox>
                     </Grid>
+                    </ScrollViewer>
                     <Grid>
                         <TextBlock x:Name="SolutionResultCountText" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
                         <Button x:Name="ResetSolutionFiltersButton" HorizontalAlignment="Right" Content="필터 초기화" Click="Reset_Click" Style="{StaticResource OutlineButtonStyle}" />
@@ -69,14 +93,15 @@
             <Grid ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="3*" />
-                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition x:Name="ComparisonDetailColumn" Width="2*" />
                 </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <c:DataPanel Title="후보 목록" Description="품질 지표와 연결 시간표를 비교해 작업할 후보를 선택하세요.">
                     <Grid>
-                        <ListView x:Name="SolutionListView" MaxHeight="720" ItemsSource="{x:Bind FilteredSolutions,Mode=OneWay}" SelectionChanged="List_SelectionChanged" AutomationProperties.Name="후보 목록">
+                        <ListView x:Name="SolutionListView" MaxHeight="720" ItemsSource="{x:Bind FilteredSolutions,Mode=OneWay}" SelectionChanged="List_SelectionChanged" AutomationProperties.Name="후보 목록" ScrollViewer.HorizontalScrollBarVisibility="Auto" ItemContainerStyle="{StaticResource TableListViewItemStyle}">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Padding="{StaticResource InsetPadding12}" ColumnSpacing="{StaticResource Space12}">
+                                    <Grid MinWidth="620" Padding="{StaticResource InsetPadding12}" ColumnSpacing="{StaticResource Space12}">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="2*" />
                                             <ColumnDefinition Width="*" />
@@ -98,7 +123,7 @@
                                             <TextBlock Text="{Binding WarningCount}" Style="{StaticResource CaptionTextStyle}" />
                                         </StackPanel>
                                         <StackPanel Grid.Column="3" Spacing="{StaticResource Space4}" HorizontalAlignment="Right">
-                                            <c:StatusBadge Value="{Binding IsRecommended}" />
+                                            <c:StatusBadge Value="{Binding RecommendationStatus}" />
                                             <TextBlock Text="보관 · 선택 상태" Style="{StaticResource CaptionTextStyle}" HorizontalAlignment="Right" />
                                         </StackPanel>
                                     </Grid>
@@ -131,6 +156,8 @@
                                 <TextBlock Text="연결 시간표 정보 · 기존 미리보기" Style="{StaticResource BodyTextStyle}" />
                             </Border>
                             <Button x:Name="OpenSolutionPreviewButton" Content="선택한 후보 미리보기" Click="OpenSolutionPreviewButton_Click" Style="{StaticResource AccentButtonStyle}" />
+                            <Button x:Name="PromoteCandidateButton" Content="이 후보로 시간표 만들기" Click="PromoteCandidateButton_Click" Style="{StaticResource SecondaryButtonStyle}" />
+                            <TextBlock x:Name="PromotionStatusText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                         </StackPanel>
                     </Grid>
                 </Border>

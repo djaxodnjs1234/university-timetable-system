@@ -142,7 +142,7 @@ public sealed partial class SolutionPreviewPage : Page
         SetActionState(true);
         try
         {
-            var record = _context.SaveSelectedGeneratedTimetable();
+            var record = _context.PromoteSelectedCandidate();
             if (record is null)
             {
                 SaveStatusText.Text = "저장할 후보를 찾지 못했습니다. 후보 비교에서 다시 선택하세요.";

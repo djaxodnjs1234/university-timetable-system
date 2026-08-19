@@ -2,19 +2,40 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:c="using:TimetableScheduler.Controls">
-    <ScrollViewer Padding="{StaticResource CardPadding}">
-        <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
+    <ScrollViewer Padding="{StaticResource CardPadding}" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
+        <StackPanel x:Name="ProgressRoot" HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="ProgressWidthStates">
+                    <VisualState x:Name="NarrowProgress">
+                        <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="0" /></VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Target="ProgressMetricColumn3.Width" Value="0" />
+                            <Setter Target="ProgressMetricColumn4.Width" Value="0" />
+                            <Setter Target="CandidateMetric.(Grid.Row)" Value="1" />
+                            <Setter Target="CandidateMetric.(Grid.Column)" Value="0" />
+                            <Setter Target="ScoreMetric.(Grid.Row)" Value="1" />
+                            <Setter Target="ScoreMetric.(Grid.Column)" Value="1" />
+                            <Setter Target="ProgressSideColumn.Width" Value="0" />
+                            <Setter Target="ProgressSidePanel.(Grid.Row)" Value="1" />
+                            <Setter Target="ProgressSidePanel.(Grid.Column)" Value="0" />
+                            <Setter Target="ProgressSidePanel.Margin" Value="0,16,0,0" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="RegularProgress"><VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="1100" /></VisualState.StateTriggers></VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
             <c:AppBreadcrumb />
             <c:PageHeader Eyebrow="자동 편성" Title="시간표 후보 생성 중" Description="DB 입력과 선택한 제약조건을 기준으로 후보를 생성합니다." />
-            <c:StepIndicator />
+            <c:StepIndicator x:Name="ProgressStepIndicator" CurrentStep="2" />
 
-            <Grid ColumnSpacing="{StaticResource Space16}">
+            <Grid ColumnSpacing="{StaticResource Space16}" RowSpacing="{StaticResource Space16}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition x:Name="ProgressMetricColumn3" Width="*" />
+                    <ColumnDefinition x:Name="ProgressMetricColumn4" Width="*" />
                 </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <c:MetricCard x:Name="ProgressMetric" Label="진행률" Detail="계산 진행률" Variant="Accent" />
                 <c:MetricCard x:Name="ElapsedMetric" Grid.Column="1" Label="경과 시간" Detail="실제 실행 시간" Variant="Info" />
                 <c:MetricCard x:Name="CandidateMetric" Grid.Column="2" Label="생성 후보" Detail="유효 후보" Variant="Success" />
@@ -24,8 +45,9 @@
             <Grid ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="3*" />
-                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition x:Name="ProgressSideColumn" Width="2*" />
                 </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <StackPanel Spacing="{StaticResource Space16}">
                     <c:DataPanel Title="현재 진행 상황" Description="편성 서비스의 실시간 상태입니다.">
                         <StackPanel Spacing="{StaticResource Space12}">
@@ -54,11 +76,14 @@
                         </StackPanel>
                     </c:DataPanel>
                     <c:DataPanel Title="처리 상태" Description="계산 엔진의 현재 상태 메시지입니다.">
-                        <TextBlock x:Name="SolverStatusText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                        <StackPanel Spacing="{StaticResource Space8}">
+                            <TextBlock x:Name="SolverStatusText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                            <ListView x:Name="RunLogListView" MaxHeight="220" AutomationProperties.Name="자동 편성 실행 로그" />
+                        </StackPanel>
                     </c:DataPanel>
                 </StackPanel>
 
-                <StackPanel Grid.Column="1" Spacing="{StaticResource Space16}">
+                <StackPanel x:Name="ProgressSidePanel" Grid.Column="1" Spacing="{StaticResource Space16}">
                     <Border Style="{StaticResource InspectorPanelBorderStyle}">
                         <StackPanel Spacing="{StaticResource Space12}">
                             <TextBlock Text="실행 요약" Style="{StaticResource SectionTitleTextStyle}" />

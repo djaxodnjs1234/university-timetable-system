@@ -40,7 +40,7 @@ public sealed partial class ProfessorManagementPage : Page
         base.OnNavigatedTo(e);
         _context.RefreshInput();
         Input.SelectProfessorCommand.Execute(null);
-        RefreshList();
+        RefreshList((e.Parameter as InputEntityNavigationIntent)?.EntityId);
     }
 
     private void RefreshList(string? preferredProfessorId = null)
@@ -108,24 +108,19 @@ public sealed partial class ProfessorManagementPage : Page
 
     private void BuildDetail()
     {
-        ProfessorDetailEditorPanel.Children.Clear();
         var item = SelectedProfessorItem;
         if (item == null)
         {
-            ProfessorDetailEditorPanel.Children.Add(new TextBlock
-            {
-                Text = "목록에서 교수를 선택하세요.",
-                Style = (Style)Application.Current.Resources["BodyTextStyle"],
-            });
+            ProfessorDetailTitleText.Text = "목록에서 교수를 선택하세요.";
+            ProfessorDetailSummaryText.Text = "";
+            ProfessorCodeText.Text = "-";
+            ProfessorNameText.Text = "-";
+            ProfessorPreferenceMatrixControl.IsEnabled = false;
+            SaveProfessorPreferencesButton.IsEnabled = false;
+            ReloadProfessorPreferencesButton.IsEnabled = false;
+            DeleteProfessorButton.IsEnabled = false;
             return;
         }
-
-        ProfessorDetailEditorPanel.Children.Add(SectionTitle("교수 상세"));
-        ProfessorDetailEditorPanel.Children.Add(new TextBlock
-        {
-            Text = $"{item.Professor.Id}  {item.Professor.Name}",
-            Style = (Style)Application.Current.Resources["BodyStrongTextStyle"],
-        });
 
         var assigned = Input.Workspace.Courses
             .Where(course => string.Equals(course.ProfessorId, item.Professor.Id, StringComparison.Ordinal))
@@ -135,46 +130,54 @@ public sealed partial class ProfessorManagementPage : Page
             .Where(course => course.CoteachProfs.Contains(item.Professor.Id, StringComparer.Ordinal))
             .Select(course => course.Name)
             .DefaultIfEmpty("없음");
-        ProfessorDetailEditorPanel.Children.Add(ReadOnlyBlock(
-            $"담당 과목: {string.Join(", ", assigned)}\n" +
-            $"공동강의: {string.Join(", ", coteach)}\n" +
-            $"불가시간: {item.HeaderUnavailableSlots}"));
+        ProfessorDetailTitleText.Text = $"{item.Professor.Name} 교수";
+        ProfessorDetailSummaryText.Text = $"담당 과목: {string.Join(", ", assigned)} · 공동강의: {string.Join(", ", coteach)}";
+        ProfessorCodeText.Text = item.Professor.Id;
+        ProfessorNameText.Text = item.Professor.Name;
+        ProfessorPreferenceMatrixControl.IsEnabled = true;
+        SaveProfessorPreferencesButton.IsEnabled = true;
+        ReloadProfessorPreferencesButton.IsEnabled = true;
+        DeleteProfessorButton.IsEnabled = true;
+        LoadProfessorPreferenceMatrix(item.Professor.Id);
+    }
 
-        var basic = new StackPanel { Spacing = 8 };
-        basic.Children.Add(SectionTitle("기본 정보"));
-        basic.Children.Add(ReadOnlyValue($"이름: {item.Professor.Name}"));
-        ProfessorDetailEditorPanel.Children.Add(Surface(basic));
+    private void LoadProfessorPreferenceMatrix(string professorId)
+    {
+        ProfessorPreferenceMatrixControl.Load(Input.Workspace.GetProfessorTimePreferences(professorId));
+        ProfessorMatrixStatusText.Text = "저장된 시간 상태를 불러왔습니다.";
+    }
 
-        var operation = new StackPanel { Spacing = 8 };
-        operation.Children.Add(SectionTitle("운영 정보"));
-        if (item.IsEditing)
-        {
-            operation.Children.Add(new TextBlock
-            {
-                Text = "불가 시간 (월-금 / 주간 교시)",
-                FontSize = 12,
-                FontWeight = FontWeights.SemiBold,
-            });
-            var picker = new TimeSlotPickerControl
-            {
-                Width = 440,
-                HorizontalAlignment = HorizontalAlignment.Left,
-                DataContext = new TimeSlotPickerViewModel(
-                    item.Professor.UnavailableSlots,
-                    ProfessorUnavailablePeriods,
-                    Input.Workspace.SchedulePolicy),
-            };
-            operation.Children.Add(picker);
-        }
-        else
-        {
-            operation.Children.Add(ReadOnlyValue($"불가 시간: {item.HeaderUnavailableSlots}"));
-        }
-        ProfessorDetailEditorPanel.Children.Add(Surface(operation));
+    private void SaveProfessorPreferencesButton_Click(object sender, RoutedEventArgs e)
+    {
+        var item = SelectedProfessorItem;
+        if (item == null)
+            return;
+        var records = ProfessorPreferenceMatrixControl.GetRecords(Input.Workspace.ActiveProjectId, item.Professor.Id);
+        Input.Workspace.SaveProfessorTimePreferences(item.Professor.Id, records);
+        item.Professor.UnavailableSlots = records
+            .Where(record => record.State == TimetableScheduler.Data.ProjectInputState.Unavailable)
+            .Select(record => new TimetableScheduler.Domain.TimeSlot((int)record.Day, (int)record.Period))
+            .ToList();
+        Input.Workspace.UpdateProfessor(item.Professor);
+        _context.InvalidateReadinessIssues();
+        ProfessorMatrixStatusText.Text = "교수 시간 상태를 선택된 프로젝트에 저장했습니다.";
+        RefreshList(item.Professor.Id);
+    }
 
-        ProfessorDetailEditorPanel.Children.Add(BuildActionPanel(item));
-        if (!string.IsNullOrWhiteSpace(Input.StatusMessage))
-            ProfessorDetailEditorPanel.Children.Add(StatusText(Input.StatusMessage));
+    private void ReloadProfessorPreferencesButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (SelectedProfessorItem is not null)
+            LoadProfessorPreferenceMatrix(SelectedProfessorItem.Professor.Id);
+    }
+
+    private async void DeleteProfessorButton_Click(object sender, RoutedEventArgs e)
+    {
+        var item = SelectedProfessorItem;
+        if (item == null || !await ConfirmAsync("삭제 확인", $"교수 '{Fallback(item.Professor.Name, item.Professor.Id)}'를 삭제할까요?", "삭제"))
+            return;
+        Execute(Input.DeleteProfessorItemCommand, item);
+        _context.InvalidateReadinessIssues();
+        RefreshList();
     }
 
     private UIElement BuildActionPanel(ProfessorItem item)

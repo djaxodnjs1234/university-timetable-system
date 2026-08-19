@@ -24,6 +24,7 @@ public sealed class WorkspaceService
     public SchedulePolicy SchedulePolicy { get; private set; } = SchedulePolicy.Default;
     private readonly HashSet<string> _importedRoomIds = new(StringComparer.Ordinal);
     public IReadOnlySet<string> ImportedRoomIds => _importedRoomIds;
+    public string ActiveProjectId { get; }
 
     /// <summary>True for a session workspace (snapshot-backed, no DB persistence).</summary>
     public bool IsSession => _repo == null;
@@ -34,6 +35,7 @@ public sealed class WorkspaceService
     public WorkspaceService(SqliteRepository repo)
     {
         _repo = repo;
+        ActiveProjectId = ProjectScope.LegacyProjectId;
         _repo.EnsureCreated();
         Reload();
     }
@@ -41,6 +43,7 @@ public sealed class WorkspaceService
     private WorkspaceService(AppData snapshot)
     {
         _repo = null;
+        ActiveProjectId = ProjectScope.LegacyProjectId;
         LoadFrom(snapshot);
     }
 
@@ -70,7 +73,7 @@ public sealed class WorkspaceService
     public void Reload()
     {
         if (_repo == null) return;
-        var data = _repo.LoadAll();
+        var data = _repo.LoadAll(ActiveProjectId);
         SchedulePolicy = data.SchedulePolicy;
         Courses.Clear();
         foreach (var c in data.Courses) Courses.Add(c);
@@ -139,6 +142,47 @@ public sealed class WorkspaceService
 
     public void AddSavedTimetableActivity(SavedTimetableActivityRecord activity) =>
         _repo!.AddSavedTimetableActivity(activity);
+
+    public void CreateSchedulingRun(SchedulingRunRecord run) => _repo!.CreateSchedulingRun(run);
+    public void AddSchedulingRunLog(SchedulingRunLogRecord log) => _repo!.AddSchedulingRunLog(log);
+    public void CompleteSchedulingRun(string runId, string status,
+        IEnumerable<SchedulingCandidateRecord> candidates,
+        IEnumerable<SchedulingCandidateAssignmentRecord> assignments) =>
+        _repo!.CompleteSchedulingRun(runId, status, candidates, assignments);
+    public SchedulingRunBundle? GetLatestSchedulingRun() => _repo?.LoadLatestSchedulingRun(ActiveProjectId);
+    public IReadOnlyList<TimetableVersionRecord> GetTimetableVersions(string savedTimetableId) =>
+        _repo?.LoadTimetableVersions(savedTimetableId) ?? Array.Empty<TimetableVersionRecord>();
+    public SavedTimetableRecord PromoteSchedulingCandidate(string runId, string candidateId, string name)
+    {
+        var record = _repo!.PromoteSchedulingCandidate(ActiveProjectId, runId, candidateId, name);
+        var existing = SavedTimetables.FirstOrDefault(row => row.Id == record.Id);
+        if (existing is null) SavedTimetables.Insert(0, record);
+        return record;
+    }
+
+    public IReadOnlyList<ProfessorTimePreferenceRecord> GetProfessorTimePreferences(string professorId) =>
+        _repo?.LoadProfessorTimePreferences(ActiveProjectId, professorId)
+        ?? Array.Empty<ProfessorTimePreferenceRecord>();
+
+    public void SaveProfessorTimePreferences(string professorId, IEnumerable<ProfessorTimePreferenceRecord> preferences)
+    {
+        if (_repo == null)
+            throw new InvalidOperationException("세션 작업공간에서는 교수 시간 상태를 저장할 수 없습니다.");
+        _repo.SaveProfessorTimePreferences(ActiveProjectId, professorId, preferences);
+        RaiseChanged();
+    }
+
+    public IReadOnlyList<RoomAvailabilityRecord> GetRoomAvailability(string roomId) =>
+        _repo?.LoadRoomAvailability(ActiveProjectId, roomId)
+        ?? Array.Empty<RoomAvailabilityRecord>();
+
+    public void SaveRoomAvailability(string roomId, IEnumerable<RoomAvailabilityRecord> availability)
+    {
+        if (_repo == null)
+            throw new InvalidOperationException("세션 작업공간에서는 강의실 가용시간을 저장할 수 없습니다.");
+        _repo.SaveRoomAvailability(ActiveProjectId, roomId, availability);
+        RaiseChanged();
+    }
 
     public void ExportDatabase(string destPath) => _repo!.ExportTo(destPath);
 
@@ -491,7 +535,7 @@ public sealed class WorkspaceService
 
     private void Persist()
     {
-        _repo?.SaveAll(Snapshot());
+        _repo?.SaveAll(Snapshot(), ActiveProjectId);
         RaiseChanged();
     }
 

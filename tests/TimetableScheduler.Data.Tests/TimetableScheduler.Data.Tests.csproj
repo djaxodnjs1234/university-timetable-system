@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Shared\TimetableScheduler.Data\TimetableScheduler.Data.csproj" />
+    <ProjectReference Include="..\..\Shared\TimetableScheduler.ViewModel\TimetableScheduler.ViewModel.csproj" />
   </ItemGroup>
 
 </Project>

@@ -39,7 +39,29 @@ public sealed partial class HomeDashboardPage : Page, INotifyPropertyChanged
     public HomeDashboardPage()
     {
         InitializeComponent();
+        SizeChanged += (_, args) => ApplyResponsiveLayout(args.NewSize.Width);
         UpdateDashboard();
+    }
+
+    private void ApplyResponsiveLayout(double width)
+    {
+        var narrow = width < 900;
+        HeaderActionColumn.Width = narrow ? new GridLength(0) : GridLength.Auto;
+        Grid.SetRow(HeaderActions, narrow ? 1 : 0);
+        Grid.SetColumn(HeaderActions, narrow ? 0 : 1);
+        HeaderActions.HorizontalAlignment = narrow ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
+        HeaderActions.Margin = narrow ? new Thickness(0, 12, 0, 0) : new Thickness(0);
+        MetricColumn3.Width = narrow ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
+        MetricColumn4.Width = narrow ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
+        Grid.SetRow(CompletedTimetableMetric, narrow ? 1 : 0);
+        Grid.SetColumn(CompletedTimetableMetric, narrow ? 0 : 2);
+        Grid.SetRow(IssueMetric, narrow ? 1 : 0);
+        Grid.SetColumn(IssueMetric, narrow ? 1 : 3);
+
+        var wide = width >= 1050;
+        DashboardRightColumn.Width = wide ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        Grid.SetRow(RightDashboardPanel, wide ? 0 : 1);
+        Grid.SetColumn(RightDashboardPanel, wide ? 1 : 0);
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)

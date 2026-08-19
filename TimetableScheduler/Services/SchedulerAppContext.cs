@@ -3,6 +3,9 @@ using System.Collections.ObjectModel;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
+using TimetableScheduler.Scoring;
+using TimetableScheduler.Solver;
 using Microsoft.Extensions.DependencyInjection;
 using TimetableScheduler.Data;
 using TimetableScheduler.Navigation;
@@ -25,6 +28,8 @@ public sealed class SchedulerAppContext
     public ManualEditViewModel Manual { get; }
     public ObservableCollection<SchedulerActivityRecord> ActivityRecords { get; } = new();
     public SavedTimetableRecord? LastGeneratedTimetable { get; private set; }
+    public SchedulingRunBundle? CurrentSchedulingRun { get; private set; }
+    private int _runLogSequence;
     private readonly Dictionary<string, TimetableApprovalState> _approvalStates = new(StringComparer.Ordinal);
 
     public SchedulerAppContext(
@@ -43,7 +48,9 @@ public sealed class SchedulerAppContext
         Input.SolveCompleted += (_, ranked) =>
         {
             Results.SetSolutions(ranked, Input.CurrentSnapshot());
+            PersistCompletedSchedulingRun(ranked);
         };
+        RestoreLatestSchedulingRun();
     }
 
     public void RefreshInput() => Input.OnNavigatedTo();
@@ -70,6 +77,102 @@ public sealed class SchedulerAppContext
     }
 
     public void InvalidateReadinessIssues() => _readinessIssuesCache = null;
+
+    public SchedulingRunRecord BeginSchedulingRun()
+    {
+        var run = new SchedulingRunRecord(
+            Guid.NewGuid().ToString(), Workspace.ActiveProjectId, DateTime.UtcNow, null, "RUNNING",
+            Math.Max(1, Input.TotalSolutions), Math.Max(1, Input.TimeLimitSec),
+            Math.Clamp(Input.DiversityLevel, 1, 3), Input.RandomSeed,
+            Math.Clamp(Input.ExistingTimetableRetentionRate, 0, 100),
+            Math.Max(0, Input.PreferenceWeight),
+            JsonSerializer.Serialize(Input.CurrentSnapshot()));
+        Workspace.CreateSchedulingRun(run);
+        CurrentSchedulingRun = new SchedulingRunBundle(run, Array.Empty<SchedulingRunLogRecord>(),
+            Array.Empty<SchedulingCandidateRecord>(), Array.Empty<SchedulingCandidateAssignmentRecord>());
+        _runLogSequence = 0;
+        AddSchedulingRunLog("INFO", "자동 편성 실행을 시작했습니다.");
+        return run;
+    }
+
+    public void AddSchedulingRunLog(string level, string message)
+    {
+        if (CurrentSchedulingRun is null || string.IsNullOrWhiteSpace(message)) return;
+        var log = new SchedulingRunLogRecord(Guid.NewGuid().ToString(), CurrentSchedulingRun.Run.Id,
+            DateTime.UtcNow, level, message.Trim(), ++_runLogSequence);
+        Workspace.AddSchedulingRunLog(log);
+        CurrentSchedulingRun = CurrentSchedulingRun with { Logs = CurrentSchedulingRun.Logs.Append(log).ToList() };
+    }
+
+    public void FinishSchedulingRun(string status, string message)
+    {
+        if (CurrentSchedulingRun is null) return;
+        AddSchedulingRunLog(status == "FAILED" ? "ERROR" : "INFO", message);
+        Workspace.CompleteSchedulingRun(CurrentSchedulingRun.Run.Id, status,
+            Array.Empty<SchedulingCandidateRecord>(), Array.Empty<SchedulingCandidateAssignmentRecord>());
+        CurrentSchedulingRun = Workspace.GetLatestSchedulingRun();
+    }
+
+    private void PersistCompletedSchedulingRun(IReadOnlyList<RankedSolution> ranked)
+    {
+        if (CurrentSchedulingRun is null) return;
+        var candidates = new List<SchedulingCandidateRecord>();
+        var assignments = new List<SchedulingCandidateAssignmentRecord>();
+        for (var rank = 0; rank < ranked.Count; rank++)
+        {
+            var solution = ranked[rank];
+            var candidateId = $"{CurrentSchedulingRun.Run.Id}:candidate:{rank + 1}";
+            candidates.Add(new SchedulingCandidateRecord(candidateId, CurrentSchedulingRun.Run.Id, rank + 1,
+                solution.Score.Total, solution.Score.Sc01, solution.Score.Sc02, solution.Score.Sc03, solution.Score.Sc04,
+                JsonSerializer.Serialize(solution.LunchPeriodsByDay ?? new Dictionary<int, int>())));
+            for (var index = 0; index < solution.Assignment.Count; index++)
+            {
+                var row = solution.Assignment[index];
+                assignments.Add(new SchedulingCandidateAssignmentRecord(candidateId, index, row.CourseId,
+                    row.Day, row.Period, row.RoomId, row.AssignmentId));
+            }
+        }
+        Workspace.CompleteSchedulingRun(CurrentSchedulingRun.Run.Id, "COMPLETED", candidates, assignments);
+        CurrentSchedulingRun = Workspace.GetLatestSchedulingRun();
+        _runLogSequence = CurrentSchedulingRun?.Logs.Count ?? 0;
+        AddSchedulingRunLog("INFO", $"후보 {ranked.Count}개 생성을 완료했습니다.");
+    }
+
+    public bool RestoreLatestSchedulingRun()
+    {
+        var bundle = Workspace.GetLatestSchedulingRun();
+        CurrentSchedulingRun = bundle;
+        _runLogSequence = bundle?.Logs.Count ?? 0;
+        if (bundle is null || bundle.Candidates.Count == 0) return false;
+        var snapshot = JsonSerializer.Deserialize<AppData>(bundle.Run.SnapshotJson) ?? Workspace.SchedulingSnapshot();
+        var ranked = bundle.Candidates.OrderBy(row => row.Rank).Select(candidate =>
+        {
+            var assignment = bundle.Assignments.Where(row => row.CandidateId == candidate.Id)
+                .OrderBy(row => row.Sequence)
+                .Select(row => new SolutionAssignment(row.CourseId, row.Day, row.Period, row.RoomId, row.AssignmentId)).ToList();
+            var lunch = JsonSerializer.Deserialize<Dictionary<int, int>>(candidate.LunchPeriodsJson);
+            return new RankedSolution(assignment,
+                new SolutionScore(candidate.Sc01, candidate.Sc02, candidate.Sc03, candidate.Sc04, candidate.TotalScore), lunch);
+        }).ToList();
+        Results.SetSolutions(ranked, snapshot);
+        return true;
+    }
+
+    public SavedTimetableRecord? PromoteSelectedCandidate(string? name = null)
+    {
+        var bundle = CurrentSchedulingRun;
+        var selected = Results.SelectedSolution;
+        if (bundle is null || selected is null) return null;
+        var index = Results.Solutions.IndexOf(selected);
+        if (index < 0 || index >= bundle.Candidates.Count) return null;
+        var candidate = bundle.Candidates.OrderBy(row => row.Rank).ElementAt(index);
+        var record = Workspace.PromoteSchedulingCandidate(bundle.Run.Id, candidate.Id,
+            string.IsNullOrWhiteSpace(name) ? $"선택 후보 시간표 {DateTime.Now:yyyy-MM-dd HH:mm}" : name.Trim());
+        CurrentSchedulingRun = Workspace.GetLatestSchedulingRun();
+        Selection.SelectedTimetable = record;
+        LastGeneratedTimetable = record;
+        return record;
+    }
 
     public bool StartManualEditFromSelectedSolution(string saveName = "")
     {

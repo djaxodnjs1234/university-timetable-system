@@ -995,6 +995,18 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     private int timeLimitSec = new DiverseSolverOptions().TimeLimitSec;
 
     [ObservableProperty]
+    private int diversityLevel = 2;
+
+    [ObservableProperty]
+    private int randomSeed;
+
+    [ObservableProperty]
+    private double existingTimetableRetentionRate;
+
+    [ObservableProperty]
+    private double preferenceWeight = 1.0;
+
+    [ObservableProperty]
     private bool considerRetakeStudents;
 
     [ObservableProperty]
@@ -2141,6 +2153,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
                 TotalSolutions = TotalSolutions,
                 TimeLimitSec = Math.Max(1, TimeLimitSec),
                 PerSolveTimeSec = 0,
+                BaseSeed = RandomSeed,
                 ConsiderRetakeStudents = ConsiderRetakeStudents,
                 UseSc01 = UseSc01,
                 UseSc02 = UseSc02,

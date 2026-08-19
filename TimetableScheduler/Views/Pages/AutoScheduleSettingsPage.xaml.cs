@@ -17,6 +17,7 @@ public sealed partial class AutoScheduleSettingsPage : Page
     public AutoScheduleSettingsPage()
     {
         InitializeComponent();
+        SizeChanged += (_, args) => ApplyResponsiveLayout(args.NewSize.Width);
         NavigationIntent.Attach(this);
         LunchPolicyComboBox.ItemsSource = _context.Input.LunchPolicyOptions;
 
@@ -24,6 +25,10 @@ public sealed partial class AutoScheduleSettingsPage : Page
         RecheckSchedulingDataButton.Click += RecheckSchedulingDataButton_Click;
         CandidateCountNumberBox.ValueChanged += Settings_ValueChanged;
         TimeLimitSecondsNumberBox.ValueChanged += Settings_ValueChanged;
+        DiversityLevelNumberBox.ValueChanged += Settings_ValueChanged;
+        RandomSeedNumberBox.ValueChanged += Settings_ValueChanged;
+        RetentionRateNumberBox.ValueChanged += Settings_ValueChanged;
+        PreferenceWeightNumberBox.ValueChanged += Settings_ValueChanged;
         LunchPolicyComboBox.SelectionChanged += Settings_SelectionChanged;
         ConsiderRetakeStudentsCheckBox.Checked += Settings_CheckChanged;
         ConsiderRetakeStudentsCheckBox.Unchecked += Settings_CheckChanged;
@@ -54,6 +59,10 @@ public sealed partial class AutoScheduleSettingsPage : Page
             var input = _context.Input;
             CandidateCountNumberBox.Value = Math.Max(1, input.TotalSolutions);
             TimeLimitSecondsNumberBox.Value = Math.Max(1, input.TimeLimitSec);
+            DiversityLevelNumberBox.Value = Math.Clamp(input.DiversityLevel, 1, 3);
+            RandomSeedNumberBox.Value = input.RandomSeed;
+            RetentionRateNumberBox.Value = Math.Clamp(input.ExistingTimetableRetentionRate, 0, 100);
+            PreferenceWeightNumberBox.Value = Math.Max(0, input.PreferenceWeight);
             LunchPolicyComboBox.SelectedItem = input.SelectedLunchPolicy;
             ConsiderRetakeStudentsCheckBox.IsChecked = input.ConsiderRetakeStudents;
             UseSc01CheckBox.IsChecked = input.UseSc01;
@@ -72,6 +81,10 @@ public sealed partial class AutoScheduleSettingsPage : Page
         var input = _context.Input;
         input.TotalSolutions = ReadPositiveInt(CandidateCountNumberBox.Value, input.TotalSolutions);
         input.TimeLimitSec = ReadPositiveInt(TimeLimitSecondsNumberBox.Value, input.TimeLimitSec);
+        input.DiversityLevel = Math.Clamp(ReadInt(DiversityLevelNumberBox.Value, input.DiversityLevel), 1, 3);
+        input.RandomSeed = ReadInt(RandomSeedNumberBox.Value, input.RandomSeed);
+        input.ExistingTimetableRetentionRate = Math.Clamp(ReadDouble(RetentionRateNumberBox.Value, input.ExistingTimetableRetentionRate), 0, 100);
+        input.PreferenceWeight = Math.Max(0, ReadDouble(PreferenceWeightNumberBox.Value, input.PreferenceWeight));
         if (LunchPolicyComboBox.SelectedItem is LunchPolicyOption lunchPolicy)
             input.SelectedLunchPolicy = lunchPolicy;
         input.ConsiderRetakeStudents = ConsiderRetakeStudentsCheckBox.IsChecked == true;
@@ -117,6 +130,7 @@ public sealed partial class AutoScheduleSettingsPage : Page
             return;
         }
 
+        _context.BeginSchedulingRun();
         NavigationService.Instance.Navigate(AppRoute.AutoScheduleProgress);
     }
 
@@ -153,4 +167,26 @@ public sealed partial class AutoScheduleSettingsPage : Page
 
         return Math.Max(1, (int)Math.Round(value));
     }
+
+    private void ApplyResponsiveLayout(double width)
+    {
+        SettingsStepIndicator.SetAvailableWidth(width);
+        var narrow = width < 900;
+        SettingsMetricColumn3.Width = narrow ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
+        SettingsMetricColumn4.Width = narrow ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
+        Grid.SetRow(RoomCountMetric, narrow ? 1 : 0);
+        Grid.SetColumn(RoomCountMetric, narrow ? 0 : 2);
+        Grid.SetRow(IssueCountMetric, narrow ? 1 : 0);
+        Grid.SetColumn(IssueCountMetric, narrow ? 1 : 3);
+        SettingsInspectorColumn.Width = narrow ? new GridLength(0) : new GridLength(2, GridUnitType.Star);
+        Grid.SetRow(SettingsInspector, narrow ? 1 : 0);
+        Grid.SetColumn(SettingsInspector, narrow ? 0 : 1);
+        SettingsInspector.Margin = narrow ? new Thickness(0, 16, 0, 0) : new Thickness(0);
+    }
+
+    private static int ReadInt(double value, int fallback) =>
+        double.IsNaN(value) || double.IsInfinity(value) ? fallback : (int)Math.Round(value);
+
+    private static double ReadDouble(double value, double fallback) =>
+        double.IsNaN(value) || double.IsInfinity(value) ? fallback : value;
 }

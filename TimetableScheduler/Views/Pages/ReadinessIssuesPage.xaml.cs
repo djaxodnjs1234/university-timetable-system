@@ -135,6 +135,10 @@ public sealed partial class ReadinessIssuesPage : Page
             $"{row.Description}\n" +
             $"해결 방법: {row.ResolutionHint}\n" +
             $"{(row.BlocksSave ? "저장 차단" : "저장 가능")} · {row.Status}";
+        MoveToIssueTargetButton.IsEnabled = row.CanNavigate;
+        MoveToIssueTargetButton.Visibility = row.CanNavigate
+            ? Microsoft.UI.Xaml.Visibility.Visible
+            : Microsoft.UI.Xaml.Visibility.Collapsed;
     }
 
     private static bool Contains(string? source, string? query) =>
@@ -189,5 +193,24 @@ public sealed partial class ReadinessIssuesPage : Page
 
         SelectedReadinessIssue = ReadinessIssueListView.SelectedItem as ReadinessIssueDisplayRow;
         Detail();
+    }
+
+    private void MoveToIssueTargetButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    {
+        var row = SelectedReadinessIssue;
+        if (row?.CanNavigate != true)
+            return;
+        NavigationService.Instance.Navigate(
+            row.RouteKey!,
+            new InputEntityNavigationIntent(row.TargetType, row.EntityId!));
+    }
+
+    private void IssueRowMoveButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    {
+        if ((sender as Microsoft.UI.Xaml.FrameworkElement)?.Tag is not ReadinessIssueDisplayRow { CanNavigate: true } row)
+            return;
+        NavigationService.Instance.Navigate(
+            row.RouteKey!,
+            new InputEntityNavigationIntent(row.TargetType, row.EntityId!));
     }
 }

@@ -10,8 +10,8 @@
             <c:AppBreadcrumb />
             <c:PageHeader
                 Eyebrow="정보 입력"
-                Title="강의실 정보 관리"
-                Description="WPF 입력 화면과 동일하게 강의실 유형과 수용 인원을 수정합니다." />
+                Title="강의실 관리"
+                Description="선택된 프로젝트의 강의실 유형, 정원, 가용시간을 관리합니다." />
 
             <Grid ColumnSpacing="{StaticResource Space16}">
                 <Grid.ColumnDefinitions>
@@ -49,11 +49,35 @@
                 </Grid>
             </Border>
 
-            <Grid ColumnSpacing="{StaticResource Space24}">
+            <Grid x:Name="RoomWorkspaceGrid" ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="2*" />
-                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition x:Name="RoomListColumn" Width="2*" />
+                    <ColumnDefinition x:Name="RoomDetailColumn" Width="3*" />
                 </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup>
+                        <VisualState x:Name="CompactRoomWorkspace">
+                            <VisualState.Setters>
+                                <Setter Target="RoomListColumn.Width" Value="*" />
+                                <Setter Target="RoomDetailColumn.Width" Value="0" />
+                                <Setter Target="RoomDetailPanel.(Grid.Column)" Value="0" />
+                                <Setter Target="RoomDetailPanel.(Grid.Row)" Value="1" />
+                                <Setter Target="RoomDetailPanel.Margin" Value="0,16,0,0" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="WideRoomWorkspace">
+                            <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="1100" /></VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Target="RoomListColumn.Width" Value="2*" />
+                                <Setter Target="RoomDetailColumn.Width" Value="3*" />
+                                <Setter Target="RoomDetailPanel.(Grid.Column)" Value="1" />
+                                <Setter Target="RoomDetailPanel.(Grid.Row)" Value="0" />
+                                <Setter Target="RoomDetailPanel.Margin" Value="0" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
 
                 <c:DataPanel
                     Title="강의실 목록"
@@ -83,9 +107,34 @@
                     </Grid>
                 </c:DataPanel>
 
-                <Border Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}">
-                    <ScrollViewer MaxHeight="760">
-                        <StackPanel x:Name="RoomDetailEditorPanel" Spacing="{StaticResource Space12}" />
+                <Border x:Name="RoomDetailPanel" Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}">
+                    <ScrollViewer MaxHeight="820" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Spacing="{StaticResource Space16}">
+                            <StackPanel Spacing="{StaticResource Space4}">
+                                <TextBlock Text="강의실 상세" Style="{StaticResource SectionTitleTextStyle}" />
+                                <TextBlock x:Name="RoomDetailTitleText" Text="목록에서 강의실을 선택하세요." Style="{StaticResource BodyStrongTextStyle}" />
+                            </StackPanel>
+                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" Padding="{StaticResource InsetPadding12}">
+                                <Grid ColumnSpacing="{StaticResource Space12}" RowSpacing="{StaticResource Space8}">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                    <StackPanel Spacing="4"><TextBlock Text="강의실 코드" Style="{StaticResource CaptionTextStyle}" /><TextBlock x:Name="RoomCodeText" Style="{StaticResource BodyStrongTextStyle}" /></StackPanel>
+                                    <StackPanel Grid.Column="1" Spacing="4"><TextBlock Text="유형" Style="{StaticResource CaptionTextStyle}" /><ComboBox x:Name="RoomTypeComboBox" AutomationProperties.Name="강의실 유형"><ComboBoxItem Content="일반 강의실" /><ComboBoxItem Content="실습실" /></ComboBox></StackPanel>
+                                    <StackPanel Grid.Column="2" Spacing="4"><TextBlock Text="수용 인원" Style="{StaticResource CaptionTextStyle}" /><NumberBox x:Name="RoomCapacityNumberBox" Minimum="0" SpinButtonPlacementMode="Compact" AutomationProperties.Name="강의실 수용 인원" /></StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Spacing="4"><TextBlock Text="장비 정보" Style="{StaticResource CaptionTextStyle}" /><TextBlock x:Name="RoomEquipmentInfoText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" /></StackPanel>
+                                </Grid>
+                            </Border>
+                            <StackPanel Spacing="{StaticResource Space8}">
+                                <TextBlock Text="요일 · 교시별 가용시간" Style="{StaticResource SectionTitleTextStyle}" />
+                                <c:RoomAvailabilityMatrix x:Name="RoomAvailabilityMatrixControl" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
+                                <Button x:Name="SaveRoomAvailabilityButton" Content="기본 정보 · 가용시간 저장" Style="{StaticResource AccentButtonStyle}" Click="SaveRoomAvailabilityButton_Click" AutomationProperties.Name="강의실 기본 정보 및 가용시간 저장" />
+                                <Button x:Name="ReloadRoomAvailabilityButton" Content="저장값 다시 불러오기" Style="{StaticResource OutlineButtonStyle}" Click="ReloadRoomAvailabilityButton_Click" />
+                                <Button x:Name="DeleteRoomButton" Content="강의실 삭제" Style="{StaticResource DangerButtonStyle}" Click="DeleteRoomButton_Click" />
+                            </StackPanel>
+                            <TextBlock x:Name="RoomMatrixStatusText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
                     </ScrollViewer>
                 </Border>
             </Grid>

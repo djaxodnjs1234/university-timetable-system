@@ -1,1 +1,20 @@
-<UserControl x:Class="TimetableScheduler.Controls.StepIndicator" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"><Border Style="{StaticResource SurfaceCardStyle}"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="48"><TextBlock Text="① 정보 입력" Foreground="{StaticResource AccentLimeBrush}" FontWeight="Bold"/><TextBlock Text="② 자동 편성"/><TextBlock Text="③ 검토·수정"/><TextBlock Text="④ 저장·내보내기"/></StackPanel></Border></UserControl>
+<UserControl
+    x:Class="TimetableScheduler.Controls.StepIndicator"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Style="{StaticResource SurfaceCardStyle}" Padding="16,12">
+        <Grid x:Name="StepRoot">
+            <StackPanel x:Name="StepLabels" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12">
+                <Border x:Name="Step1Badge" CornerRadius="18" Padding="12,7"><TextBlock x:Name="Step1Text" Text="1  정보 입력" /></Border>
+                <TextBlock Text="—" VerticalAlignment="Center" Foreground="{StaticResource InkMutedBrush}" />
+                <Border x:Name="Step2Badge" CornerRadius="18" Padding="12,7"><TextBlock x:Name="Step2Text" Text="2  자동 편성" /></Border>
+                <TextBlock Text="—" VerticalAlignment="Center" Foreground="{StaticResource InkMutedBrush}" />
+                <Border x:Name="Step3Badge" CornerRadius="18" Padding="12,7"><TextBlock x:Name="Step3Text" Text="3  검토·수정" /></Border>
+                <TextBlock Text="—" VerticalAlignment="Center" Foreground="{StaticResource InkMutedBrush}" />
+                <Border x:Name="Step4Badge" CornerRadius="18" Padding="12,7"><TextBlock x:Name="Step4Text" Text="4  저장·내보내기" /></Border>
+            </StackPanel>
+            <TextBlock x:Name="CompactStepText" Visibility="Collapsed" HorizontalAlignment="Center" Style="{StaticResource BodyStrongTextStyle}" />
+        </Grid>
+    </Border>
+</UserControl>

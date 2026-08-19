@@ -9,6 +9,7 @@
     <Style x:Key="MetricCardBorderStyle" TargetType="Border" BasedOn="{StaticResource SurfaceCardStyle}">
         <Setter Property="CornerRadius" Value="{StaticResource RadiusPanel}" />
         <Setter Property="Padding" Value="{StaticResource CardPadding}" />
+        <Setter Property="MinWidth" Value="0" />
     </Style>
     <Style x:Key="DataPanelBorderStyle" TargetType="Border" BasedOn="{StaticResource SurfaceCardStyle}">
         <Setter Property="CornerRadius" Value="{StaticResource RadiusPanel}" />
@@ -21,7 +22,7 @@
     <Style x:Key="SearchFilterBarBorderStyle" TargetType="Border" BasedOn="{StaticResource SurfaceCardStyle}">
         <Setter Property="Background" Value="{StaticResource SurfaceSubtleBrush}" />
         <Setter Property="CornerRadius" Value="{StaticResource RadiusPanel}" />
-        <Setter Property="Padding" Value="{StaticResource InputPadding}" />
+        <Setter Property="Padding" Value="10,5" />
     </Style>
     <Style x:Key="EmptyStateBorderStyle" TargetType="Border" BasedOn="{StaticResource SurfaceCardStyle}">
         <Setter Property="Background" Value="{StaticResource SurfaceSubtleBrush}" />

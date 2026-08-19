@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Border Style="{StaticResource DataPanelBorderStyle}">
         <StackPanel Spacing="{StaticResource Space16}">
-            <Grid ColumnSpacing="{StaticResource Space16}">
+            <Grid ColumnSpacing="{StaticResource Space16}" MinWidth="0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -22,7 +22,7 @@
                         TextWrapping="WrapWholeWords"
                         MaxLines="2" />
                 </StackPanel>
-                <StackPanel Grid.Column="1" HorizontalAlignment="Right" Spacing="{StaticResource Space4}">
+                <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top" Spacing="{StaticResource Space4}">
                     <TextBlock Text="{x:Bind Label}" Style="{StaticResource CaptionTextStyle}" />
                     <TextBlock Text="{x:Bind Value}" Style="{StaticResource BodyStrongTextStyle}" />
                 </StackPanel>

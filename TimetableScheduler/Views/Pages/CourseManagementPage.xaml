@@ -10,8 +10,8 @@
             <c:AppBreadcrumb />
             <c:PageHeader
                 Eyebrow="정보 입력"
-                Title="교과목 정보 관리"
-                Description="WPF 입력 화면과 동일한 분반, 교수, 블럭, 강의실, 고정시간 조건을 수정합니다." />
+                Title="교과목 · 분반 관리"
+                Description="선택된 프로젝트의 과목, 분반, 수업 블록과 담당·강의실 조건을 관리합니다." />
 
             <Grid ColumnSpacing="{StaticResource Space16}">
                 <Grid.ColumnDefinitions>

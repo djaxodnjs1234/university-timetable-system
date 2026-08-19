@@ -56,6 +56,11 @@ public sealed partial class ManualEditPage : Page
     public ManualEditPage()
     {
         InitializeComponent();
+        SizeChanged += (_, args) =>
+        {
+            ManualStepIndicator.SetAvailableWidth(args.NewSize.Width);
+            ManualToolOverlay.Width = args.NewSize.Width >= 900 ? 440 : 360;
+        };
         NavigationIntent.Attach(this);
 
         ManualEditPreviewGrid.CellTapped += ManualEditPreviewGrid_CellTapped;

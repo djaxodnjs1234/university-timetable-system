@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.Json;
 using TimetableScheduler.Data;
 using TimetableScheduler.Domain;
+using TimetableScheduler.Navigation;
 using TimetableScheduler.Scoring;
 using TimetableScheduler.Solver;
 using TimetableScheduler.ViewModel;
@@ -117,6 +118,9 @@ public sealed class ReadinessIssueDisplayRow
     public string Severity { get; set; } = "오류";
     public string Status { get; set; } = "미해결";
     public bool BlocksSave { get; set; } = true;
+    public string? RouteKey { get; set; }
+    public string? EntityId { get; set; }
+    public bool CanNavigate => !string.IsNullOrWhiteSpace(RouteKey) && !string.IsNullOrWhiteSpace(EntityId);
     public string SearchText => $"{Title} {RuleCode} {TargetType} {TargetDisplay} {Description} {Status}";
 }
 
@@ -131,6 +135,7 @@ public sealed class SolutionDisplayRow
     public int WarningCount { get; }
     public int AssignmentCount => Card.Solution.Assignment.Count;
     public bool IsRecommended => Card.Rank == 1;
+    public string RecommendationStatus => IsRecommended ? "추천" : "일반";
     public bool IsKept => Card.IsKept;
     public bool IsSelected => Card.IsSelected;
     public IReadOnlyList<SolutionAssignment> Assignments => Card.Solution.Assignment;
@@ -437,6 +442,33 @@ public static class SchedulerDisplayText
                 BlocksSave = true
             })
             .ToList();
+
+        var existingDescriptions = rows.Select(row => row.Description).ToHashSet(StringComparer.Ordinal);
+        foreach (var issue in ProjectInputReadinessValidator.Validate(context.Workspace))
+        {
+            if (existingDescriptions.Add(issue.Description))
+                rows.Add(new ReadinessIssueDisplayRow
+                {
+                    Id = $"{issue.RuleCode}-{issue.EntityId}",
+                    Title = issue.RuleCode switch
+                    {
+                        "INPUT-PROF-TIME-MISSING" => "교수 시간 정보 누락",
+                        "INPUT-ROOM-AVAILABILITY-MISSING" => "강의실 가용시간 누락",
+                        _ => "사용할 수 없는 고정 강의실",
+                    },
+                    RuleCode = issue.RuleCode,
+                    TargetType = issue.EntityType,
+                    TargetDisplay = issue.EntityName,
+                    LocationDisplay = issue.EntityType == "교수" ? "교수 · 희망/불가시간 관리" : "강의실 관리",
+                    Description = issue.Description,
+                    ResolutionHint = issue.ResolutionHint,
+                    Severity = issue.IsError ? "오류" : "경고",
+                    Status = "미해결",
+                    BlocksSave = issue.IsError,
+                    RouteKey = issue.EntityType == "교수" ? AppRoute.ProfessorManagement : AppRoute.RoomManagement,
+                    EntityId = issue.EntityId,
+                });
+        }
 
         if (rows.Count > 0)
             return rows;

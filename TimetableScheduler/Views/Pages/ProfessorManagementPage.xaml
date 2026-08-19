@@ -10,8 +10,8 @@
             <c:AppBreadcrumb />
             <c:PageHeader
                 Eyebrow="정보 입력"
-                Title="교수 정보 관리"
-                Description="WPF 입력 화면과 동일하게 교수 불가시간을 직접 수정합니다." />
+                Title="교수 · 희망/불가시간 관리"
+                Description="선택된 프로젝트의 교수별 요일·교시 시간 상태를 관리합니다." />
 
             <Grid ColumnSpacing="{StaticResource Space16}">
                 <Grid.ColumnDefinitions>
@@ -49,11 +49,35 @@
                 </Grid>
             </Border>
 
-            <Grid ColumnSpacing="{StaticResource Space24}">
+            <Grid x:Name="ProfessorWorkspaceGrid" ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="2*" />
-                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition x:Name="ProfessorListColumn" Width="2*" />
+                    <ColumnDefinition x:Name="ProfessorDetailColumn" Width="3*" />
                 </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup>
+                        <VisualState x:Name="CompactProfessorWorkspace">
+                            <VisualState.Setters>
+                                <Setter Target="ProfessorListColumn.Width" Value="*" />
+                                <Setter Target="ProfessorDetailColumn.Width" Value="0" />
+                                <Setter Target="ProfessorDetailPanel.(Grid.Column)" Value="0" />
+                                <Setter Target="ProfessorDetailPanel.(Grid.Row)" Value="1" />
+                                <Setter Target="ProfessorDetailPanel.Margin" Value="0,16,0,0" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="WideProfessorWorkspace">
+                            <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="1100" /></VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Target="ProfessorListColumn.Width" Value="2*" />
+                                <Setter Target="ProfessorDetailColumn.Width" Value="3*" />
+                                <Setter Target="ProfessorDetailPanel.(Grid.Column)" Value="1" />
+                                <Setter Target="ProfessorDetailPanel.(Grid.Row)" Value="0" />
+                                <Setter Target="ProfessorDetailPanel.Margin" Value="0" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
 
                 <c:DataPanel
                     Title="교수 목록"
@@ -80,9 +104,32 @@
                     </Grid>
                 </c:DataPanel>
 
-                <Border Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}">
-                    <ScrollViewer MaxHeight="820">
-                        <StackPanel x:Name="ProfessorDetailEditorPanel" Spacing="{StaticResource Space12}" />
+                <Border x:Name="ProfessorDetailPanel" Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}">
+                    <ScrollViewer MaxHeight="820" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Spacing="{StaticResource Space16}">
+                            <StackPanel Spacing="{StaticResource Space4}">
+                                <TextBlock Text="교수 상세" Style="{StaticResource SectionTitleTextStyle}" />
+                                <TextBlock x:Name="ProfessorDetailTitleText" Text="목록에서 교수를 선택하세요." Style="{StaticResource BodyStrongTextStyle}" />
+                                <TextBlock x:Name="ProfessorDetailSummaryText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" Padding="{StaticResource InsetPadding12}">
+                                <Grid ColumnSpacing="{StaticResource Space16}">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <StackPanel Spacing="{StaticResource Space4}"><TextBlock Text="교수 코드" Style="{StaticResource CaptionTextStyle}" /><TextBlock x:Name="ProfessorCodeText" Style="{StaticResource BodyStrongTextStyle}" /></StackPanel>
+                                    <StackPanel Grid.Column="1" Spacing="{StaticResource Space4}"><TextBlock Text="교수명" Style="{StaticResource CaptionTextStyle}" /><TextBlock x:Name="ProfessorNameText" Style="{StaticResource BodyStrongTextStyle}" /></StackPanel>
+                                </Grid>
+                            </Border>
+                            <StackPanel Spacing="{StaticResource Space8}">
+                                <TextBlock Text="요일 · 교시별 가능/선호 상태" Style="{StaticResource SectionTitleTextStyle}" />
+                                <c:ProfessorPreferenceMatrix x:Name="ProfessorPreferenceMatrixControl" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
+                                <Button x:Name="SaveProfessorPreferencesButton" Content="시간 상태 저장" Style="{StaticResource AccentButtonStyle}" Click="SaveProfessorPreferencesButton_Click" AutomationProperties.Name="교수 시간 상태 저장" />
+                                <Button x:Name="ReloadProfessorPreferencesButton" Content="저장값 다시 불러오기" Style="{StaticResource OutlineButtonStyle}" Click="ReloadProfessorPreferencesButton_Click" />
+                                <Button x:Name="DeleteProfessorButton" Content="교수 삭제" Style="{StaticResource DangerButtonStyle}" Click="DeleteProfessorButton_Click" />
+                            </StackPanel>
+                            <TextBlock x:Name="ProfessorMatrixStatusText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
                     </ScrollViewer>
                 </Border>
             </Grid>

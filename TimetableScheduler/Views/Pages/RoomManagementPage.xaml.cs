@@ -34,7 +34,7 @@ public sealed partial class RoomManagementPage : Page
         base.OnNavigatedTo(e);
         _context.RefreshInput();
         Input.SelectRoomCommand.Execute(null);
-        RefreshList();
+        RefreshList((e.Parameter as InputEntityNavigationIntent)?.EntityId);
     }
 
     private void RefreshList(string? preferredRoomId = null)
@@ -94,38 +94,72 @@ public sealed partial class RoomManagementPage : Page
 
     private void BuildDetail()
     {
-        RoomDetailEditorPanel.Children.Clear();
         var item = SelectedRoomItem;
         if (item == null)
         {
-            RoomDetailEditorPanel.Children.Add(new TextBlock
-            {
-                Text = "목록에서 강의실을 선택하세요.",
-                Style = (Style)Application.Current.Resources["BodyTextStyle"],
-            });
+            RoomDetailTitleText.Text = "목록에서 강의실을 선택하세요.";
+            RoomCodeText.Text = "-";
+            RoomTypeComboBox.SelectedIndex = -1;
+            RoomCapacityNumberBox.Value = double.NaN;
+            RoomEquipmentInfoText.Text = "-";
+            RoomAvailabilityMatrixControl.IsEnabled = false;
+            SaveRoomAvailabilityButton.IsEnabled = false;
+            ReloadRoomAvailabilityButton.IsEnabled = false;
+            DeleteRoomButton.IsEnabled = false;
             return;
         }
+        RoomDetailTitleText.Text = item.Room.Name;
+        RoomCodeText.Text = item.Room.Id;
+        RoomTypeComboBox.SelectedIndex = item.Room.IsLab ? 1 : 0;
+        RoomCapacityNumberBox.Value = item.Room.Capacity;
+        RoomEquipmentInfoText.Text = item.IsImportedFromExcel
+            ? "Excel 원본에 포함된 강의실입니다. 세부 장비 목록 필드는 현재 데이터 모델에 없습니다."
+            : "등록된 세부 장비 정보가 없습니다.";
+        RoomAvailabilityMatrixControl.IsEnabled = true;
+        SaveRoomAvailabilityButton.IsEnabled = true;
+        ReloadRoomAvailabilityButton.IsEnabled = true;
+        DeleteRoomButton.IsEnabled = true;
+        LoadRoomAvailabilityMatrix(item.Room.Id);
+    }
 
-        RoomDetailEditorPanel.Children.Add(SectionTitle("강의실 상세"));
-        RoomDetailEditorPanel.Children.Add(new TextBlock
-        {
-            Text = $"{item.Room.Id}  {item.Room.Name}",
-            Style = (Style)Application.Current.Resources["BodyStrongTextStyle"],
-        });
-        RoomDetailEditorPanel.Children.Add(ReadOnlyBlock(
-            $"구분: {item.HeaderLab}\n" +
-            $"수용 인원: {item.HeaderCapacity}\n" +
-            $"Excel 가져오기: {(item.IsImportedFromExcel ? "예" : "아니오")}"));
+    private void LoadRoomAvailabilityMatrix(string roomId)
+    {
+        RoomAvailabilityMatrixControl.Load(Input.Workspace.GetRoomAvailability(roomId));
+        RoomMatrixStatusText.Text = "저장된 가용시간을 불러왔습니다.";
+    }
 
-        var basic = new StackPanel { Spacing = 8 };
-        basic.Children.Add(SectionTitle("기본 정보"));
-        basic.Children.Add(ReadOnlyValue($"이름: {item.Room.Name}"));
-        basic.Children.Add(BuildEditableFields(item));
-        RoomDetailEditorPanel.Children.Add(Surface(basic));
+    private void SaveRoomAvailabilityButton_Click(object sender, RoutedEventArgs e)
+    {
+        var item = SelectedRoomItem;
+        if (item == null)
+            return;
+        item.Room.IsLab = RoomTypeComboBox.SelectedIndex == 1;
+        item.Room.Capacity = double.IsNaN(RoomCapacityNumberBox.Value)
+            ? 0
+            : Math.Max(0, (int)RoomCapacityNumberBox.Value);
+        Input.Workspace.UpdateRoom(item.Room);
+        Input.Workspace.SaveRoomAvailability(
+            item.Room.Id,
+            RoomAvailabilityMatrixControl.GetRecords(Input.Workspace.ActiveProjectId, item.Room.Id));
+        _context.InvalidateReadinessIssues();
+        RoomMatrixStatusText.Text = "강의실 기본 정보와 가용시간을 선택된 프로젝트에 저장했습니다.";
+        RefreshList(item.Room.Id);
+    }
 
-        RoomDetailEditorPanel.Children.Add(BuildActionPanel(item));
-        if (!string.IsNullOrWhiteSpace(Input.StatusMessage))
-            RoomDetailEditorPanel.Children.Add(StatusText(Input.StatusMessage));
+    private void ReloadRoomAvailabilityButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (SelectedRoomItem is not null)
+            LoadRoomAvailabilityMatrix(SelectedRoomItem.Room.Id);
+    }
+
+    private async void DeleteRoomButton_Click(object sender, RoutedEventArgs e)
+    {
+        var item = SelectedRoomItem;
+        if (item == null || !await ConfirmAsync("삭제 확인", $"강의실 '{Fallback(item.Room.Name, item.Room.Id)}'을 삭제할까요?", "삭제"))
+            return;
+        Execute(Input.DeleteRoomItemCommand, item);
+        _context.InvalidateReadinessIssues();
+        RefreshList();
     }
 
     private UIElement BuildEditableFields(RoomItem item)

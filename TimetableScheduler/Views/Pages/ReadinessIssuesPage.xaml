@@ -67,6 +67,7 @@
                                             <ColumnDefinition Width="2*" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Spacing="{StaticResource Space4}">
                                             <TextBlock Text="{Binding Title}" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" MaxLines="2" />
@@ -80,6 +81,11 @@
                                             <c:StatusBadge Value="{Binding Severity}" />
                                             <TextBlock Text="{Binding Status}" Style="{StaticResource CaptionTextStyle}" HorizontalAlignment="Right" />
                                         </StackPanel>
+                                        <Button Grid.Column="3" Content="이동" Tag="{Binding}"
+                                                IsEnabled="{Binding CanNavigate}"
+                                                Click="IssueRowMoveButton_Click"
+                                                ToolTipService.ToolTip="해당 교수 또는 강의실 관리 화면으로 이동"
+                                                AutomationProperties.Name="문제 대상 관리 화면으로 이동" />
                                     </Grid>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
@@ -109,6 +115,7 @@
                             <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
                                 <TextBlock Text="저장 차단 · 상태" Style="{StaticResource BodyTextStyle}" />
                             </Border>
+                            <Button x:Name="MoveToIssueTargetButton" Content="해당 데이터로 이동" Style="{StaticResource AccentButtonStyle}" Click="MoveToIssueTargetButton_Click" AutomationProperties.Name="문제 대상 관리 화면으로 이동" />
                         </StackPanel>
                     </Grid>
                 </Border>

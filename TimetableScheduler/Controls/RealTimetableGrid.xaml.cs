@@ -1594,10 +1594,10 @@ public sealed partial class RealTimetableGrid : UserControl
         return new Border
         {
             Background = GradeLightBrush(grade ?? item.Grade),
-            BorderBrush = _transparentBrush,
-            BorderThickness = new Thickness(0),
-            CornerRadius = new CornerRadius(ScaleValue(5)),
-            Margin = new Thickness(ScaleValue(2)),
+            BorderBrush = GradeAccentBrush(grade ?? item.Grade),
+            BorderThickness = new Thickness(ScaleValue(0.75)),
+            CornerRadius = new CornerRadius(ScaleValue(7)),
+            Margin = new Thickness(ScaleValue(3)),
             Child = cardGrid,
         };
     }

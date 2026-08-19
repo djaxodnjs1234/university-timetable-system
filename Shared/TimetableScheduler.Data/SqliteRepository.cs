@@ -7,10 +7,18 @@ namespace TimetableScheduler.Data;
 
 public sealed class SqliteRepository
 {
+    private const int ProjectMigrationVersion = 1;
+    private const int ProjectInputNormalizationVersion = 2;
+    private const int RoomAvailabilityReasonVersion = 3;
+    private const int SchedulingRunPersistenceVersion = 4;
+    private const string LegacyProjectId = ProjectScope.LegacyProjectId;
+    private const string LegacyDepartmentId = "legacy-department";
+    private const string LegacySemesterId = "legacy-semester";
     private const string LegacyProfessorRoomWhitelistColumn = "Allowed" + "RoomsJson";
     private readonly string _connStr;
 
     public string DbPath { get; }
+    public string? LastMigrationBackupPath { get; private set; }
 
     public SqliteRepository(string dbPath)
     {
@@ -39,6 +47,15 @@ public sealed class SqliteRepository
 
     public void EnsureCreated()
     {
+        var requiresProjectMigration = NeedsProjectMigration();
+        var requiresInputNormalization = NeedsMigration(ProjectInputNormalizationVersion);
+        var requiresRoomReasonMigration = NeedsMigration(RoomAvailabilityReasonVersion);
+        var requiresSchedulingRunMigration = NeedsMigration(SchedulingRunPersistenceVersion);
+        if (requiresProjectMigration)
+            LastMigrationBackupPath = CreatePreMigrationBackup();
+        else if (requiresInputNormalization || requiresRoomReasonMigration || requiresSchedulingRunMigration)
+            LastMigrationBackupPath = CreatePreMigrationBackup();
+
         using var conn = Open();
         conn.Execute(SqliteSchema.CreateAll);
         MigrateCourseUnavailableRooms(conn);
@@ -52,6 +69,215 @@ public sealed class SqliteRepository
         MigrateSavedTimetableSnapshot(conn);
         MigrateSavedTimetableLunchPeriods(conn);
         MigrateSavedManualCrossAssignmentIds(conn);
+        if (!IsProjectMigrationApplied(conn))
+            MigrateToProjectFoundation(conn, LastMigrationBackupPath);
+        if (!IsMigrationApplied(conn, ProjectInputNormalizationVersion))
+            MigrateToProjectInputNormalization(conn);
+        if (!IsMigrationApplied(conn, RoomAvailabilityReasonVersion))
+            MigrateRoomAvailabilityReason(conn);
+        if (!IsMigrationApplied(conn, SchedulingRunPersistenceVersion))
+            MigrateSchedulingRunPersistence(conn);
+    }
+
+    private bool NeedsProjectMigration()
+    {
+        if (!File.Exists(DbPath) || new FileInfo(DbPath).Length == 0)
+            return false;
+
+        using var conn = Open();
+        var migrationsTableExists = conn.QueryFirstOrDefault<long>(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'SchemaMigrations'") != 0;
+        if (!migrationsTableExists)
+            return HasLegacyDataTables(conn);
+
+        return conn.QueryFirstOrDefault<long>(
+            "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = @Version",
+            new { Version = ProjectMigrationVersion }) == 0
+            && HasLegacyDataTables(conn);
+    }
+
+    private bool NeedsMigration(int version)
+    {
+        if (!File.Exists(DbPath) || new FileInfo(DbPath).Length == 0)
+            return false;
+
+        using var conn = Open();
+        return conn.QueryFirstOrDefault<long>(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'SchemaMigrations'") != 0
+            && !IsMigrationApplied(conn, version);
+    }
+
+    private static bool HasLegacyDataTables(SqliteConnection conn) =>
+        conn.QueryFirstOrDefault<long>(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name IN ('Courses', 'Professors', 'Rooms', 'SavedTimetables')") != 0;
+
+    private string CreatePreMigrationBackup()
+    {
+        SqliteConnection.ClearAllPools();
+        var backupPath = $"{DbPath}.pre-project-migration-{DateTime.UtcNow:yyyyMMddHHmmssfff}.db";
+        File.Copy(DbPath, backupPath, overwrite: false);
+        return backupPath;
+    }
+
+    private static bool IsProjectMigrationApplied(SqliteConnection conn) =>
+        conn.QueryFirstOrDefault<long>(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'SchemaMigrations'") != 0
+        && IsMigrationApplied(conn, ProjectMigrationVersion);
+
+    private static bool IsMigrationApplied(SqliteConnection conn, int version) =>
+        conn.QueryFirstOrDefault<long>(
+            "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = @Version",
+            new { Version = version }) != 0;
+
+    private static void MigrateToProjectFoundation(SqliteConnection conn, string? backupPath)
+    {
+        using var tx = conn.BeginTransaction();
+        try
+        {
+            conn.Execute(SqliteSchema.ProjectMigrationFoundation, transaction: tx);
+            AddProjectIdColumn(conn, "Courses", tx);
+            AddProjectIdColumn(conn, "Professors", tx);
+            AddProjectIdColumn(conn, "Rooms", tx);
+            AddProjectIdColumn(conn, "SavedTimetables", tx);
+
+            var createdAt = DateTime.UtcNow.ToString("O");
+            conn.Execute("INSERT OR IGNORE INTO Departments (Id, Name) VALUES (@Id, @Name)",
+                new { Id = LegacyDepartmentId, Name = "Migrated legacy department" }, tx);
+            conn.Execute("INSERT OR IGNORE INTO Semesters (Id, Name) VALUES (@Id, @Name)",
+                new { Id = LegacySemesterId, Name = "Migrated legacy semester" }, tx);
+            conn.Execute(@"INSERT OR IGNORE INTO Projects (Id, DepartmentId, SemesterId, Name, CreatedAt)
+                           VALUES (@Id, @DepartmentId, @SemesterId, @Name, @CreatedAt)",
+                new
+                {
+                    Id = LegacyProjectId,
+                    DepartmentId = LegacyDepartmentId,
+                    SemesterId = LegacySemesterId,
+                    Name = "Migrated legacy workspace",
+                    CreatedAt = createdAt,
+                }, tx);
+
+            foreach (var table in new[] { "Courses", "Professors", "Rooms", "SavedTimetables" })
+                conn.Execute($"UPDATE {table} SET ProjectId = @ProjectId WHERE ProjectId = '' OR ProjectId IS NULL",
+                    new { ProjectId = LegacyProjectId }, tx);
+
+            if (!string.IsNullOrWhiteSpace(backupPath))
+                conn.Execute(@"INSERT INTO MigrationBackups (Id, CreatedAt, FilePath, SchemaFrom, SchemaTo)
+                               VALUES (@Id, @CreatedAt, @FilePath, @SchemaFrom, @SchemaTo)",
+                    new
+                    {
+                        Id = Guid.NewGuid().ToString(),
+                        CreatedAt = createdAt,
+                        FilePath = backupPath,
+                        SchemaFrom = 0,
+                        SchemaTo = ProjectMigrationVersion,
+                    }, tx);
+            conn.Execute("INSERT INTO SchemaMigrations (Version, AppliedAt) VALUES (@Version, @AppliedAt)",
+                new { Version = ProjectMigrationVersion, AppliedAt = createdAt }, tx);
+            tx.Commit();
+        }
+        catch
+        {
+            tx.Rollback();
+            throw;
+        }
+    }
+
+    private static void AddProjectIdColumn(SqliteConnection conn, string table, SqliteTransaction tx)
+    {
+        var columns = conn.Query("PRAGMA table_info(" + table + ")", transaction: tx)
+            .Select(row => (string)row.name)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (!columns.Contains("ProjectId"))
+            conn.Execute("ALTER TABLE " + table + " ADD COLUMN ProjectId TEXT NOT NULL DEFAULT 'legacy-workspace'", transaction: tx);
+    }
+
+    private static void MigrateToProjectInputNormalization(SqliteConnection conn)
+    {
+        using var tx = conn.BeginTransaction();
+        try
+        {
+            conn.Execute(SqliteSchema.ProjectInputNormalization, transaction: tx);
+            var courses = conn.Query<CourseRow>("SELECT * FROM Courses WHERE ProjectId = @ProjectId",
+                new { ProjectId = LegacyProjectId }, tx).ToList();
+            foreach (var legacy in courses)
+            {
+                var courseId = $"{LegacyProjectId}:course:{legacy.Id}";
+                var sectionId = $"{courseId}:section:{legacy.Section}";
+                conn.Execute(@"INSERT OR IGNORE INTO ProjectCourses
+                    (Id, ProjectId, LegacyCourseId, Name, Grade, CourseType, Department)
+                    VALUES (@Id, @ProjectId, @LegacyCourseId, @Name, @Grade, @CourseType, @Department)",
+                    new { Id = courseId, ProjectId = LegacyProjectId, LegacyCourseId = legacy.Id, legacy.Name, legacy.Grade, legacy.CourseType, legacy.Department }, tx);
+                conn.Execute(@"INSERT OR IGNORE INTO ProjectCourseSections
+                    (Id, ProjectCourseId, Section, ProfessorId, HoursPerWeek, Enrollment)
+                    VALUES (@Id, @ProjectCourseId, @Section, @ProfessorId, @HoursPerWeek, @Enrollment)",
+                    new { Id = sectionId, ProjectCourseId = courseId, legacy.Section, legacy.ProfessorId, legacy.HoursPerWeek, Enrollment = legacy.ExpectedEnrollment }, tx);
+                var blocks = JsonSerializer.Deserialize<List<int>>(legacy.BlockStructureJson) ?? new List<int>();
+                if (blocks.Count == 0 && legacy.HoursPerWeek > 0)
+                    blocks.Add(legacy.HoursPerWeek);
+                for (var index = 0; index < blocks.Count; index++)
+                    conn.Execute(@"INSERT OR IGNORE INTO ProjectCourseBlocks
+                        (Id, ProjectCourseSectionId, BlockOrder, PeriodCount)
+                        VALUES (@Id, @ProjectCourseSectionId, @BlockOrder, @PeriodCount)",
+                        new { Id = $"{sectionId}:block:{index + 1}", ProjectCourseSectionId = sectionId, BlockOrder = index + 1, PeriodCount = blocks[index] }, tx);
+            }
+
+            var professors = conn.Query<ProfessorRow>("SELECT * FROM Professors WHERE ProjectId = @ProjectId",
+                new { ProjectId = LegacyProjectId }, tx).ToList();
+            foreach (var professor in professors)
+            {
+                foreach (var slot in JsonSerializer.Deserialize<List<TimeSlot>>(professor.UnavailableSlotsJson) ?? new List<TimeSlot>())
+                    conn.Execute(@"INSERT OR IGNORE INTO ProfessorTimePreferences (ProjectId, ProfessorId, Day, Period, State)
+                                   VALUES (@ProjectId, @ProfessorId, @Day, @Period, 'UNAVAILABLE')",
+                        new { ProjectId = LegacyProjectId, ProfessorId = professor.Id, slot.Day, slot.Period }, tx);
+            }
+
+            conn.Execute("INSERT INTO SchemaMigrations (Version, AppliedAt) VALUES (@Version, @AppliedAt)",
+                new { Version = ProjectInputNormalizationVersion, AppliedAt = DateTime.UtcNow.ToString("O") }, tx);
+            tx.Commit();
+        }
+        catch
+        {
+            tx.Rollback();
+            throw;
+        }
+    }
+
+    private static void MigrateRoomAvailabilityReason(SqliteConnection conn)
+    {
+        using var tx = conn.BeginTransaction();
+        try
+        {
+            var columns = conn.Query("PRAGMA table_info(RoomAvailability)", transaction: tx)
+                .Select(row => (string)row.name)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (!columns.Contains("UnavailableReason"))
+                conn.Execute("ALTER TABLE RoomAvailability ADD COLUMN UnavailableReason TEXT NULL", transaction: tx);
+            conn.Execute("INSERT INTO SchemaMigrations (Version, AppliedAt) VALUES (@Version, @AppliedAt)",
+                new { Version = RoomAvailabilityReasonVersion, AppliedAt = DateTime.UtcNow.ToString("O") }, tx);
+            tx.Commit();
+        }
+        catch
+        {
+            tx.Rollback();
+            throw;
+        }
+    }
+
+    private static void MigrateSchedulingRunPersistence(SqliteConnection conn)
+    {
+        using var tx = conn.BeginTransaction();
+        try
+        {
+            conn.Execute(SqliteSchema.SchedulingRunPersistence, transaction: tx);
+            conn.Execute("INSERT INTO SchemaMigrations (Version, AppliedAt) VALUES (@Version, @AppliedAt)",
+                new { Version = SchedulingRunPersistenceVersion, AppliedAt = DateTime.UtcNow.ToString("O") }, tx);
+            tx.Commit();
+        }
+        catch
+        {
+            tx.Rollback();
+            throw;
+        }
     }
 
     private static void MigrateCourseUnavailableRooms(SqliteConnection conn)
@@ -191,13 +417,13 @@ public sealed class SqliteRepository
         conn.Execute("ALTER TABLE Courses_v2 RENAME TO Courses");
     }
 
-    public AppData LoadAll()
+    public AppData LoadAll(string projectId = LegacyProjectId)
     {
         using var conn = Open();
 
-        var courses = conn.Query<CourseRow>("SELECT * FROM Courses").Select(ToCourse).ToList();
-        var profs = conn.Query<ProfessorRow>("SELECT * FROM Professors").Select(ToProf).ToList();
-        var rooms = conn.Query<Room>("SELECT Id, Name, IsLab, Capacity, IsImportedFromExcel FROM Rooms").ToList();
+        var courses = conn.Query<CourseRow>("SELECT * FROM Courses WHERE ProjectId = @ProjectId", new { ProjectId = projectId }).Select(ToCourse).ToList();
+        var profs = conn.Query<ProfessorRow>("SELECT * FROM Professors WHERE ProjectId = @ProjectId", new { ProjectId = projectId }).Select(ToProf).ToList();
+        var rooms = conn.Query<Room>("SELECT Id, Name, IsLab, Capacity, IsImportedFromExcel FROM Rooms WHERE ProjectId = @ProjectId", new { ProjectId = projectId }).ToList();
         var crosses = conn.Query<CrossRow>("SELECT * FROM CrossGroups").Select(ToCross).ToList();
         var retakes = conn.Query<RetakeScenario>(
             "SELECT CurrentGrade, RetakeBaseId FROM RetakeScenarios").ToList();
@@ -212,32 +438,36 @@ public sealed class SqliteRepository
         };
     }
 
-    public void SaveAll(AppData data)
+    public void SaveAll(AppData data, string projectId = LegacyProjectId)
     {
         using var conn = Open();
         using var tx = conn.BeginTransaction();
 
-        conn.Execute("DELETE FROM Courses; DELETE FROM Professors; DELETE FROM Rooms; " +
-                     "DELETE FROM CrossGroups; DELETE FROM RetakeScenarios;", transaction: tx);
+        conn.Execute("DELETE FROM Courses WHERE ProjectId = @ProjectId; " +
+                     "DELETE FROM Professors WHERE ProjectId = @ProjectId; " +
+                     "DELETE FROM Rooms WHERE ProjectId = @ProjectId;",
+            new { ProjectId = projectId }, tx);
 
         foreach (var c in data.Courses)
             conn.Execute(@"INSERT INTO Courses
-                (Id,Name,Grade,HoursPerWeek,CourseType,ProfessorId,Section,Department,
+                (Id,Name,Grade,HoursPerWeek,CourseType,ProfessorId,Section,Department,ProjectId,
                  ExpectedEnrollment,FixedRoomsJson,UnavailableRoomsJson,BlockStructureJson,IsFixed,FixedSlotsJson,
                  IsSchoolFixed,SchoolFixedTargetGrade,CoteachProfsJson)
-                VALUES (@Id,@Name,@Grade,@HoursPerWeek,@CourseType,@ProfessorId,@Section,@Department,
+                VALUES (@Id,@Name,@Grade,@HoursPerWeek,@CourseType,@ProfessorId,@Section,@Department,@ProjectId,
                  @ExpectedEnrollment,@FixedRoomsJson,@UnavailableRoomsJson,@BlockStructureJson,@IsFixed,@FixedSlotsJson,
                  @IsSchoolFixed,@SchoolFixedTargetGrade,@CoteachProfsJson)",
-                FromCourse(c), tx);
+                FromCourse(c, projectId), tx);
 
         foreach (var p in data.Professors)
             conn.Execute(@"INSERT INTO Professors
-                (Id,Name,UnavailableSlotsJson,UnavailableRoomsJson)
-                VALUES (@Id,@Name,@UnavailableSlotsJson,@UnavailableRoomsJson)",
-                FromProf(p), tx);
+                (Id,Name,UnavailableSlotsJson,UnavailableRoomsJson,ProjectId)
+                VALUES (@Id,@Name,@UnavailableSlotsJson,@UnavailableRoomsJson,@ProjectId)",
+                FromProf(p, projectId), tx);
 
         foreach (var r in data.Rooms)
-            conn.Execute("INSERT INTO Rooms (Id,Name,IsLab,Capacity,IsImportedFromExcel) VALUES (@Id,@Name,@IsLab,@Capacity,@IsImportedFromExcel)", r, tx);
+            conn.Execute("INSERT INTO Rooms (Id,Name,IsLab,Capacity,IsImportedFromExcel,ProjectId) VALUES (@Id,@Name,@IsLab,@Capacity,@IsImportedFromExcel,@ProjectId)", new { r.Id, r.Name, r.IsLab, r.Capacity, r.IsImportedFromExcel, ProjectId = projectId }, tx);
+
+        SyncProjectCourseStructure(conn, tx, projectId, data.Courses);
 
         foreach (var g in data.CrossGroups)
             conn.Execute("INSERT INTO CrossGroups (Id,BaseIdsJson) VALUES (@Id,@BaseIdsJson)",
@@ -347,6 +577,90 @@ public sealed class SqliteRepository
             .ToList();
     }
 
+    public IReadOnlyList<ProfessorTimePreferenceRecord> LoadProfessorTimePreferences(string projectId, string professorId)
+    {
+        using var conn = Open();
+        return conn.Query<ProfessorTimePreferenceRecord>(
+            @"SELECT ProjectId, ProfessorId, Day, Period, State
+              FROM ProfessorTimePreferences
+              WHERE ProjectId = @ProjectId AND ProfessorId = @ProfessorId
+              ORDER BY Day, Period", new { ProjectId = projectId, ProfessorId = professorId }).ToList();
+    }
+
+    public void SaveProfessorTimePreferences(string projectId, string professorId, IEnumerable<ProfessorTimePreferenceRecord> preferences)
+    {
+        var rows = preferences.ToList();
+        if (rows.Any(row => row.ProjectId != projectId || row.ProfessorId != professorId || !ProjectInputState.IsValid(row.State)))
+            throw new ArgumentException("교수 시간 선호 데이터가 올바른 프로젝트, 교수 또는 상태를 사용하지 않습니다.", nameof(preferences));
+
+        using var conn = Open();
+        using var tx = conn.BeginTransaction();
+        conn.Execute("DELETE FROM ProfessorTimePreferences WHERE ProjectId = @ProjectId AND ProfessorId = @ProfessorId",
+            new { ProjectId = projectId, ProfessorId = professorId }, tx);
+        foreach (var row in rows)
+            conn.Execute(@"INSERT INTO ProfessorTimePreferences (ProjectId, ProfessorId, Day, Period, State)
+                           VALUES (@ProjectId, @ProfessorId, @Day, @Period, @State)", row, tx);
+        tx.Commit();
+    }
+
+    private static void SyncProjectCourseStructure(SqliteConnection conn, SqliteTransaction tx, string projectId, IEnumerable<Course> courses)
+    {
+        conn.Execute(@"DELETE FROM ProjectCourseBlocks WHERE ProjectCourseSectionId IN (
+                           SELECT sections.Id FROM ProjectCourseSections sections
+                           JOIN ProjectCourses courses ON courses.Id = sections.ProjectCourseId
+                           WHERE courses.ProjectId = @ProjectId);
+                       DELETE FROM ProjectCourseSections WHERE ProjectCourseId IN (
+                           SELECT Id FROM ProjectCourses WHERE ProjectId = @ProjectId);
+                       DELETE FROM ProjectCourses WHERE ProjectId = @ProjectId;", new { ProjectId = projectId }, tx);
+
+        foreach (var course in courses)
+        {
+            var courseId = $"{projectId}:course:{course.Id}";
+            var sectionId = $"{courseId}:section:{course.Section}";
+            conn.Execute(@"INSERT INTO ProjectCourses (Id, ProjectId, LegacyCourseId, Name, Grade, CourseType, Department)
+                           VALUES (@Id, @ProjectId, @LegacyCourseId, @Name, @Grade, @CourseType, @Department)",
+                new { Id = courseId, ProjectId = projectId, LegacyCourseId = course.Id, course.Name, course.Grade, course.CourseType, course.Department }, tx);
+            conn.Execute(@"INSERT INTO ProjectCourseSections (Id, ProjectCourseId, Section, ProfessorId, HoursPerWeek, Enrollment)
+                           VALUES (@Id, @ProjectCourseId, @Section, @ProfessorId, @HoursPerWeek, @Enrollment)",
+                new { Id = sectionId, ProjectCourseId = courseId, course.Section, course.ProfessorId, course.HoursPerWeek, Enrollment = course.ExpectedEnrollment }, tx);
+            IReadOnlyList<int> blocks = course.BlockStructure.Count == 0 && course.HoursPerWeek > 0
+                ? new[] { course.HoursPerWeek }
+                : course.BlockStructure;
+            for (var index = 0; index < blocks.Count; index++)
+                conn.Execute(@"INSERT INTO ProjectCourseBlocks (Id, ProjectCourseSectionId, BlockOrder, PeriodCount)
+                               VALUES (@Id, @ProjectCourseSectionId, @BlockOrder, @PeriodCount)",
+                    new { Id = $"{sectionId}:block:{index + 1}", ProjectCourseSectionId = sectionId, BlockOrder = index + 1, PeriodCount = blocks[index] }, tx);
+        }
+    }
+
+    public IReadOnlyList<RoomAvailabilityRecord> LoadRoomAvailability(string projectId, string roomId)
+    {
+        using var conn = Open();
+        return conn.Query<RoomAvailabilityRow>(
+            @"SELECT ProjectId, RoomId, Day, Period, IsAvailable, UnavailableReason
+              FROM RoomAvailability
+              WHERE ProjectId = @ProjectId AND RoomId = @RoomId
+              ORDER BY Day, Period", new { ProjectId = projectId, RoomId = roomId })
+            .Select(row => new RoomAvailabilityRecord(row.ProjectId, row.RoomId, row.Day, row.Period, row.IsAvailable != 0, row.UnavailableReason))
+            .ToList();
+    }
+
+    public void SaveRoomAvailability(string projectId, string roomId, IEnumerable<RoomAvailabilityRecord> availability)
+    {
+        var rows = availability.ToList();
+        if (rows.Any(row => row.ProjectId != projectId || row.RoomId != roomId))
+            throw new ArgumentException("강의실 가용시간 데이터가 올바른 프로젝트 또는 강의실을 사용하지 않습니다.", nameof(availability));
+
+        using var conn = Open();
+        using var tx = conn.BeginTransaction();
+        conn.Execute("DELETE FROM RoomAvailability WHERE ProjectId = @ProjectId AND RoomId = @RoomId",
+            new { ProjectId = projectId, RoomId = roomId }, tx);
+        foreach (var row in rows)
+            conn.Execute(@"INSERT INTO RoomAvailability (ProjectId, RoomId, Day, Period, IsAvailable, UnavailableReason)
+                           VALUES (@ProjectId, @RoomId, @Day, @Period, @IsAvailable, @UnavailableReason)", row, tx);
+        tx.Commit();
+    }
+
     public void UpsertSavedTimetable(SavedTimetableRecord t)
     {
         using var conn = Open();
@@ -453,6 +767,130 @@ public sealed class SqliteRepository
             });
     }
 
+    public void CreateSchedulingRun(SchedulingRunRecord run)
+    {
+        using var conn = Open();
+        conn.Execute(@"INSERT INTO SchedulingRuns
+            (Id, ProjectId, CreatedAt, CompletedAt, Status, CandidateCount, TimeLimitSeconds,
+             DiversityLevel, RandomSeed, ExistingTimetableRetentionRate, PreferenceWeight,
+             SnapshotJson, SelectedCandidateId, SavedTimetableId)
+            VALUES (@Id, @ProjectId, @CreatedAt, @CompletedAt, @Status, @CandidateCount,
+             @TimeLimitSeconds, @DiversityLevel, @RandomSeed, @ExistingTimetableRetentionRate,
+             @PreferenceWeight, @SnapshotJson, @SelectedCandidateId, @SavedTimetableId)",
+            new
+            {
+                run.Id, run.ProjectId, CreatedAt = run.CreatedAt.ToString("O"),
+                CompletedAt = run.CompletedAt?.ToString("O"), run.Status, run.CandidateCount,
+                run.TimeLimitSeconds, run.DiversityLevel, run.RandomSeed,
+                run.ExistingTimetableRetentionRate, run.PreferenceWeight, run.SnapshotJson,
+                run.SelectedCandidateId, run.SavedTimetableId,
+            });
+    }
+
+    public void AddSchedulingRunLog(SchedulingRunLogRecord log)
+    {
+        using var conn = Open();
+        conn.Execute(@"INSERT OR IGNORE INTO SchedulingRunLogs
+            (Id, RunId, CreatedAt, Level, Message, Sequence)
+            VALUES (@Id, @RunId, @CreatedAt, @Level, @Message, @Sequence)",
+            new { log.Id, log.RunId, CreatedAt = log.CreatedAt.ToString("O"), log.Level, log.Message, log.Sequence });
+    }
+
+    public void CompleteSchedulingRun(
+        string runId,
+        string status,
+        IEnumerable<SchedulingCandidateRecord> candidates,
+        IEnumerable<SchedulingCandidateAssignmentRecord> assignments)
+    {
+        using var conn = Open();
+        using var tx = conn.BeginTransaction();
+        conn.Execute("DELETE FROM SchedulingCandidateAssignments WHERE CandidateId IN (SELECT Id FROM SchedulingCandidates WHERE RunId = @RunId)", new { RunId = runId }, tx);
+        conn.Execute("DELETE FROM SchedulingCandidates WHERE RunId = @RunId", new { RunId = runId }, tx);
+        foreach (var candidate in candidates)
+            conn.Execute(@"INSERT INTO SchedulingCandidates
+                (Id, RunId, Rank, TotalScore, Sc01, Sc02, Sc03, Sc04, LunchPeriodsJson)
+                VALUES (@Id, @RunId, @Rank, @TotalScore, @Sc01, @Sc02, @Sc03, @Sc04, @LunchPeriodsJson)", candidate, tx);
+        foreach (var assignment in assignments)
+            conn.Execute(@"INSERT INTO SchedulingCandidateAssignments
+                (CandidateId, Sequence, CourseId, Day, Period, RoomId, AssignmentId)
+                VALUES (@CandidateId, @Sequence, @CourseId, @Day, @Period, @RoomId, @AssignmentId)", assignment, tx);
+        conn.Execute("UPDATE SchedulingRuns SET Status = @Status, CompletedAt = @CompletedAt WHERE Id = @RunId",
+            new { RunId = runId, Status = status, CompletedAt = DateTime.UtcNow.ToString("O") }, tx);
+        tx.Commit();
+    }
+
+    public SchedulingRunBundle? LoadLatestSchedulingRun(string projectId)
+    {
+        using var conn = Open();
+        var row = conn.QueryFirstOrDefault<dynamic>(@"SELECT * FROM SchedulingRuns
+            WHERE ProjectId = @ProjectId ORDER BY CreatedAt DESC LIMIT 1", new { ProjectId = projectId });
+        if (row is null) return null;
+        var run = MapSchedulingRun(row);
+        var logs = conn.Query<dynamic>("SELECT * FROM SchedulingRunLogs WHERE RunId = @RunId ORDER BY Sequence", new { RunId = run.Id })
+            .Select(r => new SchedulingRunLogRecord((string)r.Id, (string)r.RunId, DateTime.Parse((string)r.CreatedAt), (string)r.Level, (string)r.Message, (int)(long)r.Sequence)).ToList();
+        var candidates = conn.Query<dynamic>("SELECT * FROM SchedulingCandidates WHERE RunId = @RunId ORDER BY Rank", new { RunId = run.Id })
+            .Select(r => new SchedulingCandidateRecord((string)r.Id, (string)r.RunId, (int)(long)r.Rank,
+                (double)r.TotalScore, (double)r.Sc01, (double)r.Sc02, (double)r.Sc03, (double)r.Sc04, (string)r.LunchPeriodsJson)).ToList();
+        var assignments = conn.Query<dynamic>(@"SELECT a.* FROM SchedulingCandidateAssignments a
+            JOIN SchedulingCandidates c ON c.Id = a.CandidateId WHERE c.RunId = @RunId
+            ORDER BY c.Rank, a.Sequence", new { RunId = run.Id })
+            .Select(r => new SchedulingCandidateAssignmentRecord((string)r.CandidateId, (int)(long)r.Sequence,
+                (string)r.CourseId, (int)(long)r.Day, (int)(long)r.Period, (string)r.RoomId, (string)r.AssignmentId)).ToList();
+        return new SchedulingRunBundle(run, logs, candidates, assignments);
+    }
+
+    public SavedTimetableRecord PromoteSchedulingCandidate(string projectId, string runId, string candidateId, string name)
+    {
+        using var conn = Open();
+        using var tx = conn.BeginTransaction();
+        var run = conn.QueryFirstOrDefault<dynamic>("SELECT * FROM SchedulingRuns WHERE Id = @RunId AND ProjectId = @ProjectId", new { RunId = runId, ProjectId = projectId }, tx)
+            ?? throw new InvalidOperationException("자동 편성 실행 기록을 찾을 수 없습니다.");
+        if (!string.IsNullOrWhiteSpace((string?)run.SavedTimetableId))
+        {
+            tx.Rollback();
+            return LoadSavedTimetables().First(t => t.Id == (string)run.SavedTimetableId);
+        }
+        var candidate = conn.QueryFirstOrDefault<dynamic>("SELECT * FROM SchedulingCandidates WHERE Id = @CandidateId AND RunId = @RunId", new { CandidateId = candidateId, RunId = runId }, tx)
+            ?? throw new InvalidOperationException("선택한 후보를 찾을 수 없습니다.");
+        var rows = conn.Query<dynamic>("SELECT * FROM SchedulingCandidateAssignments WHERE CandidateId = @CandidateId ORDER BY Sequence", new { CandidateId = candidateId }, tx)
+            .Select(r => new TimetableAssignmentRow((string)r.CourseId, (int)(long)r.Day, (int)(long)r.Period, (string)r.RoomId, (string)r.AssignmentId)).ToList();
+        var timetableId = Guid.NewGuid().ToString();
+        var versionId = Guid.NewGuid().ToString();
+        var createdAt = DateTime.Now;
+        conn.Execute(@"INSERT INTO SavedTimetables
+            (Id, ProjectId, Name, CreatedAt, AssignmentsJson, SnapshotJson, LunchPeriodsJson)
+            VALUES (@Id, @ProjectId, @Name, @CreatedAt, @AssignmentsJson, @SnapshotJson, @LunchPeriodsJson)",
+            new { Id = timetableId, ProjectId = projectId, Name = name.Trim(), CreatedAt = createdAt.ToString("O"), AssignmentsJson = JsonSerializer.Serialize(rows), SnapshotJson = (string)run.SnapshotJson, LunchPeriodsJson = (string)candidate.LunchPeriodsJson }, tx);
+        conn.Execute(@"INSERT INTO TimetableVersions (Id, SavedTimetableId, Version, CreatedAt, SourceCandidateId)
+            VALUES (@Id, @SavedTimetableId, 1, @CreatedAt, @SourceCandidateId)",
+            new { Id = versionId, SavedTimetableId = timetableId, CreatedAt = createdAt.ToString("O"), SourceCandidateId = candidateId }, tx);
+        for (var index = 0; index < rows.Count; index++)
+            conn.Execute(@"INSERT INTO TimetableVersionAssignments
+                (TimetableVersionId, Sequence, CourseId, Day, Period, RoomId, AssignmentId)
+                VALUES (@TimetableVersionId, @Sequence, @CourseId, @Day, @Period, @RoomId, @AssignmentId)",
+                new { TimetableVersionId = versionId, Sequence = index, rows[index].CourseId, rows[index].Day, rows[index].Period, rows[index].RoomId, AssignmentId = rows[index].AssignmentId ?? "" }, tx);
+        conn.Execute("UPDATE SchedulingRuns SET SelectedCandidateId = @CandidateId, SavedTimetableId = @TimetableId WHERE Id = @RunId",
+            new { CandidateId = candidateId, TimetableId = timetableId, RunId = runId }, tx);
+        tx.Commit();
+        return new SavedTimetableRecord(timetableId, name.Trim(), createdAt, rows, new List<SavedManualCrossLinkRow>(), (string)run.SnapshotJson,
+            JsonSerializer.Deserialize<Dictionary<int, int>>((string)candidate.LunchPeriodsJson));
+    }
+
+    public IReadOnlyList<TimetableVersionRecord> LoadTimetableVersions(string savedTimetableId)
+    {
+        using var conn = Open();
+        return conn.Query<dynamic>("SELECT * FROM TimetableVersions WHERE SavedTimetableId = @SavedTimetableId ORDER BY Version", new { SavedTimetableId = savedTimetableId })
+            .Select(r => new TimetableVersionRecord((string)r.Id, (string)r.SavedTimetableId, (int)(long)r.Version, DateTime.Parse((string)r.CreatedAt), (string)r.SourceCandidateId)).ToList();
+    }
+
+    private static SchedulingRunRecord MapSchedulingRun(dynamic row) => new(
+        (string)row.Id, (string)row.ProjectId, DateTime.Parse((string)row.CreatedAt),
+        string.IsNullOrWhiteSpace((string?)row.CompletedAt) ? null : DateTime.Parse((string)row.CompletedAt),
+        (string)row.Status, (int)(long)row.CandidateCount, (int)(long)row.TimeLimitSeconds,
+        (int)(long)row.DiversityLevel, (int)(long)row.RandomSeed,
+        (double)row.ExistingTimetableRetentionRate, (double)row.PreferenceWeight,
+        (string)row.SnapshotJson, (string?)row.SelectedCandidateId, (string?)row.SavedTimetableId);
+
     private SqliteConnection Open()
     {
         var conn = new SqliteConnection(_connStr);
@@ -493,6 +931,16 @@ public sealed class SqliteRepository
         public string? RouteKey { get; set; }
     }
 
+    private sealed class RoomAvailabilityRow
+    {
+        public string ProjectId { get; set; } = "";
+        public string RoomId { get; set; } = "";
+        public long Day { get; set; }
+        public long Period { get; set; }
+        public long IsAvailable { get; set; }
+        public string? UnavailableReason { get; set; }
+    }
+
     private sealed class ProfessorRow
     {
         public string Id { get; set; } = "";
@@ -528,8 +976,9 @@ public sealed class SqliteRepository
         CoteachProfs = JsonSerializer.Deserialize<List<string>>(r.CoteachProfsJson) ?? new(),
     };
 
-    private static object FromCourse(Course c) => new
+    private static object FromCourse(Course c, string projectId) => new
     {
+        ProjectId = projectId,
         c.Id, c.Name, c.Grade, c.HoursPerWeek, c.CourseType, c.ProfessorId,
         c.Section, c.Department, c.ExpectedEnrollment,
         FixedRoomsJson = JsonSerializer.Serialize(c.FixedRooms),
@@ -550,8 +999,9 @@ public sealed class SqliteRepository
         UnavailableRooms = new(),
     };
 
-    private static object FromProf(Professor p) => new
+    private static object FromProf(Professor p, string projectId) => new
     {
+        ProjectId = projectId,
         p.Id, p.Name,
         UnavailableSlotsJson = JsonSerializer.Serialize(p.UnavailableSlots),
         UnavailableRoomsJson = "[]",

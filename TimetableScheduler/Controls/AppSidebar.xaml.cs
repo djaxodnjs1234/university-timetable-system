@@ -26,7 +26,15 @@ public sealed partial class AppSidebar : UserControl
 
     public void TogglePane()
     {
-        IsCompact = !IsCompact;
+        SetCompact(!IsCompact);
+    }
+
+    public void SetCompact(bool compact)
+    {
+        if (IsCompact == compact)
+            return;
+
+        IsCompact = compact;
         SidebarPaneToggleButton.Content = IsCompact ? "»" : "«";
         ToolTipService.SetToolTip(SidebarPaneToggleButton, IsCompact ? "사이드바 확장" : "사이드바 축소");
         VisualStateManager.GoToState(this, IsCompact ? "Compact" : "Expanded", true);

@@ -3,22 +3,47 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:c="using:TimetableScheduler.Controls">
-    <ScrollViewer Padding="{StaticResource CardPadding}">
+    <ScrollViewer Padding="{StaticResource CardPadding}" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
         <StackPanel
+            x:Name="DashboardRoot"
             HorizontalAlignment="Stretch"
             Spacing="{StaticResource Space24}">
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="DashboardWidthStates">
+                    <VisualState x:Name="NarrowDashboard">
+                        <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="0" /></VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Target="HeaderActionColumn.Width" Value="0" />
+                            <Setter Target="HeaderActions.(Grid.Row)" Value="1" />
+                            <Setter Target="HeaderActions.(Grid.Column)" Value="0" />
+                            <Setter Target="HeaderActions.HorizontalAlignment" Value="Stretch" />
+                            <Setter Target="HeaderActions.Margin" Value="0,12,0,0" />
+                            <Setter Target="MetricColumn3.Width" Value="0" />
+                            <Setter Target="MetricColumn4.Width" Value="0" />
+                            <Setter Target="CompletedTimetableMetric.(Grid.Row)" Value="1" />
+                            <Setter Target="CompletedTimetableMetric.(Grid.Column)" Value="0" />
+                            <Setter Target="IssueMetric.(Grid.Row)" Value="1" />
+                            <Setter Target="IssueMetric.(Grid.Column)" Value="1" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="RegularDashboard">
+                        <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="1000" /></VisualState.StateTriggers>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
             <c:AppBreadcrumb />
 
-            <Grid ColumnSpacing="{StaticResource Space24}">
+            <Grid x:Name="DashboardHeaderGrid" ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition x:Name="HeaderActionColumn" Width="Auto" />
                 </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <c:PageHeader
                     Eyebrow="학기 프로젝트 허브"
                     Title="{x:Bind CurrentProjectName, Mode=OneWay}"
                     Description="{x:Bind CurrentProjectContext, Mode=OneWay}" />
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="{StaticResource Space8}">
+                <StackPanel x:Name="HeaderActions" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="{StaticResource Space8}">
                     <Button
                         x:Name="NewProjectButton"
                         Content="다음 작업"
@@ -34,23 +59,24 @@
                 </StackPanel>
             </Grid>
 
-            <Grid ColumnSpacing="{StaticResource Space16}">
+            <Grid x:Name="DashboardMetricsGrid" ColumnSpacing="{StaticResource Space16}" RowSpacing="{StaticResource Space16}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition x:Name="MetricColumn3" Width="*" />
+                    <ColumnDefinition x:Name="MetricColumn4" Width="*" />
                 </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <c:MetricCard Grid.Column="0" Label="교과목" Value="{x:Bind ActiveProjectCountText, Mode=OneWay}" Detail="현재 DB 입력" Variant="Progress" />
                 <c:MetricCard Grid.Column="1" Label="교수" Value="{x:Bind ReviewProjectCountText, Mode=OneWay}" Detail="현재 DB 입력" Variant="Warning" />
-                <c:MetricCard Grid.Column="2" Label="강의실" Value="{x:Bind CompletedTimetableCountText, Mode=OneWay}" Detail="현재 DB 입력" Variant="Success" />
-                <c:MetricCard Grid.Column="3" Label="오류·경고" Value="{x:Bind CurrentIssueCountText, Mode=OneWay}" Detail="현재 검증 결과" Variant="Error" />
+                <c:MetricCard x:Name="CompletedTimetableMetric" Grid.Column="2" Label="강의실" Value="{x:Bind CompletedTimetableCountText, Mode=OneWay}" Detail="현재 DB 입력" Variant="Success" />
+                <c:MetricCard x:Name="IssueMetric" Grid.Column="3" Label="오류·경고" Value="{x:Bind CurrentIssueCountText, Mode=OneWay}" Detail="현재 검증 결과" Variant="Error" />
             </Grid>
 
             <Grid x:Name="DashboardBentoGrid" RowSpacing="{StaticResource Space24}" ColumnSpacing="{StaticResource Space24}">
                 <VisualStateManager.VisualStateGroups>
                     <VisualStateGroup>
-                        <VisualState x:Name="Narrow" />
+                        <VisualState x:Name="Narrow"><VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="0" /></VisualState.StateTriggers></VisualState>
                         <VisualState x:Name="Wide">
                             <VisualState.StateTriggers>
                                 <AdaptiveTrigger MinWindowWidth="1180" />

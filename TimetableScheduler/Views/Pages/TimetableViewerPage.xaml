@@ -15,10 +15,12 @@
                 Eyebrow="시간표 조회"
                 Title="시간표 조회"
                 Description="저장된 시간표를 한눈에 확인합니다." />
+            <c:StepIndicator x:Name="ViewerStepIndicator" CurrentStep="4" />
 
             <Border Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
                 <StackPanel Spacing="{StaticResource Space8}">
-                    <Grid ColumnSpacing="{StaticResource Space8}">
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <Grid MinWidth="760" ColumnSpacing="{StaticResource Space8}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
@@ -45,8 +47,10 @@
                             Click="ViewerChangeHistoryButton_Click"
                             Style="{StaticResource OutlineButtonStyle}" />
                     </Grid>
+                    </ScrollViewer>
 
-                    <Grid ColumnSpacing="{StaticResource Space8}">
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <Grid MinWidth="920" ColumnSpacing="{StaticResource Space8}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
@@ -75,11 +79,12 @@
                         <ComboBox x:Name="ViewerSectionFilterComboBox" Grid.Column="3" Header="분반" Width="150" HorizontalAlignment="Left" SelectionChanged="ViewerFilterComboBox_SelectionChanged">
                             <ComboBoxItem Content="전체" IsSelected="True" />
                         </ComboBox>
-                        <Button x:Name="ViewerZoomOutButton" Grid.Column="5" Content="-" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="축소" Click="ViewerZoomOutButton_Click" />
+                        <Button x:Name="ViewerZoomOutButton" Grid.Column="5" Content="-" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="축소" AutomationProperties.Name="시간표 축소" Click="ViewerZoomOutButton_Click" />
                         <TextBlock x:Name="ViewerZoomPercentText" Grid.Column="6" Text="100%" Style="{StaticResource CaptionTextStyle}" Width="42" TextAlignment="Center" VerticalAlignment="Center" />
-                        <Button x:Name="ViewerZoomInButton" Grid.Column="7" Content="+" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="확대" Click="ViewerZoomInButton_Click" />
+                        <Button x:Name="ViewerZoomInButton" Grid.Column="7" Content="+" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="확대" AutomationProperties.Name="시간표 확대" Click="ViewerZoomInButton_Click" />
                         <Button x:Name="ViewerFitButton" Grid.Column="8" Content="한눈에" Style="{StaticResource OutlineButtonStyle}" Click="ViewerFitButton_Click" />
                     </Grid>
+                    </ScrollViewer>
                 </StackPanel>
             </Border>
 

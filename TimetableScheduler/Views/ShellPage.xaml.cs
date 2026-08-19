@@ -18,6 +18,7 @@ public sealed partial class ShellPage : Page
         ShellSidebar.PaneToggleRequested += ShellSidebar_PaneToggleRequested;
         ShellTitleBar.BackRequested += ShellTitleBar_BackRequested;
         ShellTitleBar.HomeRequested += ShellTitleBar_HomeRequested;
+        ShellTitleBar.ProjectListRequested += ShellTitleBar_ProjectListRequested;
         ShellTitleBar.PaneToggleRequested += ShellTitleBar_PaneToggleRequested;
         ShellTitleBar.RecentActivityRequested += ShellTitleBar_RecentActivityRequested;
         ShellTitleBar.HelpRequested += ShellTitleBar_HelpRequested;
@@ -58,6 +59,9 @@ public sealed partial class ShellPage : Page
     private void ShellTitleBar_HomeRequested(object? sender, System.EventArgs e) =>
         NavigateSafely(AppRoute.Home, "홈 이동 오류");
 
+    private void ShellTitleBar_ProjectListRequested(object? sender, System.EventArgs e) =>
+        NavigateSafely(AppRoute.ProjectList, "프로젝트 목록 이동 오류");
+
     private void ShellTitleBar_PaneToggleRequested(object? sender, System.EventArgs e) =>
         ToggleSidebarPaneSafely();
 
@@ -68,6 +72,17 @@ public sealed partial class ShellPage : Page
     {
         ShellSidebar.TogglePane();
         SidebarColumn.Width = new GridLength(ShellSidebar.IsCompact ? 72 : 248);
+    }
+
+    private void ShellBody_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        ShellTitleBar.SetAvailableWidth(e.NewSize.Width);
+        var shouldCompact = e.NewSize.Width < 1120;
+        if (ShellSidebar.IsCompact == shouldCompact)
+            return;
+
+        ShellSidebar.SetCompact(shouldCompact);
+        SidebarColumn.Width = new GridLength(shouldCompact ? 72 : 248);
     }
 
     private void ToggleSidebarPaneSafely()
