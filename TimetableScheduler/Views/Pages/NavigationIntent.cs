@@ -53,8 +53,8 @@ public static class NavigationIntent
         ["BackToSolutionComparisonButton"] = AppRoute.SolutionComparison,
         ["CancelProjectInfoButton"] = AppRoute.ProjectReadiness,
         ["CancelExportButton"] = AppRoute.TimetableViewer,
-        ["CancelSemesterSettingsButton"] = AppRoute.Home,
-        ["CancelAppSettingsButton"] = AppRoute.Home
+        ["CancelSemesterSettingsButton"] = AppRoute.ProjectList,
+        ["CancelAppSettingsButton"] = AppRoute.ProjectList
     };
 
     public static void Attach(Page page)

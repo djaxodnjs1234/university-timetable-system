@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using TimetableScheduler.Navigation;
@@ -22,6 +23,13 @@ public sealed partial class ExcelImportPage : Page
         ExecuteExcelImportButton.Click += ExecuteExcelImportButton_Click;
     }
 
+    protected override void OnNavigatedTo(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
+    {
+        base.OnNavigatedTo(e);
+        if (e.Parameter is ExcelImportRequest request && File.Exists(request.FilePath))
+            SetSelectedFile(request.FilePath);
+    }
+
     private async void SelectExcelFileButton_Click(object sender, RoutedEventArgs e)
     {
         var picker = new FileOpenPicker();
@@ -33,11 +41,16 @@ public sealed partial class ExcelImportPage : Page
         if (file is null)
             return;
 
-        _selectedPath = file.Path;
-        SelectedExcelFileText.Text = file.Name;
+        SetSelectedFile(file.Path);
+    }
+
+    private void SetSelectedFile(string path)
+    {
+        _selectedPath = path;
+        SelectedExcelFileText.Text = Path.GetFileName(path);
         ExcelImportStatusText.Text = "파일을 선택했습니다. 가져오기를 누르면 현재 입력 데이터가 파일 내용으로 교체됩니다.";
         ExecuteExcelImportButton.IsEnabled = true;
-        ToolTipService.SetToolTip(ExecuteExcelImportButton, "선택한 파일을 현재 로컬 DB 작업공간에 가져옵니다.");
+        ToolTipService.SetToolTip(ExecuteExcelImportButton, "선택한 파일을 현재 프로젝트에 가져옵니다.");
     }
 
     private void ExecuteExcelImportButton_Click(object sender, RoutedEventArgs e)
@@ -70,3 +83,5 @@ public sealed partial class ExcelImportPage : Page
         }
     }
 }
+
+public sealed record ExcelImportRequest(string FilePath);

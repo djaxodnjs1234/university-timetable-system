@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Media;
 using TimetableScheduler.Controls;
 using TimetableScheduler.Services;
 using TimetableScheduler.Solver;
+using TimetableScheduler.ViewModel;
 using TimetableScheduler.ViewModel.Editors;
 using TimetableScheduler.ViewModel.Pages;
 
@@ -21,7 +22,6 @@ public sealed partial class ProfessorManagementPage : Page
     private bool _isRefreshing;
     private bool _hasRenderedList;
     private long _lastListRevision = -1;
-    private string _lastListQuery = "";
     private string? _lastPreferredProfessorId;
 
     private ProfessorItem? SelectedProfessorItem { get; set; }
@@ -52,18 +52,15 @@ public sealed partial class ProfessorManagementPage : Page
         try
         {
             preferredProfessorId ??= SelectedProfessorItem?.Professor.Id;
-            var query = ProfessorSearchBox.Text?.Trim() ?? "";
             var revision = Input.Workspace.Revision;
             if (_hasRenderedList
                 && _lastListRevision == revision
-                && string.Equals(_lastListQuery, query, StringComparison.Ordinal)
                 && string.Equals(_lastPreferredProfessorId, preferredProfessorId, StringComparison.Ordinal))
             {
                 return;
             }
 
             var rows = Input.ProfessorItems
-                .Where(item => string.IsNullOrWhiteSpace(query) || ProfessorSearchText(item).Contains(query, StringComparison.CurrentCultureIgnoreCase))
                 .OrderBy(item => SortNumericFirst(item.Professor.Id))
                 .ToList();
 
@@ -81,22 +78,12 @@ public sealed partial class ProfessorManagementPage : Page
             BuildDetail();
             _hasRenderedList = true;
             _lastListRevision = revision;
-            _lastListQuery = query;
             _lastPreferredProfessorId = preferredProfessorId;
         }
         finally
         {
             _isRefreshing = false;
         }
-    }
-
-    private string ProfessorSearchText(ProfessorItem item)
-    {
-        var assigned = Input.Workspace.Courses
-            .Where(course => string.Equals(course.ProfessorId, item.Professor.Id, StringComparison.Ordinal)
-                || course.CoteachProfs.Contains(item.Professor.Id, StringComparer.Ordinal))
-            .Select(course => course.Name);
-        return string.Join(" ", item.Professor.Id, item.Professor.Name, item.HeaderUnavailableSlots, string.Join(" ", assigned));
     }
 
     private void BuildDetail()
@@ -110,7 +97,6 @@ public sealed partial class ProfessorManagementPage : Page
             ProfessorNameText.Text = "-";
             ProfessorPreferenceMatrixControl.IsEnabled = false;
             SaveProfessorPreferencesButton.IsEnabled = false;
-            ReloadProfessorPreferencesButton.IsEnabled = false;
             DeleteProfessorButton.IsEnabled = false;
             return;
         }
@@ -129,7 +115,6 @@ public sealed partial class ProfessorManagementPage : Page
         ProfessorNameText.Text = item.Professor.Name;
         ProfessorPreferenceMatrixControl.IsEnabled = true;
         SaveProfessorPreferencesButton.IsEnabled = true;
-        ReloadProfessorPreferencesButton.IsEnabled = true;
         DeleteProfessorButton.IsEnabled = true;
         LoadProfessorPreferenceMatrix(item.Professor.Id);
     }
@@ -140,27 +125,41 @@ public sealed partial class ProfessorManagementPage : Page
         ProfessorMatrixStatusText.Text = "저장된 시간 상태를 불러왔습니다.";
     }
 
-    private void SaveProfessorPreferencesButton_Click(object sender, RoutedEventArgs e)
+    private async void SaveProfessorPreferencesButton_Click(object sender, RoutedEventArgs e)
     {
         var item = SelectedProfessorItem;
         if (item == null)
             return;
-        var records = ProfessorPreferenceMatrixControl.GetRecords(Input.Workspace.ActiveProjectId, item.Professor.Id);
-        Input.Workspace.SaveProfessorTimePreferences(item.Professor.Id, records);
-        item.Professor.UnavailableSlots = records
-            .Where(record => record.State == TimetableScheduler.Data.ProjectInputState.Unavailable)
-            .Select(record => new TimetableScheduler.Domain.TimeSlot((int)record.Day, (int)record.Period))
-            .ToList();
-        Input.Workspace.UpdateProfessor(item.Professor);
-        _context.InvalidateReadinessIssues();
-        ProfessorMatrixStatusText.Text = "교수 시간 상태를 선택된 프로젝트에 저장했습니다.";
-        RefreshList(item.Professor.Id);
-    }
 
-    private void ReloadProfessorPreferencesButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (SelectedProfessorItem is not null)
-            LoadProfessorPreferenceMatrix(SelectedProfessorItem.Professor.Id);
+        try
+        {
+            var records = ProfessorPreferenceMatrixControl.GetRecords(Input.Workspace.ActiveProjectId, item.Professor.Id);
+            var unavailableSlots = records
+                .Where(record => record.State == TimetableScheduler.Data.ProjectInputState.Unavailable)
+                .Select(record => new TimetableScheduler.Domain.TimeSlot((int)record.Day, (int)record.Period))
+                .ToList();
+            var conflict = InputConflictValidator.FindProfessorUnavailableConflict(
+                Input.Workspace.Courses,
+                item.Professor.Id,
+                item.Professor.Name,
+                unavailableSlots);
+            if (conflict is not null)
+            {
+                await ShowMessageAsync("저장 불가", conflict);
+                return;
+            }
+
+            Input.Workspace.SaveProfessorTimePreferences(item.Professor.Id, records);
+            item.Professor.UnavailableSlots = unavailableSlots;
+            Input.Workspace.UpdateProfessor(item.Professor);
+            _context.InvalidateReadinessIssues();
+            ProfessorMatrixStatusText.Text = "교수 불가능 시간을 선택된 프로젝트에 저장했습니다.";
+            RefreshList(item.Professor.Id);
+        }
+        catch (Exception ex)
+        {
+            await ShowMessageAsync("저장 실패", $"알 수 없는 이유로 교수 정보를 저장할 수 없습니다.\n상세: {ex.Message}");
+        }
     }
 
     private async void DeleteProfessorButton_Click(object sender, RoutedEventArgs e)
@@ -189,11 +188,18 @@ public sealed partial class ProfessorManagementPage : Page
         else
         {
             var save = new Button { Content = "완료", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
-            save.Click += (_, _) =>
+            save.Click += async (_, _) =>
             {
-                Execute(Input.SaveProfessorCommand, item);
-                _context.InvalidateReadinessIssues();
-                RefreshList(item.Professor.Id);
+                try
+                {
+                    Execute(Input.SaveProfessorCommand, item);
+                    _context.InvalidateReadinessIssues();
+                    RefreshList(item.Professor.Id);
+                }
+                catch (Exception ex)
+                {
+                    await ShowMessageAsync("저장 실패", $"알 수 없는 이유로 교수 정보를 저장할 수 없습니다.\n상세: {ex.Message}");
+                }
             };
             var cancel = new Button { Content = "취소", Style = (Style)Application.Current.Resources["OutlineButtonStyle"] };
             cancel.Click += (_, _) =>
@@ -283,6 +289,19 @@ public sealed partial class ProfessorManagementPage : Page
         return await dialog.ShowAsync() == ContentDialogResult.Primary;
     }
 
+    private async Task ShowMessageAsync(string title, string message)
+    {
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = title,
+            Content = new TextBlock { Text = message, TextWrapping = TextWrapping.WrapWholeWords },
+            CloseButtonText = "확인",
+            DefaultButton = ContentDialogButton.Close,
+        };
+        await dialog.ShowAsync();
+    }
+
     private static void Execute(System.Windows.Input.ICommand command, object? parameter)
     {
         if (command.CanExecute(parameter))
@@ -295,9 +314,6 @@ public sealed partial class ProfessorManagementPage : Page
     private static (int Kind, int Number, string Text) SortNumericFirst(string id) =>
         int.TryParse(id, out var number) ? (0, number, id) : (1, 0, id);
 
-    private void ProfessorSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) =>
-        RefreshList();
-
     private void ProfessorListView_SelectionChanged(object sender, SelectionChangedEventArgs args)
     {
         if (_isRefreshing)
@@ -306,13 +322,26 @@ public sealed partial class ProfessorManagementPage : Page
         BuildDetail();
     }
 
-    private void AddProfessorButton_Click(object sender, RoutedEventArgs e)
+    private async void AddProfessorFloatingButton_Click(object sender, RoutedEventArgs e)
     {
+        var nameTextBox = new TextBox { Header = "교수명 (필수)", PlaceholderText = "예: 홍길동" };
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = "교수 추가",
+            Content = nameTextBox,
+            PrimaryButtonText = "추가",
+            CloseButtonText = "취소",
+        };
+        dialog.PrimaryButtonClick += (_, args) => args.Cancel = string.IsNullOrWhiteSpace(nameTextBox.Text);
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+            return;
+
         var professorIds = Input.Workspace.Professors
             .Select(professor => professor.Id)
             .ToHashSet(StringComparer.Ordinal);
         Input.SelectProfessorCommand.Execute(null);
-        Input.NewName = NewProfessorNameTextBox.Text;
+        Input.NewName = nameTextBox.Text.Trim();
         Execute(Input.AddNewCommand, null);
         var addedProfessor = Input.Workspace.Professors
             .FirstOrDefault(professor => !professorIds.Contains(professor.Id));
@@ -323,10 +352,13 @@ public sealed partial class ProfessorManagementPage : Page
                 $"'{addedProfessor.Name}' 교수를 추가했습니다.",
                 TimetableScheduler.Navigation.AppRoute.ProfessorManagement);
         }
-        NewProfessorNameTextBox.Text = "";
+
         _context.InvalidateReadinessIssues();
         RefreshList();
     }
+
+    private void CompleteInputButton_Click(object sender, RoutedEventArgs e) =>
+        NavigationService.Instance.Navigate(TimetableScheduler.Navigation.AppRoute.ProjectReadiness);
 
     private sealed class ProfessorListRow
     {

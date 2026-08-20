@@ -19,8 +19,8 @@
 
         <StackPanel Spacing="{StaticResource Space12}">
             <c:AppBreadcrumb />
-            <c:PageHeader Eyebrow="시간표" Title="수동 편집" Description="시간표 블록을 직접 조정하고 검증한 뒤 저장합니다." />
             <c:StepIndicator x:Name="ManualStepIndicator" CurrentStep="3" />
+            <c:PageHeader Eyebrow="시간표" Title="수동 편집" Description="시간표 블록을 직접 조정하고 검증한 뒤 저장합니다." />
         </StackPanel>
 
         <Border Grid.Row="1" Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">

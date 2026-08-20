@@ -222,22 +222,32 @@ public sealed class WorkspaceService
         Reload();
     }
 
-    public ProjectRecord CreateEmptyProject(string name)
+    public ProjectRecord CreateEmptyProject(string name) =>
+        CreateEmptyProject(name, DateTime.Now.Year, "미지정 학기");
+
+    public ProjectRecord CreateEmptyProject(string name, int academicYear, string semesterName)
     {
         if (_repo == null)
             throw new InvalidOperationException("편집 세션에서는 프로젝트를 만들 수 없습니다.");
 
-        var project = _repo.CreateProject(name);
+        var project = _repo.CreateProject(name, academicYear, semesterName);
         SelectProject(project.Id);
         return project;
     }
 
-    public ProjectRecord CloneProject(string sourceProjectId, string name)
+    public ProjectRecord CloneProject(string sourceProjectId, string name) =>
+        CloneProject(sourceProjectId, name, null, null);
+
+    public ProjectRecord CloneProject(
+        string sourceProjectId,
+        string name,
+        int? academicYear,
+        string? semesterName)
     {
         if (_repo == null)
             throw new InvalidOperationException("편집 세션에서는 프로젝트를 복제할 수 없습니다.");
 
-        var project = _repo.CloneProject(sourceProjectId, name);
+        var project = _repo.CloneProject(sourceProjectId, name, academicYear, semesterName);
         SelectProject(project.Id);
         return project;
     }

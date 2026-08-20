@@ -10,12 +10,12 @@
         <Grid MinWidth="{Binding ViewportWidth, ElementName=TimetableViewerScrollViewer}">
             <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space16}">
             <c:AppBreadcrumb />
+            <c:StepIndicator x:Name="ViewerStepIndicator" CurrentStep="4" />
             <c:PageHeader
                 x:Name="ViewerPageHeader"
                 Eyebrow="시간표 조회"
                 Title="시간표 조회"
                 Description="저장된 시간표를 한눈에 확인합니다." />
-            <c:StepIndicator x:Name="ViewerStepIndicator" CurrentStep="4" />
 
             <Border Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
                 <StackPanel Spacing="{StaticResource Space8}">

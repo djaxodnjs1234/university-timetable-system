@@ -21,15 +21,24 @@ public sealed class ProjectRecord
     public string Name { get; set; }
     public string DepartmentName { get; set; }
     public string SemesterName { get; set; }
+    public int AcademicYear { get; set; }
     public DateTime CreatedAt { get; set; }
+    public string AcademicTermDisplay => $"{AcademicYear}년 · {SemesterName}";
 
-    public ProjectRecord(string id, string name, string departmentName, string semesterName, DateTime createdAt)
+    public ProjectRecord(
+        string id,
+        string name,
+        string departmentName,
+        string semesterName,
+        DateTime createdAt,
+        int academicYear = 0)
     {
         Id = id;
         Name = name;
         DepartmentName = departmentName;
         SemesterName = semesterName;
         CreatedAt = createdAt;
+        AcademicYear = academicYear > 0 ? academicYear : createdAt.Year;
     }
 }
 

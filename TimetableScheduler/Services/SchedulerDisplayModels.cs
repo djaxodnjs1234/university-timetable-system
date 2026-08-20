@@ -232,7 +232,7 @@ public sealed class ProjectDisplayRow
         Id = project.Id;
         Name = project.Name;
         Department = project.DepartmentName;
-        AcademicYear = project.CreatedAt.Year;
+        AcademicYear = project.AcademicYear;
         Semester = project.SemesterName;
         var completedInputGroups = new[]
         {

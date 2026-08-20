@@ -1,6 +1,8 @@
+using System.IO;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
+using TimetableScheduler.Data;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
 
@@ -11,6 +13,11 @@ public sealed partial class NewProjectSetupPage : Page
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
     private NewProjectSetupRequest _request = new(NewProjectStartMethod.Blank);
     private bool _isCreating;
+    private bool _isRendering;
+    private bool _termInitialized;
+    private string? _lastSuggestedProjectName;
+    private string? _excelPreviewPath;
+    private XlsxLoadResult? _excelPreview;
 
     public NewProjectSetupPage()
     {
@@ -23,66 +30,208 @@ public sealed partial class NewProjectSetupPage : Page
         base.OnNavigatedTo(e);
         if (e.Parameter is NewProjectSetupRequest request)
             _request = request;
+        if (!_termInitialized)
+        {
+            AcademicYearNumberBox.Value = DateTime.Now.Year;
+            SemesterComboBox.SelectedIndex = DateTime.Now.Month switch
+            {
+                >= 7 and <= 11 => 2,
+                12 => 3,
+                _ => 0
+            };
+            _termInitialized = true;
+        }
         _context.RefreshWorkspace();
+        ApplyDefaultProjectName();
         Render();
+    }
+
+    private void ApplyDefaultProjectName()
+    {
+        if (_request.Method == NewProjectStartMethod.Duplicate
+            || double.IsNaN(AcademicYearNumberBox.Value)
+            || SemesterComboBox.SelectedItem is not ComboBoxItem semesterItem)
+        {
+            return;
+        }
+
+        var suggestedName = $"{(int)AcademicYearNumberBox.Value}년 {semesterItem.Content} 시간표";
+        if (string.IsNullOrWhiteSpace(ProjectNameTextBox.Text)
+            || string.Equals(ProjectNameTextBox.Text, _lastSuggestedProjectName, StringComparison.Ordinal))
+        {
+            ProjectNameTextBox.Text = suggestedName;
+        }
+        _lastSuggestedProjectName = suggestedName;
     }
 
     private void Render()
     {
-        var isDuplicate = _request.Method == NewProjectStartMethod.Duplicate;
-        CloneScopePanel.Visibility = isDuplicate ? Visibility.Visible : Visibility.Collapsed;
-        NextSetupButton.Content = _request.Method == NewProjectStartMethod.Excel ? "Excel 파일 선택" : "프로젝트 만들기";
-
-        if (_request.Method == NewProjectStartMethod.Blank)
-        {
-            SelectedStartMethodText.Text = "빈 프로젝트를 만들고 교과목·교수·강의실 관리 화면으로 이동합니다.";
-            SetupDataScopeText.Text = "교과목, 교수, 강의실, Cross 그룹, 재수강 조건은 모두 빈 상태에서 시작합니다.";
-            SetupDataStatusBadge.Value = "빈 프로젝트";
-            SetupDataStatusBadge.Variant = "Info";
+        if (_isRendering)
             return;
+
+        _isRendering = true;
+        try
+        {
+            var isDuplicate = _request.Method == NewProjectStartMethod.Duplicate;
+            var isExcel = _request.Method == NewProjectStartMethod.Excel;
+            CloneScopePanel.Visibility = isDuplicate || isExcel ? Visibility.Visible : Visibility.Collapsed;
+            NextSetupButton.Content = "프로젝트 만들기";
+            NextSetupButton.IsEnabled = _request.Method switch
+            {
+                NewProjectStartMethod.Duplicate => !string.IsNullOrWhiteSpace(_request.SourceProjectId),
+                NewProjectStartMethod.Excel => !string.IsNullOrWhiteSpace(_request.ExcelFilePath),
+                _ => true
+            };
+
+            if (_request.Method == NewProjectStartMethod.Blank)
+            {
+                SelectedStartMethodText.Text = "빈 프로젝트를 만들고 교과목·교수·강의실 관리 화면으로 이동합니다.";
+                SetupDataScopeText.Text = "교과목, 교수, 강의실, Cross 그룹, 재수강 조건은 모두 빈 상태에서 시작합니다.";
+                SetupDataStatusBadge.Value = "빈 프로젝트";
+                SetupDataStatusBadge.Variant = "Info";
+                return;
+            }
+
+            if (_request.Method == NewProjectStartMethod.Excel)
+            {
+                if (string.IsNullOrWhiteSpace(_request.ExcelFilePath) || !File.Exists(_request.ExcelFilePath))
+                {
+                    SelectedStartMethodText.Text = "Excel 파일을 다시 선택하세요.";
+                    SetupDataScopeText.Text = "선택한 Excel 파일을 찾을 수 없습니다.";
+                    SetupDataStatusBadge.Value = "파일 선택 필요";
+                    SetupDataStatusBadge.Variant = "Warning";
+                    NextSetupButton.IsEnabled = false;
+                    return;
+                }
+
+                if (!TryLoadExcelPreview(_request.ExcelFilePath, out var preview, out var previewError))
+                {
+                    CloneScopePanel.Visibility = Visibility.Collapsed;
+                    SelectedStartMethodText.Text = "선택한 Excel 파일을 읽을 수 없습니다.";
+                    SetupDataScopeText.Text = previewError;
+                    SetupDataStatusBadge.Value = "파일 확인 필요";
+                    SetupDataStatusBadge.Variant = "Warning";
+                    NextSetupButton.IsEnabled = false;
+                    return;
+                }
+
+                var fileName = Path.GetFileName(_request.ExcelFilePath);
+                SelectedStartMethodText.Text = $"‘{fileName}’ 파일을 새 프로젝트로 가져옵니다.";
+                SetupDataScopeText.Text = "프로젝트를 만든 뒤 선택한 파일의 입력 데이터를 가져옵니다.";
+                SetupDataStatusBadge.Value = "Excel 파일 선택됨";
+                SetupDataStatusBadge.Variant = "Success";
+                ShowExcelImportScope(preview);
+                return;
+            }
+
+            var sourceProject = _context.Workspace.LoadProjects()
+                .FirstOrDefault(project => project.Id == _request.SourceProjectId);
+            if (sourceProject is null)
+            {
+                SelectedStartMethodText.Text = "전체 프로젝트에서 복제할 원본 프로젝트를 선택하세요.";
+                SetupDataScopeText.Text = "원본 프로젝트를 다시 선택한 뒤 복제를 진행하세요.";
+                SetupDataStatusBadge.Value = "원본 선택 필요";
+                SetupDataStatusBadge.Variant = "Warning";
+                NextSetupButton.IsEnabled = false;
+                return;
+            }
+
+            AppData source;
+            try
+            {
+                source = _context.Workspace.LoadProjectSnapshot(sourceProject.Id);
+            }
+            catch (Exception ex)
+            {
+                SelectedStartMethodText.Text = "선택한 원본 프로젝트를 읽을 수 없습니다.";
+                SetupDataScopeText.Text = ex.Message;
+                SetupDataStatusBadge.Value = "원본 확인 필요";
+                SetupDataStatusBadge.Variant = "Warning";
+                NextSetupButton.IsEnabled = false;
+                return;
+            }
+
+            var suggestedName = $"{sourceProject.Name} 복사본";
+            if (string.IsNullOrWhiteSpace(ProjectNameTextBox.Text)
+                || string.Equals(ProjectNameTextBox.Text, _lastSuggestedProjectName, StringComparison.Ordinal))
+            {
+                ProjectNameTextBox.Text = suggestedName;
+            }
+            _lastSuggestedProjectName = suggestedName;
+
+            var unavailableSlots = source.Professors.Sum(professor => professor.UnavailableSlots.Count);
+            SelectedStartMethodText.Text = $"‘{sourceProject.Name}’의 입력 데이터와 프로젝트별 조건을 복제합니다.";
+            SetupDataScopeText.Text =
+                $"교과목: {source.Courses.Count}개\n" +
+                $"교수: {source.Professors.Count}명 (불가 시간 {unavailableSlots}개)\n" +
+                $"강의실: {source.Rooms.Count}개\n" +
+                $"Cross 그룹: {source.CrossGroups.Count}개\n" +
+                $"재수강 시나리오: {source.RetakeScenarios.Count}개";
+            SetupDataStatusBadge.Value = "원본 데이터 복제";
+            SetupDataStatusBadge.Variant = "Success";
+            CopyCoursesCheckBox.Content = $"교과목 ({source.Courses.Count})";
+            CopyProfessorsCheckBox.Content = $"교수 ({source.Professors.Count})";
+            CopyProfessorAvailabilityCheckBox.Content = $"교수 불가 시간 ({unavailableSlots})";
+            CopyRoomsCheckBox.Content = $"강의실 ({source.Rooms.Count})";
+            CopyRulesCheckBox.Content = "프로젝트별 시간·강의실 조건";
+            CopyCrossRelationsCheckBox.Content = $"Cross 그룹 ({source.CrossGroups.Count})";
+            CopyLunchPolicyCheckBox.Content = $"점심시간 정책 ({source.SchedulePolicy.LunchMode})";
+            ShowAllCopyScopeItems();
+        }
+        finally
+        {
+            _isRendering = false;
+        }
+    }
+
+    private bool TryLoadExcelPreview(string path, out XlsxLoadResult preview, out string error)
+    {
+        if (string.Equals(_excelPreviewPath, path, StringComparison.Ordinal) && _excelPreview is not null)
+        {
+            preview = _excelPreview;
+            error = string.Empty;
+            return true;
         }
 
-        if (_request.Method == NewProjectStartMethod.Excel)
+        try
         {
-            SelectedStartMethodText.Text = "빈 프로젝트를 만든 뒤 선택한 Excel 파일의 데이터로 채웁니다.";
-            SetupDataScopeText.Text = "Excel 가져오기는 새 프로젝트의 교과목·교수·강의실 데이터만 채웁니다.";
-            SetupDataStatusBadge.Value = "Excel 가져오기 대기";
-            SetupDataStatusBadge.Variant = "Info";
-            return;
+            preview = XlsxLoader.Load(path);
+            _excelPreviewPath = path;
+            _excelPreview = preview;
+            error = string.Empty;
+            return true;
         }
-
-        if (string.IsNullOrWhiteSpace(_request.SourceProjectId))
+        catch (Exception ex)
         {
-            SelectedStartMethodText.Text = "복제할 원본 프로젝트를 다시 선택하세요.";
-            SetupDataScopeText.Text = "원본 프로젝트가 선택되지 않았습니다.";
-            SetupDataStatusBadge.Value = "원본 선택 필요";
-            SetupDataStatusBadge.Variant = "Warning";
-            return;
+            preview = null!;
+            error = ex.Message;
+            return false;
         }
+    }
 
-        var source = _context.Workspace.LoadProjectSnapshot(_request.SourceProjectId);
-        var sourceProject = _context.Workspace.LoadProjects()
-            .FirstOrDefault(project => project.Id == _request.SourceProjectId);
-        if (string.IsNullOrWhiteSpace(ProjectNameTextBox.Text))
-            ProjectNameTextBox.Text = $"{sourceProject?.Name ?? "프로젝트"} 복사본";
+    private void ShowExcelImportScope(XlsxLoadResult preview)
+    {
+        CopyCoursesCheckBox.Content = $"교과목 ({preview.Courses.Count})";
+        CopyProfessorsCheckBox.Content = $"교수 ({preview.Professors.Count})";
+        CopyRoomsCheckBox.Content = $"강의실 ({preview.Rooms.Count})";
+        CopyCoursesCheckBox.Visibility = Visibility.Visible;
+        CopyProfessorsCheckBox.Visibility = Visibility.Visible;
+        CopyRoomsCheckBox.Visibility = Visibility.Visible;
+        CopyProfessorAvailabilityCheckBox.Visibility = Visibility.Collapsed;
+        CopyRulesCheckBox.Visibility = Visibility.Collapsed;
+        CopyCrossRelationsCheckBox.Visibility = Visibility.Collapsed;
+        CopyLunchPolicyCheckBox.Visibility = Visibility.Collapsed;
+    }
 
-        var unavailableSlots = source.Professors.Sum(professor => professor.UnavailableSlots.Count);
-        SelectedStartMethodText.Text = $"‘{sourceProject?.Name ?? "선택한 프로젝트"}’의 입력 데이터와 프로젝트별 조건을 복제합니다.";
-        SetupDataScopeText.Text =
-            $"교과목: {source.Courses.Count}개\n" +
-            $"교수: {source.Professors.Count}명 (불가 시간 {unavailableSlots}개)\n" +
-            $"강의실: {source.Rooms.Count}개\n" +
-            $"Cross 그룹: {source.CrossGroups.Count}개\n" +
-            $"재수강 시나리오: {source.RetakeScenarios.Count}개";
-        SetupDataStatusBadge.Value = "원본 데이터 복제";
-        SetupDataStatusBadge.Variant = "Success";
-        CopyCoursesCheckBox.Content = $"교과목 ({source.Courses.Count})";
-        CopyProfessorsCheckBox.Content = $"교수 ({source.Professors.Count})";
-        CopyProfessorAvailabilityCheckBox.Content = $"교수 불가 시간 ({unavailableSlots})";
-        CopyRoomsCheckBox.Content = $"강의실 ({source.Rooms.Count})";
-        CopyRulesCheckBox.Content = "프로젝트별 시간·강의실 조건";
-        CopyCrossRelationsCheckBox.Content = $"Cross 그룹 ({source.CrossGroups.Count})";
-        CopyLunchPolicyCheckBox.Content = $"점심시간 정책 ({source.SchedulePolicy.LunchMode})";
+    private void ShowAllCopyScopeItems()
+    {
+        CopyCoursesCheckBox.Visibility = Visibility.Visible;
+        CopyProfessorsCheckBox.Visibility = Visibility.Visible;
+        CopyProfessorAvailabilityCheckBox.Visibility = Visibility.Visible;
+        CopyRoomsCheckBox.Visibility = Visibility.Visible;
+        CopyRulesCheckBox.Visibility = Visibility.Visible;
+        CopyCrossRelationsCheckBox.Visibility = Visibility.Visible;
+        CopyLunchPolicyCheckBox.Visibility = Visibility.Visible;
     }
 
     private void NextSetupButton_Click(object sender, RoutedEventArgs e)
@@ -97,6 +246,33 @@ public sealed partial class NewProjectSetupPage : Page
             return;
         }
 
+        var sourceProjectId = _request.SourceProjectId;
+        if (_request.Method == NewProjectStartMethod.Duplicate && string.IsNullOrWhiteSpace(sourceProjectId))
+        {
+            SelectedStartMethodText.Text = "복제할 원본 프로젝트를 선택하세요.";
+            return;
+        }
+
+        var excelFilePath = _request.ExcelFilePath;
+        if (_request.Method == NewProjectStartMethod.Excel
+            && (string.IsNullOrWhiteSpace(excelFilePath) || !File.Exists(excelFilePath)))
+        {
+            SelectedStartMethodText.Text = "Excel 파일을 다시 선택하세요.";
+            return;
+        }
+
+        if (double.IsNaN(AcademicYearNumberBox.Value)
+            || AcademicYearNumberBox.Value != Math.Truncate(AcademicYearNumberBox.Value)
+            || AcademicYearNumberBox.Value is < 2000 or > 2100
+            || SemesterComboBox.SelectedItem is not ComboBoxItem semesterItem)
+        {
+            SelectedStartMethodText.Text = "학년도와 학기를 확인하세요.";
+            return;
+        }
+
+        var academicYear = (int)AcademicYearNumberBox.Value;
+        var semesterName = semesterItem.Content?.ToString() ?? "미지정 학기";
+
         _isCreating = true;
         NextSetupButton.IsEnabled = false;
         try
@@ -104,16 +280,16 @@ public sealed partial class NewProjectSetupPage : Page
             switch (_request.Method)
             {
                 case NewProjectStartMethod.Blank:
-                    _context.StartBlankProject(projectName);
+                    _context.StartBlankProject(projectName, academicYear, semesterName);
                     NavigationService.Instance.NavigateReplacingCurrent(AppRoute.CourseManagement);
                     break;
                 case NewProjectStartMethod.Duplicate:
-                    _context.CloneProject(_request.SourceProjectId ?? throw new InvalidOperationException("원본 프로젝트를 선택하세요."), projectName);
+                    _context.CloneProject(sourceProjectId!, projectName, academicYear, semesterName);
                     NavigationService.Instance.NavigateReplacingCurrent(AppRoute.ProjectReadiness);
                     break;
                 case NewProjectStartMethod.Excel:
-                    _context.StartProjectFromExcel(projectName);
-                    NavigationService.Instance.NavigateReplacingCurrent(AppRoute.ExcelImport);
+                    _context.StartProjectFromExcel(projectName, academicYear, semesterName);
+                    NavigationService.Instance.NavigateReplacingCurrent(AppRoute.ExcelImport, new ExcelImportRequest(excelFilePath!));
                     break;
             }
         }

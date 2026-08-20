@@ -38,6 +38,8 @@ public sealed class ProjectMigrationTests : IDisposable
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 4"));
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 5"));
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 6"));
+        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 7"));
+        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 8"));
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM Projects WHERE Id = 'legacy-workspace'"));
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM MigrationBackups"));
         Assert.Equal(0L, Scalar(conn, "SELECT COUNT(*) FROM Courses WHERE ProjectId <> 'legacy-workspace'"));
@@ -47,6 +49,56 @@ public sealed class ProjectMigrationTests : IDisposable
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM ProjectCourses"));
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM ProjectCourseSections"));
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM ProjectCourseBlocks"));
+    }
+
+    [Fact]
+    public void EnsureCreated_AddsAcademicYearToExistingProjectsAndPreservesTheirTerm()
+    {
+        var repository = SeedLegacyWorkspace();
+        RecreateProjectsWithoutAcademicYear();
+
+        repository.EnsureCreated();
+
+        var project = Assert.Single(repository.LoadProjects());
+        Assert.Equal(2026, project.AcademicYear);
+        Assert.Equal("이전 데이터", project.SemesterName);
+        using var conn = Open();
+        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM pragma_table_info('Projects') WHERE name = 'AcademicYear'"));
+        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 7"));
+    }
+
+    [Fact]
+    public void EnsureCreated_HidesEmptyCompatibilityWorkspaceFromProjectList()
+    {
+        var repository = new SqliteRepository(_dbPath);
+
+        repository.EnsureCreated();
+
+        Assert.Empty(repository.LoadProjects());
+        Assert.True(repository.ProjectExists(ProjectScope.LegacyProjectId));
+    }
+
+    [Fact]
+    public void EnsureCreated_ReplacesLegacyEnglishDisplayNames()
+    {
+        var repository = SeedLegacyWorkspace();
+        using (var conn = Open())
+        using (var command = conn.CreateCommand())
+        {
+            command.CommandText = @"
+UPDATE Projects SET Name = 'Migrated legacy workspace' WHERE Id = 'legacy-workspace';
+UPDATE Departments SET Name = 'Migrated legacy department' WHERE Id = 'legacy-department';
+UPDATE Semesters SET Name = 'Migrated legacy semester' WHERE Id = 'legacy-semester';
+DELETE FROM SchemaMigrations WHERE Version = 8;";
+            command.ExecuteNonQuery();
+        }
+
+        repository.EnsureCreated();
+
+        var project = Assert.Single(repository.LoadProjects());
+        Assert.Equal("기존 데이터 프로젝트", project.Name);
+        Assert.Equal("이전 데이터", project.SemesterName);
+        Assert.Equal("기존 데이터", project.DepartmentName);
     }
 
     [Fact]
@@ -276,6 +328,29 @@ INSERT INTO Rooms_v5 SELECT Id, Name, IsLab, Capacity, IsImportedFromExcel, Proj
 DROP TABLE Rooms;
 ALTER TABLE Rooms_v5 RENAME TO Rooms;
 DELETE FROM SchemaMigrations WHERE Version = 6;";
+        command.ExecuteNonQuery();
+    }
+
+    private void RecreateProjectsWithoutAcademicYear()
+    {
+        using var conn = Open();
+        using var command = conn.CreateCommand();
+        command.CommandText = @"
+PRAGMA foreign_keys = OFF;
+CREATE TABLE Projects_v6 (
+    Id TEXT PRIMARY KEY,
+    DepartmentId TEXT NOT NULL,
+    SemesterId TEXT NOT NULL,
+    Name TEXT NOT NULL,
+    CreatedAt TEXT NOT NULL,
+    FOREIGN KEY (DepartmentId) REFERENCES Departments(Id),
+    FOREIGN KEY (SemesterId) REFERENCES Semesters(Id)
+);
+INSERT INTO Projects_v6 (Id, DepartmentId, SemesterId, Name, CreatedAt)
+SELECT Id, DepartmentId, SemesterId, Name, '2026-08-17T00:00:00Z' FROM Projects;
+DROP TABLE Projects;
+ALTER TABLE Projects_v6 RENAME TO Projects;
+DELETE FROM SchemaMigrations WHERE Version = 7;";
         command.ExecuteNonQuery();
     }
 

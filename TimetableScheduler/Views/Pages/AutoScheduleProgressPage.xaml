@@ -19,8 +19,8 @@
                 </VisualStateGroup>
             </VisualStateManager.VisualStateGroups>
             <c:AppBreadcrumb />
-            <c:PageHeader Eyebrow="자동 편성" Title="시간표 후보 생성 중" Description="DB 입력과 선택한 제약조건을 기준으로 후보를 생성합니다." />
             <c:StepIndicator x:Name="ProgressStepIndicator" CurrentStep="2" />
+            <c:PageHeader Eyebrow="자동 편성" Title="시간표 후보 생성 중" Description="DB 입력과 선택한 제약조건을 기준으로 후보를 생성합니다." />
 
             <Grid ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>
@@ -82,6 +82,7 @@
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space12}">
                 <Button x:Name="StopAutoScheduleButton" Content="중단" Style="{StaticResource DangerButtonStyle}" />
+                <Button x:Name="NextAutoScheduleButton" Content="다음" Style="{StaticResource AccentButtonStyle}" IsEnabled="False" Click="NextAutoScheduleButton_Click" />
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

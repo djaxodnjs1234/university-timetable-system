@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS Projects (
     DepartmentId TEXT NOT NULL,
     SemesterId   TEXT NOT NULL,
     Name         TEXT NOT NULL,
+    AcademicYear INTEGER NOT NULL DEFAULT 0,
     CreatedAt    TEXT NOT NULL,
     FOREIGN KEY (DepartmentId) REFERENCES Departments(Id),
     FOREIGN KEY (SemesterId) REFERENCES Semesters(Id)

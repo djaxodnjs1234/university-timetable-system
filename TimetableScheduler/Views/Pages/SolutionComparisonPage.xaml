@@ -20,10 +20,10 @@
                 </VisualStateGroup>
             </VisualStateManager.VisualStateGroups>
             <c:AppBreadcrumb />
+            <c:StepIndicator x:Name="ComparisonStepIndicator" CurrentStep="3" />
             <c:PageHeader Eyebrow="후보 비교"
                           Title="시간표 안 비교"
                           Description="생성된 후보를 비교하고 편집할 시간표를 선택하세요." />
-            <c:StepIndicator x:Name="ComparisonStepIndicator" CurrentStep="3" />
 
             <Border Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
                 <StackPanel Spacing="{StaticResource Space12}">

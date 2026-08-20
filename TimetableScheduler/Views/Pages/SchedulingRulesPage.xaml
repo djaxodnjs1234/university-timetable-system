@@ -6,6 +6,7 @@
         <StackPanel HorizontalAlignment="Stretch"
                     Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
+            <c:StepIndicator CurrentStep="1" />
             <c:PageHeader Eyebrow="편성 데이터"
                           Title="편성 규칙 관리"
                           Description="자동 편성과 수동 검증에 적용할 읽기 전용 규칙을 확인합니다." />

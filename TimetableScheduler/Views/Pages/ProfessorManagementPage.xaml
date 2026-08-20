@@ -3,40 +3,16 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:c="using:TimetableScheduler.Controls">
-    <ScrollViewer Padding="{StaticResource CardPadding}">
-        <StackPanel
-            HorizontalAlignment="Stretch"
-            Spacing="{StaticResource Space24}">
-            <c:AppBreadcrumb />
-            <c:PageHeader
-                Eyebrow="정보 입력"
-                Title="교수 · 희망/불가시간 관리"
-                Description="선택된 프로젝트의 교수별 요일·교시 시간 상태를 관리합니다." />
+    <Grid Padding="{StaticResource CardPadding}" RowSpacing="{StaticResource Space24}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <c:AppBreadcrumb />
+        <c:StepIndicator Grid.Row="1" CurrentStep="1" />
 
-            <Border Style="{StaticResource SearchFilterBarBorderStyle}">
-                <Grid ColumnSpacing="{StaticResource Space8}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="2*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <AutoSuggestBox
-                        x:Name="ProfessorSearchBox"
-                        PlaceholderText="교수명, ID, 담당 과목 검색"
-                        TextChanged="ProfessorSearchBox_TextChanged" />
-                    <TextBox
-                        x:Name="NewProfessorNameTextBox"
-                        Grid.Column="1"
-                        PlaceholderText="새 교수명" />
-                    <Button
-                        Grid.Column="2"
-                        Content="추가"
-                        Style="{StaticResource AccentButtonStyle}"
-                        Click="AddProfessorButton_Click" />
-                </Grid>
-            </Border>
-
-            <Grid x:Name="ProfessorWorkspaceGrid" ColumnSpacing="{StaticResource Space24}">
+            <Grid x:Name="ProfessorWorkspaceGrid" Grid.Row="2" ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition x:Name="ProfessorListColumn" Width="2*" />
                     <ColumnDefinition x:Name="ProfessorDetailColumn" Width="3*" />
@@ -70,19 +46,18 @@
                     Title="교수 목록"
                     Description="Excel 가져오기 항목은 WPF처럼 흐린 배경으로 표시됩니다.">
                     <Grid>
-                        <ListView x:Name="ProfessorListView" MaxHeight="680" SelectionChanged="ProfessorListView_SelectionChanged">
+                        <ListView x:Name="ProfessorListView" MaxHeight="680" ScrollViewer.VerticalScrollBarVisibility="Auto" SelectionChanged="ProfessorListView_SelectionChanged">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Padding="{StaticResource InputPadding}" ColumnSpacing="{StaticResource Space12}">
+                                    <Grid Padding="10,6" ColumnSpacing="{StaticResource Space8}" MinHeight="42">
                                         <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="72" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <StackPanel Spacing="{StaticResource Space4}">
-                                            <TextBlock Text="{Binding HeaderId}" Style="{StaticResource CaptionTextStyle}" />
-                                            <TextBlock Text="{Binding HeaderName}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                        <TextBlock Grid.Column="1" Text="{Binding HeaderUnavailableSlots}" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding HeaderId}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding HeaderName}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="{Binding HeaderUnavailableSlots}" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
                                     </Grid>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
@@ -107,12 +82,11 @@
                                 </Grid>
                             </Border>
                             <StackPanel Spacing="{StaticResource Space8}">
-                                <TextBlock Text="요일 · 교시별 가능/선호 상태" Style="{StaticResource SectionTitleTextStyle}" />
+                                <TextBlock Text="요일 · 교시별 불가능 시간" Style="{StaticResource SectionTitleTextStyle}" />
                                 <c:ProfessorPreferenceMatrix x:Name="ProfessorPreferenceMatrixControl" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
-                                <Button x:Name="SaveProfessorPreferencesButton" Content="시간 상태 저장" Style="{StaticResource AccentButtonStyle}" Click="SaveProfessorPreferencesButton_Click" AutomationProperties.Name="교수 시간 상태 저장" />
-                                <Button x:Name="ReloadProfessorPreferencesButton" Content="저장값 다시 불러오기" Style="{StaticResource OutlineButtonStyle}" Click="ReloadProfessorPreferencesButton_Click" />
+                                <Button x:Name="SaveProfessorPreferencesButton" Content="불가능 시간 저장" Style="{StaticResource AccentButtonStyle}" Click="SaveProfessorPreferencesButton_Click" AutomationProperties.Name="교수 불가능 시간 저장" />
                                 <Button x:Name="DeleteProfessorButton" Content="교수 삭제" Style="{StaticResource DangerButtonStyle}" Click="DeleteProfessorButton_Click" />
                             </StackPanel>
                             <TextBlock x:Name="ProfessorMatrixStatusText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
@@ -120,6 +94,9 @@
                     </ScrollViewer>
                 </Border>
             </Grid>
+        <StackPanel Grid.Row="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Spacing="{StaticResource Space8}" Canvas.ZIndex="1">
+            <Button Content="＋ 추가" Style="{StaticResource SecondaryButtonStyle}" Click="AddProfessorFloatingButton_Click" />
+            <Button Content="완료" Style="{StaticResource AccentButtonStyle}" Click="CompleteInputButton_Click" />
         </StackPanel>
-    </ScrollViewer>
+    </Grid>
 </Page>

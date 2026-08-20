@@ -5,65 +5,47 @@
     <ScrollViewer Padding="{StaticResource CardPadding}">
         <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
-            <c:PageHeader Eyebrow="새 프로젝트" Title="새 프로젝트 만들기" Description="프로젝트를 시작할 방식을 선택하세요." />
             <c:StepIndicator />
+            <c:PageHeader Eyebrow="새 프로젝트" Title="새 프로젝트 만들기" Description="프로젝트를 시작할 방식을 선택하세요." />
 
-            <Grid ColumnSpacing="{StaticResource Space24}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="13*" />
-                    <ColumnDefinition Width="7*" />
-                </Grid.ColumnDefinitions>
-                <c:DataPanel Title="시작 방식 선택" Description="현재 학기 데이터의 출발점을 정합니다.">
-                    <Grid RowSpacing="{StaticResource Space16}" ColumnSpacing="{StaticResource Space16}">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
+            <Grid>
+                <c:DataPanel Title="시작 방식 선택" Description="선택하기를 누르면 프로젝트 정보 입력으로 바로 이동합니다.">
+                    <Grid ColumnSpacing="{StaticResource Space16}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Border x:Name="BlankProjectMethodCard" Style="{StaticResource SurfaceCardStyle}" Background="{StaticResource AccentLimeSoftBrush}">
+                        <Border x:Name="BlankProjectMethodCard" MinHeight="280" Style="{StaticResource SurfaceCardStyle}" Background="{StaticResource AccentLimeSoftBrush}">
                             <StackPanel Spacing="{StaticResource Space8}">
                                 <TextBlock Text="새로 시작" Style="{StaticResource SectionTitleTextStyle}" />
                                 <TextBlock Text="필요한 정보를 처음부터 입력합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                                 <TextBlock Text="적합한 상황: 새로운 학기 또는 새 학과" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                                <Button Content="이 방식 선택" Style="{StaticResource AccentButtonStyle}" Click="SelectBlankProjectMethodButton_Click" />
+                                <Button Content="선택하기" Style="{StaticResource AccentButtonStyle}" Click="SelectBlankProjectMethodButton_Click" />
                             </StackPanel>
                         </Border>
-                        <Border x:Name="DuplicateSemesterMethodCard" Grid.Column="1" Style="{StaticResource SurfaceCardStyle}">
+                        <Border x:Name="DuplicateSemesterMethodCard" Grid.Column="1" MinHeight="280" Style="{StaticResource SurfaceCardStyle}">
                             <StackPanel Spacing="{StaticResource Space8}">
                                 <TextBlock Text="기존 프로젝트 복제" Style="{StaticResource SectionTitleTextStyle}" />
                                 <TextBlock Text="이전 학기의 정보를 복사합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                                 <TextBlock Text="적합한 상황: 유사한 학기 구성" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                                <Button Content="이 방식 선택" Style="{StaticResource OutlineButtonStyle}" Click="SelectDuplicateProjectMethodButton_Click" />
+                                <Button Content="선택하기" Style="{StaticResource OutlineButtonStyle}" Click="SelectDuplicateProjectMethodButton_Click" />
                             </StackPanel>
                         </Border>
-                        <Border x:Name="ExcelImportMethodCard" Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource SurfaceCardStyle}">
+                        <Border x:Name="ExcelImportMethodCard" Grid.Column="2" MinHeight="280" Style="{StaticResource SurfaceCardStyle}">
                             <StackPanel Spacing="{StaticResource Space8}">
                                 <TextBlock Text="Excel에서 시작" Style="{StaticResource SectionTitleTextStyle}" />
                                 <TextBlock Text="개설강좌 파일을 검토한 뒤 편성 데이터로 반영합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                                 <TextBlock Text="적합한 상황: 외부에서 준비한 입력 파일" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                                <Button Content="이 방식 선택" Style="{StaticResource OutlineButtonStyle}" Click="SelectExcelImportMethodButton_Click" />
+                                <Button Content="선택하기" Style="{StaticResource OutlineButtonStyle}" Click="SelectExcelImportMethodButton_Click" />
                             </StackPanel>
                         </Border>
                     </Grid>
                 </c:DataPanel>
-                <Border Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}">
-                    <StackPanel Spacing="{StaticResource Space12}">
-                        <TextBlock Text="다음 단계 안내" Style="{StaticResource SectionTitleTextStyle}" />
-                        <TextBlock Text="방식을 선택한 후 프로젝트 기본 정보와 데이터 준비 범위를 확인합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                        <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
-                            <TextBlock x:Name="SelectedMethodText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                        </Border>
-                        <ComboBox x:Name="SourceProjectComboBox" Header="복제할 원본 프로젝트" ItemsSource="{x:Bind SourceProjects}" DisplayMemberPath="Name" Visibility="Collapsed" />
-                    </StackPanel>
-                </Border>
             </Grid>
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space12}">
                 <Button x:Name="CancelNewProjectButton" Content="취소" Style="{StaticResource GhostButtonStyle}" AutomationProperties.Name="취소" />
-                <Button x:Name="NextNewProjectButton" Content="다음" Style="{StaticResource AccentButtonStyle}" AutomationProperties.Name="다음" Click="NextNewProjectButton_Click" />
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

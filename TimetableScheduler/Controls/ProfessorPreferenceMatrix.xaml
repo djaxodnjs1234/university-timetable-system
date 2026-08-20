@@ -4,12 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:TimetableScheduler.ViewModel">
     <StackPanel Spacing="12">
-        <StackPanel Orientation="Horizontal" Spacing="16">
-            <TextBlock Text="○ 가능" Foreground="{StaticResource InkSecondaryBrush}" />
-            <TextBlock Text="★ 선호" Foreground="{StaticResource SuccessBrush}" />
-            <TextBlock Text="△ 비선호" Foreground="{StaticResource WarningBrush}" />
-            <TextBlock Text="× 불가" Foreground="{StaticResource ErrorBrush}" />
-        </StackPanel>
+        <TextBlock Text="불가능" Foreground="{StaticResource ErrorBrush}" />
         <ScrollViewer HorizontalScrollBarVisibility="Auto" HorizontalScrollMode="Enabled">
             <StackPanel MinWidth="520" Spacing="4">
                 <Grid ColumnSpacing="4">
@@ -54,6 +49,6 @@
                 </ItemsRepeater>
             </StackPanel>
         </ScrollViewer>
-        <TextBlock Text="셀을 선택하면 가능 → 선호 → 비선호 → 불가 순서로 변경됩니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+        <TextBlock Text="불가능한 시간만 선택하세요. 다시 선택하면 기본 상태로 돌아갑니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
     </StackPanel>
 </UserControl>

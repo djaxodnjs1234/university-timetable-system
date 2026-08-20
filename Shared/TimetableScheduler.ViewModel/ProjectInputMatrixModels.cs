@@ -19,25 +19,14 @@ public sealed partial class ProfessorPreferenceCell : ObservableObject
     [NotifyPropertyChangedFor(nameof(Tooltip))]
     private string state = ProjectInputState.Available;
 
-    public string StateLabel => State switch
-    {
-        ProjectInputState.Preferred => "★ 선호",
-        ProjectInputState.Discouraged => "△ 비선호",
-        ProjectInputState.Unavailable => "× 불가",
-        _ => "○ 가능",
-    };
+    public string StateLabel => State == ProjectInputState.Unavailable ? "불가능" : string.Empty;
 
-    public string Tooltip => $"{ProjectInputMatrix.DayNames[Day]}요일 {Period}교시: {StateLabel}. 선택하면 다음 상태로 변경합니다.";
+    public string Tooltip => $"{ProjectInputMatrix.DayNames[Day]}요일 {Period}교시: {(State == ProjectInputState.Unavailable ? "불가능" : "가능")}. 선택하면 불가능 여부를 변경합니다.";
 
     public ProfessorPreferenceCell(int day, int period) => (Day, Period) = (day, period);
 
-    public void Advance() => State = State switch
-    {
-        ProjectInputState.Available => ProjectInputState.Preferred,
-        ProjectInputState.Preferred => ProjectInputState.Discouraged,
-        ProjectInputState.Discouraged => ProjectInputState.Unavailable,
-        _ => ProjectInputState.Available,
-    };
+    public void ToggleUnavailable() =>
+        State = State == ProjectInputState.Unavailable ? ProjectInputState.Available : ProjectInputState.Unavailable;
 }
 
 public sealed class ProfessorPreferenceRow
@@ -60,7 +49,9 @@ public sealed class ProfessorPreferenceMatrixModel
     {
         var values = records.ToDictionary(row => ((int)row.Day, (int)row.Period), row => row.State);
         foreach (var cell in Rows.SelectMany(row => row.Cells))
-            cell.State = values.GetValueOrDefault((cell.Day, cell.Period), ProjectInputState.Available);
+            cell.State = values.GetValueOrDefault((cell.Day, cell.Period), ProjectInputState.Available) == ProjectInputState.Unavailable
+                ? ProjectInputState.Unavailable
+                : ProjectInputState.Available;
     }
 
     public IReadOnlyList<ProfessorTimePreferenceRecord> ToRecords(string projectId, string professorId) =>

@@ -8,7 +8,6 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
@@ -17,20 +16,13 @@
 
             <Button x:Name="BackButton" Content="‹" Click="BackButton_Click" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="뒤로가기" AutomationProperties.Name="뒤로가기" IsEnabled="False" />
             <Button x:Name="AppPaneToggleButton" Grid.Column="1" Content="☰" Click="AppPaneToggleButton_Click" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="사이드바 열기 또는 닫기" AutomationProperties.Name="사이드바 전환" />
-            <Button x:Name="ProjectSelectorButton" Grid.Column="2" Click="ProjectSelectorButton_Click" Style="{StaticResource OutlineButtonStyle}" ToolTipService.ToolTip="프로젝트 선택" AutomationProperties.Name="프로젝트 선택기">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <TextBlock Text="▣" VerticalAlignment="Center" />
-                    <TextBlock x:Name="ProjectSelectorText" Text="DB 시간표 작업공간" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    <TextBlock Text="⌄" VerticalAlignment="Center" />
-                </StackPanel>
-            </Button>
-            <StackPanel x:Name="TitleContext" Grid.Column="3" VerticalAlignment="Center" Spacing="2" MaxWidth="190">
-                <TextBlock x:Name="CurrentPageTitleText" Text="홈" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" />
+            <StackPanel x:Name="TitleContext" Grid.Column="2" VerticalAlignment="Center" Spacing="2" MaxWidth="190">
+                <TextBlock x:Name="CurrentPageTitleText" Text="전체 프로젝트" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" />
                 <TextBlock x:Name="CurrentProjectBreadcrumbText" Text="프로젝트" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" />
             </StackPanel>
-            <Button x:Name="RecentActivityButton" Grid.Column="5" Content="◷" Click="RecentActivityButton_Click" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="최근 작업" AutomationProperties.Name="최근 작업" />
-            <Button x:Name="TitleBarHelpButton" Grid.Column="6" Content="?" Click="TitleBarHelpButton_Click" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="도움말" AutomationProperties.Name="도움말" />
-            <Border x:Name="TitleBarDragRegion" Grid.Column="7" MinWidth="40" Background="Transparent" AutomationProperties.Name="제목 표시줄 드래그 영역" />
+            <Button x:Name="RecentActivityButton" Grid.Column="4" Content="◷" Click="RecentActivityButton_Click" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="최근 작업" AutomationProperties.Name="최근 작업" />
+            <Button x:Name="TitleBarHelpButton" Grid.Column="5" Content="?" Click="TitleBarHelpButton_Click" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="도움말" AutomationProperties.Name="도움말" />
+            <Border x:Name="TitleBarDragRegion" Grid.Column="6" MinWidth="40" Background="Transparent" AutomationProperties.Name="제목 표시줄 드래그 영역" />
         </Grid>
     </Border>
 </UserControl>

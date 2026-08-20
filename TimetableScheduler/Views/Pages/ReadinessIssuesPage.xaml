@@ -6,6 +6,7 @@
         <StackPanel HorizontalAlignment="Stretch"
                     Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
+            <c:StepIndicator CurrentStep="1" />
             <c:PageHeader Eyebrow="준비도"
                           Title="준비 상태 및 오류 해결"
                           Description="자동 편성 전에 해결해야 할 데이터 문제를 확인하세요." />

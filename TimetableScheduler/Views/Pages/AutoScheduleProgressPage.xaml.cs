@@ -78,9 +78,8 @@ public sealed partial class AutoScheduleProgressPage : Page
 
             if (_context.Input.IsSolveComplete && _context.Results.SelectedSolution is not null)
             {
-                SolverStatusText.Text = "후보 생성을 완료했습니다. 후보를 선택하기 전에는 시간표로 저장되지 않습니다.";
+                SolverStatusText.Text = "후보 생성을 완료했습니다. 다음을 눌러 후보를 확인하세요.";
                 ProgressPreviewGrid.SetGrid(_context.Results.Unified, "");
-                NavigationService.Instance.NavigateReplacingCurrent(AppRoute.SolutionComparison);
                 return;
             }
 
@@ -135,6 +134,8 @@ public sealed partial class AutoScheduleProgressPage : Page
         }
         RunStatusBadge.Value = input.IsSolving ? "실행 중" : input.IsSolveComplete ? "생성 완료" : "대기";
         RunStatusBadge.Variant = input.IsSolveComplete ? "Success" : input.IsSolving ? "Info" : "Warning";
+        NextAutoScheduleButton.IsEnabled = input.IsSolveComplete && _context.Results.SelectedSolution is not null;
+        StopAutoScheduleButton.IsEnabled = input.IsSolving;
 
         if (_context.Results.SelectedSolution is not null)
             ProgressPreviewGrid.SetGrid(_context.Results.Unified, "");
@@ -188,5 +189,13 @@ public sealed partial class AutoScheduleProgressPage : Page
     {
         if (_context.Input.CancelCommand.CanExecute(null))
             _context.Input.CancelCommand.Execute(null);
+    }
+
+    private void NextAutoScheduleButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_context.Input.IsSolveComplete || _context.Results.SelectedSolution is null)
+            return;
+
+        NavigationService.Instance.NavigateReplacingCurrent(AppRoute.SolutionComparison);
     }
 }

@@ -17,7 +17,7 @@ public sealed partial class AppSidebar : UserControl
         InitializeComponent();
         RegisterNavigationButtons();
         VisualStateManager.GoToState(this, "Expanded", false);
-        SetSelectedRoute(AppRoute.Home);
+        SetSelectedRoute(AppRoute.ProjectList);
     }
 
     public event EventHandler<string>? NavigationRequested;
@@ -89,7 +89,7 @@ public sealed partial class AppSidebar : UserControl
     {
         Button[] buttons =
         [
-            HomeNavigationButton, ProjectListNavigationButton, NewProjectNavigationButton, ProjectReadinessNavigationButton, ProjectInfoNavigationButton,
+            ProjectListNavigationButton, NewProjectNavigationButton, ProjectReadinessNavigationButton, ProjectInfoNavigationButton,
             CourseManagementNavigationButton, ProfessorManagementNavigationButton, RoomManagementNavigationButton, SchedulingRulesNavigationButton, ExcelImportNavigationButton, ReadinessIssuesNavigationButton,
             AutoScheduleSettingsNavigationButton, AutoScheduleProgressNavigationButton, AutoScheduleFailureNavigationButton, SolutionComparisonNavigationButton, SolutionPreviewNavigationButton,
             SavedTimetableNavigationButton, TimetableViewerNavigationButton, ChangeHistoryNavigationButton, ManualEditNavigationButton, ApprovalNavigationButton, ExportNavigationButton,

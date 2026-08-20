@@ -12,7 +12,6 @@ public sealed partial class AppTitleBar : UserControl
     }
 
     public event EventHandler? BackRequested;
-    public event EventHandler? ProjectListRequested;
     public event EventHandler? PaneToggleRequested;
     public event EventHandler? RecentActivityRequested;
     public event EventHandler? HelpRequested;
@@ -28,7 +27,6 @@ public sealed partial class AppTitleBar : UserControl
     {
         var compact = width < 1120;
         var expanded = width >= 1350;
-        ProjectSelectorButton.MaxWidth = compact ? 190 : expanded ? 300 : 260;
         TitleContext.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
         RecentActivityButton.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
         TitleBarHelpButton.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
@@ -38,7 +36,6 @@ public sealed partial class AppTitleBar : UserControl
     public void SetAvailableWidth(double width) => ApplyWidth(width);
 
     private void BackButton_Click(object sender, RoutedEventArgs e) => BackRequested?.Invoke(this, EventArgs.Empty);
-    private void ProjectSelectorButton_Click(object sender, RoutedEventArgs e) => ProjectListRequested?.Invoke(this, EventArgs.Empty);
     private void AppPaneToggleButton_Click(object sender, RoutedEventArgs e) => PaneToggleRequested?.Invoke(this, EventArgs.Empty);
     private void RecentActivityButton_Click(object sender, RoutedEventArgs e) => RecentActivityRequested?.Invoke(this, EventArgs.Empty);
     private void TitleBarHelpButton_Click(object sender, RoutedEventArgs e) => HelpRequested?.Invoke(this, EventArgs.Empty);

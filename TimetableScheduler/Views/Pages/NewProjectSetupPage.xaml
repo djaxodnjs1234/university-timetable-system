@@ -5,16 +5,38 @@
     <ScrollViewer Padding="{StaticResource CardPadding}">
         <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
-            <c:PageHeader Eyebrow="설정 · 2단계" Title="새 프로젝트 정보" Description="새 프로젝트의 이름을 확인한 뒤 시작합니다." />
             <c:StepIndicator />
+            <c:PageHeader Eyebrow="정보 입력" Title="새 프로젝트 정보" Description="새 프로젝트의 이름을 확인한 뒤 시작합니다." />
             <Grid ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="13*" />
                     <ColumnDefinition Width="7*" />
                 </Grid.ColumnDefinitions>
-                <c:DataPanel Title="프로젝트 이름" Description="프로젝트 목록에서 구분할 이름을 입력하세요.">
+                <c:DataPanel Title="프로젝트 정보" Description="프로젝트 목록에서 구분할 이름과 학기를 입력하세요.">
                     <StackPanel Spacing="{StaticResource Space16}">
                         <TextBox x:Name="ProjectNameTextBox" Header="프로젝트명" PlaceholderText="예: 2026년 2학기 시간표" />
+                        <Grid ColumnSpacing="{StaticResource Space12}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <NumberBox
+                                x:Name="AcademicYearNumberBox"
+                                Header="학년도"
+                                Minimum="2000"
+                                Maximum="2100"
+                                SpinButtonPlacementMode="Compact" />
+                            <ComboBox
+                                x:Name="SemesterComboBox"
+                                Grid.Column="1"
+                                Header="학기"
+                                HorizontalAlignment="Stretch">
+                                <ComboBoxItem Content="1학기" />
+                                <ComboBoxItem Content="여름학기" />
+                                <ComboBoxItem Content="2학기" />
+                                <ComboBoxItem Content="겨울학기" />
+                            </ComboBox>
+                        </Grid>
                         <TextBlock x:Name="SelectedStartMethodText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                     </StackPanel>
                 </c:DataPanel>

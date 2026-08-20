@@ -10,8 +10,7 @@ public static class AppRouteRegistry
 {
     private static readonly IReadOnlyList<AppRouteDefinition> RouteDefinitions =
     [
-        new(AppRoute.Home, typeof(HomeDashboardPage), "홈", "홈", "DB 시간표 작업공간", AppRoute.Home),
-        new(AppRoute.ProjectList, typeof(ProjectListPage), "전체 프로젝트", "프로젝트", "홈 > 프로젝트 > 전체 프로젝트", AppRoute.ProjectList),
+        new(AppRoute.ProjectList, typeof(ProjectListPage), "전체 프로젝트", "프로젝트", "전체 프로젝트", AppRoute.ProjectList),
         new(AppRoute.NewProjectMethod, typeof(NewProjectMethodPage), "새 프로젝트", "프로젝트", "홈 > 프로젝트 > 새 프로젝트", AppRoute.NewProjectMethod),
         new(AppRoute.NewProjectSetup, typeof(NewProjectSetupPage), "새 프로젝트 기본 정보", "프로젝트", "홈 > 프로젝트 > 새 프로젝트 > 기본 정보", AppRoute.NewProjectMethod),
         new(AppRoute.ProjectReadiness, typeof(ProjectReadinessPage), "프로젝트 준비 개요", "프로젝트", "홈 > 프로젝트 > 프로젝트 준비 개요", AppRoute.ProjectReadiness),
@@ -73,7 +72,7 @@ public static class AppRouteRegistry
             throw new InvalidOperationException("중복된 PageType Route가 있습니다.");
         if (RouteDefinitions.Any(route => !typeof(Page).IsAssignableFrom(route.PageType)))
             throw new InvalidOperationException("모든 Route PageType은 Microsoft.UI.Xaml.Controls.Page를 상속해야 합니다.");
-        if (RouteDefinitions.Count != 28)
-            throw new InvalidOperationException("전체 사용자용 Shell Route 수는 28개여야 합니다.");
+        if (RouteDefinitions.Count != 27)
+            throw new InvalidOperationException("전체 사용자용 Shell Route 수는 27개여야 합니다.");
     }
 }

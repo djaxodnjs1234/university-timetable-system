@@ -93,8 +93,6 @@ public sealed class NavigationService
         }
     }
 
-    public bool NavigateHome() => Navigate(AppRoute.Home);
-
     public bool NavigateReplacingCurrent(string routeKey, object? parameter = null)
     {
         if (_frame is null)

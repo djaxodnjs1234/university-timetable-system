@@ -34,8 +34,8 @@ public sealed class ProjectLifecycleTests : IDisposable
             "saved-source", "원본 시간표", DateTime.UtcNow,
             new[] { new TimetableAssignmentRow("C1", 0, 1, "R1", "A1") }));
 
-        var blank = repository.CreateProject("빈 프로젝트");
-        var clone = repository.CloneProject(ProjectScope.LegacyProjectId, "복제 프로젝트");
+        var blank = repository.CreateProject("빈 프로젝트", 2027, "1학기");
+        var clone = repository.CloneProject(ProjectScope.LegacyProjectId, "복제 프로젝트", 2027, "2학기");
 
         var blankData = repository.LoadAll(blank.Id);
         var clonedData = repository.LoadAll(clone.Id);
@@ -58,7 +58,16 @@ public sealed class ProjectLifecycleTests : IDisposable
 
         Assert.Equal("원본 과목명", Assert.Single(repository.LoadAll(ProjectScope.LegacyProjectId).Courses).Name);
         Assert.Equal("복제본 과목명", Assert.Single(repository.LoadAll(clone.Id).Courses).Name);
-        Assert.Equal(3, repository.LoadProjects().Count);
+        var projects = repository.LoadProjects();
+        Assert.Equal(3, projects.Count);
+        Assert.Contains(projects, project => project.Id == blank.Id
+            && project.Name == "빈 프로젝트"
+            && project.AcademicYear == 2027
+            && project.SemesterName == "1학기");
+        Assert.Contains(projects, project => project.Id == clone.Id
+            && project.Name == "복제 프로젝트"
+            && project.AcademicYear == 2027
+            && project.SemesterName == "2학기");
     }
 
     [Fact]

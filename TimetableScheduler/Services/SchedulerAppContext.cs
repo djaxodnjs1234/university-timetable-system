@@ -57,18 +57,35 @@ public sealed class SchedulerAppContext
 
     public void RefreshSelection() => Selection.OnNavigatedTo();
 
-    public ProjectRecord StartBlankProject(string name)
+    public ProjectRecord StartBlankProject(string name) =>
+        StartBlankProject(name, DateTime.Now.Year, "미지정 학기");
+
+    public ProjectRecord StartBlankProject(string name, int academicYear, string semesterName)
     {
-        var project = Workspace.CreateEmptyProject(name);
+        var project = Workspace.CreateEmptyProject(name, academicYear, semesterName);
         ResetForProjectChange();
         return project;
     }
 
     public ProjectRecord StartProjectFromExcel(string name) => StartBlankProject(name);
 
+    public ProjectRecord StartProjectFromExcel(string name, int academicYear, string semesterName) =>
+        StartBlankProject(name, academicYear, semesterName);
+
     public ProjectRecord CloneProject(string sourceProjectId, string name)
     {
         var project = Workspace.CloneProject(sourceProjectId, name);
+        ResetForProjectChange();
+        return project;
+    }
+
+    public ProjectRecord CloneProject(
+        string sourceProjectId,
+        string name,
+        int academicYear,
+        string semesterName)
+    {
+        var project = Workspace.CloneProject(sourceProjectId, name, academicYear, semesterName);
         ResetForProjectChange();
         return project;
     }

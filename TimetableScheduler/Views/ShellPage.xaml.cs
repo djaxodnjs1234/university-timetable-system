@@ -17,7 +17,6 @@ public sealed partial class ShellPage : Page
         ShellSidebar.NavigationRequested += ShellSidebar_NavigationRequested;
         ShellSidebar.PaneToggleRequested += ShellSidebar_PaneToggleRequested;
         ShellTitleBar.BackRequested += ShellTitleBar_BackRequested;
-        ShellTitleBar.ProjectListRequested += ShellTitleBar_ProjectListRequested;
         ShellTitleBar.PaneToggleRequested += ShellTitleBar_PaneToggleRequested;
         ShellTitleBar.RecentActivityRequested += ShellTitleBar_RecentActivityRequested;
         ShellTitleBar.HelpRequested += ShellTitleBar_HelpRequested;
@@ -26,7 +25,7 @@ public sealed partial class ShellPage : Page
         App.UnhandledErrorOccurred += App_UnhandledErrorOccurred;
 
         if (ShellContentFrame.Content is null)
-            NavigationService.Instance.Navigate(AppRoute.Home);
+            NavigationService.Instance.Navigate(AppRoute.ProjectList);
     }
 
     private void ShellSidebar_NavigationRequested(object? sender, string routeKey)
@@ -54,9 +53,6 @@ public sealed partial class ShellPage : Page
             App.ReportUnhandledException(ex, "뒤로 가기 오류");
         }
     }
-
-    private void ShellTitleBar_ProjectListRequested(object? sender, System.EventArgs e) =>
-        NavigateSafely(AppRoute.ProjectList, "프로젝트 목록 이동 오류");
 
     private void ShellTitleBar_PaneToggleRequested(object? sender, System.EventArgs e) =>
         ToggleSidebarPaneSafely();

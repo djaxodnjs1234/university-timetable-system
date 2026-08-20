@@ -3,40 +3,16 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:c="using:TimetableScheduler.Controls">
-    <ScrollViewer Padding="{StaticResource CardPadding}">
-        <StackPanel
-            HorizontalAlignment="Stretch"
-            Spacing="{StaticResource Space24}">
-            <c:AppBreadcrumb />
-            <c:PageHeader
-                Eyebrow="정보 입력"
-                Title="강의실 관리"
-                Description="선택된 프로젝트의 강의실 유형, 정원, 가용시간을 관리합니다." />
+    <Grid Padding="{StaticResource CardPadding}" RowSpacing="{StaticResource Space24}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <c:AppBreadcrumb />
+        <c:StepIndicator Grid.Row="1" CurrentStep="1" />
 
-            <Border Style="{StaticResource SearchFilterBarBorderStyle}">
-                <Grid ColumnSpacing="{StaticResource Space8}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="2*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <AutoSuggestBox
-                        x:Name="RoomSearchBox"
-                        PlaceholderText="강의실명, ID, 유형 검색"
-                        TextChanged="RoomSearchBox_TextChanged" />
-                    <TextBox
-                        x:Name="NewRoomNameTextBox"
-                        Grid.Column="1"
-                        PlaceholderText="새 강의실명" />
-                    <Button
-                        Grid.Column="2"
-                        Content="추가"
-                        Style="{StaticResource AccentButtonStyle}"
-                        Click="AddRoomButton_Click" />
-                </Grid>
-            </Border>
-
-            <Grid x:Name="RoomWorkspaceGrid" ColumnSpacing="{StaticResource Space24}">
+            <Grid x:Name="RoomWorkspaceGrid" Grid.Row="2" ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition x:Name="RoomListColumn" Width="2*" />
                     <ColumnDefinition x:Name="RoomDetailColumn" Width="3*" />
@@ -70,22 +46,20 @@
                     Title="강의실 목록"
                     Description="Excel 가져오기 항목은 WPF와 같은 데이터로 편집됩니다.">
                     <Grid>
-                        <ListView x:Name="RoomListView" MaxHeight="680" SelectionChanged="RoomListView_SelectionChanged">
+                        <ListView x:Name="RoomListView" MaxHeight="680" ScrollViewer.VerticalScrollBarVisibility="Auto" SelectionChanged="RoomListView_SelectionChanged">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Padding="{StaticResource InputPadding}" ColumnSpacing="{StaticResource Space12}">
+                                    <Grid Padding="10,6" ColumnSpacing="{StaticResource Space8}" MinHeight="42">
                                         <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="72" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <StackPanel Spacing="{StaticResource Space4}">
-                                            <TextBlock Text="{Binding HeaderId}" Style="{StaticResource CaptionTextStyle}" />
-                                            <TextBlock Text="{Binding HeaderName}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="1" Spacing="{StaticResource Space4}">
-                                            <TextBlock Text="{Binding HeaderLab}" Style="{StaticResource BodyTextStyle}" />
-                                            <TextBlock Text="{Binding HeaderCapacity}" Style="{StaticResource CaptionTextStyle}" />
-                                        </StackPanel>
+                                        <TextBlock Text="{Binding HeaderId}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding HeaderName}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="{Binding HeaderLab}" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="3" Text="{Binding HeaderCapacity}" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
                                     </Grid>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
@@ -125,6 +99,9 @@
                     </ScrollViewer>
                 </Border>
             </Grid>
+        <StackPanel Grid.Row="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Spacing="{StaticResource Space8}" Canvas.ZIndex="1">
+            <Button Content="＋ 추가" Style="{StaticResource SecondaryButtonStyle}" Click="AddRoomFloatingButton_Click" />
+            <Button Content="완료" Style="{StaticResource AccentButtonStyle}" Click="CompleteInputButton_Click" />
         </StackPanel>
-    </ScrollViewer>
+    </Grid>
 </Page>

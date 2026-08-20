@@ -2,7 +2,6 @@ namespace TimetableScheduler.Navigation;
 
 public static class AppRoute
 {
-    public const string Home = "home";
     public const string ProjectList = "project.list";
     public const string NewProjectMethod = "project.new.method";
     public const string NewProjectSetup = "project.new.setup";

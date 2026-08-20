@@ -13,11 +13,12 @@ public sealed class SqliteRepository
     private const int SchedulingRunPersistenceVersion = 4;
     private const int LoginSchemaCleanupVersion = 5;
     private const int ProjectScopedStorageVersion = 6;
+    private const int ProjectAcademicTermVersion = 7;
+    private const int LegacyProjectDisplayNameVersion = 8;
     private const string LegacyProjectId = ProjectScope.LegacyProjectId;
     private const string LegacyDepartmentId = "legacy-department";
     private const string LegacySemesterId = "legacy-semester";
     private const string NewProjectDepartmentId = "local-department";
-    private const string NewProjectSemesterId = "local-semester";
     private const string LegacyProfessorRoomWhitelistColumn = "Allowed" + "RoomsJson";
     private readonly string _connStr;
 
@@ -57,9 +58,10 @@ public sealed class SqliteRepository
         var requiresSchedulingRunMigration = NeedsMigration(SchedulingRunPersistenceVersion);
         var requiresLoginSchemaCleanup = NeedsLoginSchemaCleanup();
         var requiresProjectScopedStorageMigration = NeedsProjectScopedStorageMigration();
+        var requiresProjectAcademicTermMigration = NeedsProjectAcademicTermMigration();
         if (requiresProjectMigration)
             LastMigrationBackupPath = CreatePreMigrationBackup();
-        else if (requiresInputNormalization || requiresRoomReasonMigration || requiresSchedulingRunMigration || requiresLoginSchemaCleanup || requiresProjectScopedStorageMigration)
+        else if (requiresInputNormalization || requiresRoomReasonMigration || requiresSchedulingRunMigration || requiresLoginSchemaCleanup || requiresProjectScopedStorageMigration || requiresProjectAcademicTermMigration)
             LastMigrationBackupPath = CreatePreMigrationBackup();
 
         using var conn = Open();
@@ -90,6 +92,10 @@ public sealed class SqliteRepository
                 conn,
                 LastMigrationBackupPath,
                 requiresProjectScopedStorageMigration && !requiresProjectMigration);
+        if (!IsMigrationApplied(conn, ProjectAcademicTermVersion) || !TableHasColumn(conn, "Projects", "AcademicYear"))
+            MigrateProjectAcademicTerm(conn);
+        if (!IsMigrationApplied(conn, LegacyProjectDisplayNameVersion))
+            MigrateLegacyProjectDisplayName(conn);
     }
 
     private bool NeedsProjectMigration()
@@ -123,6 +129,21 @@ public sealed class SqliteRepository
 
         return !IsMigrationApplied(conn, ProjectScopedStorageVersion)
             || !HasProjectScopedStorageSchema(conn);
+    }
+
+    private bool NeedsProjectAcademicTermMigration()
+    {
+        if (!File.Exists(DbPath) || new FileInfo(DbPath).Length == 0)
+            return false;
+
+        using var conn = Open();
+        var migrationsTableExists = conn.QueryFirstOrDefault<long>(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'SchemaMigrations'") != 0;
+        if (!migrationsTableExists)
+            return false;
+
+        return !IsMigrationApplied(conn, ProjectAcademicTermVersion)
+            || !TableHasColumn(conn, "Projects", "AcademicYear");
     }
 
     private bool NeedsMigration(int version)
@@ -179,10 +200,7 @@ public sealed class SqliteRepository
     private static bool HasProjectFoundationSchema(SqliteConnection conn) =>
         new[] { "SchemaMigrations", "MigrationBackups", "Departments", "Semesters", "Projects" }
             .All(tableName => TableExists(conn, tableName))
-        && HasProjectIdColumns(conn)
-        && conn.QueryFirstOrDefault<long>(
-            "SELECT COUNT(*) FROM Projects WHERE Id = @ProjectId",
-            new { ProjectId = LegacyProjectId }) != 0;
+        && HasProjectIdColumns(conn);
 
     private static bool TableHasColumn(SqliteConnection conn, string tableName, string columnName) =>
         TableExists(conn, tableName)
@@ -211,17 +229,18 @@ public sealed class SqliteRepository
 
             var createdAt = DateTime.UtcNow.ToString("O");
             conn.Execute("INSERT OR IGNORE INTO Departments (Id, Name) VALUES (@Id, @Name)",
-                new { Id = LegacyDepartmentId, Name = "Migrated legacy department" }, tx);
+                new { Id = LegacyDepartmentId, Name = "기존 데이터" }, tx);
             conn.Execute("INSERT OR IGNORE INTO Semesters (Id, Name) VALUES (@Id, @Name)",
-                new { Id = LegacySemesterId, Name = "Migrated legacy semester" }, tx);
-            conn.Execute(@"INSERT OR IGNORE INTO Projects (Id, DepartmentId, SemesterId, Name, CreatedAt)
-                           VALUES (@Id, @DepartmentId, @SemesterId, @Name, @CreatedAt)",
+                new { Id = LegacySemesterId, Name = "이전 데이터" }, tx);
+            conn.Execute(@"INSERT OR IGNORE INTO Projects (Id, DepartmentId, SemesterId, Name, AcademicYear, CreatedAt)
+                           VALUES (@Id, @DepartmentId, @SemesterId, @Name, @AcademicYear, @CreatedAt)",
                 new
                 {
                     Id = LegacyProjectId,
                     DepartmentId = LegacyDepartmentId,
                     SemesterId = LegacySemesterId,
-                    Name = "Migrated legacy workspace",
+                    Name = "기존 데이터 프로젝트",
+                    AcademicYear = DateTime.UtcNow.Year,
                     CreatedAt = createdAt,
                 }, tx);
 
@@ -554,6 +573,64 @@ public sealed class SqliteRepository
         }
     }
 
+    private static void MigrateProjectAcademicTerm(SqliteConnection conn)
+    {
+        using var tx = conn.BeginTransaction();
+        try
+        {
+            var columns = conn.Query("PRAGMA table_info(Projects)", transaction: tx)
+                .Select(row => (string)row.name)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (!columns.Contains("AcademicYear"))
+                conn.Execute("ALTER TABLE Projects ADD COLUMN AcademicYear INTEGER NOT NULL DEFAULT 0", transaction: tx);
+
+            conn.Execute(@"UPDATE Projects
+                           SET AcademicYear = CASE
+                               WHEN CAST(substr(CreatedAt, 1, 4) AS INTEGER) > 0
+                                   THEN CAST(substr(CreatedAt, 1, 4) AS INTEGER)
+                               ELSE @CurrentYear
+                           END
+                           WHERE AcademicYear <= 0",
+                new { CurrentYear = DateTime.UtcNow.Year }, tx);
+            conn.Execute("INSERT OR IGNORE INTO SchemaMigrations (Version, AppliedAt) VALUES (@Version, @AppliedAt)",
+                new { Version = ProjectAcademicTermVersion, AppliedAt = DateTime.UtcNow.ToString("O") }, tx);
+            tx.Commit();
+        }
+        catch
+        {
+            tx.Rollback();
+            throw;
+        }
+    }
+
+    private static void MigrateLegacyProjectDisplayName(SqliteConnection conn)
+    {
+        using var tx = conn.BeginTransaction();
+        try
+        {
+            conn.Execute(@"UPDATE Projects
+                           SET Name = '기존 데이터 프로젝트'
+                           WHERE Id = @ProjectId AND Name = 'Migrated legacy workspace'",
+                new { ProjectId = LegacyProjectId }, tx);
+            conn.Execute(@"UPDATE Departments
+                           SET Name = '기존 데이터'
+                           WHERE Id = @DepartmentId AND Name = 'Migrated legacy department'",
+                new { DepartmentId = LegacyDepartmentId }, tx);
+            conn.Execute(@"UPDATE Semesters
+                           SET Name = '이전 데이터'
+                           WHERE Id = @SemesterId AND Name = 'Migrated legacy semester'",
+                new { SemesterId = LegacySemesterId }, tx);
+            conn.Execute("INSERT OR IGNORE INTO SchemaMigrations (Version, AppliedAt) VALUES (@Version, @AppliedAt)",
+                new { Version = LegacyProjectDisplayNameVersion, AppliedAt = DateTime.UtcNow.ToString("O") }, tx);
+            tx.Commit();
+        }
+        catch
+        {
+            tx.Rollback();
+            throw;
+        }
+    }
+
     private static void RecreateCoursesWithProjectScopedKey(SqliteConnection conn, SqliteTransaction tx)
     {
         if (HasPrimaryKey(conn, "Courses", "PRIMARYKEY(ProjectId,Id,Section)", tx))
@@ -630,12 +707,22 @@ public sealed class SqliteRepository
     {
         using var conn = Open();
         return conn.Query<ProjectDbRow>(@"SELECT projects.Id, projects.Name, projects.DepartmentId, projects.SemesterId,
-                                                 projects.CreatedAt, departments.Name AS DepartmentName,
+                                                 projects.AcademicYear, projects.CreatedAt, departments.Name AS DepartmentName,
                                                  semesters.Name AS SemesterName
                                           FROM Projects projects
                                           JOIN Departments departments ON departments.Id = projects.DepartmentId
                                           JOIN Semesters semesters ON semesters.Id = projects.SemesterId
-                                          ORDER BY projects.CreatedAt DESC, projects.Name")
+                                          WHERE projects.Id <> @LegacyProjectId
+                                             OR EXISTS (SELECT 1 FROM Courses WHERE ProjectId = projects.Id)
+                                             OR EXISTS (SELECT 1 FROM Professors WHERE ProjectId = projects.Id)
+                                             OR EXISTS (SELECT 1 FROM Rooms WHERE ProjectId = projects.Id)
+                                             OR EXISTS (SELECT 1 FROM SavedTimetables WHERE ProjectId = projects.Id)
+                                             OR EXISTS (SELECT 1 FROM ProjectCrossGroups WHERE ProjectId = projects.Id)
+                                             OR EXISTS (SELECT 1 FROM ProjectRetakeScenarios WHERE ProjectId = projects.Id)
+                                             OR EXISTS (SELECT 1 FROM ProfessorTimePreferences WHERE ProjectId = projects.Id)
+                                             OR EXISTS (SELECT 1 FROM RoomAvailability WHERE ProjectId = projects.Id)
+                                          ORDER BY projects.CreatedAt DESC, projects.Name",
+                new { LegacyProjectId })
             .Select(row => row.ToRecord())
             .ToList();
     }
@@ -646,8 +733,13 @@ public sealed class SqliteRepository
         return ProjectExists(conn, projectId);
     }
 
-    public ProjectRecord CreateProject(string name)
+    public ProjectRecord CreateProject(string name) =>
+        CreateProject(name, DateTime.Now.Year, "미지정 학기");
+
+    public ProjectRecord CreateProject(string name, int academicYear, string semesterName)
     {
+        var normalizedSemesterName = NormalizeAcademicTerm(academicYear, semesterName);
+        var semesterId = $"local-semester:{normalizedSemesterName}";
         using var conn = Open();
         using var tx = conn.BeginTransaction();
         try
@@ -655,9 +747,9 @@ public sealed class SqliteRepository
             conn.Execute("INSERT OR IGNORE INTO Departments (Id, Name) VALUES (@Id, @Name)",
                 new { Id = NewProjectDepartmentId, Name = "로컬 작업공간" }, tx);
             conn.Execute("INSERT OR IGNORE INTO Semesters (Id, Name) VALUES (@Id, @Name)",
-                new { Id = NewProjectSemesterId, Name = "미지정 학기" }, tx);
-            var project = InsertProject(conn, tx, name, NewProjectDepartmentId, NewProjectSemesterId,
-                "로컬 작업공간", "미지정 학기");
+                new { Id = semesterId, Name = normalizedSemesterName }, tx);
+            var project = InsertProject(conn, tx, name, NewProjectDepartmentId, semesterId,
+                "로컬 작업공간", normalizedSemesterName, academicYear);
             tx.Commit();
             return project;
         }
@@ -668,7 +760,11 @@ public sealed class SqliteRepository
         }
     }
 
-    public ProjectRecord CloneProject(string sourceProjectId, string name)
+    public ProjectRecord CloneProject(
+        string sourceProjectId,
+        string name,
+        int? academicYear = null,
+        string? semesterName = null)
     {
         if (string.IsNullOrWhiteSpace(sourceProjectId))
             throw new ArgumentException("복제할 원본 프로젝트를 선택하세요.", nameof(sourceProjectId));
@@ -679,7 +775,7 @@ public sealed class SqliteRepository
         try
         {
             var source = conn.QueryFirstOrDefault<ProjectDbRow>(@"SELECT projects.Id, projects.Name, projects.DepartmentId,
-                                                                         projects.SemesterId, projects.CreatedAt,
+                                                                         projects.SemesterId, projects.AcademicYear, projects.CreatedAt,
                                                                          departments.Name AS DepartmentName,
                                                                          semesters.Name AS SemesterName
                                                                   FROM Projects projects
@@ -688,8 +784,13 @@ public sealed class SqliteRepository
                                                                   WHERE projects.Id = @ProjectId",
                 new { ProjectId = sourceProjectId }, tx)
                 ?? throw new InvalidOperationException("복제할 원본 프로젝트를 찾을 수 없습니다.");
-            var project = InsertProject(conn, tx, name, source.DepartmentId, source.SemesterId,
-                source.DepartmentName, source.SemesterName);
+            var destinationYear = academicYear ?? source.AcademicYear;
+            var destinationSemester = NormalizeAcademicTerm(destinationYear, semesterName ?? source.SemesterName);
+            var destinationSemesterId = $"local-semester:{destinationSemester}";
+            conn.Execute("INSERT OR IGNORE INTO Semesters (Id, Name) VALUES (@Id, @Name)",
+                new { Id = destinationSemesterId, Name = destinationSemester }, tx);
+            var project = InsertProject(conn, tx, name, source.DepartmentId, destinationSemesterId,
+                source.DepartmentName, destinationSemester, destinationYear);
 
             SaveAll(conn, tx, sourceData, project.Id);
             conn.Execute(@"INSERT INTO ProfessorTimePreferences (ProjectId, ProfessorId, Day, Period, State)
@@ -719,7 +820,8 @@ public sealed class SqliteRepository
         string departmentId,
         string semesterId,
         string departmentName,
-        string semesterName)
+        string semesterName,
+        int academicYear)
     {
         var normalizedName = name?.Trim();
         if (string.IsNullOrWhiteSpace(normalizedName))
@@ -730,18 +832,31 @@ public sealed class SqliteRepository
             normalizedName,
             departmentName,
             semesterName,
-            DateTime.UtcNow);
-        conn.Execute(@"INSERT INTO Projects (Id, DepartmentId, SemesterId, Name, CreatedAt)
-                       VALUES (@Id, @DepartmentId, @SemesterId, @Name, @CreatedAt)",
+            DateTime.UtcNow,
+            academicYear);
+        conn.Execute(@"INSERT INTO Projects (Id, DepartmentId, SemesterId, Name, AcademicYear, CreatedAt)
+                       VALUES (@Id, @DepartmentId, @SemesterId, @Name, @AcademicYear, @CreatedAt)",
             new
             {
                 project.Id,
                 DepartmentId = departmentId,
                 SemesterId = semesterId,
                 project.Name,
+                project.AcademicYear,
                 CreatedAt = project.CreatedAt.ToString("O"),
             }, tx);
         return project;
+    }
+
+    private static string NormalizeAcademicTerm(int academicYear, string? semesterName)
+    {
+        if (academicYear is < 2000 or > 2100)
+            throw new ArgumentOutOfRangeException(nameof(academicYear), "학년도는 2000년부터 2100년 사이여야 합니다.");
+
+        var normalizedSemesterName = semesterName?.Trim();
+        if (string.IsNullOrWhiteSpace(normalizedSemesterName))
+            throw new ArgumentException("학기를 선택하세요.", nameof(semesterName));
+        return normalizedSemesterName;
     }
 
     private static bool ProjectExists(SqliteConnection conn, string projectId) =>
@@ -876,6 +991,7 @@ public sealed class SqliteRepository
         public string SemesterId { get; set; } = "";
         public string DepartmentName { get; set; } = "";
         public string SemesterName { get; set; } = "";
+        public int AcademicYear { get; set; }
         public string CreatedAt { get; set; } = "";
 
         public ProjectRecord ToRecord() => new(
@@ -883,7 +999,8 @@ public sealed class SqliteRepository
             Name,
             DepartmentName,
             SemesterName,
-            DateTime.Parse(CreatedAt));
+            DateTime.Parse(CreatedAt),
+            AcademicYear);
     }
 
     private sealed class SavedManualCrossLinkDbRow

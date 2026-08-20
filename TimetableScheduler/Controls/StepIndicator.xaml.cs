@@ -19,6 +19,7 @@ public sealed partial class StepIndicator : UserControl
     public StepIndicator()
     {
         InitializeComponent();
+        SizeChanged += (_, args) => ApplyWidth(args.NewSize.Width);
         ApplyCurrentStep();
     }
 

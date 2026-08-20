@@ -19,6 +19,6 @@ public sealed partial class ProfessorPreferenceMatrix : UserControl
     private void PreferenceCell_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.Tag is ProfessorPreferenceCell cell)
-            cell.Advance();
+            cell.ToggleUnavailable();
     }
 }

@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Media;
 using TimetableScheduler.Controls;
 using TimetableScheduler.Domain;
 using TimetableScheduler.Services;
+using TimetableScheduler.ViewModel;
 using TimetableScheduler.ViewModel.Editors;
 using TimetableScheduler.ViewModel.Pages;
 
@@ -20,7 +21,6 @@ public sealed partial class CourseManagementPage : Page
     private bool _isBuildingDetail;
     private bool _hasRenderedList;
     private long _lastListRevision = -1;
-    private string _lastListQuery = "";
     private string? _lastPreferredBaseId;
     private FixedSlotEditorControl? _fixedSlotEditor;
 
@@ -54,18 +54,15 @@ public sealed partial class CourseManagementPage : Page
         try
         {
             preferredBaseId ??= SelectedCourseGroup?.BaseId;
-            var query = CourseSearchBox.Text?.Trim() ?? "";
             var revision = Input.Workspace.Revision;
             if (_hasRenderedList
                 && _lastListRevision == revision
-                && string.Equals(_lastListQuery, query, StringComparison.Ordinal)
                 && string.Equals(_lastPreferredBaseId, preferredBaseId, StringComparison.Ordinal))
             {
                 return;
             }
 
             var rows = Input.CourseGroups
-                .Where(item => string.IsNullOrWhiteSpace(query) || CourseSearchText(item).Contains(query, StringComparison.CurrentCultureIgnoreCase))
                 .OrderBy(item => SortNumericFirst(item.BaseId))
                 .ToList();
 
@@ -83,7 +80,6 @@ public sealed partial class CourseManagementPage : Page
             BuildDetail();
             _hasRenderedList = true;
             _lastListRevision = revision;
-            _lastListQuery = query;
             _lastPreferredBaseId = preferredBaseId;
         }
         finally
@@ -91,11 +87,6 @@ public sealed partial class CourseManagementPage : Page
             _isRefreshing = false;
         }
     }
-
-    private static string CourseSearchText(CourseGroupItem item) =>
-        string.Join(" ", item.HeaderCode, item.HeaderName, item.HeaderProfessor, item.HeaderGrade, item.HeaderHours,
-            item.HeaderBlockStructure, item.HeaderCoteachProfessors, item.HeaderUnavailableRooms, item.HeaderFixedRooms,
-            item.HeaderFixedTimes, item.HeaderCourseType);
 
     private void BuildDetail()
     {
@@ -369,31 +360,67 @@ public sealed partial class CourseManagementPage : Page
 
     private async Task SaveCourseAsync(CourseGroupItem item)
     {
-        var rep = item.Sections[0];
-        _fixedSlotEditor?.Editor?.ApplyTo(item);
-        if (rep.BlockStructure.Count > 0 && rep.BlockStructure.Sum() != rep.HoursPerWeek)
+        try
         {
-            await ShowMessageAsync("저장 불가", $"블럭구조 합계({rep.BlockStructure.Sum()})가 주당 수업시간({rep.HoursPerWeek})과 일치하지 않습니다.");
-            return;
-        }
-
-        var schoolFixedOverlap = Input.FindSchoolFixedTimeOverlapWarning(item);
-        if (schoolFixedOverlap != null)
-        {
-            var sectionText = schoolFixedOverlap.ExistingSection > 0 ? $" ({SectionLetter(schoolFixedOverlap.ExistingSection)}분반)" : "";
-            var message =
-                $"선택한 고정 시간이 학교 고정 시간과 겹칩니다.\n" +
-                $"겹치는 시간: {DayName(schoolFixedOverlap.Day)} {schoolFixedOverlap.Period}교시\n" +
-                $"겹치는 과목: {schoolFixedOverlap.ExistingCourseName}{sectionText}\n\n그래도 저장할까요?";
-            if (!await ConfirmAsync("저장 확인", message, "저장"))
+            var rep = item.Sections[0];
+            _fixedSlotEditor?.Editor?.ApplyTo(item);
+            if (rep.BlockStructure.Count > 0 && rep.BlockStructure.Sum() != rep.HoursPerWeek)
+            {
+                await ShowMessageAsync("저장 불가", $"블럭구조 합계({rep.BlockStructure.Sum()})가 주당 수업시간({rep.HoursPerWeek})과 일치하지 않습니다.");
                 return;
-        }
+            }
 
-        Execute(item.IsFixedIndividual ? Input.SaveSectionCommand : Input.SaveGroupCommand, item);
-        _context.InvalidateReadinessIssues();
-        if (item.IsEditing && !string.IsNullOrWhiteSpace(Input.StatusMessage))
-            await ShowMessageAsync("저장 불가", Input.StatusMessage);
-        RefreshList(item.BaseId);
+            var professorConflict = InputConflictValidator.FindProfessorUnavailableConflict(
+                item.Sections,
+                Input.Workspace.Professors);
+            if (professorConflict is not null)
+            {
+                await ShowMessageAsync("저장 불가", professorConflict);
+                return;
+            }
+
+            foreach (var roomId in item.Sections
+                         .SelectMany(section => section.FixedRooms)
+                         .Distinct(StringComparer.Ordinal))
+            {
+                var room = Input.Workspace.Rooms.FirstOrDefault(candidate =>
+                    string.Equals(candidate.Id, roomId, StringComparison.Ordinal));
+                if (room is null)
+                    continue;
+
+                var roomConflict = InputConflictValidator.FindRoomUnavailableConflict(
+                    item.Sections,
+                    room,
+                    Input.Workspace.GetRoomAvailability(room.Id));
+                if (roomConflict is not null)
+                {
+                    await ShowMessageAsync("저장 불가", roomConflict);
+                    return;
+                }
+            }
+
+            var schoolFixedOverlap = Input.FindSchoolFixedTimeOverlapWarning(item);
+            if (schoolFixedOverlap != null)
+            {
+                var sectionText = schoolFixedOverlap.ExistingSection > 0 ? $" ({SectionLetter(schoolFixedOverlap.ExistingSection)}분반)" : "";
+                var message =
+                    $"선택한 고정 시간이 학교 고정 시간과 겹칩니다.\n" +
+                    $"겹치는 시간: {DayName(schoolFixedOverlap.Day)} {schoolFixedOverlap.Period}교시\n" +
+                    $"겹치는 과목: {schoolFixedOverlap.ExistingCourseName}{sectionText}\n\n그래도 저장할까요?";
+                if (!await ConfirmAsync("저장 확인", message, "저장"))
+                    return;
+            }
+
+            Execute(item.IsFixedIndividual ? Input.SaveSectionCommand : Input.SaveGroupCommand, item);
+            _context.InvalidateReadinessIssues();
+            if (item.IsEditing && !string.IsNullOrWhiteSpace(Input.StatusMessage))
+                await ShowMessageAsync("저장 불가", Input.StatusMessage);
+            RefreshList(item.BaseId);
+        }
+        catch (Exception ex)
+        {
+            await ShowMessageAsync("저장 실패", $"알 수 없는 이유로 교과목을 저장할 수 없습니다.\n상세: {ex.Message}");
+        }
     }
 
     private async Task DeleteCourseAsync(CourseGroupItem item)
@@ -731,9 +758,6 @@ public sealed partial class CourseManagementPage : Page
     private static (int Kind, int Number, string Text) SortNumericFirst(string id) =>
         int.TryParse(id, out var number) ? (0, number, id) : (1, 0, id);
 
-    private void CourseSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) =>
-        RefreshList();
-
     private void CourseListView_SelectionChanged(object sender, SelectionChangedEventArgs args)
     {
         if (_isRefreshing)
@@ -742,15 +766,30 @@ public sealed partial class CourseManagementPage : Page
         BuildDetail();
     }
 
-    private void AddCourseButton_Click(object sender, RoutedEventArgs e)
+    private async void AddCourseFloatingButton_Click(object sender, RoutedEventArgs e)
     {
+        var nameTextBox = new TextBox { Header = "교과목명 (필수)", PlaceholderText = "예: 자료구조" };
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = "교과목 추가",
+            Content = nameTextBox,
+            PrimaryButtonText = "추가",
+            CloseButtonText = "취소",
+        };
+        dialog.PrimaryButtonClick += (_, args) => args.Cancel = string.IsNullOrWhiteSpace(nameTextBox.Text);
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+            return;
+
         Input.SelectCourseCommand.Execute(null);
-        Input.NewName = NewCourseNameTextBox.Text;
+        Input.NewName = nameTextBox.Text.Trim();
         Execute(Input.AddNewCommand, null);
-        NewCourseNameTextBox.Text = "";
         _context.InvalidateReadinessIssues();
         RefreshList();
     }
+
+    private void CompleteInputButton_Click(object sender, RoutedEventArgs e) =>
+        NavigationService.Instance.Navigate(TimetableScheduler.Navigation.AppRoute.ProjectReadiness);
 
     private sealed class CourseGroupListRow
     {

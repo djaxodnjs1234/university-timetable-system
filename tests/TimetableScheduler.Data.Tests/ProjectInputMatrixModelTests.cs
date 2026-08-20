@@ -6,18 +6,14 @@ namespace TimetableScheduler.Data.Tests;
 public sealed class ProjectInputMatrixModelTests
 {
     [Fact]
-    public void ProfessorMatrix_CyclesAllStatesAndCreatesCompleteProjectScopedRecords()
+    public void ProfessorMatrix_TogglesUnavailableAndCreatesCompleteProjectScopedRecords()
     {
         var model = new ProfessorPreferenceMatrixModel();
         var cell = model.Rows[0].Cells[0];
 
-        cell.Advance();
-        Assert.Equal(ProjectInputState.Preferred, cell.State);
-        cell.Advance();
-        Assert.Equal(ProjectInputState.Discouraged, cell.State);
-        cell.Advance();
+        cell.ToggleUnavailable();
         Assert.Equal(ProjectInputState.Unavailable, cell.State);
-        cell.Advance();
+        cell.ToggleUnavailable();
         Assert.Equal(ProjectInputState.Available, cell.State);
 
         var rows = model.ToRecords("project-a", "professor-a");

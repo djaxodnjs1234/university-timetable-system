@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using TimetableScheduler.Services;
+using TimetableScheduler.ViewModel;
 using TimetableScheduler.ViewModel.Pages;
 
 namespace TimetableScheduler.Views.Pages;
@@ -15,7 +16,6 @@ public sealed partial class RoomManagementPage : Page
     private bool _isRefreshing;
     private bool _hasRenderedList;
     private long _lastListRevision = -1;
-    private string _lastListQuery = "";
     private string? _lastPreferredRoomId;
 
     private RoomItem? SelectedRoomItem { get; set; }
@@ -46,18 +46,15 @@ public sealed partial class RoomManagementPage : Page
         try
         {
             preferredRoomId ??= SelectedRoomItem?.Room.Id;
-            var query = RoomSearchBox.Text?.Trim() ?? "";
             var revision = Input.Workspace.Revision;
             if (_hasRenderedList
                 && _lastListRevision == revision
-                && string.Equals(_lastListQuery, query, StringComparison.Ordinal)
                 && string.Equals(_lastPreferredRoomId, preferredRoomId, StringComparison.Ordinal))
             {
                 return;
             }
 
             var rows = Input.RoomItems
-                .Where(item => string.IsNullOrWhiteSpace(query) || RoomSearchText(item).Contains(query, StringComparison.CurrentCultureIgnoreCase))
                 .OrderBy(item => SortNumericFirst(item.Room.Id))
                 .ToList();
 
@@ -75,7 +72,6 @@ public sealed partial class RoomManagementPage : Page
             BuildDetail();
             _hasRenderedList = true;
             _lastListRevision = revision;
-            _lastListQuery = query;
             _lastPreferredRoomId = preferredRoomId;
         }
         finally
@@ -83,9 +79,6 @@ public sealed partial class RoomManagementPage : Page
             _isRefreshing = false;
         }
     }
-
-    private static string RoomSearchText(RoomItem item) =>
-        string.Join(" ", item.Room.Id, item.Room.Name, item.HeaderLab, item.HeaderCapacity);
 
     private void BuildDetail()
     {
@@ -123,22 +116,39 @@ public sealed partial class RoomManagementPage : Page
         RoomMatrixStatusText.Text = "저장된 가용시간을 불러왔습니다.";
     }
 
-    private void SaveRoomAvailabilityButton_Click(object sender, RoutedEventArgs e)
+    private async void SaveRoomAvailabilityButton_Click(object sender, RoutedEventArgs e)
     {
         var item = SelectedRoomItem;
         if (item == null)
             return;
-        item.Room.IsLab = RoomTypeComboBox.SelectedIndex == 1;
-        item.Room.Capacity = double.IsNaN(RoomCapacityNumberBox.Value)
-            ? 0
-            : Math.Max(0, (int)RoomCapacityNumberBox.Value);
-        Input.Workspace.UpdateRoom(item.Room);
-        Input.Workspace.SaveRoomAvailability(
-            item.Room.Id,
-            RoomAvailabilityMatrixControl.GetRecords(Input.Workspace.ActiveProjectId, item.Room.Id));
-        _context.InvalidateReadinessIssues();
-        RoomMatrixStatusText.Text = "강의실 기본 정보와 가용시간을 선택된 프로젝트에 저장했습니다.";
-        RefreshList(item.Room.Id);
+
+        try
+        {
+            var availability = RoomAvailabilityMatrixControl.GetRecords(Input.Workspace.ActiveProjectId, item.Room.Id);
+            var conflict = InputConflictValidator.FindRoomUnavailableConflict(
+                Input.Workspace.Courses,
+                item.Room,
+                availability);
+            if (conflict is not null)
+            {
+                await ShowMessageAsync("저장 불가", conflict);
+                return;
+            }
+
+            item.Room.IsLab = RoomTypeComboBox.SelectedIndex == 1;
+            item.Room.Capacity = double.IsNaN(RoomCapacityNumberBox.Value)
+                ? 0
+                : Math.Max(0, (int)RoomCapacityNumberBox.Value);
+            Input.Workspace.UpdateRoom(item.Room);
+            Input.Workspace.SaveRoomAvailability(item.Room.Id, availability);
+            _context.InvalidateReadinessIssues();
+            RoomMatrixStatusText.Text = "강의실 기본 정보와 가용시간을 선택된 프로젝트에 저장했습니다.";
+            RefreshList(item.Room.Id);
+        }
+        catch (Exception ex)
+        {
+            await ShowMessageAsync("저장 실패", $"알 수 없는 이유로 강의실 정보를 저장할 수 없습니다.\n상세: {ex.Message}");
+        }
     }
 
     private void ReloadRoomAvailabilityButton_Click(object sender, RoutedEventArgs e)
@@ -214,11 +224,18 @@ public sealed partial class RoomManagementPage : Page
         else
         {
             var save = new Button { Content = "완료", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
-            save.Click += (_, _) =>
+            save.Click += async (_, _) =>
             {
-                Execute(Input.SaveRoomCommand, item);
-                _context.InvalidateReadinessIssues();
-                RefreshList(item.Room.Id);
+                try
+                {
+                    Execute(Input.SaveRoomCommand, item);
+                    _context.InvalidateReadinessIssues();
+                    RefreshList(item.Room.Id);
+                }
+                catch (Exception ex)
+                {
+                    await ShowMessageAsync("저장 실패", $"알 수 없는 이유로 강의실 정보를 저장할 수 없습니다.\n상세: {ex.Message}");
+                }
             };
             var cancel = new Button { Content = "취소", Style = (Style)Application.Current.Resources["OutlineButtonStyle"] };
             cancel.Click += (_, _) =>
@@ -308,6 +325,19 @@ public sealed partial class RoomManagementPage : Page
         return await dialog.ShowAsync() == ContentDialogResult.Primary;
     }
 
+    private async Task ShowMessageAsync(string title, string message)
+    {
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = title,
+            Content = new TextBlock { Text = message, TextWrapping = TextWrapping.WrapWholeWords },
+            CloseButtonText = "확인",
+            DefaultButton = ContentDialogButton.Close,
+        };
+        await dialog.ShowAsync();
+    }
+
     private static void Execute(System.Windows.Input.ICommand command, object? parameter)
     {
         if (command.CanExecute(parameter))
@@ -320,9 +350,6 @@ public sealed partial class RoomManagementPage : Page
     private static (int Kind, int Number, string Text) SortNumericFirst(string id) =>
         int.TryParse(id, out var number) ? (0, number, id) : (1, 0, id);
 
-    private void RoomSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) =>
-        RefreshList();
-
     private void RoomListView_SelectionChanged(object sender, SelectionChangedEventArgs args)
     {
         if (_isRefreshing)
@@ -331,15 +358,30 @@ public sealed partial class RoomManagementPage : Page
         BuildDetail();
     }
 
-    private void AddRoomButton_Click(object sender, RoutedEventArgs e)
+    private async void AddRoomFloatingButton_Click(object sender, RoutedEventArgs e)
     {
+        var nameTextBox = new TextBox { Header = "강의실명 (필수)", PlaceholderText = "예: 공학관 101" };
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = "강의실 추가",
+            Content = nameTextBox,
+            PrimaryButtonText = "추가",
+            CloseButtonText = "취소",
+        };
+        dialog.PrimaryButtonClick += (_, args) => args.Cancel = string.IsNullOrWhiteSpace(nameTextBox.Text);
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+            return;
+
         Input.SelectRoomCommand.Execute(null);
-        Input.NewName = NewRoomNameTextBox.Text;
+        Input.NewName = nameTextBox.Text.Trim();
         Execute(Input.AddNewCommand, null);
-        NewRoomNameTextBox.Text = "";
         _context.InvalidateReadinessIssues();
         RefreshList();
     }
+
+    private void CompleteInputButton_Click(object sender, RoutedEventArgs e) =>
+        NavigationService.Instance.Navigate(TimetableScheduler.Navigation.AppRoute.ProjectReadiness);
 
     private sealed class RoomListRow
     {

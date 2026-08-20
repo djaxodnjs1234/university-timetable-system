@@ -6,6 +6,7 @@
     <ScrollViewer Padding="{StaticResource CardPadding}">
         <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
+            <c:StepIndicator CurrentStep="1" />
             <c:PageHeader
                 Eyebrow="프로젝트 정보"
                 Title="프로젝트 기본 정보"

@@ -8,17 +8,19 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
             <c:AppBreadcrumb />
+            <c:StepIndicator Grid.Row="1" CurrentStep="4" />
             <c:PageHeader
-                Grid.Row="1"
+                Grid.Row="2"
                 Eyebrow="시간표"
                 Title="시간표 목록"
                 Description="저장된 시간표를 선택해서 조회합니다." />
 
-            <Border Grid.Row="2" Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}" HorizontalAlignment="Stretch">
+            <Border Grid.Row="3" Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}" HorizontalAlignment="Stretch">
                 <Grid ColumnSpacing="{StaticResource Space8}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -44,7 +46,7 @@
                 </Grid>
             </Border>
 
-            <Grid Grid.Row="3" ColumnSpacing="{StaticResource Space16}">
+            <Grid Grid.Row="4" ColumnSpacing="{StaticResource Space16}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="360" />
                     <ColumnDefinition Width="*" />

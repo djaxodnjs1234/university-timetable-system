@@ -19,8 +19,8 @@
                 </VisualStateGroup>
             </VisualStateManager.VisualStateGroups>
             <c:AppBreadcrumb />
-            <c:PageHeader Eyebrow="자동 편성" Title="자동 편성 설정" Description="DB 입력 데이터를 확인하고 지원되는 생성 설정을 선택합니다." />
             <c:StepIndicator x:Name="SettingsStepIndicator" CurrentStep="2" />
+            <c:PageHeader Eyebrow="자동 편성" Title="자동 편성 설정" Description="DB 입력 데이터를 확인하고 지원되는 생성 설정을 선택합니다." />
 
             <Grid ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>
