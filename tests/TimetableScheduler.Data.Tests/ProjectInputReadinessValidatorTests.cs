@@ -10,7 +10,7 @@ public sealed class ProjectInputReadinessValidatorTests : IDisposable
     private readonly string _dbPath = Path.Combine(Path.GetTempPath(), $"readiness_{Guid.NewGuid():N}.db");
 
     [Fact]
-    public void Validate_UsesPersistedMatricesAndCarriesExactEntityIds()
+    public void Validate_UsesPersistedProfessorMatrixAndCarriesExactEntityId()
     {
         var repository = new SqliteRepository(_dbPath);
         repository.EnsureCreated();
@@ -27,21 +27,9 @@ public sealed class ProjectInputReadinessValidatorTests : IDisposable
 
         var missing = ProjectInputReadinessValidator.Validate(workspace);
         Assert.Contains(missing, issue => issue.RuleCode == "INPUT-PROF-TIME-MISSING" && issue.EntityId == "P1" && !issue.IsError);
-        Assert.Contains(missing, issue => issue.RuleCode == "INPUT-ROOM-AVAILABILITY-MISSING" && issue.EntityId == "R1" && !issue.IsError);
 
         workspace.SaveProfessorTimePreferences("P1", new ProfessorPreferenceMatrixModel()
             .ToRecords(workspace.ActiveProjectId, "P1"));
-        var roomRows = new RoomAvailabilityMatrixModel().ToRecords(workspace.ActiveProjectId, "R1")
-            .Select(row => row with { IsAvailable = false, UnavailableReason = "폐쇄" })
-            .ToArray();
-        workspace.SaveRoomAvailability("R1", roomRows);
-
-        var unusable = ProjectInputReadinessValidator.Validate(workspace);
-        Assert.DoesNotContain(unusable, issue => issue.RuleCode.EndsWith("MISSING", StringComparison.Ordinal));
-        Assert.Contains(unusable, issue => issue.RuleCode == "INPUT-ROOM-UNUSABLE" && issue.EntityId == "R1" && issue.IsError);
-
-        roomRows[0] = roomRows[0] with { IsAvailable = true, UnavailableReason = null };
-        workspace.SaveRoomAvailability("R1", roomRows);
         Assert.Empty(ProjectInputReadinessValidator.Validate(workspace));
     }
 

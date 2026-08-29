@@ -102,7 +102,7 @@ proven-unused legacy or duplicate storage after a per-table approval.
 | `SchemaMigrations`, `MigrationBackups` | keep | Required to upgrade and recover existing local databases. |
 | `Departments`, `Semesters`, `Projects` | keep | Project boundary and migration foundation. |
 | Legacy input tables and `ProjectCourses`/sections/blocks | transitional duplicate | Both exist; source-of-truth audit is required before consolidation. |
-| `ProfessorTimePreferences`, `RoomAvailability` | keep | Active APIs, WinUI screens, readiness checks, and project-isolation tests. |
+| `ProfessorTimePreferences` | keep | Active APIs, WinUI screens, readiness checks, and project-isolation tests. |
 | `SchedulingRuns` through `TimetableVersionAssignments` | keep | Active candidate/history persistence with round-trip tests. |
 | `SavedTimetables`, manual-Cross links, activities | keep | Required for saved timetable display, editing, history, and recovery. |
 

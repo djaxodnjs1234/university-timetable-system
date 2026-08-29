@@ -58,7 +58,7 @@ public sealed class NavigationService
         if (resetProjectListSelection)
             parameter = new ProjectListRequest();
 
-        if (_currentRouteKey == routeKey && !resetProjectListSelection)
+        if (_currentRouteKey == routeKey && !resetProjectListSelection && parameter is null)
             return true;
 
         try
@@ -146,7 +146,9 @@ public sealed class NavigationService
         if (_frame is null)
             return false;
 
-        var targetIndex = LastBackStackIndexOf(route.Key);
+        var targetIndex = LastBackStackIndexOf(
+            route.Key,
+            includeFinalizedTimetableCollection: route.Key != AppRoute.SavedTimetable);
         if (targetIndex < 0)
             return false;
 
@@ -160,7 +162,7 @@ public sealed class NavigationService
         return true;
     }
 
-    private int LastBackStackIndexOf(string routeKey)
+    private int LastBackStackIndexOf(string routeKey, bool includeFinalizedTimetableCollection = true)
     {
         if (_frame is null)
             return -1;
@@ -169,7 +171,8 @@ public sealed class NavigationService
         {
             var entry = _frame.BackStack[index];
             if (AppRouteRegistry.TryGetByPageType(entry.SourcePageType, out AppRouteDefinition route) &&
-                route.Key == routeKey)
+                route.Key == routeKey &&
+                (includeFinalizedTimetableCollection || entry.Parameter is not FinalizedTimetableCollectionRequest))
             {
                 return index;
             }

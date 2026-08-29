@@ -15,6 +15,7 @@ public sealed partial class SolutionPreviewPage : Page
     {
         InitializeComponent();
         NavigationIntent.Attach(this);
+        SolutionPreviewGrid.FitRowsToAvailableHeight = true;
         KeepCurrentSolutionButton.Click += KeepCurrentSolutionButton_Click;
         SelectCurrentSolutionButton.Click += SelectCurrentSolutionButton_Click;
         PreviousSolutionButton.Click += (_, _) => MoveSelection(-1);

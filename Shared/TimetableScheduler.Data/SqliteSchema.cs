@@ -80,16 +80,6 @@ CREATE TABLE IF NOT EXISTS ProfessorTimePreferences (
     PRIMARY KEY (ProjectId, ProfessorId, Day, Period),
     FOREIGN KEY (ProjectId) REFERENCES Projects(Id)
 );
-
-CREATE TABLE IF NOT EXISTS RoomAvailability (
-    ProjectId TEXT NOT NULL,
-    RoomId    TEXT NOT NULL,
-    Day       INTEGER NOT NULL,
-    Period    INTEGER NOT NULL,
-    IsAvailable INTEGER NOT NULL CHECK (IsAvailable IN (0, 1)),
-    PRIMARY KEY (ProjectId, RoomId, Day, Period),
-    FOREIGN KEY (ProjectId) REFERENCES Projects(Id)
-);
 ";
 
     public const string ProjectScopedStorage = @"

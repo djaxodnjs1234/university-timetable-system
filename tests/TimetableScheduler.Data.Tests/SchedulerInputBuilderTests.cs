@@ -37,7 +37,7 @@ public sealed class SchedulerInputBuilderTests : IDisposable
     }
 
     [Fact]
-    public void Build_UsesOnlySelectedProjectDataAndPreservesTimeMatrices()
+    public void Build_UsesOnlySelectedProjectDataAndPreservesProfessorTimeMatrix()
     {
         var repository = new SqliteRepository(_dbPath);
         repository.EnsureCreated();
@@ -51,11 +51,6 @@ public sealed class SchedulerInputBuilderTests : IDisposable
             new ProfessorTimePreferenceRecord(workspace.ActiveProjectId, "P1", 0, 2, ProjectInputState.Discouraged),
             new ProfessorTimePreferenceRecord(workspace.ActiveProjectId, "P1", 0, 3, ProjectInputState.Unavailable),
         });
-        workspace.SaveRoomAvailability("R1", new[]
-        {
-            new RoomAvailabilityRecord(workspace.ActiveProjectId, "R1", 1, 4, false, "maintenance"),
-        });
-
         var projectA = workspace.ActiveProjectId;
         var projectB = workspace.CreateEmptyProject("Project B");
         workspace.AddProfessor(new Professor { Id = "P2", Name = "Other" });
@@ -72,7 +67,6 @@ public sealed class SchedulerInputBuilderTests : IDisposable
         Assert.Equal(ProjectInputState.Preferred, input.ProfessorTimePreferences.Single(row => row.Period == 1).State);
         Assert.Equal(ProjectInputState.Discouraged, input.ProfessorTimePreferences.Single(row => row.Period == 2).State);
         Assert.Equal(ProjectInputState.Unavailable, input.ProfessorTimePreferences.Single(row => row.Period == 3).State);
-        Assert.False(Assert.Single(input.RoomAvailability).IsAvailable);
         Assert.NotEqual(projectB.Id, input.ProjectId);
     }
 
@@ -94,7 +88,7 @@ public sealed class SchedulerInputBuilderTests : IDisposable
     }
 
     [Fact]
-    public void SolverInput_ProhibitsUnavailableProfessorAndRoomSlots()
+    public void SolverInput_ProhibitsUnavailableProfessorSlots()
     {
         var course = new Course { Id = "C1", Name = "Course", Grade = 1, HoursPerWeek = 1, ProfessorId = "P1" };
         var input = new SchedulerInput(
@@ -105,13 +99,11 @@ public sealed class SchedulerInputBuilderTests : IDisposable
             Array.Empty<CrossGroup>(),
             Array.Empty<RetakeScenario>(),
             new SchedulePolicy { LunchMode = LunchPolicyMode.None },
-            new[] { new SolverProfessorTimePreference("P1", 0, 2, ProjectInputState.Unavailable) },
-            new[] { new SolverRoomAvailability("R1", 0, 1, false) });
+            new[] { new SolverProfessorTimePreference("P1", 0, 2, ProjectInputState.Unavailable) });
 
         var result = DiverseSolver.Solve(input, new DiverseSolverOptions { TotalSolutions = 1, TimeLimitSec = 5 });
 
         var assignment = Assert.Single(Assert.Single(result.Solutions).Assignment);
-        Assert.NotEqual((0, 1), (assignment.Day, assignment.Period));
         Assert.NotEqual((0, 2), (assignment.Day, assignment.Period));
     }
 

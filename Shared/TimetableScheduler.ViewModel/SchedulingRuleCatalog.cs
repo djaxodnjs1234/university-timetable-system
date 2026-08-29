@@ -15,7 +15,6 @@ public static class SchedulingRuleCatalog
         new("HC12", "점심시간", "Policy", "현재 점심시간 정책을 적용합니다.", true, null, "Solver + Validator"),
         new("HC13", "고정 시간", "Hard", "고정 수업 시간을 준수합니다.", true, null, "Solver + Validator"),
         new("HC14", "고정 강의실", "Hard", "고정 및 불가 강의실 조건을 준수합니다.", true, null, "Solver + Validator"),
-        new("HC25", "강의실 가용시간", "Hard", "사용 불가 시간에는 강의실을 배정하지 않습니다.", true, null, "Solver + Validator"),
         new("PROF_PREFERRED", "교수 선호 시간", "Soft", "PREFERRED 시간 배치를 우선합니다.", true, SolutionScoring.ScWeights["SC01"], "Solver + Scoring"),
         new("PROF_DISCOURAGED", "교수 회피 시간", "Soft", "DISCOURAGED 시간 배치에 패널티를 적용합니다.", true, SolutionScoring.ScWeights["SC01"], "Solver + Scoring"),
         new("SC02", "교수 요일 집중", "Soft", "교수 수업 요일 분산을 점수화합니다.", true, SolutionScoring.ScWeights["SC02"], "Solver + Scoring"),

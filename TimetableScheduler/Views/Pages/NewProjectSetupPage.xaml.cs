@@ -57,7 +57,8 @@ public sealed partial class NewProjectSetupPage : Page
             return;
         }
 
-        var suggestedName = $"{(int)AcademicYearNumberBox.Value}년 {semesterItem.Content} - 새 시간표";
+        var suggestedName = _context.Workspace.SuggestAvailableProjectName(
+            $"{(int)AcademicYearNumberBox.Value}년 {semesterItem.Content} - 새 프로젝트");
         if (string.IsNullOrWhiteSpace(ProjectNameTextBox.Text)
             || string.Equals(ProjectNameTextBox.Text, _lastSuggestedProjectName, StringComparison.Ordinal))
         {
@@ -153,7 +154,7 @@ public sealed partial class NewProjectSetupPage : Page
                 return;
             }
 
-            var suggestedName = $"{sourceProject.Name} 복사본";
+            var suggestedName = _context.Workspace.SuggestAvailableProjectName($"{sourceProject.Name} 복사본");
             if (string.IsNullOrWhiteSpace(ProjectNameTextBox.Text)
                 || string.Equals(ProjectNameTextBox.Text, _lastSuggestedProjectName, StringComparison.Ordinal))
             {

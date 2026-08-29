@@ -48,11 +48,3 @@ public sealed record ProfessorTimePreferenceRecord(
     long Day,
     long Period,
     string State);
-
-public sealed record RoomAvailabilityRecord(
-    string ProjectId,
-    string RoomId,
-    long Day,
-    long Period,
-    bool IsAvailable,
-    string? UnavailableReason = null);

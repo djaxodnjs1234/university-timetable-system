@@ -85,23 +85,17 @@
                                     <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Spacing="4"><TextBlock Text="장비 정보" Style="{StaticResource CaptionTextStyle}" /><TextBlock x:Name="RoomEquipmentInfoText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" /></StackPanel>
                                 </Grid>
                             </Border>
-                            <StackPanel Spacing="{StaticResource Space8}">
-                                <TextBlock Text="요일 · 교시별 가용시간" Style="{StaticResource SectionTitleTextStyle}" />
-                                <c:RoomAvailabilityMatrix x:Name="RoomAvailabilityMatrixControl" />
-                            </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
-                                <Button x:Name="SaveRoomAvailabilityButton" Content="기본 정보 · 가용시간 저장" Style="{StaticResource AccentButtonStyle}" Click="SaveRoomAvailabilityButton_Click" AutomationProperties.Name="강의실 기본 정보 및 가용시간 저장" />
-                                <Button x:Name="ReloadRoomAvailabilityButton" Content="저장값 다시 불러오기" Style="{StaticResource OutlineButtonStyle}" Click="ReloadRoomAvailabilityButton_Click" />
+                                <Button x:Name="SaveRoomInfoButton" Content="기본 정보 저장" Style="{StaticResource AccentButtonStyle}" Click="SaveRoomInfoButton_Click" AutomationProperties.Name="강의실 기본 정보 저장" />
                                 <Button x:Name="DeleteRoomButton" Content="강의실 삭제" Style="{StaticResource DangerButtonStyle}" Click="DeleteRoomButton_Click" />
                             </StackPanel>
-                            <TextBlock x:Name="RoomMatrixStatusText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                         </StackPanel>
                     </ScrollViewer>
                 </Border>
             </Grid>
-        <StackPanel Grid.Row="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Spacing="{StaticResource Space8}" Canvas.ZIndex="1">
-            <Button Content="＋ 추가" Style="{StaticResource SecondaryButtonStyle}" Click="AddRoomFloatingButton_Click" />
-            <Button Content="완료" Style="{StaticResource AccentButtonStyle}" Click="CompleteInputButton_Click" />
+        <StackPanel Grid.Row="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Orientation="Horizontal" Spacing="{StaticResource Space8}" Canvas.ZIndex="1">
+            <Button Content="추가" Style="{StaticResource SecondaryButtonStyle}" Click="AddRoomFloatingButton_Click" />
+            <Button x:Name="CompleteInputButton" Content="완료" Style="{StaticResource AccentButtonStyle}" Click="CompleteInputButton_Click" Visibility="Collapsed" />
         </StackPanel>
     </Grid>
 </Page>

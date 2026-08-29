@@ -17,7 +17,7 @@
             <Grid Grid.Row="2" ColumnSpacing="{StaticResource Space16}">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                 <StackPanel Spacing="{StaticResource Space4}">
-                    <c:PageHeader Eyebrow="시간표" Title="시간표 목록" Description="저장된 시간표를 선택해서 조회합니다." />
+                    <c:PageHeader x:Name="SavedTimetablePageHeader" Eyebrow="시간표" Title="시간표 목록" Description="저장된 시간표를 선택해서 조회합니다." />
                     <TextBlock x:Name="CurrentProjectText" Style="{StaticResource CaptionTextStyle}" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space8}" VerticalAlignment="Center">
@@ -89,6 +89,7 @@
                                             Grid.Column="1"
                                             Content="⧉"
                                             Style="{StaticResource OutlineButtonStyle}"
+                                            IsEnabled="{Binding CanModify}"
                                             Click="CloneSavedTimetableButton_Click"
                                             AutomationProperties.Name="시간표 복제"
                                             ToolTipService.ToolTip="시간표 복제" />
@@ -96,6 +97,7 @@
                                             Grid.Column="2"
                                             Content="🗑"
                                             Style="{StaticResource DangerButtonStyle}"
+                                            IsEnabled="{Binding CanModify}"
                                             Click="DeleteSavedTimetableButton_Click"
                                             AutomationProperties.Name="시간표 삭제"
                                             ToolTipService.ToolTip="시간표 삭제" />
@@ -114,7 +116,6 @@
                 <c:DataPanel
                     Grid.Column="1"
                     Title="미리보기"
-                    Description="목록에서 선택한 시간표를 작게 확인합니다."
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch">
                     <Grid RowSpacing="{StaticResource Space12}">

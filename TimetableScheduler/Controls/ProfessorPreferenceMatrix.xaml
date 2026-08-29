@@ -37,6 +37,8 @@
                                         <DataTemplate x:DataType="vm:ProfessorPreferenceCell">
                                             <Button Width="80" MinHeight="34" Padding="4" Content="{x:Bind StateLabel, Mode=OneWay}"
                                                     Tag="{x:Bind}"
+                                                    Loaded="PreferenceCell_Loaded"
+                                                    Unloaded="PreferenceCell_Unloaded"
                                                     Click="PreferenceCell_Click"
                                                     ToolTipService.ToolTip="{x:Bind Tooltip, Mode=OneWay}"
                                                     AutomationProperties.Name="{x:Bind Tooltip, Mode=OneWay}" />

@@ -32,10 +32,6 @@ public static class TimetableValidator
                     row.State == ProjectInputState.Unavailable && row.Day == assignment.Day && row.Period == assignment.Period))
                     issues.Add(new TimetableValidationIssue("PROFESSOR_UNAVAILABLE", "교수 불가시간에 배치되었습니다.", true,
                         assignment.CourseId, assignment.RoomId, assignment.Day, assignment.Period));
-            if (workspace.GetRoomAvailability(assignment.RoomId).Any(row =>
-                !row.IsAvailable && row.Day == assignment.Day && row.Period == assignment.Period))
-                issues.Add(new TimetableValidationIssue("ROOM_UNAVAILABLE", "강의실 사용 불가 시간에 배치되었습니다.", true,
-                    assignment.CourseId, assignment.RoomId, assignment.Day, assignment.Period));
         }
         return issues;
     }

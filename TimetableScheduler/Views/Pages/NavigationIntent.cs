@@ -15,9 +15,6 @@ public static class NavigationIntent
     {
         ["EditProjectInfoButton"] = AppRoute.ProjectInfo,
         ["OpenAutoScheduleSettingsButton"] = AppRoute.AutoScheduleSettings,
-        ["EditCoursesButton"] = AppRoute.CourseManagement,
-        ["EditProfessorsButton"] = AppRoute.ProfessorManagement,
-        ["EditRoomsButton"] = AppRoute.RoomManagement,
         ["EditRulesButton"] = AppRoute.SchedulingRules,
         ["OpenExcelImportButton"] = AppRoute.ExcelImport,
         ["ValidateAllDataButton"] = AppRoute.ReadinessIssues,
@@ -103,3 +100,5 @@ public static class NavigationIntent
         }
     }
 }
+
+public sealed record InputManagementRequest(bool ReturnToReadiness, string? EntityId = null);

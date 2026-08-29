@@ -15,6 +15,7 @@ public sealed partial class RoomManagementPage : Page
     private readonly ObservableCollection<RoomListRow> _roomsView = new();
     private bool _isRefreshing;
     private bool _hasRenderedList;
+    private bool _returnToReadiness;
     private long _lastListRevision = -1;
     private string? _lastPreferredRoomId;
 
@@ -32,9 +33,12 @@ public sealed partial class RoomManagementPage : Page
     protected override void OnNavigatedTo(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
+        _returnToReadiness = e.Parameter is InputManagementRequest { ReturnToReadiness: true };
+        CompleteInputButton.Visibility = _context.IsTimetableCreationWorkflowActive ? Visibility.Visible : Visibility.Collapsed;
         _context.RefreshInput();
         Input.SelectRoomCommand.Execute(null);
-        RefreshList((e.Parameter as InputEntityNavigationIntent)?.EntityId);
+        RefreshList((e.Parameter as InputManagementRequest)?.EntityId
+            ?? (e.Parameter as InputEntityNavigationIntent)?.EntityId);
     }
 
     private void RefreshList(string? preferredRoomId = null)
@@ -90,9 +94,7 @@ public sealed partial class RoomManagementPage : Page
             RoomTypeComboBox.SelectedIndex = -1;
             RoomCapacityNumberBox.Value = double.NaN;
             RoomEquipmentInfoText.Text = "-";
-            RoomAvailabilityMatrixControl.IsEnabled = false;
-            SaveRoomAvailabilityButton.IsEnabled = false;
-            ReloadRoomAvailabilityButton.IsEnabled = false;
+            SaveRoomInfoButton.IsEnabled = false;
             DeleteRoomButton.IsEnabled = false;
             return;
         }
@@ -103,20 +105,11 @@ public sealed partial class RoomManagementPage : Page
         RoomEquipmentInfoText.Text = item.IsImportedFromExcel
             ? "Excel 원본에 포함된 강의실입니다. 세부 장비 목록 필드는 현재 데이터 모델에 없습니다."
             : "등록된 세부 장비 정보가 없습니다.";
-        RoomAvailabilityMatrixControl.IsEnabled = true;
-        SaveRoomAvailabilityButton.IsEnabled = true;
-        ReloadRoomAvailabilityButton.IsEnabled = true;
+        SaveRoomInfoButton.IsEnabled = true;
         DeleteRoomButton.IsEnabled = true;
-        LoadRoomAvailabilityMatrix(item.Room.Id);
     }
 
-    private void LoadRoomAvailabilityMatrix(string roomId)
-    {
-        RoomAvailabilityMatrixControl.Load(Input.Workspace.GetRoomAvailability(roomId));
-        RoomMatrixStatusText.Text = "저장된 가용시간을 불러왔습니다.";
-    }
-
-    private async void SaveRoomAvailabilityButton_Click(object sender, RoutedEventArgs e)
+    private async void SaveRoomInfoButton_Click(object sender, RoutedEventArgs e)
     {
         var item = SelectedRoomItem;
         if (item == null)
@@ -124,37 +117,18 @@ public sealed partial class RoomManagementPage : Page
 
         try
         {
-            var availability = RoomAvailabilityMatrixControl.GetRecords(Input.Workspace.ActiveProjectId, item.Room.Id);
-            var conflict = InputConflictValidator.FindRoomUnavailableConflict(
-                Input.Workspace.Courses,
-                item.Room,
-                availability);
-            if (conflict is not null)
-            {
-                await ShowMessageAsync("저장 불가", conflict);
-                return;
-            }
-
             item.Room.IsLab = RoomTypeComboBox.SelectedIndex == 1;
             item.Room.Capacity = double.IsNaN(RoomCapacityNumberBox.Value)
                 ? 0
                 : Math.Max(0, (int)RoomCapacityNumberBox.Value);
             Input.Workspace.UpdateRoom(item.Room);
-            Input.Workspace.SaveRoomAvailability(item.Room.Id, availability);
             _context.InvalidateReadinessIssues();
-            RoomMatrixStatusText.Text = "강의실 기본 정보와 가용시간을 선택된 프로젝트에 저장했습니다.";
             RefreshList(item.Room.Id);
         }
         catch (Exception ex)
         {
             await ShowMessageAsync("저장 실패", $"알 수 없는 이유로 강의실 정보를 저장할 수 없습니다.\n상세: {ex.Message}");
         }
-    }
-
-    private void ReloadRoomAvailabilityButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (SelectedRoomItem is not null)
-            LoadRoomAvailabilityMatrix(SelectedRoomItem.Room.Id);
     }
 
     private async void DeleteRoomButton_Click(object sender, RoutedEventArgs e)

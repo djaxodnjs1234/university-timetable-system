@@ -14,11 +14,6 @@ public sealed class SchedulerInputBuilder
                 .Select(row => new SolverProfessorTimePreference(
                     row.ProfessorId, (int)row.Day, (int)row.Period, row.State)))
             .ToList();
-        var roomAvailability = snapshot.Rooms
-            .SelectMany(room => workspace.GetRoomAvailability(room.Id)
-                .Select(row => new SolverRoomAvailability(
-                    row.RoomId, (int)row.Day, (int)row.Period, row.IsAvailable)))
-            .ToList();
 
         return new SchedulerInput(
             workspace.ActiveProjectId,
@@ -28,7 +23,6 @@ public sealed class SchedulerInputBuilder
             snapshot.CrossGroups,
             snapshot.RetakeScenarios,
             snapshot.SchedulePolicy,
-            preferences,
-            roomAvailability);
+            preferences);
     }
 }

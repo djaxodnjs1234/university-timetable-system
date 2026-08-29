@@ -59,9 +59,9 @@
                     </ScrollViewer>
                 </Border>
             </Grid>
-        <StackPanel Grid.Row="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Spacing="{StaticResource Space8}" Canvas.ZIndex="1">
-            <Button Content="＋ 추가" Style="{StaticResource SecondaryButtonStyle}" Click="AddCourseFloatingButton_Click" />
-            <Button Content="완료" Style="{StaticResource AccentButtonStyle}" Click="CompleteInputButton_Click" />
+        <StackPanel Grid.Row="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Orientation="Horizontal" Spacing="{StaticResource Space8}" Canvas.ZIndex="1">
+            <Button Content="추가" Style="{StaticResource SecondaryButtonStyle}" Click="AddCourseFloatingButton_Click" />
+            <Button x:Name="CompleteInputButton" Content="완료" Style="{StaticResource AccentButtonStyle}" Click="CompleteInputButton_Click" Visibility="Collapsed" />
         </StackPanel>
     </Grid>
 </Page>

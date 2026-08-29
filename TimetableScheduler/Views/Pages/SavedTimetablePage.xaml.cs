@@ -18,6 +18,7 @@ public sealed partial class SavedTimetablePage : Page
     private bool _isApplyingFilters;
     private bool _isRestoringSelection;
     private bool _isTimetableListCollapsed;
+    private bool _isFinalizedCollection;
     private readonly Dictionary<string, SavedTimetableDisplayRow> _rowCache = new(StringComparer.Ordinal);
     private long _rowCacheRevision = -1;
 
@@ -34,12 +35,45 @@ public sealed partial class SavedTimetablePage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
+        if (e.Parameter is FinalizedTimetableCollectionRequest)
+            _context.BeginFinalizedTimetableCollection();
+        else
+            _context.EndFinalizedTimetableCollection();
+
+        _isFinalizedCollection = _context.IsFinalizedTimetableCollectionActive;
+        ConfigureFinalizedCollectionMode();
         _context.RefreshWorkspace();
         Apply();
     }
 
     private List<SavedTimetableDisplayRow> Rows()
     {
+        if (_isFinalizedCollection)
+        {
+            return _context.Workspace.LoadProjects()
+                .Select(project => new
+                {
+                    Project = project,
+                    FinalizedTimetableId = _context.Workspace.LoadFinalizedTimetableId(project.Id),
+                })
+                .Where(item => !string.IsNullOrWhiteSpace(item.FinalizedTimetableId))
+                .Select(item => new
+                {
+                    item.Project,
+                    Record = _context.Workspace.LoadProjectTimetables(item.Project.Id)
+                        .FirstOrDefault(record => string.Equals(record.Id, item.FinalizedTimetableId, StringComparison.Ordinal)),
+                })
+                .Where(item => item.Record is not null)
+                .Select(item => new SavedTimetableDisplayRow(
+                    item.Record!,
+                    _context.Workspace,
+                    () => _context.Workspace.LoadProjectSnapshot(item.Project.Id),
+                    item.Project.Id,
+                    item.Project.Name,
+                    isFinalized: true))
+                .ToList();
+        }
+
         if (_rowCacheRevision != _context.Workspace.Revision)
         {
             _rowCache.Clear();
@@ -98,10 +132,12 @@ public sealed partial class SavedTimetablePage : Page
                 FilteredTimetables.Add(row);
 
             SavedTimetableResultCountText.Text = $"전체 {rows.Count}개 중 {FilteredTimetables.Count}개";
-            CurrentProjectText.Text = _context.Workspace.LoadProjects()
-                .FirstOrDefault(project => project.Id == _context.Workspace.ActiveProjectId) is { } project
-                    ? $"현재 프로젝트 · {project.Name}"
-                    : "현재 프로젝트를 선택하세요.";
+            CurrentProjectText.Text = _isFinalizedCollection
+                ? "현재 프로젝트 · 확정 시간표 모아보기"
+                : _context.Workspace.LoadProjects()
+                    .FirstOrDefault(project => project.Id == _context.Workspace.ActiveProjectId) is { } project
+                        ? $"현재 프로젝트 · {project.Name}"
+                        : "현재 프로젝트를 선택하세요.";
             var selected = FilteredTimetables.FirstOrDefault(row => row.Id == previous)
                 ?? FilteredTimetables.FirstOrDefault();
             _isRestoringSelection = true;
@@ -163,7 +199,7 @@ public sealed partial class SavedTimetablePage : Page
         SavedTimetablePreviewGrid.SetGrid(_previewGrid, "");
         SavedTimetablePreviewGrid.Visibility = Visibility.Visible;
         SavedTimetablePreviewEmptyText.Visibility = Visibility.Collapsed;
-        SavedTimetablePreviewTitleText.Text = record.Name;
+        SavedTimetablePreviewTitleText.Text = row.Name;
         SavedTimetablePreviewDetailText.Text =
             $"{row.CreatedAtDisplayText} · 수업 {row.AssignmentCount}개 · 오류 {row.ErrorCount}건 · 경고 {row.WarningCount}건";
     }
@@ -203,7 +239,7 @@ public sealed partial class SavedTimetablePage : Page
         if (SelectedTimetable is null)
             return;
 
-        _context.SelectSavedTimetable(SelectedTimetable.Id);
+        OpenSelectedTimetable(SelectedTimetable);
         NavigationService.Instance.Navigate(AppRoute.TimetableViewer);
     }
 
@@ -212,6 +248,16 @@ public sealed partial class SavedTimetablePage : Page
         _context.RefreshWorkspace();
         _context.BeginTimetableCreationWorkflow();
         NavigationService.Instance.Navigate(AppRoute.CourseManagement);
+    }
+
+    private void ConfigureFinalizedCollectionMode()
+    {
+        SavedTimetablePageHeader.Title = _isFinalizedCollection ? "확정 시간표 모아보기" : "시간표 목록";
+        CreateTimetableButton.Visibility = _isFinalizedCollection ? Visibility.Collapsed : Visibility.Visible;
+        CreateFirstTimetableButton.Visibility = _isFinalizedCollection ? Visibility.Collapsed : Visibility.Visible;
+        EditProjectInfoButton.Visibility = _isFinalizedCollection ? Visibility.Collapsed : Visibility.Visible;
+        ToggleSavedTimetableListButton.Visibility = _isFinalizedCollection ? Visibility.Collapsed : Visibility.Visible;
+        SavedTimetableSearchBox.PlaceholderText = _isFinalizedCollection ? "프로젝트 이름 검색" : "시간표 이름 검색";
     }
 
     private void ToggleSavedTimetableListButton_Click(object sender, RoutedEventArgs e)
@@ -228,13 +274,23 @@ public sealed partial class SavedTimetablePage : Page
         if (sender is not ListView { SelectedItem: SavedTimetableDisplayRow row })
             return;
 
-        _context.SelectSavedTimetable(row.Id);
+        OpenSelectedTimetable(row);
         NavigationService.Instance.Navigate(AppRoute.TimetableViewer);
+    }
+
+    private void OpenSelectedTimetable(SavedTimetableDisplayRow row)
+    {
+        if (!string.Equals(_context.Workspace.ActiveProjectId, row.ProjectId, StringComparison.Ordinal))
+            _context.SelectProject(row.ProjectId);
+        _context.SelectSavedTimetable(row.Id);
     }
 
     private async void DeleteSavedTimetableButton_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: SavedTimetableDisplayRow row })
+            return;
+
+        if (_isFinalizedCollection)
             return;
 
         var dialog = new ContentDialog
@@ -263,6 +319,9 @@ public sealed partial class SavedTimetablePage : Page
     private void CloneSavedTimetableButton_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: SavedTimetableDisplayRow row })
+            return;
+
+        if (_isFinalizedCollection)
             return;
 
         var copy = _context.Workspace.CloneSavedTimetable(row.Id);

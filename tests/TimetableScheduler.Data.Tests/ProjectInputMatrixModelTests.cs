@@ -47,19 +47,4 @@ public sealed class ProjectInputMatrixModelTests
         Assert.Equal(ProjectInputState.Unavailable, model.Rows[0].Cells[3].State);
     }
 
-    [Fact]
-    public void RoomMatrix_RoundTripsUnavailableReasonAndClearsItWhenAvailable()
-    {
-        var model = new RoomAvailabilityMatrixModel();
-        model.Load(new[] { new RoomAvailabilityRecord("project-a", "room-a", 2, 4, false, "시설 점검") });
-        var cell = model.Rows.Single(row => row.Period == 4).Cells.Single(value => value.Day == 2);
-
-        Assert.False(cell.IsAvailable);
-        Assert.Equal("시설 점검", cell.UnavailableReason);
-        cell.Toggle();
-
-        var saved = model.ToRecords("project-a", "room-a").Single(row => row.Day == 2 && row.Period == 4);
-        Assert.True(saved.IsAvailable);
-        Assert.Null(saved.UnavailableReason);
-    }
 }

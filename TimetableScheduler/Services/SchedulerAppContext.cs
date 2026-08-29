@@ -34,6 +34,7 @@ public sealed class SchedulerAppContext
     public string? SelectedCandidateId => CurrentSchedulingRun?.Run.SelectedCandidateId;
     public string? CurrentTimetableId => Selection.SelectedTimetable?.Id;
     public bool IsTimetableCreationWorkflowActive { get; private set; }
+    public bool IsFinalizedTimetableCollectionActive { get; private set; }
     private int _runLogSequence;
 
     public SchedulerAppContext(
@@ -65,11 +66,21 @@ public sealed class SchedulerAppContext
 
     public void EndTimetableCreationWorkflow() => IsTimetableCreationWorkflowActive = false;
 
+    public void BeginFinalizedTimetableCollection()
+    {
+        EndTimetableCreationWorkflow();
+        IsFinalizedTimetableCollectionActive = true;
+        Selection.SelectedTimetable = null;
+    }
+
+    public void EndFinalizedTimetableCollection() => IsFinalizedTimetableCollectionActive = false;
+
     public ProjectRecord StartBlankProject(string name) =>
         StartBlankProject(name, DateTime.Now.Year, "미지정 학기");
 
     public ProjectRecord StartBlankProject(string name, int academicYear, string semesterName)
     {
+        EndFinalizedTimetableCollection();
         var project = Workspace.CreateEmptyProject(name, academicYear, semesterName);
         ResetForProjectChange();
         return project;
@@ -93,6 +104,7 @@ public sealed class SchedulerAppContext
         int academicYear,
         string semesterName)
     {
+        EndFinalizedTimetableCollection();
         var project = Workspace.CloneProject(sourceProjectId, name, academicYear, semesterName);
         ResetForProjectChange();
         return project;

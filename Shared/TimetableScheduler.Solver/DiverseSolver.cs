@@ -59,7 +59,7 @@ public static class DiverseSolver
         Solve(input.Courses, input.Professors, input.Rooms, options, input.CrossGroups,
             input.RetakeScenarios, progress, cancellationToken,
             SchoolFixedTimePolicy.SchoolFixedCourses(input.Courses), input.SchedulePolicy,
-            input.ProfessorTimePreferences, input.RoomAvailability);
+            input.ProfessorTimePreferences);
 
     public static DiverseSolverResult Solve(
         IReadOnlyList<Course> courses,
@@ -72,8 +72,7 @@ public static class DiverseSolver
         CancellationToken cancellationToken = default,
         IReadOnlyList<Course>? schoolFixedCourses = null,
         SchedulePolicy? schedulePolicy = null,
-        IReadOnlyList<SolverProfessorTimePreference>? professorTimePreferences = null,
-        IReadOnlyList<SolverRoomAvailability>? roomAvailability = null)
+        IReadOnlyList<SolverProfessorTimePreference>? professorTimePreferences = null)
     {
         options ??= new DiverseSolverOptions();
         schedulePolicy ??= SchedulePolicy.Default;
@@ -83,7 +82,7 @@ public static class DiverseSolver
         var effectiveRetakes = EffectiveRetakes(courses, retakes, options.ConsiderRetakeStudents);
         var totalSw = Stopwatch.StartNew();
         BuildResult BuildModel() => ModelBuilder.Build(courses, professors, rooms, crosses, effectiveRetakes,
-            blockingCourses, schedulePolicy, professorTimePreferences, roomAvailability);
+            blockingCourses, schedulePolicy, professorTimePreferences);
 
         int? sc01Bound = null, sc02Bound = null, sc03Bound = null, sc04Bound = null;
         if (cancellationToken.IsCancellationRequested)

@@ -1,4 +1,3 @@
-using TimetableScheduler.Data;
 using TimetableScheduler.Domain;
 
 namespace TimetableScheduler.ViewModel;
@@ -40,27 +39,6 @@ public static class InputConflictValidator
             {
                 return $"{CourseLabel(course)}의 고정시간이 {SlotLabel(slot)}로 설정되어 있지만, " +
                        $"담당 교수 '{professorName}'의 불가능 시간과 겹칩니다.";
-            }
-        }
-
-        return null;
-    }
-
-    public static string? FindRoomUnavailableConflict(
-        IEnumerable<Course> courses,
-        Room room,
-        IEnumerable<RoomAvailabilityRecord> availability)
-    {
-        var unavailable = availability
-            .Where(record => !record.IsAvailable)
-            .Select(record => new TimeSlot((int)record.Day, (int)record.Period))
-            .ToHashSet();
-        foreach (var course in courses.Where(course => course.FixedRooms.Contains(room.Id, StringComparer.Ordinal)))
-        {
-            foreach (var slot in course.FixedSlots.Where(unavailable.Contains))
-            {
-                return $"{CourseLabel(course)}의 고정시간이 {SlotLabel(slot)}로 설정되어 있지만, " +
-                       $"고정 강의실 '{room.Name}'이 해당 시간에 사용 불가입니다.";
             }
         }
 

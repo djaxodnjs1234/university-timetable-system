@@ -26,10 +26,6 @@ public sealed class ProjectLifecycleTests : IDisposable
         {
             new ProfessorTimePreferenceRecord(ProjectScope.LegacyProjectId, "P1", 0, 1, ProjectInputState.Preferred),
         });
-        repository.SaveRoomAvailability(ProjectScope.LegacyProjectId, "R1", new[]
-        {
-            new RoomAvailabilityRecord(ProjectScope.LegacyProjectId, "R1", 1, 2, false, "시설 점검"),
-        });
         repository.UpsertSavedTimetable(new SavedTimetableRecord(
             "saved-source", "원본 시간표", DateTime.UtcNow,
             new[] { new TimetableAssignmentRow("C1", 0, 1, "R1", "A1") }));
@@ -49,7 +45,6 @@ public sealed class ProjectLifecycleTests : IDisposable
         Assert.Equal(LunchPolicyMode.BanOneOfPeriods4And5, clonedData.SchedulePolicy.LunchMode);
         Assert.Equal(ProjectInputState.Preferred,
             Assert.Single(repository.LoadProfessorTimePreferences(clone.Id, "P1")).State);
-        Assert.Equal("시설 점검", Assert.Single(repository.LoadRoomAvailability(clone.Id, "R1")).UnavailableReason);
         var sourceTimetable = Assert.Single(repository.LoadSavedTimetables(ProjectScope.LegacyProjectId));
         var clonedTimetable = Assert.Single(repository.LoadSavedTimetables(clone.Id));
         Assert.NotEqual(sourceTimetable.Id, clonedTimetable.Id);
@@ -145,6 +140,23 @@ public sealed class ProjectLifecycleTests : IDisposable
 
         Assert.Contains("같은 프로젝트명", createError.Message);
         Assert.Contains("같은 프로젝트명", cloneError.Message);
+    }
+
+    [Fact]
+    public void WorkspaceSuggestsNumericSuffixBeforeProjectCreation()
+    {
+        var workspace = new WorkspaceService(new SqliteRepository(_dbPath));
+
+        var first = workspace.CreateEmptyProject("2027년 1학기", 2027, "1학기");
+        var secondName = workspace.SuggestAvailableProjectName("2027년 1학기");
+        var second = workspace.CreateEmptyProject(secondName, 2027, "1학기");
+        var thirdName = workspace.SuggestAvailableProjectName("2027년 1학기");
+
+        Assert.Equal("2027년 1학기", first.Name);
+        Assert.Equal("2027년 1학기 (2)", secondName);
+        Assert.Equal(secondName, second.Name);
+        Assert.Equal("2027년 1학기 (3)", thirdName);
+        Assert.Throws<InvalidOperationException>(() => workspace.CreateEmptyProject("2027년 1학기", 2027, "1학기"));
     }
 
     [Fact]

@@ -19,6 +19,7 @@ public sealed record NewProjectSetupRequest(
     string? SourceProjectId = null,
     string? ExcelFilePath = null);
 public sealed record ProjectListRequest(bool SelectDuplicateSource = false);
+public sealed record FinalizedTimetableCollectionRequest;
 
 public sealed partial class NewProjectMethodPage : Page
 {

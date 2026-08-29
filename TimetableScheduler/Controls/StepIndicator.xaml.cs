@@ -121,7 +121,7 @@ public sealed partial class StepIndicator : UserControl
         var texts = new[] { Step1Text, Step2Text, Step3Text, Step4Text };
         var labels = new[] { "정보 입력", "자동 편성", "검토·수정", "저장·내보내기" };
         var current = Math.Clamp(CurrentStep, 1, 4);
-        var activeBackground = (Brush)Application.Current.Resources["AccentLimeBrush"];
+        var activeBackground = (Brush)Application.Current.Resources["AccentLimeSoftBrush"];
         var inactiveBackground = (Brush)Application.Current.Resources["SurfaceSubtleBrush"];
         var ink = (Brush)Application.Current.Resources["InkBrush"];
         var muted = (Brush)Application.Current.Resources["InkSecondaryBrush"];

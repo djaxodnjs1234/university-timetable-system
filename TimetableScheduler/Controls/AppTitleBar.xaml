@@ -18,7 +18,7 @@
             <Button x:Name="BackButton" Content="‹" Click="BackButton_Click" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="뒤로가기" AutomationProperties.Name="뒤로가기" IsEnabled="False" />
             <Button x:Name="AppPaneToggleButton" Grid.Column="1" Content="☰" Click="AppPaneToggleButton_Click" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="사이드바 열기 또는 닫기" AutomationProperties.Name="사이드바 전환" />
             <local:AppBreadcrumb x:Name="TitleBreadcrumb" Grid.Column="2" IsNavigationManaged="True" VerticalAlignment="Center" />
-            <local:StepIndicator x:Name="TitleWorkflowSteps" Grid.Column="3" IsHeaderMode="True" IsNavigationManaged="True" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <local:StepIndicator x:Name="TitleWorkflowSteps" Grid.Column="0" Grid.ColumnSpan="7" IsHeaderMode="True" IsNavigationManaged="True" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
             <Button x:Name="RecentActivityButton" Grid.Column="4" Content="◷" Click="RecentActivityButton_Click" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="최근 작업" AutomationProperties.Name="최근 작업" />
             <Button x:Name="TitleBarHelpButton" Grid.Column="5" Content="?" Click="TitleBarHelpButton_Click" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="도움말" AutomationProperties.Name="도움말" />
             <Border x:Name="TitleBarDragRegion" Grid.Column="6" MinWidth="40" Background="Transparent" AutomationProperties.Name="제목 표시줄 드래그 영역" />

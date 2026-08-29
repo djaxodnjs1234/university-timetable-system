@@ -3,7 +3,11 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Border Style="{StaticResource DataPanelBorderStyle}">
-        <StackPanel Spacing="{StaticResource Space16}">
+        <Grid RowSpacing="{StaticResource Space16}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
             <Grid ColumnSpacing="{StaticResource Space16}" MinWidth="0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -27,7 +31,10 @@
                     <TextBlock Text="{x:Bind Value}" Style="{StaticResource BodyStrongTextStyle}" />
                 </StackPanel>
             </Grid>
-            <ContentPresenter Content="{x:Bind PanelContent, Mode=OneWay}" />
-        </StackPanel>
+            <ContentPresenter Grid.Row="1"
+                              HorizontalContentAlignment="Stretch"
+                              VerticalContentAlignment="Stretch"
+                              Content="{x:Bind PanelContent, Mode=OneWay}" />
+        </Grid>
     </Border>
 </UserControl>

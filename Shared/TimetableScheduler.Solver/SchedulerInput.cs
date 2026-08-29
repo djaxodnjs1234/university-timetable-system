@@ -11,9 +11,6 @@ public sealed record SchedulerInput(
     IReadOnlyList<CrossGroup> CrossGroups,
     IReadOnlyList<RetakeScenario> RetakeScenarios,
     SchedulePolicy SchedulePolicy,
-    IReadOnlyList<SolverProfessorTimePreference> ProfessorTimePreferences,
-    IReadOnlyList<SolverRoomAvailability> RoomAvailability);
+    IReadOnlyList<SolverProfessorTimePreference> ProfessorTimePreferences);
 
 public sealed record SolverProfessorTimePreference(string ProfessorId, int Day, int Period, string State);
-
-public sealed record SolverRoomAvailability(string RoomId, int Day, int Period, bool IsAvailable);

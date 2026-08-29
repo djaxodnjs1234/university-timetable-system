@@ -22,7 +22,6 @@ public sealed partial class AutoScheduleSettingsPage : Page
         LunchPolicyComboBox.ItemsSource = _context.Input.LunchPolicyOptions;
 
         StartAutoScheduleButton.Click += StartAutoScheduleButton_Click;
-        RecheckSchedulingDataButton.Click += RecheckSchedulingDataButton_Click;
         CandidateCountNumberBox.ValueChanged += Settings_ValueChanged;
         TimeLimitSecondsNumberBox.ValueChanged += Settings_ValueChanged;
         DiversityLevelNumberBox.ValueChanged += Settings_ValueChanged;
@@ -127,14 +126,6 @@ public sealed partial class AutoScheduleSettingsPage : Page
 
         _context.BeginSchedulingRun();
         NavigationService.Instance.Navigate(AppRoute.AutoScheduleProgress);
-    }
-
-    private void RecheckSchedulingDataButton_Click(object sender, RoutedEventArgs e)
-    {
-        SyncInputsFromControls();
-        _context.RefreshWorkspace(force: true);
-        _context.RefreshInput();
-        UpdateSummary(_context.GetReadinessIssues(force: true));
     }
 
     private void Settings_ValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)

@@ -284,18 +284,6 @@ public sealed class WorkspaceService
         RaiseChanged();
     }
 
-    public IReadOnlyList<RoomAvailabilityRecord> GetRoomAvailability(string roomId) =>
-        _repo?.LoadRoomAvailability(ActiveProjectId, roomId)
-        ?? Array.Empty<RoomAvailabilityRecord>();
-
-    public void SaveRoomAvailability(string roomId, IEnumerable<RoomAvailabilityRecord> availability)
-    {
-        if (_repo == null)
-            throw new InvalidOperationException("세션 작업공간에서는 강의실 가용시간을 저장할 수 없습니다.");
-        _repo.SaveRoomAvailability(ActiveProjectId, roomId, availability);
-        RaiseChanged();
-    }
-
     public void ExportDatabase(string destPath) => _repo!.ExportTo(destPath);
 
     public IReadOnlyList<ProjectRecord> LoadProjects() =>
@@ -312,6 +300,9 @@ public sealed class WorkspaceService
 
         return _repo.LoadSavedTimetables(projectId);
     }
+
+    public string? LoadFinalizedTimetableId(string projectId) =>
+        _repo?.LoadFinalizedTimetableId(projectId);
 
     public AppData LoadProjectSnapshot(string projectId)
     {
@@ -343,7 +334,7 @@ public sealed class WorkspaceService
         if (_repo == null)
             throw new InvalidOperationException("편집 세션에서는 프로젝트를 만들 수 없습니다.");
 
-        var project = _repo.CreateProject(name, academicYear, semesterName);
+        var project = _repo.CreateProject(NormalizeProjectName(name), academicYear, semesterName);
         SelectProject(project.Id);
         return project;
     }
@@ -360,7 +351,7 @@ public sealed class WorkspaceService
         if (_repo == null)
             throw new InvalidOperationException("편집 세션에서는 프로젝트를 복제할 수 없습니다.");
 
-        var project = _repo.CloneProject(sourceProjectId, name, academicYear, semesterName);
+        var project = _repo.CloneProject(sourceProjectId, NormalizeProjectName(name), academicYear, semesterName);
         SelectProject(project.Id);
         return project;
     }
@@ -374,7 +365,39 @@ public sealed class WorkspaceService
     public ProjectRecord UpdateCurrentProject(string name, int academicYear, string semesterName)
     {
         if (_repo is null) throw new InvalidOperationException("편집 세션에서는 프로젝트 정보를 수정할 수 없습니다.");
-        return _repo.UpdateProject(ActiveProjectId, name, academicYear, semesterName);
+        return _repo.UpdateProject(
+            ActiveProjectId,
+            NormalizeProjectName(name),
+            academicYear,
+            semesterName);
+    }
+
+    public string SuggestAvailableProjectName(string name, string? excludedProjectId = null)
+    {
+        var requested = NormalizeProjectName(name);
+
+        var usedNames = LoadProjects()
+            .Where(project => !string.Equals(project.Id, excludedProjectId, StringComparison.Ordinal))
+            .Select(project => project.Name)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (!usedNames.Contains(requested))
+            return requested;
+
+        var root = System.Text.RegularExpressions.Regex.Replace(requested, @" \([2-9]\d*\)$", "");
+        for (var suffix = 2; ; suffix++)
+        {
+            var candidate = $"{root} ({suffix})";
+            if (!usedNames.Contains(candidate))
+                return candidate;
+        }
+    }
+
+    private static string NormalizeProjectName(string name)
+    {
+        var normalized = name?.Trim();
+        if (string.IsNullOrWhiteSpace(normalized))
+            throw new ArgumentException("프로젝트명을 입력하세요.", nameof(name));
+        return normalized;
     }
 
     public ExcelImportPreview PrepareExcelImport(string path)

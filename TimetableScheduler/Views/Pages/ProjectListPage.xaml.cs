@@ -27,11 +27,13 @@ public sealed partial class ProjectListPage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
+        _context.EndFinalizedTimetableCollection();
         _isSelectingDuplicateSource = e.Parameter is ProjectListRequest { SelectDuplicateSource: true };
         _selectedDuplicateSource = null;
         DuplicateSourceSelectionNotice.Visibility = _isSelectingDuplicateSource ? Visibility.Visible : Visibility.Collapsed;
         CreateProjectButton.Visibility = _isSelectingDuplicateSource ? Visibility.Collapsed : Visibility.Visible;
         SelectDuplicateSourceNextButton.Visibility = _isSelectingDuplicateSource ? Visibility.Visible : Visibility.Collapsed;
+        FinalizedTimetableCollectionButton.Visibility = _isSelectingDuplicateSource ? Visibility.Collapsed : Visibility.Visible;
         SelectDuplicateSourceNextButton.IsEnabled = false;
         _context.RefreshWorkspace();
         LoadProjects();
@@ -97,6 +99,12 @@ public sealed partial class ProjectListPage : Page
 
     private void CreateProjectButton_Click(object sender, RoutedEventArgs e) =>
         NavigationService.Instance.Navigate(AppRoute.NewProjectMethod);
+
+    private void FinalizedTimetableCollectionButton_Click(object sender, RoutedEventArgs e)
+    {
+        _context.BeginFinalizedTimetableCollection();
+        NavigationService.Instance.Navigate(AppRoute.SavedTimetable, new FinalizedTimetableCollectionRequest());
+    }
 
     private void TimetableListView_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {

@@ -20,6 +20,7 @@ public sealed partial class CourseManagementPage : Page
     private bool _isRefreshing;
     private bool _isBuildingDetail;
     private bool _hasRenderedList;
+    private bool _returnToReadiness;
     private long _lastListRevision = -1;
     private string? _lastPreferredBaseId;
     private FixedSlotEditorControl? _fixedSlotEditor;
@@ -40,6 +41,8 @@ public sealed partial class CourseManagementPage : Page
     protected override void OnNavigatedTo(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
+        _returnToReadiness = e.Parameter is InputManagementRequest { ReturnToReadiness: true };
+        CompleteInputButton.Visibility = _context.IsTimetableCreationWorkflowActive ? Visibility.Visible : Visibility.Collapsed;
         _context.RefreshInput();
         Input.SelectCourseCommand.Execute(null);
         RefreshList();
@@ -388,15 +391,6 @@ public sealed partial class CourseManagementPage : Page
                 if (room is null)
                     continue;
 
-                var roomConflict = InputConflictValidator.FindRoomUnavailableConflict(
-                    item.Sections,
-                    room,
-                    Input.Workspace.GetRoomAvailability(room.Id));
-                if (roomConflict is not null)
-                {
-                    await ShowMessageAsync("저장 불가", roomConflict);
-                    return;
-                }
             }
 
             var schoolFixedOverlap = Input.FindSchoolFixedTimeOverlapWarning(item);
@@ -789,7 +783,9 @@ public sealed partial class CourseManagementPage : Page
     }
 
     private void CompleteInputButton_Click(object sender, RoutedEventArgs e) =>
-        NavigationService.Instance.Navigate(TimetableScheduler.Navigation.AppRoute.ProfessorManagement);
+        NavigationService.Instance.Navigate(_returnToReadiness
+            ? TimetableScheduler.Navigation.AppRoute.ProjectReadiness
+            : TimetableScheduler.Navigation.AppRoute.ProfessorManagement);
 
     private sealed class CourseGroupListRow
     {

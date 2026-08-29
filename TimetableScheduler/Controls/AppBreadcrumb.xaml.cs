@@ -39,21 +39,22 @@ public sealed partial class AppBreadcrumb : UserControl
 
         var context = App.GetRequiredService<SchedulerAppContext>();
         var routeKey = NavigationService.Instance.CurrentRouteKey;
+        var isFinalizedCollection = context.IsFinalizedTimetableCollectionActive;
         var project = context.Workspace.LoadProjects()
             .FirstOrDefault(item => item.Id == context.Workspace.ActiveProjectId);
 
         Visibility = Visibility.Visible;
-        var showProjectDetails = project is not null && IsProjectScopedRoute(routeKey);
+        var showProjectDetails = (project is not null || isFinalizedCollection) && IsProjectScopedRoute(routeKey);
         var showPageTitle = showProjectDetails && routeKey != AppRoute.SavedTimetable;
         ProjectSeparator.Visibility = showProjectDetails ? Visibility.Visible : Visibility.Collapsed;
         CurrentProjectButton.Visibility = showProjectDetails ? Visibility.Visible : Visibility.Collapsed;
         PageSeparator.Visibility = showPageTitle ? Visibility.Visible : Visibility.Collapsed;
         CurrentPageText.Visibility = showPageTitle ? Visibility.Visible : Visibility.Collapsed;
 
-        if (!showProjectDetails || project is null || string.IsNullOrWhiteSpace(routeKey))
+        if (!showProjectDetails || string.IsNullOrWhiteSpace(routeKey))
             return;
 
-        CurrentProjectButton.Content = project.Name;
+        CurrentProjectButton.Content = isFinalizedCollection ? "확정 시간표 모아보기" : project!.Name;
         CurrentPageText.Text = AppRouteRegistry.TryGetByKey(routeKey, out var route)
             ? route.Title
             : string.Empty;
@@ -62,8 +63,18 @@ public sealed partial class AppBreadcrumb : UserControl
     private void AllProjectsButton_Click(object sender, RoutedEventArgs e) =>
         NavigationService.Instance.Navigate(AppRoute.ProjectList, new ProjectListRequest());
 
-    private void CurrentProjectButton_Click(object sender, RoutedEventArgs e) =>
-        NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
+    private void CurrentProjectButton_Click(object sender, RoutedEventArgs e)
+    {
+        var context = App.GetRequiredService<SchedulerAppContext>();
+        if (context.IsFinalizedTimetableCollectionActive)
+            context.BeginFinalizedTimetableCollection();
+
+        NavigationService.Instance.Navigate(
+            AppRoute.SavedTimetable,
+            context.IsFinalizedTimetableCollectionActive
+                ? new FinalizedTimetableCollectionRequest()
+                : null);
+    }
 
     private static bool IsProjectScopedRoute(string? routeKey) => routeKey switch
     {

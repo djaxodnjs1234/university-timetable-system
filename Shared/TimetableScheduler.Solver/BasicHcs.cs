@@ -77,25 +77,6 @@ public static class BasicHcs
             }
     }
 
-    public static void AddHc25_RoomAvailability(
-        CpModel model, XDict x, IReadOnlyList<Course> courses, IReadOnlyList<Room> rooms,
-        IReadOnlyList<SolverRoomAvailability>? availability)
-    {
-        if (availability is null) return;
-        var unavailable = availability
-            .Where(row => !row.IsAvailable)
-            .Select(row => (row.RoomId, row.Day, row.Period))
-            .ToHashSet();
-        foreach (var room in rooms)
-            foreach (var (roomId, day, period) in unavailable.Where(row => row.RoomId == room.Id))
-            {
-                if (day < 0 || day >= Constants.Days || !Constants.Periods.Contains(period))
-                    continue;
-                foreach (var course in courses)
-                    model.Add(x[(course.Id, day, period, roomId)] == 0);
-            }
-    }
-
     public static void AddHc04_Hours(
         CpModel model, XDict x, IReadOnlyList<Course> courses, IReadOnlyList<Room> rooms,
         SchedulePolicy schedulePolicy)

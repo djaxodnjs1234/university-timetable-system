@@ -41,7 +41,11 @@ public sealed partial class ShellPage : Page
 
         var context = App.GetRequiredService<SchedulerAppContext>();
         var project = context.Workspace.LoadProjects().FirstOrDefault(row => row.Id == context.Workspace.ActiveProjectId);
-        ShellTitleBar.UpdateNavigationContext(project?.Name ?? "프로젝트 선택", project?.AcademicTermDisplay ?? "", NavigationService.Instance.CanGoBack);
+        var isFinalizedCollection = context.IsFinalizedTimetableCollectionActive;
+        ShellTitleBar.UpdateNavigationContext(
+            isFinalizedCollection ? "확정 시간표 모아보기" : project?.Name ?? "프로젝트 선택",
+            isFinalizedCollection ? "" : project?.AcademicTermDisplay ?? "",
+            NavigationService.Instance.CanGoBack);
     }
 
     private void ShellSidebar_NavigationRequested(object? sender, string routeKey)
@@ -130,7 +134,11 @@ public sealed partial class ShellPage : Page
             var context = App.GetRequiredService<SchedulerAppContext>();
             var activeProject = context.Workspace.LoadProjects()
                 .FirstOrDefault(project => project.Id == context.Workspace.ActiveProjectId);
-            ShellTitleBar.UpdateNavigationContext(activeProject?.Name ?? "프로젝트 선택", activeProject?.AcademicTermDisplay ?? "", e.CanGoBack);
+            var isFinalizedCollection = context.IsFinalizedTimetableCollectionActive;
+            ShellTitleBar.UpdateNavigationContext(
+                isFinalizedCollection ? "확정 시간표 모아보기" : activeProject?.Name ?? "프로젝트 선택",
+                isFinalizedCollection ? "" : activeProject?.AcademicTermDisplay ?? "",
+                e.CanGoBack);
             ShellTitleBar.SetProjectNavigationContext(_hasProjectNavigationContext);
             ShellSidebar.SetProjectNavigationVisible(_hasProjectNavigationContext);
             ShellSidebar.SetSelectedRoute(e.RouteKey);
@@ -145,6 +153,13 @@ public sealed partial class ShellPage : Page
 
     private void UpdateProjectNavigationContext(string routeKey)
     {
+        if ((routeKey is AppRoute.SavedTimetable or AppRoute.TimetableViewer)
+            && App.GetRequiredService<SchedulerAppContext>().IsFinalizedTimetableCollectionActive)
+        {
+            _hasProjectNavigationContext = false;
+            return;
+        }
+
         if (routeKey is AppRoute.ProjectList or AppRoute.NewProjectMethod or AppRoute.NewProjectSetup)
         {
             _hasProjectNavigationContext = false;

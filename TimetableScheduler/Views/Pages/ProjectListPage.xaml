@@ -13,22 +13,25 @@
                     Eyebrow="전체 프로젝트"
                     Title="전체 프로젝트"
                     Description="프로젝트를 학기별로 확인하고 선택하여 해당 프로젝트의 시간표 목록을 엽니다." />
-                <Button
-                    x:Name="CreateProjectButton"
-                    Grid.Column="1"
-                    Content="＋  새 프로젝트(학기) 만들기"
-                    Style="{StaticResource AccentButtonStyle}"
-                    Click="CreateProjectButton_Click"
-                    VerticalAlignment="Center" />
-                <Button
-                    x:Name="SelectDuplicateSourceNextButton"
-                    Grid.Column="1"
-                    Content="다음"
-                    Style="{StaticResource AccentButtonStyle}"
-                    IsEnabled="False"
-                    Visibility="Collapsed"
-                    Click="SelectDuplicateSourceNextButton_Click"
-                    VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space8}" VerticalAlignment="Center">
+                    <Button
+                        x:Name="FinalizedTimetableCollectionButton"
+                        Content="✅  확정 시간표 모아보기"
+                        Style="{StaticResource OutlineButtonStyle}"
+                        Click="FinalizedTimetableCollectionButton_Click" />
+                    <Button
+                        x:Name="CreateProjectButton"
+                        Content="＋  새 프로젝트 만들기"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Click="CreateProjectButton_Click" />
+                    <Button
+                        x:Name="SelectDuplicateSourceNextButton"
+                        Content="다음"
+                        Style="{StaticResource AccentButtonStyle}"
+                        IsEnabled="False"
+                        Visibility="Collapsed"
+                        Click="SelectDuplicateSourceNextButton_Click" />
+                </StackPanel>
             </Grid>
 
             <InfoBar x:Name="ProjectStatusInfoBar" IsOpen="False" IsClosable="True" Severity="Error" />
@@ -102,7 +105,7 @@
             <c:EmptyState
                 x:Name="ProjectEmptyState"
                 Title="아직 프로젝트가 없습니다"
-                Description="새 프로젝트(학기) 만들기를 눌러 첫 학기 프로젝트를 시작하세요."
+                Description="새 프로젝트 만들기를 눌러 첫 학기 프로젝트를 시작하세요."
                 Visibility="Collapsed" />
         </StackPanel>
     </ScrollViewer>

@@ -79,7 +79,6 @@
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space12}">
                 <Button x:Name="CancelAutoScheduleSettingsButton" Content="취소" Style="{StaticResource GhostButtonStyle}" />
-                <Button x:Name="RecheckSchedulingDataButton" Content="데이터 다시 확인" Style="{StaticResource OutlineButtonStyle}" />
                 <Button x:Name="StartAutoScheduleButton" Content="자동 편성 시작" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
         </StackPanel>

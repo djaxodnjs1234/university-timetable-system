@@ -28,6 +28,9 @@ public sealed partial class SchedulingRulesPage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
+        ReturnToProjectReadinessButton.Visibility = _context.IsTimetableCreationWorkflowActive
+            ? Microsoft.UI.Xaml.Visibility.Visible
+            : Microsoft.UI.Xaml.Visibility.Collapsed;
         _context.RefreshWorkspace();
         InitializeFilterOptions();
         ApplyFilters();

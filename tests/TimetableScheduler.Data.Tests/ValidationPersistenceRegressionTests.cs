@@ -186,8 +186,6 @@ public sealed class ValidationPersistenceRegressionTests : IDisposable
         foreach (var professorId in new[] { "P1", "P2" })
             workspace.SaveProfessorTimePreferences(professorId, Enumerable.Range(0, 5).SelectMany(day => Enumerable.Range(1, 9)
                 .Select(period => new ProfessorTimePreferenceRecord(workspace.ActiveProjectId, professorId, day, period, ProjectInputState.Available))));
-        workspace.SaveRoomAvailability("R1", Enumerable.Range(0, 5).SelectMany(day => Enumerable.Range(1, 9)
-            .Select(period => new RoomAvailabilityRecord(workspace.ActiveProjectId, "R1", day, period, true))));
         return workspace;
     }
 

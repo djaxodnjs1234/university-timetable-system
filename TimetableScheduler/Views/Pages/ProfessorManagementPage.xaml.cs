@@ -21,6 +21,7 @@ public sealed partial class ProfessorManagementPage : Page
     private readonly ObservableCollection<ProfessorListRow> _professorsView = new();
     private bool _isRefreshing;
     private bool _hasRenderedList;
+    private bool _returnToReadiness;
     private long _lastListRevision = -1;
     private string? _lastPreferredProfessorId;
 
@@ -31,6 +32,7 @@ public sealed partial class ProfessorManagementPage : Page
     {
         InitializeComponent();
         ProfessorListView.ItemsSource = _professorsView;
+        ProfessorPreferenceMatrixControl.Changed += ProfessorPreferenceMatrixControl_Changed;
         Input.SelectProfessorCommand.Execute(null);
         RefreshList();
     }
@@ -38,9 +40,12 @@ public sealed partial class ProfessorManagementPage : Page
     protected override void OnNavigatedTo(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
+        _returnToReadiness = e.Parameter is InputManagementRequest { ReturnToReadiness: true };
+        CompleteInputButton.Visibility = _context.IsTimetableCreationWorkflowActive ? Visibility.Visible : Visibility.Collapsed;
         _context.RefreshInput();
         Input.SelectProfessorCommand.Execute(null);
-        RefreshList((e.Parameter as InputEntityNavigationIntent)?.EntityId);
+        RefreshList((e.Parameter as InputManagementRequest)?.EntityId
+            ?? (e.Parameter as InputEntityNavigationIntent)?.EntityId);
     }
 
     private void RefreshList(string? preferredProfessorId = null)
@@ -114,7 +119,6 @@ public sealed partial class ProfessorManagementPage : Page
         ProfessorCodeText.Text = item.Professor.Id;
         ProfessorNameText.Text = item.Professor.Name;
         ProfessorPreferenceMatrixControl.IsEnabled = true;
-        SaveProfessorPreferencesButton.IsEnabled = true;
         DeleteProfessorButton.IsEnabled = true;
         LoadProfessorPreferenceMatrix(item.Professor.Id);
     }
@@ -122,7 +126,17 @@ public sealed partial class ProfessorManagementPage : Page
     private void LoadProfessorPreferenceMatrix(string professorId)
     {
         ProfessorPreferenceMatrixControl.Load(Input.Workspace.GetProfessorTimePreferences(professorId));
+        SaveProfessorPreferencesButton.IsEnabled = false;
         ProfessorMatrixStatusText.Text = "저장된 시간 상태를 불러왔습니다.";
+    }
+
+    private void ProfessorPreferenceMatrixControl_Changed(object? sender, EventArgs e)
+    {
+        SaveProfessorPreferencesButton.IsEnabled = SelectedProfessorItem is not null
+            && ProfessorPreferenceMatrixControl.HasChanges;
+        ProfessorMatrixStatusText.Text = ProfessorPreferenceMatrixControl.HasChanges
+            ? "변경된 교수 시간 상태를 저장하세요."
+            : "저장된 시간 상태와 같습니다.";
     }
 
     private async void SaveProfessorPreferencesButton_Click(object sender, RoutedEventArgs e)
@@ -153,7 +167,9 @@ public sealed partial class ProfessorManagementPage : Page
             item.Professor.UnavailableSlots = unavailableSlots;
             Input.Workspace.UpdateProfessor(item.Professor);
             _context.InvalidateReadinessIssues();
+            ProfessorPreferenceMatrixControl.AcceptChanges();
             ProfessorMatrixStatusText.Text = "교수 불가능 시간을 선택된 프로젝트에 저장했습니다.";
+            SaveProfessorPreferencesButton.IsEnabled = false;
             RefreshList(item.Professor.Id);
         }
         catch (Exception ex)
@@ -358,7 +374,9 @@ public sealed partial class ProfessorManagementPage : Page
     }
 
     private void CompleteInputButton_Click(object sender, RoutedEventArgs e) =>
-        NavigationService.Instance.Navigate(TimetableScheduler.Navigation.AppRoute.RoomManagement);
+        NavigationService.Instance.Navigate(_returnToReadiness
+            ? TimetableScheduler.Navigation.AppRoute.ProjectReadiness
+            : TimetableScheduler.Navigation.AppRoute.RoomManagement);
 
     private sealed class ProfessorListRow
     {

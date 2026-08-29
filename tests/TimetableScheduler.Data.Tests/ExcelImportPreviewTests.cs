@@ -47,6 +47,9 @@ public sealed class ExcelImportPreviewTests : IDisposable
         var workspace = Workspace(); var preview = workspace.PrepareExcelImport(Workbook());
         workspace.ApplyExcelImport(preview);
         Assert.Single(workspace.Courses); Assert.Single(workspace.Professors); Assert.Single(workspace.Rooms);
+        var preferences = workspace.GetProfessorTimePreferences(Assert.Single(workspace.Professors).Id);
+        Assert.Equal(45, preferences.Count);
+        Assert.All(preferences, preference => Assert.Equal(ProjectInputState.Available, preference.State));
     }
 
     [Fact]

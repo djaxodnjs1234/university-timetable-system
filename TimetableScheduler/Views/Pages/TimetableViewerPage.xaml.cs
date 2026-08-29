@@ -40,6 +40,7 @@ public sealed partial class TimetableViewerPage : Page
     private double _zoomScale = OverviewZoomScale;
     private bool _isPageReady;
     private bool _isUpdatingFilters;
+    private bool _areViewerFiltersVisible;
 
     public TimetableViewerPage()
     {
@@ -89,10 +90,11 @@ public sealed partial class TimetableViewerPage : Page
         }
 
         _currentTimetable = record;
-        ViewerChangeHistoryButton.IsEnabled = true;
-        OpenValidationReportButton.IsEnabled = true;
+        var isFinalizedCollection = _context.IsFinalizedTimetableCollectionActive;
+        ViewerChangeHistoryButton.IsEnabled = !isFinalizedCollection;
+        OpenValidationReportButton.IsEnabled = !isFinalizedCollection;
         ExportViewerExcelButton.IsEnabled = true;
-        ViewerEditButton.IsEnabled = true;
+        ViewerEditButton.IsEnabled = !isFinalizedCollection;
         _snapshot = SchedulerDisplayText.ResolveSavedSnapshot(record.SnapshotJson);
         if (_snapshot.Courses.Count == 0)
             _snapshot = _context.Workspace.SchedulingSnapshot();
@@ -266,6 +268,7 @@ public sealed partial class TimetableViewerPage : Page
     private void SetViewerMode(TimetableViewerMode mode)
     {
         _viewerMode = mode;
+        SetViewerFiltersVisible(mode != TimetableViewerMode.Unified);
         EnsureScopedFilterForMode();
         RenderCurrentView();
     }
@@ -398,16 +401,30 @@ public sealed partial class TimetableViewerPage : Page
 
     private void ViewerChangeHistoryButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_currentTimetable is null)
+        if (_context.IsFinalizedTimetableCollectionActive || _currentTimetable is null)
             return;
 
         _context.SelectSavedTimetable(_currentTimetable.Id);
         NavigationService.Instance.Navigate(AppRoute.ChangeHistory);
     }
 
+    private void ToggleViewerFiltersButton_Click(object sender, RoutedEventArgs e)
+    {
+        SetViewerFiltersVisible(!_areViewerFiltersVisible);
+    }
+
+    private void SetViewerFiltersVisible(bool isVisible)
+    {
+        _areViewerFiltersVisible = isVisible;
+        ViewerFiltersScrollViewer.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
+        ToggleViewerFiltersButton.Content = isVisible ? "필터 접기" : "필터 펼치기";
+    }
+
     private void ViewerEditButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_currentTimetable is null || !_context.StartManualEditFromSavedTimetable(_currentTimetable))
+        if (_context.IsFinalizedTimetableCollectionActive
+            || _currentTimetable is null
+            || !_context.StartManualEditFromSavedTimetable(_currentTimetable))
             return;
 
         NavigationService.Instance.Navigate(AppRoute.ManualEdit);
@@ -415,7 +432,7 @@ public sealed partial class TimetableViewerPage : Page
 
     private void OpenValidationReportButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_currentTimetable is null)
+        if (_context.IsFinalizedTimetableCollectionActive || _currentTimetable is null)
             return;
 
         _context.SelectSavedTimetable(_currentTimetable.Id);
@@ -423,7 +440,9 @@ public sealed partial class TimetableViewerPage : Page
     }
 
     private void ViewerListButton_Click(object sender, RoutedEventArgs e) =>
-        NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
+        NavigationService.Instance.Navigate(
+            AppRoute.SavedTimetable,
+            _context.IsFinalizedTimetableCollectionActive ? new FinalizedTimetableCollectionRequest() : null);
 
     private static string? SelectedTag(ComboBox comboBox)
     {

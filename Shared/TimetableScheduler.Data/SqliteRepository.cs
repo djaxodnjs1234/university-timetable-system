@@ -9,12 +9,12 @@ public sealed class SqliteRepository
 {
     private const int ProjectMigrationVersion = 1;
     private const int ProjectInputNormalizationVersion = 2;
-    private const int RoomAvailabilityReasonVersion = 3;
     private const int SchedulingRunPersistenceVersion = 4;
     private const int LoginSchemaCleanupVersion = 5;
     private const int ProjectScopedStorageVersion = 6;
     private const int ProjectAcademicTermVersion = 7;
     private const int LegacyProjectDisplayNameVersion = 8;
+    private const int ObsoleteInputTableRemovalVersion = 9;
     private const string LegacyProjectId = ProjectScope.LegacyProjectId;
     private const string LegacyDepartmentId = "legacy-department";
     private const string LegacySemesterId = "legacy-semester";
@@ -54,14 +54,14 @@ public sealed class SqliteRepository
     {
         var requiresProjectMigration = NeedsProjectMigration();
         var requiresInputNormalization = NeedsMigration(ProjectInputNormalizationVersion);
-        var requiresRoomReasonMigration = NeedsMigration(RoomAvailabilityReasonVersion);
         var requiresSchedulingRunMigration = NeedsMigration(SchedulingRunPersistenceVersion);
         var requiresLoginSchemaCleanup = NeedsLoginSchemaCleanup();
         var requiresProjectScopedStorageMigration = NeedsProjectScopedStorageMigration();
         var requiresProjectAcademicTermMigration = NeedsProjectAcademicTermMigration();
+        var requiresObsoleteInputTableRemoval = NeedsMigration(ObsoleteInputTableRemovalVersion);
         if (requiresProjectMigration)
             LastMigrationBackupPath = CreatePreMigrationBackup();
-        else if (requiresInputNormalization || requiresRoomReasonMigration || requiresSchedulingRunMigration || requiresLoginSchemaCleanup || requiresProjectScopedStorageMigration || requiresProjectAcademicTermMigration)
+        else if (requiresInputNormalization || requiresSchedulingRunMigration || requiresLoginSchemaCleanup || requiresProjectScopedStorageMigration || requiresProjectAcademicTermMigration || requiresObsoleteInputTableRemoval)
             LastMigrationBackupPath = CreatePreMigrationBackup();
 
         using var conn = Open();
@@ -80,8 +80,6 @@ public sealed class SqliteRepository
             MigrateToProjectFoundation(conn, LastMigrationBackupPath);
         if (!IsMigrationApplied(conn, ProjectInputNormalizationVersion))
             MigrateToProjectInputNormalization(conn);
-        if (!IsMigrationApplied(conn, RoomAvailabilityReasonVersion))
-            MigrateRoomAvailabilityReason(conn);
         if (!IsMigrationApplied(conn, SchedulingRunPersistenceVersion))
             MigrateSchedulingRunPersistence(conn);
         var loginSchemaCleanupApplied = IsMigrationApplied(conn, LoginSchemaCleanupVersion);
@@ -96,6 +94,8 @@ public sealed class SqliteRepository
             MigrateProjectAcademicTerm(conn);
         if (!IsMigrationApplied(conn, LegacyProjectDisplayNameVersion))
             MigrateLegacyProjectDisplayName(conn);
+        if (!IsMigrationApplied(conn, ObsoleteInputTableRemovalVersion))
+            MigrateRemoveObsoleteInputTables(conn);
         EnsureLastActiveProjectSettingColumn(conn);
     }
 
@@ -352,18 +352,14 @@ public sealed class SqliteRepository
         }
     }
 
-    private static void MigrateRoomAvailabilityReason(SqliteConnection conn)
+    private static void MigrateRemoveObsoleteInputTables(SqliteConnection conn)
     {
         using var tx = conn.BeginTransaction();
         try
         {
-            var columns = conn.Query("PRAGMA table_info(RoomAvailability)", transaction: tx)
-                .Select(row => (string)row.name)
-                .ToHashSet(StringComparer.OrdinalIgnoreCase);
-            if (!columns.Contains("UnavailableReason"))
-                conn.Execute("ALTER TABLE RoomAvailability ADD COLUMN UnavailableReason TEXT NULL", transaction: tx);
+            conn.Execute("DROP TABLE IF EXISTS RoomAvailability", transaction: tx);
             conn.Execute("INSERT INTO SchemaMigrations (Version, AppliedAt) VALUES (@Version, @AppliedAt)",
-                new { Version = RoomAvailabilityReasonVersion, AppliedAt = DateTime.UtcNow.ToString("O") }, tx);
+                new { Version = ObsoleteInputTableRemovalVersion, AppliedAt = DateTime.UtcNow.ToString("O") }, tx);
             tx.Commit();
         }
         catch
@@ -742,7 +738,6 @@ public sealed class SqliteRepository
                                              OR EXISTS (SELECT 1 FROM ProjectCrossGroups WHERE ProjectId = projects.Id)
                                              OR EXISTS (SELECT 1 FROM ProjectRetakeScenarios WHERE ProjectId = projects.Id)
                                              OR EXISTS (SELECT 1 FROM ProfessorTimePreferences WHERE ProjectId = projects.Id)
-                                             OR EXISTS (SELECT 1 FROM RoomAvailability WHERE ProjectId = projects.Id)
                                           ORDER BY projects.CreatedAt DESC, projects.Name",
                 new { LegacyProjectId })
             .Select(row => row.ToRecord())
@@ -833,7 +828,6 @@ public sealed class SqliteRepository
                                SELECT Id FROM SchedulingRuns WHERE ProjectId = @ProjectId);
                            DELETE FROM SchedulingRuns WHERE ProjectId = @ProjectId;
                            DELETE FROM ProfessorTimePreferences WHERE ProjectId = @ProjectId;
-                           DELETE FROM RoomAvailability WHERE ProjectId = @ProjectId;
                            DELETE FROM ProjectCourseBlocks WHERE ProjectCourseSectionId IN (
                                SELECT sections.Id FROM ProjectCourseSections sections
                                JOIN ProjectCourses courses ON courses.Id = sections.ProjectCourseId
@@ -895,11 +889,6 @@ public sealed class SqliteRepository
             conn.Execute(@"INSERT INTO ProfessorTimePreferences (ProjectId, ProfessorId, Day, Period, State)
                            SELECT @DestinationProjectId, ProfessorId, Day, Period, State
                            FROM ProfessorTimePreferences
-                           WHERE ProjectId = @SourceProjectId",
-                new { DestinationProjectId = project.Id, SourceProjectId = sourceProjectId }, tx);
-            conn.Execute(@"INSERT INTO RoomAvailability (ProjectId, RoomId, Day, Period, IsAvailable, UnavailableReason)
-                           SELECT @DestinationProjectId, RoomId, Day, Period, IsAvailable, UnavailableReason
-                           FROM RoomAvailability
                            WHERE ProjectId = @SourceProjectId",
                 new { DestinationProjectId = project.Id, SourceProjectId = sourceProjectId }, tx);
             CloneProjectTimetablesAndRuns(conn, tx, sourceProjectId, project.Id);
@@ -1157,8 +1146,8 @@ public sealed class SqliteRepository
 
     /// <summary>
     /// Replaces only the project-scoped input data represented by an Excel import.
-    /// Time preferences and room availability belong to those inputs, so stale rows
-    /// must be removed in the same transaction as the replacement.
+    /// Professor time preferences belong to those inputs, so stale rows must be
+    /// removed in the same transaction as the replacement.
     /// </summary>
     public void ReplaceProjectInputFromExcel(AppData data, string projectId)
     {
@@ -1169,10 +1158,28 @@ public sealed class SqliteRepository
         using var tx = conn.BeginTransaction();
         try
         {
-            conn.Execute("DELETE FROM ProfessorTimePreferences WHERE ProjectId = @ProjectId; " +
-                         "DELETE FROM RoomAvailability WHERE ProjectId = @ProjectId;",
+            conn.Execute("DELETE FROM ProfessorTimePreferences WHERE ProjectId = @ProjectId;",
                 new { ProjectId = projectId }, tx);
             SaveAll(conn, tx, data, projectId);
+            foreach (var professor in data.Professors)
+            {
+                for (var day = 0; day < 5; day++)
+                {
+                    for (var period = 1; period <= 9; period++)
+                    {
+                        conn.Execute(@"INSERT INTO ProfessorTimePreferences (ProjectId, ProfessorId, Day, Period, State)
+                                       VALUES (@ProjectId, @ProfessorId, @Day, @Period, @State)",
+                            new
+                            {
+                                ProjectId = projectId,
+                                ProfessorId = professor.Id,
+                                Day = day,
+                                Period = period,
+                                State = ProjectInputState.Available,
+                            }, tx);
+                    }
+                }
+            }
             tx.Commit();
         }
         catch
@@ -1400,34 +1407,6 @@ public sealed class SqliteRepository
                                VALUES (@Id, @ProjectCourseSectionId, @BlockOrder, @PeriodCount)",
                     new { Id = $"{sectionId}:block:{index + 1}", ProjectCourseSectionId = sectionId, BlockOrder = index + 1, PeriodCount = blocks[index] }, tx);
         }
-    }
-
-    public IReadOnlyList<RoomAvailabilityRecord> LoadRoomAvailability(string projectId, string roomId)
-    {
-        using var conn = Open();
-        return conn.Query<RoomAvailabilityRow>(
-            @"SELECT ProjectId, RoomId, Day, Period, IsAvailable, UnavailableReason
-              FROM RoomAvailability
-              WHERE ProjectId = @ProjectId AND RoomId = @RoomId
-              ORDER BY Day, Period", new { ProjectId = projectId, RoomId = roomId })
-            .Select(row => new RoomAvailabilityRecord(row.ProjectId, row.RoomId, row.Day, row.Period, row.IsAvailable != 0, row.UnavailableReason))
-            .ToList();
-    }
-
-    public void SaveRoomAvailability(string projectId, string roomId, IEnumerable<RoomAvailabilityRecord> availability)
-    {
-        var rows = availability.ToList();
-        if (rows.Any(row => row.ProjectId != projectId || row.RoomId != roomId))
-            throw new ArgumentException("강의실 가용시간 데이터가 올바른 프로젝트 또는 강의실을 사용하지 않습니다.", nameof(availability));
-
-        using var conn = Open();
-        using var tx = conn.BeginTransaction();
-        conn.Execute("DELETE FROM RoomAvailability WHERE ProjectId = @ProjectId AND RoomId = @RoomId",
-            new { ProjectId = projectId, RoomId = roomId }, tx);
-        foreach (var row in rows)
-            conn.Execute(@"INSERT INTO RoomAvailability (ProjectId, RoomId, Day, Period, IsAvailable, UnavailableReason)
-                           VALUES (@ProjectId, @RoomId, @Day, @Period, @IsAvailable, @UnavailableReason)", row, tx);
-        tx.Commit();
     }
 
     public void UpsertSavedTimetable(SavedTimetableRecord t, string projectId = LegacyProjectId)
@@ -1790,16 +1769,6 @@ public sealed class SqliteRepository
         public string Category { get; set; } = "";
         public string Description { get; set; } = "";
         public string? RouteKey { get; set; }
-    }
-
-    private sealed class RoomAvailabilityRow
-    {
-        public string ProjectId { get; set; } = "";
-        public string RoomId { get; set; } = "";
-        public long Day { get; set; }
-        public long Period { get; set; }
-        public long IsAvailable { get; set; }
-        public string? UnavailableReason { get; set; }
     }
 
     private sealed class ProfessorRow

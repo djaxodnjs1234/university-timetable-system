@@ -170,7 +170,10 @@ public sealed class SavedTimetableDisplayRow
 {
     public SavedTimetableRecord Record { get; }
     public string Id => Record.Id;
-    public string Name => IsFinalized ? $"✅ {Record.Name}" : Record.Name;
+    public string ProjectId { get; }
+    private string? DisplayName { get; }
+    public string Name => IsFinalized ? $"✅ {DisplayName ?? Record.Name}" : DisplayName ?? Record.Name;
+    public bool CanModify => DisplayName is null;
     public bool IsFinalized { get; }
     public string Status => IsFinalized ? "확정됨" : "저장됨";
     public string Department => "-";
@@ -196,10 +199,15 @@ public sealed class SavedTimetableDisplayRow
     public SavedTimetableDisplayRow(
         SavedTimetableRecord record,
         WorkspaceService workspace,
-        Func<AppData> fallbackSnapshotFactory)
+        Func<AppData> fallbackSnapshotFactory,
+        string? projectId = null,
+        string? displayName = null,
+        bool? isFinalized = null)
     {
         Record = record;
-        IsFinalized = string.Equals(workspace.FinalizedTimetableId, record.Id, StringComparison.Ordinal);
+        ProjectId = projectId ?? workspace.ActiveProjectId;
+        DisplayName = displayName;
+        IsFinalized = isFinalized ?? string.Equals(workspace.FinalizedTimetableId, record.Id, StringComparison.Ordinal);
         var snapshot = SchedulerDisplayText.ResolveSavedSnapshot(record.SnapshotJson);
         if (snapshot.Courses.Count == 0)
             snapshot = fallbackSnapshotFactory();
@@ -370,7 +378,6 @@ public static class SchedulerDisplayText
                     Title = issue.RuleCode switch
                     {
                         "INPUT-PROF-TIME-MISSING" => "교수 시간 정보 누락",
-                        "INPUT-ROOM-AVAILABILITY-MISSING" => "강의실 가용시간 누락",
                         _ => "사용할 수 없는 고정 강의실",
                     },
                     RuleCode = issue.RuleCode,

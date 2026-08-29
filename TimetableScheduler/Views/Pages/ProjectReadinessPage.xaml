@@ -32,7 +32,7 @@
                     <Border Grid.Column="2" MinHeight="280" Style="{StaticResource SurfaceCardStyle}">
                         <StackPanel Spacing="{StaticResource Space12}">
                             <TextBlock Text="강의실 관리" Style="{StaticResource SectionTitleTextStyle}" />
-                            <TextBlock Text="강의실 유형, 정원, 가용시간을 확인하고 수정합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                            <TextBlock Text="강의실 유형과 정원을 확인하고 수정합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                             <Button x:Name="EditRoomsButton" Content="강의실 관리 열기" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.Name="강의실 관리" />
                         </StackPanel>
                     </Border>

@@ -34,12 +34,13 @@ public sealed class ProjectMigrationTests : IDisposable
         using var conn = Open();
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 1"));
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 2"));
-        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 3"));
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 4"));
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 5"));
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 6"));
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 7"));
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 8"));
+        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 9"));
+        Assert.Equal(0L, Scalar(conn, "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'RoomAvailability'"));
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM Projects WHERE Id = 'legacy-workspace'"));
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM MigrationBackups"));
         Assert.Equal(0L, Scalar(conn, "SELECT COUNT(*) FROM Courses WHERE ProjectId <> 'legacy-workspace'"));
@@ -49,6 +50,33 @@ public sealed class ProjectMigrationTests : IDisposable
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM ProjectCourses"));
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM ProjectCourseSections"));
         Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM ProjectCourseBlocks"));
+    }
+
+    [Fact]
+    public void EnsureCreated_RemovesObsoleteRoomAvailabilityTable()
+    {
+        var repository = SeedLegacyWorkspace();
+        using (var conn = Open())
+        using (var command = conn.CreateCommand())
+        {
+            command.CommandText = @"
+DELETE FROM SchemaMigrations WHERE Version = 9;
+CREATE TABLE RoomAvailability (
+    ProjectId TEXT NOT NULL,
+    RoomId TEXT NOT NULL,
+    Day INTEGER NOT NULL,
+    Period INTEGER NOT NULL,
+    IsAvailable INTEGER NOT NULL,
+    PRIMARY KEY (ProjectId, RoomId, Day, Period));";
+            command.ExecuteNonQuery();
+        }
+
+        repository.EnsureCreated();
+
+        using var check = Open();
+        Assert.Equal(0L, Scalar(check,
+            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'RoomAvailability'"));
+        Assert.Equal(1L, Scalar(check, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 9"));
     }
 
     [Fact]
@@ -204,7 +232,7 @@ DELETE FROM SchemaMigrations WHERE Version = 5;";
     }
 
     [Fact]
-    public void ProjectTimePreferencesAndRoomAvailability_AreProjectScopedAndRoundTrip()
+    public void ProjectTimePreferences_AreProjectScopedAndRoundTrip()
     {
         var repository = SeedLegacyWorkspace();
         using (var conn = Open())
@@ -219,27 +247,13 @@ DELETE FROM SchemaMigrations WHERE Version = 5;";
             new ProfessorTimePreferenceRecord("legacy-workspace", "P1", 0, 1, ProjectInputState.Preferred),
             new ProfessorTimePreferenceRecord("legacy-workspace", "P1", 0, 2, ProjectInputState.Unavailable),
         });
-        repository.SaveRoomAvailability("legacy-workspace", "R1", new[]
-        {
-            new RoomAvailabilityRecord("legacy-workspace", "R1", 0, 1, true),
-            new RoomAvailabilityRecord("legacy-workspace", "R1", 0, 2, false, "시설 점검"),
-        });
         repository.SaveProfessorTimePreferences("project-b", "P1", new[]
         {
             new ProfessorTimePreferenceRecord("project-b", "P1", 0, 1, ProjectInputState.Discouraged),
         });
-        repository.SaveRoomAvailability("project-b", "R1", new[]
-        {
-            new RoomAvailabilityRecord("project-b", "R1", 0, 1, false, "다른 프로젝트 사유"),
-        });
-
         Assert.Equal(new[] { ProjectInputState.Preferred, ProjectInputState.Unavailable },
             repository.LoadProfessorTimePreferences("legacy-workspace", "P1").Select(row => row.State));
-        Assert.Equal(new[] { true, false },
-            repository.LoadRoomAvailability("legacy-workspace", "R1").Select(row => row.IsAvailable));
-        Assert.Equal("시설 점검", repository.LoadRoomAvailability("legacy-workspace", "R1")[1].UnavailableReason);
         Assert.Equal(ProjectInputState.Discouraged, Assert.Single(repository.LoadProfessorTimePreferences("project-b", "P1")).State);
-        Assert.Equal("다른 프로젝트 사유", Assert.Single(repository.LoadRoomAvailability("project-b", "R1")).UnavailableReason);
     }
 
     public void Dispose()
@@ -273,7 +287,6 @@ DELETE FROM SchemaMigrations WHERE Version = 5;";
         using var conn = Open();
         using var command = conn.CreateCommand();
         command.CommandText = @"
-DROP TABLE RoomAvailability;
 DROP TABLE ProfessorTimePreferences;
 DROP TABLE ProjectSettings;
 DROP TABLE ProjectRetakeScenarios;
