@@ -3383,6 +3383,14 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         StatusMessage = "베이스 시간표로 초기화했습니다.";
     }
 
+    public void ResetSession()
+    {
+        LoadFromSnapshot(_workspace.SchedulingSnapshot(), new RankedSolution(
+            Array.Empty<SolutionAssignment>(), new SolutionScore(0, 0, 0, 0, 0)), "");
+        ClearSelectionCore();
+        StatusMessage = "";
+    }
+
     public event EventHandler<SavedTimetableRecord>? SavedRequested;
 
     [RelayCommand(CanExecute = nameof(CanSaveTimetable))]

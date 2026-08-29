@@ -5,8 +5,8 @@
     xmlns:c="using:TimetableScheduler.Controls">
     <ScrollViewer Padding="{StaticResource CardPadding}">
         <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
-            <c:AppBreadcrumb />
-            <c:StepIndicator CurrentStep="4" />
+            <c:AppBreadcrumb Visibility="Collapsed" />
+            <c:StepIndicator Visibility="Collapsed" />
             <c:PageHeader
                 Eyebrow="내보내기"
                 Title="시간표 내보내기"

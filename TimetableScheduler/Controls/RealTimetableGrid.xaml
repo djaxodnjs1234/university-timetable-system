@@ -21,7 +21,8 @@
             HorizontalScrollMode="Enabled"
             VerticalScrollBarVisibility="Auto"
             VerticalScrollMode="Enabled"
-            ZoomMode="Disabled">
+            ZoomMode="Disabled"
+            PointerWheelChanged="TimetableScrollViewer_PointerWheelChanged">
             <Grid x:Name="TimetableRootGrid" HorizontalAlignment="Left" MinWidth="760" />
         </ScrollViewer>
     </Grid>

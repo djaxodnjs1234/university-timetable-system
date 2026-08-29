@@ -13,6 +13,7 @@ public sealed partial class ProjectListPage : Page
 {
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
     private bool _isSelectingDuplicateSource;
+    private bool _suppressProjectOpen;
     private ProjectTimetableItem? _selectedDuplicateSource;
 
     public ObservableCollection<SemesterProjectGroup> SemesterGroups { get; } = new();
@@ -72,7 +73,8 @@ public sealed partial class ProjectListPage : Page
         return new ProjectTimetableItem(
             project,
             latest?.Timetable.Id,
-            latest?.LastModifiedAt ?? project.CreatedAt);
+            latest?.LastModifiedAt ?? project.CreatedAt,
+            savedTimetables.Count);
     }
 
     private DateTime GetLastModifiedAt(SavedTimetableRecord timetable)
@@ -98,6 +100,9 @@ public sealed partial class ProjectListPage : Page
 
     private void TimetableListView_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {
+        if (_suppressProjectOpen)
+            return;
+
         if (sender is not ListView { SelectedItem: ProjectTimetableItem item })
             return;
 
@@ -107,45 +112,43 @@ public sealed partial class ProjectListPage : Page
             return;
         }
 
-        try
-        {
-            ProjectStatusInfoBar.IsOpen = false;
-            if (!string.Equals(_context.Workspace.ActiveProjectId, item.ProjectId, StringComparison.Ordinal))
-                _context.SelectProject(item.ProjectId);
-
-            if (string.IsNullOrWhiteSpace(item.LatestTimetableId))
-            {
-                _context.StartNewManualTimetable();
-            }
-            else
-            {
-                var timetable = _context.Workspace.SavedTimetables
-                    .FirstOrDefault(row => string.Equals(row.Id, item.LatestTimetableId, StringComparison.Ordinal));
-                if (!_context.StartManualEditFromSavedTimetable(timetable))
-                {
-                    ShowError("선택한 시간표를 찾을 수 없습니다.");
-                    return;
-                }
-            }
-
-            NavigationService.Instance.Navigate(AppRoute.ManualEdit);
-        }
-        catch (Exception ex)
-        {
-            ShowError("선택한 시간표를 열 수 없습니다.", ex);
-        }
+        OpenProject(item);
     }
 
     private void TimetableListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_isSelectingDuplicateSource && sender is ListView { SelectedItem: ProjectTimetableItem item })
+        if (_suppressProjectOpen)
+            return;
+
+        if (sender is not ListView { SelectedItem: ProjectTimetableItem item })
+            return;
+
+        if (_isSelectingDuplicateSource)
             SelectDuplicateSource(item);
+        else
+            OpenProject(item);
     }
 
     private void SelectDuplicateSource(ProjectTimetableItem item)
     {
         _selectedDuplicateSource = item;
         SelectDuplicateSourceNextButton.IsEnabled = true;
+    }
+
+    private void OpenProject(ProjectTimetableItem item)
+    {
+        try
+        {
+            ProjectStatusInfoBar.IsOpen = false;
+            if (!string.Equals(_context.Workspace.ActiveProjectId, item.ProjectId, StringComparison.Ordinal))
+                _context.SelectProject(item.ProjectId);
+
+            NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
+        }
+        catch (Exception ex)
+        {
+            ShowError("선택한 프로젝트의 시간표 목록을 열 수 없습니다.", ex);
+        }
     }
 
     private void SelectDuplicateSourceNextButton_Click(object sender, RoutedEventArgs e)
@@ -156,6 +159,45 @@ public sealed partial class ProjectListPage : Page
         NavigationService.Instance.Navigate(
             AppRoute.NewProjectSetup,
             new NewProjectSetupRequest(NewProjectStartMethod.Duplicate, _selectedDuplicateSource.ProjectId));
+    }
+
+    private void DeleteProjectButton_PointerPressed(object sender, PointerRoutedEventArgs e) =>
+        _suppressProjectOpen = true;
+
+    private async void DeleteProjectButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (_isSelectingDuplicateSource || sender is not FrameworkElement { DataContext: ProjectTimetableItem item })
+                return;
+
+            var dialog = new ContentDialog
+            {
+                XamlRoot = XamlRoot,
+                Title = "프로젝트 삭제",
+                Content = new TextBlock
+                {
+                    Text = $"‘{item.Name}’ 프로젝트와 포함된 시간표를 모두 삭제할까요? 이 작업은 되돌릴 수 없습니다.",
+                    TextWrapping = TextWrapping.WrapWholeWords,
+                },
+                PrimaryButtonText = "삭제",
+                CloseButtonText = "취소",
+                DefaultButton = ContentDialogButton.Close,
+            };
+            if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+                return;
+
+            _context.DeleteProject(item.ProjectId);
+            LoadProjects();
+        }
+        catch (Exception ex)
+        {
+            ShowError("프로젝트를 삭제할 수 없습니다.", ex);
+        }
+        finally
+        {
+            _suppressProjectOpen = false;
+        }
     }
 
     private void ShowError(string title, Exception? exception = null)
@@ -183,19 +225,21 @@ public sealed class ProjectTimetableItem
 {
     public string ProjectId { get; }
     public string Name { get; }
-    public string UpdatedAtDisplay { get; }
     public DateTime LastModifiedAt { get; }
     public string? LatestTimetableId { get; }
+    public int TimetableCount { get; }
+    public string TimetableCountText => $"시간표 {TimetableCount}개";
 
     public ProjectTimetableItem(
         ProjectRecord project,
         string? latestTimetableId,
-        DateTime lastModifiedAt)
+        DateTime lastModifiedAt,
+        int timetableCount)
     {
         ProjectId = project.Id;
         Name = project.Name;
         LatestTimetableId = latestTimetableId;
+        TimetableCount = timetableCount;
         LastModifiedAt = lastModifiedAt;
-        UpdatedAtDisplay = $"마지막 수정 {LastModifiedAt:yyyy.MM.dd HH:mm}";
     }
 }

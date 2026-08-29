@@ -5,11 +5,15 @@
     <ScrollViewer Padding="{StaticResource CardPadding}">
         <StackPanel HorizontalAlignment="Stretch"
                     Spacing="{StaticResource Space24}">
-            <c:AppBreadcrumb />
-            <c:StepIndicator CurrentStep="1" />
-            <c:PageHeader Eyebrow="준비도"
-                          Title="준비 상태 및 오류 해결"
-                          Description="자동 편성 전에 해결해야 할 데이터 문제를 확인하세요." />
+            <c:AppBreadcrumb Visibility="Collapsed" />
+            <c:StepIndicator Visibility="Collapsed" />
+            <Grid ColumnSpacing="{StaticResource Space16}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <c:PageHeader Eyebrow="준비도"
+                              Title="준비 상태 및 오류 해결"
+                              Description="자동 편성 전에 해결해야 할 데이터 문제를 확인하세요." />
+                <Button x:Name="ReturnToProjectReadinessButton" Grid.Column="1" Content="돌아가기" Style="{StaticResource OutlineButtonStyle}" VerticalAlignment="Center" />
+            </Grid>
 
             <Border Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
                 <StackPanel Spacing="{StaticResource Space12}">

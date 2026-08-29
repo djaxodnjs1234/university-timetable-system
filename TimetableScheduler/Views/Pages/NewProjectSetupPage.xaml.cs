@@ -23,6 +23,8 @@ public sealed partial class NewProjectSetupPage : Page
     {
         InitializeComponent();
         NavigationIntent.Attach(this);
+        AcademicYearNumberBox.ValueChanged += (_, _) => ApplyDefaultProjectName();
+        SemesterComboBox.SelectionChanged += (_, _) => ApplyDefaultProjectName();
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -55,7 +57,7 @@ public sealed partial class NewProjectSetupPage : Page
             return;
         }
 
-        var suggestedName = $"{(int)AcademicYearNumberBox.Value}년 {semesterItem.Content} 시간표";
+        var suggestedName = $"{(int)AcademicYearNumberBox.Value}년 {semesterItem.Content} - 새 시간표";
         if (string.IsNullOrWhiteSpace(ProjectNameTextBox.Text)
             || string.Equals(ProjectNameTextBox.Text, _lastSuggestedProjectName, StringComparison.Ordinal))
         {
@@ -85,7 +87,7 @@ public sealed partial class NewProjectSetupPage : Page
 
             if (_request.Method == NewProjectStartMethod.Blank)
             {
-                SelectedStartMethodText.Text = "빈 프로젝트를 만들고 교과목·교수·강의실 관리 화면으로 이동합니다.";
+                SelectedStartMethodText.Text = "빈 프로젝트를 만들고 해당 프로젝트의 시간표 목록으로 이동합니다.";
                 SetupDataScopeText.Text = "교과목, 교수, 강의실, Cross 그룹, 재수강 조건은 모두 빈 상태에서 시작합니다.";
                 SetupDataStatusBadge.Value = "빈 프로젝트";
                 SetupDataStatusBadge.Variant = "Info";
@@ -117,7 +119,7 @@ public sealed partial class NewProjectSetupPage : Page
 
                 var fileName = Path.GetFileName(_request.ExcelFilePath);
                 SelectedStartMethodText.Text = $"‘{fileName}’ 파일을 새 프로젝트로 가져옵니다.";
-                SetupDataScopeText.Text = "프로젝트를 만든 뒤 선택한 파일의 입력 데이터를 가져옵니다.";
+                SetupDataScopeText.Text = "프로젝트를 만든 뒤 시간표 목록에서 Excel 가져오기를 선택해 입력 데이터를 적용할 수 있습니다.";
                 SetupDataStatusBadge.Value = "Excel 파일 선택됨";
                 SetupDataStatusBadge.Variant = "Success";
                 ShowExcelImportScope(preview);
@@ -160,7 +162,7 @@ public sealed partial class NewProjectSetupPage : Page
             _lastSuggestedProjectName = suggestedName;
 
             var unavailableSlots = source.Professors.Sum(professor => professor.UnavailableSlots.Count);
-            SelectedStartMethodText.Text = $"‘{sourceProject.Name}’의 입력 데이터와 프로젝트별 조건을 복제합니다.";
+            SelectedStartMethodText.Text = $"‘{sourceProject.Name}’의 입력 데이터, 저장된 시간표와 관련 이력을 복제합니다.";
             SetupDataScopeText.Text =
                 $"교과목: {source.Courses.Count}개\n" +
                 $"교수: {source.Professors.Count}명 (불가 시간 {unavailableSlots}개)\n" +
@@ -281,15 +283,15 @@ public sealed partial class NewProjectSetupPage : Page
             {
                 case NewProjectStartMethod.Blank:
                     _context.StartBlankProject(projectName, academicYear, semesterName);
-                    NavigationService.Instance.NavigateReplacingCurrent(AppRoute.CourseManagement);
+                    NavigationService.Instance.NavigateReplacingCurrent(AppRoute.SavedTimetable);
                     break;
                 case NewProjectStartMethod.Duplicate:
                     _context.CloneProject(sourceProjectId!, projectName, academicYear, semesterName);
-                    NavigationService.Instance.NavigateReplacingCurrent(AppRoute.ProjectReadiness);
+                    NavigationService.Instance.NavigateReplacingCurrent(AppRoute.SavedTimetable);
                     break;
                 case NewProjectStartMethod.Excel:
                     _context.StartProjectFromExcel(projectName, academicYear, semesterName);
-                    NavigationService.Instance.NavigateReplacingCurrent(AppRoute.ExcelImport, new ExcelImportRequest(excelFilePath!));
+                    NavigationService.Instance.NavigateReplacingCurrent(AppRoute.SavedTimetable);
                     break;
             }
         }

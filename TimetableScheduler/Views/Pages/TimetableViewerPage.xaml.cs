@@ -80,6 +80,9 @@ public sealed partial class TimetableViewerPage : Page
             ViewerTimetableGrid.MinimumTimetableColumns = 0;
             ViewerTimetableGrid.SetGrid((UnifiedTimetableViewModel?)null, "");
             ViewerChangeHistoryButton.IsEnabled = false;
+            OpenValidationReportButton.IsEnabled = false;
+            ExportViewerExcelButton.IsEnabled = false;
+            ViewerEditButton.IsEnabled = false;
             ViewerPageHeader.Title = "시간표 조회";
             ViewerPageHeader.Description = "표시할 저장 시간표가 없습니다.";
             return;
@@ -87,6 +90,9 @@ public sealed partial class TimetableViewerPage : Page
 
         _currentTimetable = record;
         ViewerChangeHistoryButton.IsEnabled = true;
+        OpenValidationReportButton.IsEnabled = true;
+        ExportViewerExcelButton.IsEnabled = true;
+        ViewerEditButton.IsEnabled = true;
         _snapshot = SchedulerDisplayText.ResolveSavedSnapshot(record.SnapshotJson);
         if (_snapshot.Courses.Count == 0)
             _snapshot = _context.Workspace.SchedulingSnapshot();
@@ -398,6 +404,26 @@ public sealed partial class TimetableViewerPage : Page
         _context.SelectSavedTimetable(_currentTimetable.Id);
         NavigationService.Instance.Navigate(AppRoute.ChangeHistory);
     }
+
+    private void ViewerEditButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_currentTimetable is null || !_context.StartManualEditFromSavedTimetable(_currentTimetable))
+            return;
+
+        NavigationService.Instance.Navigate(AppRoute.ManualEdit);
+    }
+
+    private void OpenValidationReportButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_currentTimetable is null)
+            return;
+
+        _context.SelectSavedTimetable(_currentTimetable.Id);
+        NavigationService.Instance.Navigate(AppRoute.ValidationReport);
+    }
+
+    private void ViewerListButton_Click(object sender, RoutedEventArgs e) =>
+        NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
 
     private static string? SelectedTag(ComboBox comboBox)
     {

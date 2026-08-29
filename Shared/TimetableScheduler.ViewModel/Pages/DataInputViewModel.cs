@@ -726,13 +726,6 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         TryDeleteItem(item.Room);
     }
 
-    [RelayCommand]
-    private void ImportXlsx(string path)
-    {
-        if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
-        _workspace.ImportFromXlsx(path);
-    }
-
     // ------------------------------------------------------------------
     // Course group commands (used by DataInputView course list)
     // ------------------------------------------------------------------

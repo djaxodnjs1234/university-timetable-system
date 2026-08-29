@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using TimetableScheduler.Services;
+using TimetableScheduler.ViewModel;
 
 namespace TimetableScheduler.Views.Pages;
 
@@ -18,6 +19,7 @@ public sealed partial class SchedulingRulesPage : Page
     public SchedulingRulesPage()
     {
         InitializeComponent();
+        NavigationIntent.Attach(this);
         InitializeFilterOptions();
         _isInitialized = true;
         ApplyFilters();
@@ -33,7 +35,7 @@ public sealed partial class SchedulingRulesPage : Page
 
     private void InitializeFilterOptions()
     {
-        var rows = SchedulerDisplayText.BuildRules(_context);
+        var rows = BuildCatalogRules();
         SetOptions(RuleCategoryFilterComboBox, rows.Select(row => row.Category).Distinct().OrderBy(text => text));
         SetOptions(RuleSeverityFilterComboBox, rows.Select(row => row.Severity).Distinct().OrderBy(text => text));
         SetOptions(RuleStatusFilterComboBox, rows.Select(row => row.Status).Distinct().OrderBy(text => text));
@@ -73,7 +75,7 @@ public sealed partial class SchedulingRulesPage : Page
         {
             _isApplyingFilters = true;
             var previous = SelectedRule?.Id;
-            var rows = SchedulerDisplayText.BuildRules(_context);
+            var rows = BuildCatalogRules();
             var query = rows.Where(row =>
                 Contains(row.SearchText, RuleSearchBox.Text)
                 && (IsAll(V(RuleCategoryFilterComboBox)) || row.Category == V(RuleCategoryFilterComboBox))
@@ -109,6 +111,22 @@ public sealed partial class SchedulingRulesPage : Page
         }
     }
 
+    private IReadOnlyList<RuleDisplayRow> BuildCatalogRules() =>
+        SchedulingRuleCatalog.Create().Select(rule => new RuleDisplayRow
+        {
+            Id = rule.Id,
+            Code = rule.Id,
+            Name = rule.Name,
+            Description = rule.Description,
+            Category = rule.Type,
+            Severity = rule.Type == "Hard" ? "오류" : rule.Type == "Soft" ? "선호" : "정책",
+            IsEnabled = rule.Enabled,
+            IsRequired = rule.Type == "Hard",
+            Weight = rule.Weight,
+            Source = rule.Source,
+            Status = rule.Enabled ? "적용" : "비활성"
+        }).ToList();
+
     private void UpdateDetailPanel()
     {
         var row = SelectedRule;
@@ -126,7 +144,8 @@ public sealed partial class SchedulingRulesPage : Page
         RuleDetailInfo.Text =
             $"{row.Category} · {row.Severity}\n" +
             $"{row.Description}\n" +
-            $"{(row.IsRequired ? "필수" : "선택")} · {(row.IsEnabled ? "활성" : "비활성")} · 가중치 {row.Weight}\n" +
+            $"{(row.IsRequired ? "필수" : "선택")} · {(row.IsEnabled ? "활성" : "비활성")} · 가중치 {row.WeightDisplay}\n" +
+            $"출처: {row.Source}\n" +
             $"상태: {row.Status}\n" +
             "이 규칙은 현재 DB 입력값과 자동 편성 옵션을 기준으로 표시됩니다.";
     }

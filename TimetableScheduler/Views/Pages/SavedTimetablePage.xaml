@@ -12,13 +12,20 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-            <c:AppBreadcrumb />
-            <c:StepIndicator Grid.Row="1" CurrentStep="4" />
-            <c:PageHeader
-                Grid.Row="2"
-                Eyebrow="시간표"
-                Title="시간표 목록"
-                Description="저장된 시간표를 선택해서 조회합니다." />
+            <c:AppBreadcrumb Visibility="Collapsed" />
+            <c:StepIndicator Grid.Row="1" Visibility="Collapsed" />
+            <Grid Grid.Row="2" ColumnSpacing="{StaticResource Space16}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <StackPanel Spacing="{StaticResource Space4}">
+                    <c:PageHeader Eyebrow="시간표" Title="시간표 목록" Description="저장된 시간표를 선택해서 조회합니다." />
+                    <TextBlock x:Name="CurrentProjectText" Style="{StaticResource CaptionTextStyle}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space8}" VerticalAlignment="Center">
+                    <Button x:Name="EditProjectInfoButton" Content="프로젝트 기본 정보" Style="{StaticResource OutlineButtonStyle}" />
+                    <Button x:Name="ToggleSavedTimetableListButton" Content="목록 접기" Style="{StaticResource OutlineButtonStyle}" Click="ToggleSavedTimetableListButton_Click" />
+                    <Button x:Name="CreateTimetableButton" Content="＋ 새 시간표 만들기" Style="{StaticResource AccentButtonStyle}" Click="CreateTimetableButton_Click" />
+                </StackPanel>
+            </Grid>
 
             <Border Grid.Row="3" Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}" HorizontalAlignment="Stretch">
                 <Grid ColumnSpacing="{StaticResource Space8}">
@@ -46,13 +53,13 @@
                 </Grid>
             </Border>
 
-            <Grid Grid.Row="4" ColumnSpacing="{StaticResource Space16}">
+            <Grid x:Name="SavedTimetableContentGrid" Grid.Row="4" ColumnSpacing="{StaticResource Space16}">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="360" />
+                    <ColumnDefinition x:Name="SavedTimetableListColumn" Width="540" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <c:DataPanel Title="시간표 목록" Description="" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                <c:DataPanel x:Name="SavedTimetableListPanel" Title="시간표 목록" Description="" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                     <Grid RowSpacing="{StaticResource Space12}">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="*" />
@@ -68,24 +75,40 @@
                             AutomationProperties.Name="시간표 목록">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <StackPanel Padding="{StaticResource InsetPadding12}" Spacing="{StaticResource Space4}">
-                                        <TextBlock Text="{Binding Name}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{Binding CreatedAtDisplayText}" Style="{StaticResource CaptionTextStyle}" />
-                                    </StackPanel>
+                                    <Grid Padding="{StaticResource InsetPadding12}" ColumnSpacing="{StaticResource Space8}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Spacing="{StaticResource Space4}">
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding CreatedAtDisplayText}" Style="{StaticResource CaptionTextStyle}" />
+                                        </StackPanel>
+                                        <Button
+                                            Grid.Column="1"
+                                            Content="⧉"
+                                            Style="{StaticResource OutlineButtonStyle}"
+                                            Click="CloneSavedTimetableButton_Click"
+                                            AutomationProperties.Name="시간표 복제"
+                                            ToolTipService.ToolTip="시간표 복제" />
+                                        <Button
+                                            Grid.Column="2"
+                                            Content="🗑"
+                                            Style="{StaticResource DangerButtonStyle}"
+                                            Click="DeleteSavedTimetableButton_Click"
+                                            AutomationProperties.Name="시간표 삭제"
+                                            ToolTipService.ToolTip="시간표 삭제" />
+                                    </Grid>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
 
-                        <c:EmptyState x:Name="SavedTimetableEmptyState" Visibility="Collapsed" />
-
-                        <Button
-                            x:Name="OpenSavedTimetableButton"
-                            Grid.Row="1"
-                            Content="선택한 시간표 열기"
-                            Click="OpenSavedTimetableButton_Click"
-                            HorizontalAlignment="Right"
-                            Style="{StaticResource AccentButtonStyle}" />
-                    </Grid>
+                    <StackPanel x:Name="SavedTimetableEmptyPanel" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="{StaticResource Space12}">
+                        <c:EmptyState x:Name="SavedTimetableEmptyState" Title="아직 생성된 시간표가 없습니다" Description="교과목, 교수, 강의실 정보를 확인한 뒤 새 시간표를 만들어 보세요." />
+                        <Button x:Name="CreateFirstTimetableButton" Content="새 시간표 만들기" Style="{StaticResource AccentButtonStyle}" Click="CreateTimetableButton_Click" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
                 </c:DataPanel>
 
                 <c:DataPanel

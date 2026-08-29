@@ -52,6 +52,8 @@ public sealed partial class RealTimetableGrid : UserControl
     private UnifiedTimetableViewModel? _unifiedModel;
     private double _zoomScale = 1.0;
     private int _minimumTimetableColumns;
+    private bool _fitRowsToAvailableHeight;
+    private bool _showAssignmentDetails = true;
     private Canvas? _conflictConnectorCanvas;
     private IReadOnlyList<ConflictConnector> _conflictConnectorModels = Array.Empty<ConflictConnector>();
     private IReadOnlyDictionary<UnifiedCellKey, Border> _conflictConnectorBlockBorders =
@@ -95,6 +97,11 @@ public sealed partial class RealTimetableGrid : UserControl
     public RealTimetableGrid()
     {
         InitializeComponent();
+        TimetableScrollViewer.SizeChanged += (_, _) =>
+        {
+            if (_fitRowsToAvailableHeight)
+                QueueRender();
+        };
     }
 
     public double ZoomScale
@@ -121,6 +128,38 @@ public sealed partial class RealTimetableGrid : UserControl
                 return;
 
             _minimumTimetableColumns = normalized;
+            Render();
+        }
+    }
+
+    public bool FitRowsToAvailableHeight
+    {
+        get => _fitRowsToAvailableHeight;
+        set
+        {
+            if (_fitRowsToAvailableHeight == value)
+                return;
+
+            _fitRowsToAvailableHeight = value;
+            TimetableScrollViewer.VerticalScrollBarVisibility = value
+                ? ScrollBarVisibility.Disabled
+                : ScrollBarVisibility.Auto;
+            TimetableScrollViewer.VerticalScrollMode = value
+                ? ScrollMode.Disabled
+                : ScrollMode.Enabled;
+            Render();
+        }
+    }
+
+    public bool ShowAssignmentDetails
+    {
+        get => _showAssignmentDetails;
+        set
+        {
+            if (_showAssignmentDetails == value)
+                return;
+
+            _showAssignmentDetails = value;
             Render();
         }
     }
@@ -323,6 +362,24 @@ public sealed partial class RealTimetableGrid : UserControl
         }
     }
 
+    private void TimetableScrollViewer_PointerWheelChanged(object sender, PointerRoutedEventArgs e)
+    {
+        var delta = e.GetCurrentPoint(TimetableScrollViewer).Properties.MouseWheelDelta;
+        if (delta == 0)
+            return;
+
+        var maximum = Math.Max(0, TimetableScrollViewer.ExtentWidth - TimetableScrollViewer.ViewportWidth);
+        if (maximum <= 0)
+            return;
+
+        TimetableScrollViewer.ChangeView(
+            Math.Clamp(TimetableScrollViewer.HorizontalOffset - delta, 0, maximum),
+            null,
+            null,
+            disableAnimation: true);
+        e.Handled = true;
+    }
+
     private void RenderSimple()
     {
         ResetGrid();
@@ -500,8 +557,20 @@ public sealed partial class RealTimetableGrid : UserControl
     {
         TimetableRootGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(ScaleValue(HeaderRowHeight)) });
         TimetableRootGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(ScaleValue(GradeHeaderRowHeight)) });
+        var periodRowHeight = ResolvePeriodRowHeight(periodCount);
         foreach (var _ in Enumerable.Range(0, periodCount))
-            TimetableRootGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(ScaleValue(PeriodRowHeight)) });
+            TimetableRootGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(periodRowHeight) });
+    }
+
+    private double ResolvePeriodRowHeight(int periodCount)
+    {
+        var defaultHeight = ScaleValue(PeriodRowHeight);
+        if (!_fitRowsToAvailableHeight || periodCount <= 0 || TimetableScrollViewer.ActualHeight <= 0)
+            return defaultHeight;
+
+        var headerHeight = ScaleValue(HeaderRowHeight + GradeHeaderRowHeight);
+        var available = Math.Max(ScaleValue(24), TimetableScrollViewer.ActualHeight - headerHeight);
+        return Math.Min(defaultHeight, available / periodCount);
     }
 
     private void AddHeaderCell(
@@ -1323,7 +1392,7 @@ public sealed partial class RealTimetableGrid : UserControl
             Background = background,
             Foreground = new SolidColorBrush(Color.FromArgb(255, 255, 255, 255)),
             BorderThickness = new Thickness(0),
-            FontSize = ScaleFont(11),
+            FontSize = ScaleFont(ShowAssignmentDetails ? 11 : 15),
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
         };
 
@@ -1561,20 +1630,23 @@ public sealed partial class RealTimetableGrid : UserControl
         panel.Children.Add(new TextBlock
         {
             Text = item.TitleLabel,
-            FontSize = ScaleFont(11),
+            FontSize = ScaleFont(ShowAssignmentDetails ? 11 : 15),
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
             TextWrapping = TextWrapping.Wrap,
             TextTrimming = TextTrimming.CharacterEllipsis,
             MaxLines = titleLines,
-            MaxHeight = ScaleValue(CardTitleLineHeight * titleLines),
-            LineHeight = ScaleValue(CardTitleLineHeight),
+            MaxHeight = ScaleValue((ShowAssignmentDetails ? CardTitleLineHeight : CardTitleLineHeight + 4) * titleLines),
+            LineHeight = ScaleValue(ShowAssignmentDetails ? CardTitleLineHeight : CardTitleLineHeight + 4),
             LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
             Foreground = _textBrush,
             TextAlignment = TextAlignment.Center,
         });
 
-        AddOptionalLine(panel, item.ProfessorLine, professorLines, wrap: true);
-        AddOptionalLine(panel, FormatRoomsForCard(item.RoomsLabel), roomLines, wrap: roomLines != 1);
+        if (ShowAssignmentDetails)
+        {
+            AddOptionalLine(panel, item.ProfessorLine, professorLines, wrap: true);
+            AddOptionalLine(panel, FormatRoomsForCard(item.RoomsLabel), roomLines, wrap: roomLines != 1);
+        }
 
         var cardGrid = new Grid();
         cardGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(ScaleValue(4)) });

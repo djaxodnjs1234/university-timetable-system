@@ -2,50 +2,43 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:c="using:TimetableScheduler.Controls">
-    <ScrollViewer Padding="{StaticResource CardPadding}">
-        <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
-            <c:AppBreadcrumb />
-            <c:StepIndicator CurrentStep="3" />
-            <c:PageHeader Eyebrow="후보 미리보기" Title="후보 1 상세 미리보기" Description="시간표 구성과 주요 평가 지표를 확인하세요." />
-            <Grid>
-                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
-                    <c:StatusBadge x:Name="SolutionPreviewStatusBadge" Variant="Info" />
-                    <TextBlock x:Name="SolutionPreviewCandidateText" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
-                </StackPanel>
-            </Grid>
-            <TextBlock Text="현재 후보의 통합 시간표와 품질 지표를 확인할 수 있습니다." Style="{StaticResource CaptionTextStyle}" />
-            <Grid ColumnSpacing="{StaticResource Space24}">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                <c:DataPanel Title="시간표 미리보기" Description="과목명 · 분반 · 교수 · 강의실 순서로 블록 정보를 확인합니다.">
-                    <c:RealTimetableGrid x:Name="SolutionPreviewGrid" />
-                </c:DataPanel>
-                <StackPanel Grid.Column="1" Spacing="{StaticResource Space16}">
-                    <Border Style="{StaticResource InspectorPanelBorderStyle}">
-                        <StackPanel Spacing="{StaticResource Space12}">
-                            <TextBlock Text="후보 품질 요약" Style="{StaticResource SectionTitleTextStyle}" />
-                            <TextBlock x:Name="SolutionPreviewQualityText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                            <c:StatusBadge x:Name="SolutionPreviewErrorBadge" Variant="Success" />
-                            <c:StatusBadge x:Name="SolutionPreviewWarningBadge" Variant="Info" />
-                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
-                                <TextBlock x:Name="SolutionPreviewContextText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                            </Border>
-                        </StackPanel>
+    <Grid Padding="{StaticResource CardPadding}" ColumnSpacing="{StaticResource Space24}">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+        <c:DataPanel Title="시간표 미리보기" Description="">
+            <c:RealTimetableGrid x:Name="SolutionPreviewGrid" />
+        </c:DataPanel>
+        <StackPanel Grid.Column="1" Spacing="{StaticResource Space16}">
+            <Border Style="{StaticResource InspectorPanelBorderStyle}">
+                <StackPanel Spacing="{StaticResource Space12}">
+                    <TextBlock Text="후보 품질 요약" Style="{StaticResource SectionTitleTextStyle}" />
+                    <TextBlock x:Name="SolutionPreviewQualityText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                    <c:StatusBadge x:Name="SolutionPreviewErrorBadge" Variant="Success" />
+                    <c:StatusBadge x:Name="SolutionPreviewWarningBadge" Variant="Info" />
+                    <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
+                        <TextBlock x:Name="SolutionPreviewContextText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                     </Border>
-                    <c:InspectorPanel />
                 </StackPanel>
-            </Grid>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space12}">
-                <Button x:Name="PreviousSolutionButton" Content="‹ 이전 후보" Style="{StaticResource OutlineButtonStyle}" />
-                <TextBlock x:Name="SolutionPreviewPositionText" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
-                <Button x:Name="NextSolutionButton" Content="다음 후보 ›" Style="{StaticResource OutlineButtonStyle}" />
-                <Button x:Name="KeepCurrentSolutionButton" Content="시간표로 저장" Style="{StaticResource SecondaryButtonStyle}" />
-                <Button x:Name="SelectCurrentSolutionButton" Content="이 후보 선택하고 보기" Style="{StaticResource AccentButtonStyle}" />
-                <Button x:Name="BackToSolutionComparisonButton" Content="비교로 돌아가기" Style="{StaticResource GhostButtonStyle}" />
-            </StackPanel>
-            <Grid HorizontalAlignment="Right" ColumnSpacing="{StaticResource Space8}">
-                <ProgressRing x:Name="SaveProgressRing" Width="20" Height="20" Visibility="Collapsed" />
-                <TextBlock x:Name="SaveStatusText" Grid.Column="1" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
-            </Grid>
+            </Border>
+            <Border Style="{StaticResource InspectorPanelBorderStyle}">
+                <StackPanel Spacing="{StaticResource Space12}">
+                    <TextBlock Text="후보 작업" Style="{StaticResource SectionTitleTextStyle}" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space8}">
+                        <Button x:Name="PreviousSolutionButton" Content="‹" Style="{StaticResource OutlineButtonStyle}" ToolTipService.ToolTip="이전 후보" />
+                        <TextBlock x:Name="SolutionPreviewPositionText" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
+                        <Button x:Name="NextSolutionButton" Content="›" Style="{StaticResource OutlineButtonStyle}" ToolTipService.ToolTip="다음 후보" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space8}">
+                        <Button x:Name="KeepCurrentSolutionButton" Content="저장" Style="{StaticResource SecondaryButtonStyle}" />
+                        <Button x:Name="SelectCurrentSolutionButton" Content="저장 후 수정" Style="{StaticResource AccentButtonStyle}" />
+                        <Button x:Name="CompleteSavedTimetableButton" Content="완료" Style="{StaticResource SecondaryButtonStyle}" Click="CompleteSavedTimetableButton_Click" Visibility="Collapsed" />
+                        <Button x:Name="BackToAutoScheduleSettingsButton" Content="재생성" Style="{StaticResource GhostButtonStyle}" />
+                    </StackPanel>
+                    <Grid HorizontalAlignment="Right" ColumnSpacing="{StaticResource Space8}">
+                        <ProgressRing x:Name="SaveProgressRing" Width="20" Height="20" Visibility="Collapsed" />
+                        <TextBlock x:Name="SaveStatusText" Grid.Column="1" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    </Grid>
+                </StackPanel>
+            </Border>
         </StackPanel>
-    </ScrollViewer>
+    </Grid>
 </Page>

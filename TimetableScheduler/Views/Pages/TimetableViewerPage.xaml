@@ -9,19 +9,42 @@
         HorizontalScrollBarVisibility="Disabled">
         <Grid MinWidth="{Binding ViewportWidth, ElementName=TimetableViewerScrollViewer}">
             <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space16}">
-            <c:AppBreadcrumb />
-            <c:StepIndicator x:Name="ViewerStepIndicator" CurrentStep="4" />
-            <c:PageHeader
-                x:Name="ViewerPageHeader"
-                Eyebrow="시간표 조회"
-                Title="시간표 조회"
-                Description="저장된 시간표를 한눈에 확인합니다." />
+            <c:AppBreadcrumb Visibility="Collapsed" />
+            <c:StepIndicator x:Name="ViewerStepIndicator" Visibility="Collapsed" />
+            <Grid ColumnSpacing="{StaticResource Space16}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <c:PageHeader
+                    x:Name="ViewerPageHeader"
+                    Eyebrow="시간표 조회"
+                    Title="시간표 조회"
+                    Description="저장된 시간표를 한눈에 확인합니다." />
+                <Button
+                    x:Name="ViewerListButton"
+                    Grid.Column="1"
+                    Content="목록으로"
+                    Style="{StaticResource OutlineButtonStyle}"
+                    Click="ViewerListButton_Click"
+                    VerticalAlignment="Center" />
+                <Button
+                    x:Name="ViewerEditButton"
+                    Grid.Column="2"
+                    Content="수정하기"
+                    Style="{StaticResource AccentButtonStyle}"
+                    Click="ViewerEditButton_Click"
+                    VerticalAlignment="Center" />
+            </Grid>
 
             <Border Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
                 <StackPanel Spacing="{StaticResource Space8}">
                     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                     <Grid MinWidth="760" ColumnSpacing="{StaticResource Space8}">
                         <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
@@ -42,10 +65,21 @@
                             AutomationProperties.Name="교과목 검색" />
                         <Button
                             x:Name="ViewerChangeHistoryButton"
-                            Grid.Column="5"
+                            Grid.Column="7"
                             Content="변경 이력"
                             Click="ViewerChangeHistoryButton_Click"
                             Style="{StaticResource OutlineButtonStyle}" />
+                        <Button
+                            x:Name="OpenValidationReportButton"
+                            Grid.Column="5"
+                            Content="최종 검증"
+                            Click="OpenValidationReportButton_Click"
+                            Style="{StaticResource OutlineButtonStyle}" />
+                        <Button
+                            x:Name="ExportViewerExcelButton"
+                            Grid.Column="6"
+                            Content="Excel 내보내기"
+                            Style="{StaticResource SecondaryButtonStyle}" />
                     </Grid>
                     </ScrollViewer>
 
@@ -62,23 +96,35 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <ComboBox x:Name="ViewerGradeFilterComboBox" Header="학년" Width="150" HorizontalAlignment="Left" SelectionChanged="ViewerFilterComboBox_SelectionChanged">
-                            <ComboBoxItem Content="전체" IsSelected="True" />
-                            <ComboBoxItem Content="1학년" />
-                            <ComboBoxItem Content="2학년" />
-                            <ComboBoxItem Content="3학년" />
-                            <ComboBoxItem Content="4학년" />
-                            <ComboBoxItem Content="대학원" />
-                        </ComboBox>
-                        <ComboBox x:Name="ViewerProfessorFilterComboBox" Grid.Column="1" Header="교수" Width="180" HorizontalAlignment="Left" SelectionChanged="ViewerFilterComboBox_SelectionChanged">
-                            <ComboBoxItem Content="전체" IsSelected="True" />
-                        </ComboBox>
-                        <ComboBox x:Name="ViewerRoomFilterComboBox" Grid.Column="2" Header="강의실" Width="180" HorizontalAlignment="Left" SelectionChanged="ViewerFilterComboBox_SelectionChanged">
-                            <ComboBoxItem Content="전체" IsSelected="True" />
-                        </ComboBox>
-                        <ComboBox x:Name="ViewerSectionFilterComboBox" Grid.Column="3" Header="분반" Width="150" HorizontalAlignment="Left" SelectionChanged="ViewerFilterComboBox_SelectionChanged">
-                            <ComboBoxItem Content="전체" IsSelected="True" />
-                        </ComboBox>
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space6}" VerticalAlignment="Center">
+                            <TextBlock Text="학년" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
+                            <ComboBox x:Name="ViewerGradeFilterComboBox" Width="120" SelectionChanged="ViewerFilterComboBox_SelectionChanged">
+                                <ComboBoxItem Content="전체" IsSelected="True" />
+                                <ComboBoxItem Content="1학년" />
+                                <ComboBoxItem Content="2학년" />
+                                <ComboBoxItem Content="3학년" />
+                                <ComboBoxItem Content="4학년" />
+                                <ComboBoxItem Content="대학원" />
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space6}" VerticalAlignment="Center">
+                            <TextBlock Text="교수" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
+                            <ComboBox x:Name="ViewerProfessorFilterComboBox" Width="150" SelectionChanged="ViewerFilterComboBox_SelectionChanged">
+                                <ComboBoxItem Content="전체" IsSelected="True" />
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="{StaticResource Space6}" VerticalAlignment="Center">
+                            <TextBlock Text="강의실" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
+                            <ComboBox x:Name="ViewerRoomFilterComboBox" Width="150" SelectionChanged="ViewerFilterComboBox_SelectionChanged">
+                                <ComboBoxItem Content="전체" IsSelected="True" />
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="{StaticResource Space6}" VerticalAlignment="Center">
+                            <TextBlock Text="분반" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
+                            <ComboBox x:Name="ViewerSectionFilterComboBox" Width="120" SelectionChanged="ViewerFilterComboBox_SelectionChanged">
+                                <ComboBoxItem Content="전체" IsSelected="True" />
+                            </ComboBox>
+                        </StackPanel>
                         <Button x:Name="ViewerZoomOutButton" Grid.Column="5" Content="-" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="축소" AutomationProperties.Name="시간표 축소" Click="ViewerZoomOutButton_Click" />
                         <TextBlock x:Name="ViewerZoomPercentText" Grid.Column="6" Text="100%" Style="{StaticResource CaptionTextStyle}" Width="42" TextAlignment="Center" VerticalAlignment="Center" />
                         <Button x:Name="ViewerZoomInButton" Grid.Column="7" Content="+" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="확대" AutomationProperties.Name="시간표 확대" Click="ViewerZoomInButton_Click" />

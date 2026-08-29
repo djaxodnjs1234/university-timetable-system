@@ -31,7 +31,9 @@ public static class ModelBuilder
         IReadOnlyList<CrossGroup>? crosses = null,
         IReadOnlyList<RetakeScenario>? retakes = null,
         IReadOnlyList<Course>? schoolFixedCourses = null,
-        SchedulePolicy? schedulePolicy = null)
+        SchedulePolicy? schedulePolicy = null,
+        IReadOnlyList<SolverProfessorTimePreference>? professorTimePreferences = null,
+        IReadOnlyList<SolverRoomAvailability>? roomAvailability = null)
     {
         schedulePolicy ??= SchedulePolicy.Default;
         ValidateCrossGroups(courses, crosses);
@@ -63,7 +65,8 @@ public static class ModelBuilder
 
         BasicHcs.AddHc01_RoomSingle(model, x, courses, rooms, schedulePolicy);
         BasicHcs.AddHc02_ProfSingle(model, y, courses, schedulePolicy);
-        BasicHcs.AddHc03_ProfUnavailable(model, x, courses, rooms, profMap);
+        BasicHcs.AddHc03_ProfUnavailable(model, x, courses, rooms, profMap, professorTimePreferences);
+        BasicHcs.AddHc25_RoomAvailability(model, x, courses, rooms, roomAvailability);
         BasicHcs.AddHc04_Hours(model, x, courses, rooms, schedulePolicy);
         var lunchBanVars = BasicHcs.AddHc12_Lunch(model, x, courses, rooms, schedulePolicy);
         var allowGraduateDaytimeOverflow =
@@ -108,6 +111,10 @@ public static class ModelBuilder
             Rooms = rooms,
         };
     }
+
+    public static BuildResult Build(SchedulerInput input, IReadOnlyList<Course>? schoolFixedCourses = null) =>
+        Build(input.Courses, input.Professors, input.Rooms, input.CrossGroups, input.RetakeScenarios,
+            schoolFixedCourses, input.SchedulePolicy, input.ProfessorTimePreferences, input.RoomAvailability);
 
     private static void ValidateCrossGroups(
         IReadOnlyList<Course> courses,

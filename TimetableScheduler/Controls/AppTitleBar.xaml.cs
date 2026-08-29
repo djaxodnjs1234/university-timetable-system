@@ -6,6 +6,8 @@ namespace TimetableScheduler.Controls;
 
 public sealed partial class AppTitleBar : UserControl
 {
+    private bool _hasProjectNavigationContext;
+    private double _availableWidth;
     public AppTitleBar()
     {
         InitializeComponent();
@@ -16,19 +18,26 @@ public sealed partial class AppTitleBar : UserControl
     public event EventHandler? RecentActivityRequested;
     public event EventHandler? HelpRequested;
 
-    public void UpdateNavigationContext(string pageTitle, string breadcrumb, bool canGoBack)
+    public void UpdateNavigationContext(string projectName, string projectTerm, bool canGoBack)
     {
-        CurrentPageTitleText.Text = pageTitle;
-        CurrentProjectBreadcrumbText.Text = breadcrumb;
         BackButton.IsEnabled = canGoBack;
+    }
+
+    public void SetProjectNavigationContext(bool hasProjectNavigationContext)
+    {
+        _hasProjectNavigationContext = hasProjectNavigationContext;
+        ApplyWidth(_availableWidth);
     }
 
     private void ApplyWidth(double width)
     {
+        _availableWidth = width;
         var compact = width < 1120;
-        var expanded = width >= 1350;
-        TitleContext.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
-        RecentActivityButton.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        TitleBreadcrumb.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        TitleWorkflowSteps.SetHostVisible(!compact);
+        RecentActivityButton.Visibility = !compact && _hasProjectNavigationContext
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         TitleBarHelpButton.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
         TitleBarDragRegion.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
     }

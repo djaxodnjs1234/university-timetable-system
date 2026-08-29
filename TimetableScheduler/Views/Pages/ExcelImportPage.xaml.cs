@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
+using TimetableScheduler.ViewModel;
 using Windows.Storage.Pickers;
 using WinRT.Interop;
 
@@ -13,6 +14,7 @@ public sealed partial class ExcelImportPage : Page
 {
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
     private string? _selectedPath;
+    private ExcelImportPreview? _preview;
     private bool _isImporting;
 
     public ExcelImportPage()
@@ -48,39 +50,39 @@ public sealed partial class ExcelImportPage : Page
     {
         _selectedPath = path;
         SelectedExcelFileText.Text = Path.GetFileName(path);
-        ExcelImportStatusText.Text = "파일을 선택했습니다. 가져오기를 누르면 현재 입력 데이터가 파일 내용으로 교체됩니다.";
-        ExecuteExcelImportButton.IsEnabled = true;
-        ToolTipService.SetToolTip(ExecuteExcelImportButton, "선택한 파일을 현재 프로젝트에 가져옵니다.");
+        ExcelDropZone.Visibility = Visibility.Collapsed;
+        _preview = _context.Workspace.PrepareExcelImport(path);
+        ExcelPreviewCountsText.Text = $"교과목 {_preview.CourseCount}개 · 교수 {_preview.ProfessorCount}명 · 강의실 {_preview.RoomCount}개";
+        ExcelPreviewIssuesText.Text = _preview.Issues.Count == 0
+            ? "오류 0건 · 경고 0건 · 적용할 수 있습니다."
+            : string.Join(Environment.NewLine, _preview.Issues.Select(issue => $"{issue.Severity}: {issue.Message}"));
+        ExcelImportStatusText.Text = _preview.CanApply
+            ? $"미리보기: 교과목 {_preview.CourseCount} · 교수 {_preview.ProfessorCount} · 강의실 {_preview.RoomCount} · 오류 0 · 경고 {_preview.WarningCount}. 적용은 다음 단계에서 수행됩니다."
+            : $"미리보기 오류 {_preview.ErrorCount}건: {_preview.Issues.First().Message}";
+        ExecuteExcelImportButton.IsEnabled = _preview.CanApply;
+        ToolTipService.SetToolTip(ExecuteExcelImportButton, "미리보기 내용을 현재 프로젝트에 안전하게 적용합니다.");
     }
 
     private void ExecuteExcelImportButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_isImporting || string.IsNullOrWhiteSpace(_selectedPath))
+        if (_isImporting || _preview is null || !_preview.CanApply)
             return;
-
-        _isImporting = true;
-        ExecuteExcelImportButton.IsEnabled = false;
-        SelectExcelFileButton.IsEnabled = false;
-        ExcelImportStatusText.Text = "가져오는 중입니다…";
         try
         {
-            _context.Workspace.ImportFromXlsx(_selectedPath);
-            _context.RefreshWorkspace(force: true);
+            _isImporting = true;
+            ExecuteExcelImportButton.IsEnabled = false;
+            _context.Workspace.ApplyExcelImport(_preview);
             _context.RefreshInput();
             _context.InvalidateReadinessIssues();
-            ExcelImportStatusText.Text = "가져오기가 완료되었습니다. 준비 상태에서 결과를 확인하세요.";
+            ExcelImportStatusText.Text = "미리보기 내용을 현재 프로젝트에 적용했습니다.";
             NavigationService.Instance.Navigate(AppRoute.ProjectReadiness);
         }
         catch (Exception ex)
         {
             ExcelImportStatusText.Text = $"가져오기에 실패했습니다: {ex.Message}";
-            ExecuteExcelImportButton.IsEnabled = true;
+            ExecuteExcelImportButton.IsEnabled = _preview.CanApply;
         }
-        finally
-        {
-            _isImporting = false;
-            SelectExcelFileButton.IsEnabled = true;
-        }
+        finally { _isImporting = false; }
     }
 }
 

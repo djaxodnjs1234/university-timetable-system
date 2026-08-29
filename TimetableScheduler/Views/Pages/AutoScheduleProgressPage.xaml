@@ -18,8 +18,8 @@
                     <VisualState x:Name="RegularProgress"><VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="1100" /></VisualState.StateTriggers></VisualState>
                 </VisualStateGroup>
             </VisualStateManager.VisualStateGroups>
-            <c:AppBreadcrumb />
-            <c:StepIndicator x:Name="ProgressStepIndicator" CurrentStep="2" />
+            <c:AppBreadcrumb Visibility="Collapsed" />
+            <c:StepIndicator x:Name="ProgressStepIndicator" Visibility="Collapsed" />
             <c:PageHeader Eyebrow="자동 편성" Title="시간표 후보 생성 중" Description="DB 입력과 선택한 제약조건을 기준으로 후보를 생성합니다." />
 
             <Grid ColumnSpacing="{StaticResource Space24}">
@@ -69,12 +69,6 @@
                             <TextBlock Text="실행 요약" Style="{StaticResource SectionTitleTextStyle}" />
                             <TextBlock x:Name="RunSummaryText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                             <c:StatusBadge x:Name="RunStatusBadge" Variant="Info" />
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource SurfaceCardStyle}">
-                        <StackPanel Spacing="{StaticResource Space8}">
-                            <TextBlock Text="현재 생성 결과" Style="{StaticResource SectionTitleTextStyle}" />
-                            <c:RealTimetableGrid x:Name="ProgressPreviewGrid" />
                         </StackPanel>
                     </Border>
                 </StackPanel>

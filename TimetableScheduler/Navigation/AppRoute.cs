@@ -16,13 +16,11 @@ public static class AppRoute
     public const string AutoScheduleSettings = "schedule.settings";
     public const string AutoScheduleProgress = "schedule.progress";
     public const string AutoScheduleFailure = "schedule.failure";
-    public const string SolutionComparison = "schedule.solutions";
     public const string SolutionPreview = "schedule.preview";
     public const string SavedTimetable = "timetable.saved";
     public const string TimetableViewer = "timetable.viewer";
     public const string ManualEdit = "timetable.manual";
     public const string ValidationReport = "timetable.validation";
-    public const string Approval = "timetable.approval";
     public const string Export = "timetable.export";
     public const string SemesterSettings = "settings.semester";
     public const string ChangeHistory = "timetable.history";

@@ -257,5 +257,13 @@ CREATE TABLE IF NOT EXISTS SavedTimetableActivities (
     Description       TEXT NOT NULL,
     RouteKey          TEXT NULL
 );
+
+CREATE TABLE IF NOT EXISTS FinalizedTimetables (
+    ProjectId         TEXT PRIMARY KEY,
+    SavedTimetableId  TEXT NOT NULL,
+    FinalizedAt       TEXT NOT NULL,
+    FOREIGN KEY (ProjectId) REFERENCES Projects(Id),
+    FOREIGN KEY (SavedTimetableId) REFERENCES SavedTimetables(Id)
+);
 ";
 }

@@ -40,8 +40,56 @@ public sealed partial class ValidationReportPage : Page
         SetOptions(ValidationStatusFilterComboBox, rows.Select(row => row.Status).Distinct().OrderBy(text => text));
     }
 
-    private IReadOnlyList<ReadinessIssueDisplayRow> SourceRows() =>
-        _context.GetReadinessIssues();
+    private IReadOnlyList<ReadinessIssueDisplayRow> SourceRows()
+    {
+        return _context.Workspace.SavedTimetables
+            .SelectMany(BuildTimetableRows)
+            .ToList();
+    }
+
+    private IReadOnlyList<ReadinessIssueDisplayRow> BuildTimetableRows(TimetableScheduler.Data.SavedTimetableRecord timetable)
+    {
+        var assignments = timetable.Assignments
+            .Select(row => new TimetableScheduler.Solver.SolutionAssignment(row.CourseId, row.Day, row.Period, row.RoomId, row.AssignmentId ?? ""))
+            .ToList();
+        var rows = TimetableScheduler.ViewModel.TimetableValidator
+            .Validate(_context.Workspace, assignments, timetable.LunchPeriodsByDay)
+            .Select((issue, index) => new ReadinessIssueDisplayRow
+            {
+                Id = $"timetable:{timetable.Id}:{index}",
+                TimetableId = timetable.Id,
+                Title = issue.IsError ? "시간표 오류" : "시간표 경고",
+                RuleCode = issue.Code,
+                TargetType = "시간표",
+                TargetDisplay = $"{timetable.Name} · {issue.CourseId ?? issue.RoomId ?? "-"}",
+                LocationDisplay = issue.Day.HasValue ? $"{issue.Day.Value + 1}일 · {issue.Period}교시" : "-",
+                Description = issue.Description,
+                Severity = issue.IsError ? "오류" : "경고",
+                Status = issue.IsError ? "미해결" : "확인 필요",
+                BlocksSave = issue.IsError,
+            }).ToList();
+
+        if (rows.Count > 0)
+            return rows;
+
+        return new[]
+        {
+            new ReadinessIssueDisplayRow
+            {
+                Id = $"timetable:{timetable.Id}:valid",
+                TimetableId = timetable.Id,
+                Title = "최종 검증 통과",
+                RuleCode = "VALID",
+                TargetType = "시간표",
+                TargetDisplay = timetable.Name,
+                LocationDisplay = "저장 시간표",
+                Description = "저장과 확정을 차단하는 시간표 오류가 없습니다.",
+                Severity = "정보",
+                Status = "확정 가능",
+                BlocksSave = false,
+            }
+        };
+    }
 
     private static void SetOptions(ComboBox comboBox, IEnumerable<string> values)
     {
@@ -80,9 +128,10 @@ public sealed partial class ValidationReportPage : Page
             var rows = SourceRows();
 
             ValidationErrorCountText.Text = rows.Count(row => row.BlocksSave).ToString();
-            ValidationWarningCountText.Text = rows.Count(row => !row.BlocksSave && row.RuleCode != "READY").ToString();
-            ValidationInfoCountText.Text = rows.Count(row => row.RuleCode == "READY").ToString();
+            ValidationWarningCountText.Text = rows.Count(row => !row.BlocksSave && row.RuleCode is not ("READY" or "VALID")).ToString();
+            ValidationInfoCountText.Text = rows.Count(row => row.RuleCode is "READY" or "VALID").ToString();
             ValidationBlocksSaveCountText.Text = rows.Count(row => row.BlocksSave).ToString();
+            UpdateFinalizationState(rows);
 
             var query = rows.Where(row =>
                 Contains(row.SearchText, ValidationSearchBox.Text)
@@ -97,7 +146,9 @@ public sealed partial class ValidationReportPage : Page
                 FilteredValidationIssues.Add(row);
 
             ValidationResultCountText.Text = $"전체 {rows.Count}개 중 {FilteredValidationIssues.Count}개 표시";
+            var activeTimetableId = _context.SelectSavedTimetable(_context.CurrentTimetableId)?.Id;
             var selected = FilteredValidationIssues.FirstOrDefault(row => row.Id == previous)
+                ?? FilteredValidationIssues.FirstOrDefault(row => row.TimetableId == activeTimetableId)
                 ?? FilteredValidationIssues.FirstOrDefault();
             _isRestoringSelection = true;
             SelectedValidationIssue = selected;
@@ -194,4 +245,74 @@ public sealed partial class ValidationReportPage : Page
         SelectedValidationIssue = ValidationIssueListView.SelectedItem as ReadinessIssueDisplayRow;
         Detail();
     }
+
+    private void UpdateFinalizationState(IReadOnlyList<ReadinessIssueDisplayRow> rows)
+    {
+        var timetable = _context.SelectSavedTimetable(_context.CurrentTimetableId);
+        var selectedRows = rows.Where(row => row.TimetableId == timetable?.Id).ToList();
+        var hasErrors = selectedRows.Any(row => row.BlocksSave);
+        var finalizedTimetableId = _context.Workspace.FinalizedTimetableId;
+        var isSelectedTimetableFinalized = string.Equals(finalizedTimetableId, timetable?.Id, StringComparison.Ordinal);
+        FinalizeTimetableButton.Content = isSelectedTimetableFinalized
+            ? "확정 취소"
+            : "확정";
+        FinalizeTimetableButton.IsEnabled = timetable is not null
+            && (isSelectedTimetableFinalized
+                || (!hasErrors && string.IsNullOrWhiteSpace(finalizedTimetableId)));
+
+        if (timetable is null)
+        {
+            FinalizationStatusText.Text = "확정할 저장 시간표가 없습니다.";
+            return;
+        }
+
+        FinalizationStatusText.Text = hasErrors
+            ? "오류를 해결한 뒤 확정할 수 있습니다."
+            : string.Equals(finalizedTimetableId, timetable.Id, StringComparison.Ordinal)
+                ? "이 프로젝트의 확정 시간표입니다."
+                : !string.IsNullOrWhiteSpace(finalizedTimetableId)
+                    ? "이 프로젝트에는 이미 다른 확정 시간표가 있습니다."
+                    : "오류가 없어 확정할 수 있습니다.";
+    }
+
+    private void FinalizeTimetableButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    {
+        try
+        {
+            var timetable = _context.SelectSavedTimetable(_context.CurrentTimetableId);
+            if (timetable is not null
+                && string.Equals(_context.Workspace.FinalizedTimetableId, timetable.Id, StringComparison.Ordinal))
+            {
+                if (_context.UnfinalizeSelectedSavedTimetable())
+                {
+                    FinalizationStatusText.Text = "시간표 확정을 취소했습니다.";
+                    Apply();
+                }
+                return;
+            }
+
+            var rows = SourceRows();
+            if (rows.Any(row => row.TimetableId == timetable?.Id && row.BlocksSave))
+            {
+                FinalizationStatusText.Text = "오류를 해결한 뒤 확정할 수 있습니다.";
+                return;
+            }
+
+            if (!_context.FinalizeSelectedSavedTimetable())
+            {
+                FinalizationStatusText.Text = "확정할 저장 시간표가 없습니다.";
+                return;
+            }
+
+            FinalizationStatusText.Text = "시간표를 확정했습니다.";
+            Apply();
+        }
+        catch (Exception ex)
+        {
+            FinalizationStatusText.Text = ex.Message;
+        }
+    }
+
+    private void ReturnToViewerButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e) =>
+        TimetableScheduler.Services.NavigationService.Instance.Navigate(TimetableScheduler.Navigation.AppRoute.TimetableViewer);
 }

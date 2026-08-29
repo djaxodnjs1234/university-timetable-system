@@ -1,3 +1,4 @@
+using System.Linq;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using TimetableScheduler.Navigation;
@@ -7,15 +8,17 @@ namespace TimetableScheduler.Views;
 
 public sealed partial class ShellPage : Page
 {
+    private bool _hasProjectNavigationContext;
     public ShellPage()
     {
         InitializeComponent();
-        DataContext = App.GetRequiredService<SchedulerAppContext>();
+        var context = App.GetRequiredService<SchedulerAppContext>();
+        DataContext = context;
+        context.Workspace.Changed += Workspace_Changed;
 
         AppRouteRegistry.Validate();
         NavigationService.Instance.Initialize(ShellContentFrame);
         ShellSidebar.NavigationRequested += ShellSidebar_NavigationRequested;
-        ShellSidebar.PaneToggleRequested += ShellSidebar_PaneToggleRequested;
         ShellTitleBar.BackRequested += ShellTitleBar_BackRequested;
         ShellTitleBar.PaneToggleRequested += ShellTitleBar_PaneToggleRequested;
         ShellTitleBar.RecentActivityRequested += ShellTitleBar_RecentActivityRequested;
@@ -26,6 +29,19 @@ public sealed partial class ShellPage : Page
 
         if (ShellContentFrame.Content is null)
             NavigationService.Instance.Navigate(AppRoute.ProjectList);
+    }
+
+    private void Workspace_Changed(object? sender, System.EventArgs e)
+    {
+        if (!DispatcherQueue.HasThreadAccess)
+        {
+            DispatcherQueue.TryEnqueue(() => Workspace_Changed(sender, e));
+            return;
+        }
+
+        var context = App.GetRequiredService<SchedulerAppContext>();
+        var project = context.Workspace.LoadProjects().FirstOrDefault(row => row.Id == context.Workspace.ActiveProjectId);
+        ShellTitleBar.UpdateNavigationContext(project?.Name ?? "프로젝트 선택", project?.AcademicTermDisplay ?? "", NavigationService.Instance.CanGoBack);
     }
 
     private void ShellSidebar_NavigationRequested(object? sender, string routeKey)
@@ -55,9 +71,6 @@ public sealed partial class ShellPage : Page
     }
 
     private void ShellTitleBar_PaneToggleRequested(object? sender, System.EventArgs e) =>
-        ToggleSidebarPaneSafely();
-
-    private void ShellSidebar_PaneToggleRequested(object? sender, System.EventArgs e) =>
         ToggleSidebarPaneSafely();
 
     private void ToggleSidebarPane()
@@ -113,7 +126,13 @@ public sealed partial class ShellPage : Page
     {
         try
         {
-            ShellTitleBar.UpdateNavigationContext(e.Title, e.Breadcrumb, e.CanGoBack);
+            UpdateProjectNavigationContext(e.RouteKey);
+            var context = App.GetRequiredService<SchedulerAppContext>();
+            var activeProject = context.Workspace.LoadProjects()
+                .FirstOrDefault(project => project.Id == context.Workspace.ActiveProjectId);
+            ShellTitleBar.UpdateNavigationContext(activeProject?.Name ?? "프로젝트 선택", activeProject?.AcademicTermDisplay ?? "", e.CanGoBack);
+            ShellTitleBar.SetProjectNavigationContext(_hasProjectNavigationContext);
+            ShellSidebar.SetProjectNavigationVisible(_hasProjectNavigationContext);
             ShellSidebar.SetSelectedRoute(e.RouteKey);
             NavigationErrorInfoBar.IsOpen = false;
         }
@@ -121,6 +140,25 @@ public sealed partial class ShellPage : Page
         {
             ShowNavigationError($"페이지 상태 표시 중 오류가 발생했습니다. {ex.Message}");
             App.ReportUnhandledException(ex, "페이지 상태 표시 오류");
+        }
+    }
+
+    private void UpdateProjectNavigationContext(string routeKey)
+    {
+        if (routeKey is AppRoute.ProjectList or AppRoute.NewProjectMethod or AppRoute.NewProjectSetup)
+        {
+            _hasProjectNavigationContext = false;
+            return;
+        }
+
+        if (routeKey is AppRoute.ProjectReadiness or AppRoute.ProjectInfo or
+            AppRoute.CourseManagement or AppRoute.ProfessorManagement or AppRoute.RoomManagement or
+            AppRoute.SchedulingRules or AppRoute.ExcelImport or AppRoute.ReadinessIssues or
+            AppRoute.AutoScheduleSettings or AppRoute.AutoScheduleProgress or AppRoute.AutoScheduleFailure or
+            AppRoute.SolutionPreview or AppRoute.SavedTimetable or AppRoute.TimetableViewer or
+            AppRoute.ManualEdit or AppRoute.ValidationReport or AppRoute.Export or AppRoute.ChangeHistory)
+        {
+            _hasProjectNavigationContext = true;
         }
     }
 

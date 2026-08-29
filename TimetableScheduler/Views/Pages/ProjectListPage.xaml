@@ -12,11 +12,11 @@
                 <c:PageHeader
                     Eyebrow="전체 프로젝트"
                     Title="전체 프로젝트"
-                    Description="프로젝트를 학기별로 확인하고, 더블클릭하여 시간표를 만들거나 최근 시간표를 편집할 수 있습니다." />
+                    Description="프로젝트를 학기별로 확인하고 선택하여 해당 프로젝트의 시간표 목록을 엽니다." />
                 <Button
                     x:Name="CreateProjectButton"
                     Grid.Column="1"
-                    Content="＋  새 프로젝트 만들기"
+                    Content="＋  새 프로젝트(학기) 만들기"
                     Style="{StaticResource AccentButtonStyle}"
                     Click="CreateProjectButton_Click"
                     VerticalAlignment="Center" />
@@ -74,11 +74,20 @@
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*" />
                                                         <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
                                                     <TextBlock Text="{Binding Name}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                                     <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding UpdatedAtDisplay}" Style="{StaticResource CaptionTextStyle}" HorizontalAlignment="Right" />
+                                                        <TextBlock Text="{Binding TimetableCountText}" Style="{StaticResource CaptionTextStyle}" HorizontalAlignment="Right" />
                                                     </StackPanel>
+                                                    <Button
+                                                        Grid.Column="2"
+                                                        Content="🗑"
+                                                        Style="{StaticResource DangerButtonStyle}"
+                                                        PointerPressed="DeleteProjectButton_PointerPressed"
+                                                        Click="DeleteProjectButton_Click"
+                                                        AutomationProperties.Name="프로젝트 삭제"
+                                                        ToolTipService.ToolTip="프로젝트 삭제" />
                                                 </Grid>
                                             </DataTemplate>
                                         </ListView.ItemTemplate>
@@ -93,7 +102,7 @@
             <c:EmptyState
                 x:Name="ProjectEmptyState"
                 Title="아직 프로젝트가 없습니다"
-                Description="새 프로젝트 만들기를 눌러 첫 학기 프로젝트를 시작하세요."
+                Description="새 프로젝트(학기) 만들기를 눌러 첫 학기 프로젝트를 시작하세요."
                 Visibility="Collapsed" />
         </StackPanel>
     </ScrollViewer>

@@ -18,8 +18,8 @@
         </Grid.RowDefinitions>
 
         <StackPanel Spacing="{StaticResource Space12}">
-            <c:AppBreadcrumb />
-            <c:StepIndicator x:Name="ManualStepIndicator" CurrentStep="3" />
+            <c:AppBreadcrumb Visibility="Collapsed" />
+            <c:StepIndicator x:Name="ManualStepIndicator" Visibility="Collapsed" />
             <c:PageHeader Eyebrow="시간표" Title="수동 편집" Description="시간표 블록을 직접 조정하고 검증한 뒤 저장합니다." />
         </StackPanel>
 
@@ -37,7 +37,7 @@
                     <Button x:Name="ManualZoomOutButton" Content="-" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="축소" AutomationProperties.Name="시간표 축소" />
                     <TextBlock x:Name="ManualZoomPercentText" Text="100%" Style="{StaticResource CaptionTextStyle}" Width="42" TextAlignment="Center" VerticalAlignment="Center" />
                     <Button x:Name="ManualZoomInButton" Content="+" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="확대" AutomationProperties.Name="시간표 확대" />
-                    <ToggleSwitch x:Name="ShowAdditionalRoomInfoToggle" Header="강의실 상세" />
+                    <ToggleSwitch x:Name="ShowAdditionalRoomInfoToggle" Header="강의실 상세" OnContent="" OffContent="" />
                     <Button x:Name="OpenBlockEditorButton" Content="블럭 편집기" Style="{StaticResource AccentButtonStyle}" />
                     <Button x:Name="OpenValidationStatusButton" Content="✅" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="위반사항" AutomationProperties.Name="위반사항 열기" />
                 </StackPanel>
@@ -150,7 +150,7 @@
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space8}">
             <Button x:Name="SaveManualTimetableAsButton" Content="다른 이름으로 저장" Style="{StaticResource OutlineButtonStyle}" />
             <Button x:Name="ExportManualExcelButton" Content="Excel 내보내기" Style="{StaticResource SecondaryButtonStyle}" />
-            <Button x:Name="SaveManualTimetableButton" Content="저장" Style="{StaticResource AccentButtonStyle}" />
+            <Button x:Name="SaveManualTimetableButton" Content="완료" Style="{StaticResource AccentButtonStyle}" />
         </StackPanel>
     </Grid>
 </Page>

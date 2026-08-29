@@ -27,7 +27,7 @@
                         <Border x:Name="DuplicateSemesterMethodCard" Grid.Column="1" MinHeight="280" Style="{StaticResource SurfaceCardStyle}">
                             <StackPanel Spacing="{StaticResource Space8}">
                                 <TextBlock Text="기존 프로젝트 복제" Style="{StaticResource SectionTitleTextStyle}" />
-                                <TextBlock Text="이전 학기의 정보를 복사합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                                <TextBlock Text="입력 데이터와 저장된 시간표를 함께 복사합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                                 <TextBlock Text="적합한 상황: 유사한 학기 구성" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                                 <Button Content="선택하기" Style="{StaticResource OutlineButtonStyle}" Click="SelectDuplicateProjectMethodButton_Click" />
                             </StackPanel>

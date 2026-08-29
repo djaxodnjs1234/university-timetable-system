@@ -13,7 +13,6 @@ public static class NavigationIntent
     private static readonly ConditionalWeakTable<Page, object> AttachedPages = new();
     private static readonly IReadOnlyDictionary<string, string> Routes = new Dictionary<string, string>(StringComparer.Ordinal)
     {
-        ["NextExcelStepButton"] = AppRoute.ProjectReadiness,
         ["EditProjectInfoButton"] = AppRoute.ProjectInfo,
         ["OpenAutoScheduleSettingsButton"] = AppRoute.AutoScheduleSettings,
         ["EditCoursesButton"] = AppRoute.CourseManagement,
@@ -32,14 +31,10 @@ public static class NavigationIntent
         ["RetryAutoScheduleButton"] = AppRoute.AutoScheduleSettings,
         ["EditCurrentSolutionButton"] = AppRoute.ManualEdit,
         ["OpenManualEditButton"] = AppRoute.ManualEdit,
-        ["OpenValidationReportButton"] = AppRoute.ValidationReport,
         ["ExportViewerExcelButton"] = AppRoute.Export,
-        ["ViewApprovalChangesButton"] = AppRoute.ChangeHistory,
-        ["ComparePreviousVersionButton"] = AppRoute.TimetableViewer,
-        ["RequestRevisionButton"] = AppRoute.ManualEdit,
-        ["ConfirmTimetableButton"] = AppRoute.Export,
         ["ExecuteExportButton"] = AppRoute.SavedTimetable,
-        ["DuplicateProjectInfoButton"] = AppRoute.NewProjectMethod
+        ["DuplicateProjectInfoButton"] = AppRoute.NewProjectMethod,
+        ["ReturnToProjectReadinessButton"] = AppRoute.ProjectReadiness
     };
 
     private static readonly IReadOnlyDictionary<string, string> BackFallbackRoutes = new Dictionary<string, string>(StringComparer.Ordinal)
@@ -47,10 +42,9 @@ public static class NavigationIntent
         ["CancelNewProjectButton"] = AppRoute.ProjectList,
         ["PreviousSetupButton"] = AppRoute.NewProjectMethod,
         ["CancelSetupButton"] = AppRoute.ProjectList,
-        ["CancelExcelImportButton"] = AppRoute.ProjectReadiness,
         ["PreviousExcelStepButton"] = AppRoute.NewProjectSetup,
         ["CancelAutoScheduleSettingsButton"] = AppRoute.ProjectReadiness,
-        ["BackToSolutionComparisonButton"] = AppRoute.SolutionComparison,
+        ["BackToAutoScheduleSettingsButton"] = AppRoute.AutoScheduleSettings,
         ["CancelProjectInfoButton"] = AppRoute.ProjectReadiness,
         ["CancelExportButton"] = AppRoute.TimetableViewer,
         ["CancelSemesterSettingsButton"] = AppRoute.ProjectList,

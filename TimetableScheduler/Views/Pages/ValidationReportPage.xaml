@@ -11,13 +11,35 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <c:AppBreadcrumb />
-        <c:StepIndicator Grid.Row="1" CurrentStep="3" />
-        <c:PageHeader
-            Grid.Row="2"
-            Eyebrow="검증"
-            Title="최종 검증 보고서"
-            Description="저장 또는 내보내기 전에 현재 시간표의 제약조건을 확인합니다." />
+        <c:AppBreadcrumb Visibility="Collapsed" />
+        <c:StepIndicator Grid.Row="1" Visibility="Collapsed" />
+        <Grid Grid.Row="2" ColumnSpacing="{StaticResource Space16}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <c:PageHeader
+                Eyebrow="검증"
+                Title="최종 검증 보고서"
+                Description="저장 또는 내보내기 전에 현재 시간표의 제약조건을 확인합니다." />
+            <StackPanel Grid.Column="1" Spacing="{StaticResource Space4}" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space8}">
+                    <Button
+                        x:Name="ReturnToViewerButton"
+                        Content="돌아가기"
+                        Style="{StaticResource OutlineButtonStyle}"
+                        Click="ReturnToViewerButton_Click"
+                        AutomationProperties.Name="시간표 조회로 돌아가기" />
+                    <Button
+                        x:Name="FinalizeTimetableButton"
+                        Content="확정"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Click="FinalizeTimetableButton_Click"
+                        AutomationProperties.Name="시간표 확정" />
+                </StackPanel>
+                <TextBlock x:Name="FinalizationStatusText" Style="{StaticResource CaptionTextStyle}" TextAlignment="Right" />
+            </StackPanel>
+        </Grid>
 
         <Border Grid.Row="3" Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
             <StackPanel Spacing="{StaticResource Space12}">

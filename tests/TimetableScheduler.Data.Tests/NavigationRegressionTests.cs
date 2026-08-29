@@ -1,0 +1,354 @@
+namespace TimetableScheduler.Data.Tests;
+
+public sealed class NavigationRegressionTests
+{
+    [Fact]
+    public void ApprovalRouteDoesNotExist()
+    {
+        Assert.DoesNotContain("Approval", ReadAppFile("Navigation", "AppRoute.cs"), StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("Approval", ReadAppFile("Navigation", "AppRouteRegistry.cs"), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void ApprovalPageIsNotRegistered()
+    {
+        Assert.False(File.Exists(AppPath("Views", "Pages", "ApprovalPage.xaml")));
+        Assert.False(File.Exists(AppPath("Views", "Pages", "ApprovalPage.xaml.cs")));
+    }
+
+    [Fact]
+    public void ExportRouteStillExists()
+    {
+        var route = ReadAppFile("Navigation", "AppRoute.cs");
+        var registry = ReadAppFile("Navigation", "AppRouteRegistry.cs");
+
+        Assert.Contains("Export = \"timetable.export\"", route, StringComparison.Ordinal);
+        Assert.Contains("new(AppRoute.Export, typeof(ExportPage)", registry, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RegisteredRoutesPointToExistingPages()
+    {
+        var registry = ReadAppFile("Navigation", "AppRouteRegistry.cs");
+        var pageTypes = System.Text.RegularExpressions.Regex.Matches(
+                registry,
+                @"typeof\((?<page>\w+Page)\)")
+            .Select(match => match.Groups["page"].Value)
+            .Distinct(StringComparer.Ordinal);
+
+        foreach (var pageType in pageTypes)
+        {
+            Assert.True(
+                File.Exists(AppPath("Views", "Pages", $"{pageType}.xaml")),
+                $"Registered page is missing: {pageType}");
+        }
+    }
+
+    [Fact]
+    public void SidebarItemsReferenceRegisteredRoutes()
+    {
+        var sidebar = ReadAppFile("Controls", "AppSidebar.xaml");
+        var routeValuesByName = System.Text.RegularExpressions.Regex.Matches(
+                ReadAppFile("Navigation", "AppRoute.cs"),
+                "public const string (?<name>\\w+) = \\\"(?<route>[^\\\"]+)\\\"")
+            .ToDictionary(match => match.Groups["name"].Value, match => match.Groups["route"].Value, StringComparer.Ordinal);
+        var registeredRoutes = System.Text.RegularExpressions.Regex.Matches(
+                ReadAppFile("Navigation", "AppRouteRegistry.cs"),
+                "new\\(AppRoute\\.(?<name>\\w+),")
+            .Select(match => match.Groups["name"].Value)
+            .Where(routeValuesByName.ContainsKey)
+            .Select(name => routeValuesByName[name])
+            .ToHashSet(StringComparer.Ordinal);
+        var sidebarRoutes = System.Text.RegularExpressions.Regex.Matches(
+                sidebar,
+                "Tag=\\\"(?<route>[^\\\"]+)\\\"")
+            .Select(match => match.Groups["route"].Value);
+
+        Assert.All(sidebarRoutes, route => Assert.Contains(route, registeredRoutes));
+    }
+
+    [Fact]
+    public void AutoScheduleCompletionWaitsForNext()
+    {
+        var progress = ReadAppFile("Views", "Pages", "AutoScheduleProgressPage.xaml.cs");
+
+        var runGeneration = progress.Substring(
+            progress.IndexOf("private async Task RunGenerationAsync()", StringComparison.Ordinal),
+            progress.IndexOf("private void UpdateProgressUi()", StringComparison.Ordinal)
+            - progress.IndexOf("private async Task RunGenerationAsync()", StringComparison.Ordinal));
+        Assert.DoesNotContain("AppRoute.SolutionPreview", runGeneration, StringComparison.Ordinal);
+        Assert.Contains("NextAutoScheduleButton_Click", progress, StringComparison.Ordinal);
+        Assert.Contains("NavigateReplacingCurrent(AppRoute.SolutionPreview)", progress, StringComparison.Ordinal);
+        Assert.DoesNotContain("SolutionComparison", progress, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AppStartsAtProjectList()
+    {
+        var shell = ReadAppFile("Views", "ShellPage.xaml.cs");
+
+        Assert.Contains("Navigate(AppRoute.ProjectList)", shell, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ProjectNavigationOpensTimetableList()
+    {
+        var projectList = ReadAppFile("Views", "Pages", "ProjectListPage.xaml.cs");
+        var setup = ReadAppFile("Views", "Pages", "NewProjectSetupPage.xaml.cs");
+
+        Assert.Contains("_context.SelectProject(item.ProjectId)", projectList, StringComparison.Ordinal);
+        Assert.Contains("NavigationService.Instance.Navigate(AppRoute.SavedTimetable)", projectList, StringComparison.Ordinal);
+        Assert.Equal(3, setup.Split("NavigateReplacingCurrent(AppRoute.SavedTimetable)", StringSplitOptions.None).Length - 1);
+    }
+
+    [Fact]
+    public void NewTimetableStartsInputWorkflow()
+    {
+        var saved = ReadAppFile("Views", "Pages", "SavedTimetablePage.xaml");
+        var savedCode = ReadAppFile("Views", "Pages", "SavedTimetablePage.xaml.cs");
+
+        Assert.Contains("새 시간표 만들기", saved, StringComparison.Ordinal);
+        Assert.Contains("NavigationService.Instance.Navigate(AppRoute.CourseManagement)", savedCode, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void WorkflowStepMappingIsCorrect()
+    {
+        Assert.Equal(1, TimetableScheduler.ViewModel.WorkflowStepResolver.Resolve("data.courses"));
+        Assert.Equal(2, TimetableScheduler.ViewModel.WorkflowStepResolver.Resolve("schedule.progress"));
+        Assert.Equal(3, TimetableScheduler.ViewModel.WorkflowStepResolver.Resolve("schedule.preview"));
+        Assert.Equal(4, TimetableScheduler.ViewModel.WorkflowStepResolver.Resolve("timetable.export"));
+        Assert.Null(TimetableScheduler.ViewModel.WorkflowStepResolver.Resolve("project.list"));
+    }
+
+    [Fact]
+    public void ReadinessMovesToAutoScheduleSettings()
+    {
+        var intents = ReadAppFile("Views", "Pages", "NavigationIntent.cs");
+
+        Assert.Contains("[\"OpenAutoScheduleSettingsButton\"] = AppRoute.AutoScheduleSettings", intents, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SavedCandidateCanEnterManualEdit()
+    {
+        var preview = ReadAppFile("Views", "Pages", "SolutionPreviewPage.xaml.cs");
+
+        Assert.Contains("StartManualEditFromSavedTimetable(record)", preview, StringComparison.Ordinal);
+        Assert.Contains("NavigationService.Instance.Navigate(AppRoute.ManualEdit)", preview, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ManualEditCompleteReturnsToTimetableList()
+    {
+        var manual = ReadAppFile("Views", "Pages", "ManualEditPage.xaml.cs");
+        var xaml = ReadAppFile("Views", "Pages", "ManualEditPage.xaml");
+
+        Assert.Contains("Content=\"완료\"", xaml, StringComparison.Ordinal);
+        Assert.Contains("NavigationService.Instance.Navigate(AppRoute.SavedTimetable)", manual, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SolutionComparisonIsNotForcedIntoMainFlowAndRemainsAvailableInCodebase()
+    {
+        Assert.True(File.Exists(AppPath("Views", "Pages", "SolutionComparisonPage.xaml")));
+        Assert.True(File.Exists(AppPath("Views", "Pages", "SolutionComparisonPage.xaml.cs")));
+        Assert.DoesNotContain(
+            "SolutionComparison",
+            ReadAppFile("Views", "Pages", "AutoScheduleProgressPage.xaml.cs"),
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ExportUsesCurrentTimetableContext()
+    {
+        var viewerXaml = ReadAppFile("Views", "Pages", "TimetableViewerPage.xaml");
+        var viewer = ReadAppFile("Views", "Pages", "TimetableViewerPage.xaml.cs");
+        var export = ReadAppFile("Views", "Pages", "ExportPage.xaml.cs");
+
+        Assert.Contains("x:Name=\"ExportViewerExcelButton\"", viewerXaml, StringComparison.Ordinal);
+        Assert.Contains("x:Name=\"OpenValidationReportButton\"", viewerXaml, StringComparison.Ordinal);
+        Assert.Contains("_context.SelectSavedTimetable(", viewer, StringComparison.Ordinal);
+        Assert.Contains("_context.Selection.SelectedTimetable?.Id", export, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void FinalValidationUsesTheSelectedSavedTimetable()
+    {
+        var viewer = ReadAppFile("Views", "Pages", "TimetableViewerPage.xaml.cs");
+        var report = ReadAppFile("Views", "Pages", "ValidationReportPage.xaml.cs");
+
+        Assert.Contains("OpenValidationReportButton_Click", viewer, StringComparison.Ordinal);
+        Assert.Contains("_context.SelectSavedTimetable(_currentTimetable.Id)", viewer, StringComparison.Ordinal);
+        Assert.Contains("TimetableValidator", report, StringComparison.Ordinal);
+        Assert.Contains("FinalizeSelectedSavedTimetable", report, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ProjectListDoesNotDisplayLastModifiedTime()
+    {
+        var projectList = ReadAppFile("Views", "Pages", "ProjectListPage.xaml");
+
+        Assert.DoesNotContain("UpdatedAtDisplay", projectList, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void FinalizationIsDisabledAfterAProjectTimetableIsFinalized()
+    {
+        var report = ReadAppFile("Views", "Pages", "ValidationReportPage.xaml.cs");
+        var reportXaml = ReadAppFile("Views", "Pages", "ValidationReportPage.xaml");
+        var listXaml = ReadAppFile("Views", "Pages", "SavedTimetablePage.xaml");
+
+        Assert.Contains("string.IsNullOrWhiteSpace(finalizedTimetableId)", report, StringComparison.Ordinal);
+        Assert.Contains("ReturnToViewerButton", reportXaml, StringComparison.Ordinal);
+        Assert.DoesNotContain("AccentLimeBrush", listXaml, StringComparison.Ordinal);
+        Assert.Contains("✅ {Record.Name}", ReadAppFile("Services", "SchedulerDisplayModels.cs"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void CandidateSaveUsesPlainTimetableNameAndRequiresConfirmation()
+    {
+        var context = ReadAppFile("Services", "SchedulerAppContext.cs");
+        var preview = ReadAppFile("Views", "Pages", "SolutionPreviewPage.xaml.cs");
+        var list = ReadAppFile("Views", "Pages", "SavedTimetablePage.xaml.cs");
+
+        Assert.Contains("$\"시간표 {DateTime.Now:yyyy-MM-dd HH:mm}\"", context, StringComparison.Ordinal);
+        Assert.DoesNotContain("선택 후보 시간표", context, StringComparison.Ordinal);
+        Assert.Contains("Header = \"시간표 이름\"", preview, StringComparison.Ordinal);
+        Assert.Contains("TimetableNameValidator.ContainsEmoji", preview, StringComparison.Ordinal);
+        Assert.Contains("SavedTimetableContentGrid.ColumnSpacing = _isTimetableListCollapsed ? 0", list, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ExcelImportAppliesThenMovesToReadinessWithoutObsoleteActions()
+    {
+        var xaml = ReadAppFile("Views", "Pages", "ExcelImportPage.xaml");
+        var page = ReadAppFile("Views", "Pages", "ExcelImportPage.xaml.cs");
+        var intents = ReadAppFile("Views", "Pages", "NavigationIntent.cs");
+
+        Assert.DoesNotContain("CancelExcelImportButton", xaml, StringComparison.Ordinal);
+        Assert.DoesNotContain("NextExcelStepButton", xaml, StringComparison.Ordinal);
+        Assert.Contains("ExcelDropZone.Visibility = Visibility.Collapsed", page, StringComparison.Ordinal);
+        Assert.Contains("Navigate(AppRoute.ProjectReadiness)", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("CancelExcelImportButton", intents, StringComparison.Ordinal);
+        Assert.DoesNotContain("NextExcelStepButton", intents, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void CandidateScreensUseTheCompactPreviewLayout()
+    {
+        var preview = ReadAppFile("Views", "Pages", "SolutionPreviewPage.xaml");
+        var progress = ReadAppFile("Views", "Pages", "AutoScheduleProgressPage.xaml");
+        var report = ReadAppFile("Views", "Pages", "ValidationReportPage.xaml.cs");
+
+        Assert.DoesNotContain("ScrollViewer", preview, StringComparison.Ordinal);
+        Assert.DoesNotContain("SolutionPreviewStatusBadge", preview, StringComparison.Ordinal);
+        Assert.Contains("Text=\"후보 작업\"", preview, StringComparison.Ordinal);
+        Assert.DoesNotContain("현재 생성 결과", progress, StringComparison.Ordinal);
+        Assert.DoesNotContain("ProgressPreviewGrid", progress, StringComparison.Ordinal);
+        Assert.Contains("? \"확정 취소\"", report, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TimetablePresentationUsesSingleLineHeadersAndCompactManualControls()
+    {
+        var header = ReadAppFile("Controls", "PageHeader.xaml");
+        var grid = ReadAppFile("Controls", "RealTimetableGrid.xaml.cs");
+        var manual = ReadAppFile("Views", "Pages", "ManualEditPage.xaml.cs");
+        var manualXaml = ReadAppFile("Views", "Pages", "ManualEditPage.xaml");
+        var settings = File.ReadAllText(Path.Combine(RepositoryRoot(), "Shared", "TimetableScheduler.ViewModel", "Pages", "ManualEditUserSettings.cs"));
+
+        Assert.DoesNotContain("Text=\"{x:Bind Eyebrow}\"", header, StringComparison.Ordinal);
+        Assert.DoesNotContain("Text=\"{x:Bind Description}\"", header, StringComparison.Ordinal);
+        Assert.Contains("PointerWheelChanged=\"TimetableScrollViewer_PointerWheelChanged\"", ReadAppFile("Controls", "RealTimetableGrid.xaml"), StringComparison.Ordinal);
+        Assert.Contains("FitRowsToAvailableHeight", grid, StringComparison.Ordinal);
+        Assert.Contains("ShowAssignmentDetails ? 11 : 15", grid, StringComparison.Ordinal);
+        Assert.Contains("ManualScopeComboBox.Visibility = _viewMode == ManualViewMode.Unified", manual, StringComparison.Ordinal);
+        Assert.Contains("ManualEditPreviewGrid.ShowAssignmentDetails", manual, StringComparison.Ordinal);
+        Assert.Contains("OnContent=\"\" OffContent=\"\"", manualXaml, StringComparison.Ordinal);
+        Assert.Contains("ShowRoomAdditionalInfo { get; set; } = true", settings, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ProjectPreparationAndValidationUseTheRequestedActions()
+    {
+        var projectInfo = ReadAppFile("Views", "Pages", "ProjectInfoPage.xaml");
+        var readiness = ReadAppFile("Views", "Pages", "ProjectReadinessPage.xaml");
+        var savedTimetables = ReadAppFile("Views", "Pages", "SavedTimetablePage.xaml");
+        var rules = ReadAppFile("Views", "Pages", "SchedulingRulesPage.xaml");
+        var issues = ReadAppFile("Views", "Pages", "ReadinessIssuesPage.xaml");
+        var settings = ReadAppFile("Views", "Pages", "AutoScheduleSettingsPage.xaml");
+        var viewer = ReadAppFile("Views", "Pages", "TimetableViewerPage.xaml");
+        var report = ReadAppFile("Views", "Pages", "ValidationReportPage.xaml.cs");
+
+        Assert.Contains("CancelProjectInfoButton", projectInfo, StringComparison.Ordinal);
+        Assert.Contains("DepartmentTextBox\" Header=\"학과\" IsEnabled=\"False\"", projectInfo, StringComparison.Ordinal);
+        Assert.Contains("Title=\"시간표 준비\"", readiness, StringComparison.Ordinal);
+        Assert.DoesNotContain("CreateProjectFromReadinessButton", readiness, StringComparison.Ordinal);
+        Assert.Contains("EditRulesButton\" Grid.Column=\"1\"", readiness, StringComparison.Ordinal);
+        Assert.Contains("IsEnabled=\"False\"", readiness, StringComparison.Ordinal);
+        Assert.Contains("EditProjectInfoButton", savedTimetables, StringComparison.Ordinal);
+        Assert.Contains("ReturnToProjectReadinessButton", rules, StringComparison.Ordinal);
+        Assert.Contains("ReturnToProjectReadinessButton", issues, StringComparison.Ordinal);
+        Assert.Equal(2, settings.Split("<Grid ColumnSpacing=\"{StaticResource Space12}\">", StringSplitOptions.None).Length - 1);
+        Assert.Contains("<TextBlock Text=\"학년\"", viewer, StringComparison.Ordinal);
+        Assert.Contains("SelectMany(BuildTimetableRows)", report, StringComparison.Ordinal);
+        Assert.Contains("row.TimetableId == activeTimetableId", report, StringComparison.Ordinal);
+        Assert.Contains("UnfinalizeSelectedSavedTimetable", report, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SchedulingRulesUsesCatalog()
+    {
+        var page = ReadAppFile("Views", "Pages", "SchedulingRulesPage.xaml.cs");
+
+        Assert.Contains("SchedulingRuleCatalog.Create()", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("SchedulerDisplayText.BuildRules", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void NavigationCoreFlowHasNoDeadEnd()
+    {
+        var registry = ReadAppFile("Navigation", "AppRouteRegistry.cs");
+        var intents = ReadAppFile("Views", "Pages", "NavigationIntent.cs");
+        var setup = ReadAppFile("Views", "Pages", "NewProjectSetupPage.xaml.cs");
+        Assert.Contains("AppRoute.SavedTimetable", setup, StringComparison.Ordinal);
+        Assert.Contains("AppRoute.ExcelImport", intents, StringComparison.Ordinal);
+        Assert.Contains("AppRoute.SolutionPreview", ReadAppFile("Views", "Pages", "AutoScheduleProgressPage.xaml.cs"), StringComparison.Ordinal);
+        Assert.Contains("OpenValidationReportButton_Click", ReadAppFile("Views", "Pages", "TimetableViewerPage.xaml.cs"), StringComparison.Ordinal);
+        Assert.Contains("AppRoute.Export", intents, StringComparison.Ordinal);
+        Assert.Contains("AppRoute.ManualEdit", intents, StringComparison.Ordinal);
+
+        foreach (var route in new[] { "CourseManagement", "ExcelImport", "SolutionPreview", "ValidationReport", "Export", "ManualEdit" })
+            Assert.Contains($"AppRoute.{route}", registry, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void StatefulFlowPagesAreNotSidebarShortcuts()
+    {
+        var sidebar = ReadAppFile("Controls", "AppSidebar.xaml");
+
+        Assert.DoesNotContain("schedule.progress", sidebar, StringComparison.Ordinal);
+        Assert.DoesNotContain("schedule.failure", sidebar, StringComparison.Ordinal);
+        Assert.DoesNotContain("schedule.preview", sidebar, StringComparison.Ordinal);
+        Assert.DoesNotContain("timetable.manual", sidebar, StringComparison.Ordinal);
+        Assert.DoesNotContain("timetable.export", sidebar, StringComparison.Ordinal);
+    }
+
+    private static string ReadAppFile(params string[] parts) => File.ReadAllText(AppPath(parts));
+
+    private static string AppPath(params string[] parts) => Path.Combine(RepositoryRoot(), "TimetableScheduler", Path.Combine(parts));
+
+    private static string RepositoryRoot()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null)
+        {
+            if (Directory.Exists(Path.Combine(directory.FullName, "TimetableScheduler")))
+                return directory.FullName;
+            directory = directory.Parent;
+        }
+
+        throw new DirectoryNotFoundException("Repository root was not found.");
+    }
+}

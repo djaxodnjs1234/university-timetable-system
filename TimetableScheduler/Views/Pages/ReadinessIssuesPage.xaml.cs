@@ -18,6 +18,7 @@ public sealed partial class ReadinessIssuesPage : Page
     public ReadinessIssuesPage()
     {
         InitializeComponent();
+        NavigationIntent.Attach(this);
         InitializeFilterOptions();
         _isInitialized = true;
         Apply();

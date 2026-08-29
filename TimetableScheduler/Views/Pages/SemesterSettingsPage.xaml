@@ -5,7 +5,7 @@
     <ScrollViewer Padding="{StaticResource CardPadding}">
         <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
-            <c:StepIndicator CurrentStep="1" />
+            <c:StepIndicator />
             <c:PageHeader Eyebrow="설정" Title="편성 정책" Description="DB에서 지원하는 편성 정책만 표시합니다." />
             <Grid ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>

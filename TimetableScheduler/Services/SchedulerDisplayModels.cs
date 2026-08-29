@@ -100,7 +100,10 @@ public sealed class RuleDisplayRow
     public string Severity { get; set; } = "";
     public bool IsEnabled { get; set; } = true;
     public bool IsRequired { get; set; }
-    public double Weight { get; set; } = 1;
+    public double? Weight { get; set; }
+    public string WeightDisplay => Weight?.ToString("0.###") ?? "-";
+    public string WeightLabel => $"가중치 {WeightDisplay}";
+    public string Source { get; set; } = "";
     public string Status { get; set; } = "적용";
     public string SearchText => $"{Code} {Name} {Description} {Category} {Severity} {Status}";
 }
@@ -108,6 +111,7 @@ public sealed class RuleDisplayRow
 public sealed class ReadinessIssueDisplayRow
 {
     public string Id { get; set; } = "";
+    public string? TimetableId { get; set; }
     public string Title { get; set; } = "";
     public string RuleCode { get; set; } = "";
     public string TargetType { get; set; } = "데이터";
@@ -166,8 +170,9 @@ public sealed class SavedTimetableDisplayRow
 {
     public SavedTimetableRecord Record { get; }
     public string Id => Record.Id;
-    public string Name => Record.Name;
-    public string Status => "저장됨";
+    public string Name => IsFinalized ? $"✅ {Record.Name}" : Record.Name;
+    public bool IsFinalized { get; }
+    public string Status => IsFinalized ? "확정됨" : "저장됨";
     public string Department => "-";
     public int AcademicYear => Record.CreatedAt.Year;
     public string Year => Record.CreatedAt.Year.ToString();
@@ -194,6 +199,7 @@ public sealed class SavedTimetableDisplayRow
         Func<AppData> fallbackSnapshotFactory)
     {
         Record = record;
+        IsFinalized = string.Equals(workspace.FinalizedTimetableId, record.Id, StringComparison.Ordinal);
         var snapshot = SchedulerDisplayText.ResolveSavedSnapshot(record.SnapshotJson);
         if (snapshot.Courses.Count == 0)
             snapshot = fallbackSnapshotFactory();
@@ -319,94 +325,6 @@ public static class SchedulerDisplayText
 
     public static string DayName(int day) =>
         day >= 0 && day < DayNames.Length ? DayNames[day] : day.ToString();
-
-    public static IReadOnlyList<RuleDisplayRow> BuildRules(SchedulerAppContext context)
-    {
-        var workspace = context.Workspace;
-        return new[]
-        {
-            new RuleDisplayRow
-            {
-                Id = "IE",
-                Code = "IE",
-                Name = "입력 데이터 무결성",
-                Description = $"교과목 {workspace.Courses.Count}개, 교수 {workspace.Professors.Count}명, 강의실 {workspace.Rooms.Count}개의 필수 입력과 참조 관계를 검사합니다.",
-                Category = "필수",
-                Severity = "오류",
-                IsRequired = true
-            },
-            new RuleDisplayRow
-            {
-                Id = "GE",
-                Code = "GE",
-                Name = "생성 가능 조건",
-                Description = "자동 편성 전에 고정 시간, 강의실, Cross, 재수강 조건을 동시에 만족할 수 있는지 검사합니다.",
-                Category = "필수",
-                Severity = "오류",
-                IsRequired = true
-            },
-            new RuleDisplayRow
-            {
-                Id = "SC01",
-                Code = "SC01",
-                Name = "특정 시간대 회피",
-                Description = "선호 점수 계산에서 불리한 시간대 배정을 줄입니다.",
-                Category = "선호",
-                Severity = "정보",
-                IsEnabled = context.Input.UseSc01
-            },
-            new RuleDisplayRow
-            {
-                Id = "SC02",
-                Code = "SC02",
-                Name = "교수 수업 요일 집중",
-                Description = "교수별 수업 요일이 과도하게 흩어지지 않도록 점수화합니다.",
-                Category = "선호",
-                Severity = "정보",
-                IsEnabled = context.Input.UseSc02
-            },
-            new RuleDisplayRow
-            {
-                Id = "SC03",
-                Code = "SC03",
-                Name = "분할 수업 간격",
-                Description = "여러 블록으로 나뉜 수업의 요일 간격을 점수화합니다.",
-                Category = "선호",
-                Severity = "정보",
-                IsEnabled = context.Input.UseSc03
-            },
-            new RuleDisplayRow
-            {
-                Id = "SC04",
-                Code = "SC04",
-                Name = "1교시 배정 제한",
-                Description = "교수별 1교시 배정이 과도하지 않도록 점수화합니다.",
-                Category = "선호",
-                Severity = "정보",
-                IsEnabled = context.Input.UseSc04
-            },
-            new RuleDisplayRow
-            {
-                Id = "CROSS",
-                Code = "CROSS",
-                Name = "Cross 구성",
-                Description = $"{workspace.CrossGroups.Count}개 Cross 그룹을 같은 시간 배정 조건으로 적용합니다.",
-                Category = "연동",
-                Severity = "정보",
-                IsEnabled = workspace.CrossGroups.Count > 0
-            },
-            new RuleDisplayRow
-            {
-                Id = "RETAKE",
-                Code = "RETAKE",
-                Name = "재수강 고려",
-                Description = $"{workspace.RetakeScenarios.Count}개 재수강 시나리오를 자동 편성 조건에 반영합니다.",
-                Category = "연동",
-                Severity = "정보",
-                IsEnabled = context.Input.ConsiderRetakeStudents
-            }
-        };
-    }
 
     public static IReadOnlyList<ReadinessIssueDisplayRow> BuildReadinessIssues(SchedulerAppContext context)
     {

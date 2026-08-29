@@ -358,7 +358,7 @@ public sealed partial class ProfessorManagementPage : Page
     }
 
     private void CompleteInputButton_Click(object sender, RoutedEventArgs e) =>
-        NavigationService.Instance.Navigate(TimetableScheduler.Navigation.AppRoute.ProjectReadiness);
+        NavigationService.Instance.Navigate(TimetableScheduler.Navigation.AppRoute.RoomManagement);
 
     private sealed class ProfessorListRow
     {

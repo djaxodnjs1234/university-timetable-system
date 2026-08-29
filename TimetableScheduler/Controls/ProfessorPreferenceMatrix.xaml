@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:TimetableScheduler.ViewModel">
     <StackPanel Spacing="12">
-        <TextBlock Text="불가능" Foreground="{StaticResource ErrorBrush}" />
+        <TextBlock Text="상태: 가능 · 선호 · 회피 · 불가 (셀을 누르면 다음 상태로 변경)" />
         <ScrollViewer HorizontalScrollBarVisibility="Auto" HorizontalScrollMode="Enabled">
             <StackPanel MinWidth="520" Spacing="4">
                 <Grid ColumnSpacing="4">
@@ -49,6 +49,6 @@
                 </ItemsRepeater>
             </StackPanel>
         </ScrollViewer>
-        <TextBlock Text="불가능한 시간만 선택하세요. 다시 선택하면 기본 상태로 돌아갑니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+        <TextBlock Text="선호는 배치 우선, 회피는 배치 시 점수 감점, 불가는 배치 금지입니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
     </StackPanel>
 </UserControl>

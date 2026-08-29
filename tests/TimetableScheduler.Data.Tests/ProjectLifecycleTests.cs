@@ -17,7 +17,7 @@ public sealed class ProjectLifecycleTests : IDisposable
     }
 
     [Fact]
-    public void CreateAndCloneProject_KeepInputsConditionsAndSavedTimetablesIndependent()
+    public void CreateAndCloneProject_CopiesProjectDataAndSavedTimetablesIndependently()
     {
         var repository = new SqliteRepository(_dbPath);
         repository.EnsureCreated();
@@ -50,8 +50,11 @@ public sealed class ProjectLifecycleTests : IDisposable
         Assert.Equal(ProjectInputState.Preferred,
             Assert.Single(repository.LoadProfessorTimePreferences(clone.Id, "P1")).State);
         Assert.Equal("시설 점검", Assert.Single(repository.LoadRoomAvailability(clone.Id, "R1")).UnavailableReason);
-        Assert.Empty(repository.LoadSavedTimetables(clone.Id));
-        Assert.Single(repository.LoadSavedTimetables(ProjectScope.LegacyProjectId));
+        var sourceTimetable = Assert.Single(repository.LoadSavedTimetables(ProjectScope.LegacyProjectId));
+        var clonedTimetable = Assert.Single(repository.LoadSavedTimetables(clone.Id));
+        Assert.NotEqual(sourceTimetable.Id, clonedTimetable.Id);
+        Assert.Equal(sourceTimetable.Name, clonedTimetable.Name);
+        Assert.Equal(sourceTimetable.Assignments, clonedTimetable.Assignments);
 
         clonedData.Courses[0].Name = "복제본 과목명";
         repository.SaveAll(clonedData, clone.Id);
@@ -85,6 +88,81 @@ public sealed class ProjectLifecycleTests : IDisposable
         Assert.Equal(newProject.Id, workspace.ActiveProjectId);
         Assert.Equal(legacyTimetable.Id, Assert.Single(legacyRows).Id);
         Assert.Equal(newTimetable.Id, Assert.Single(newRows).Id);
+    }
+
+    [Fact]
+    public void CloneProject_CopiesSavedTimetableHistoryAndSchedulingRunWithNewIds()
+    {
+        var repository = new SqliteRepository(_dbPath);
+        repository.EnsureCreated();
+        repository.SaveAll(BuildSourceData());
+        var run = new SchedulingRunRecord("source-run", ProjectScope.LegacyProjectId, DateTime.UtcNow, null,
+            "RUNNING", 1, 30, 1, 1234, 0, 1, "{}");
+        var candidate = new SchedulingCandidateRecord("source-candidate", run.Id, 1, 10, 1, 2, 3, 4, "{}");
+        repository.CreateSchedulingRun(run);
+        repository.AddSchedulingRunLog(new SchedulingRunLogRecord("source-log", run.Id, DateTime.UtcNow, "INFO", "완료", 1));
+        repository.CompleteSchedulingRun(run.Id, "COMPLETED", new[] { candidate }, new[]
+        {
+            new SchedulingCandidateAssignmentRecord(candidate.Id, 0, "C1", 0, 1, "R1", "A1"),
+        });
+        var sourceTimetable = repository.PromoteSchedulingCandidate(ProjectScope.LegacyProjectId, run.Id, candidate.Id, "원본 시간표");
+        repository.UpsertSavedTimetable(sourceTimetable with
+        {
+            ManualCrossLinks = new[]
+            {
+                new SavedManualCrossLinkRow("C1", 2, "1", 0, 1, "R1", "C1", 2, "1", 0, 1, "R1", "HC11_ONLY_EXCEPTION", "A1", "A1"),
+            },
+        });
+        repository.AddSavedTimetableActivity(new SavedTimetableActivityRecord("source-activity", sourceTimetable.Id, DateTime.UtcNow, "저장", "저장 완료"));
+
+        var clone = repository.CloneProject(ProjectScope.LegacyProjectId, "전체 복제 프로젝트", 2027, "2학기");
+
+        var clonedTimetable = Assert.Single(repository.LoadSavedTimetables(clone.Id));
+        var clonedRun = Assert.IsType<SchedulingRunBundle>(repository.LoadLatestSchedulingRun(clone.Id));
+        Assert.NotEqual(sourceTimetable.Id, clonedTimetable.Id);
+        Assert.Equal(sourceTimetable.Assignments, clonedTimetable.Assignments);
+        Assert.Single(clonedTimetable.ManualCrossLinks!);
+        Assert.Equal("저장 완료", Assert.Single(repository.LoadSavedTimetableActivities(clonedTimetable.Id)).Description);
+        Assert.NotEqual(run.Id, clonedRun.Run.Id);
+        Assert.NotEqual(candidate.Id, Assert.Single(clonedRun.Candidates).Id);
+        Assert.Equal("A1", Assert.Single(clonedRun.Assignments).AssignmentId);
+        Assert.Equal(clonedTimetable.Id, clonedRun.Run.SavedTimetableId);
+        Assert.Equal(2, repository.LoadTimetableVersions(clonedTimetable.Id).Count);
+        Assert.DoesNotContain(repository.LoadTimetableVersions(clonedTimetable.Id), version => version.SourceCandidateId == candidate.Id);
+    }
+
+    [Fact]
+    public void CreateAndCloneProject_RejectDuplicateNamesCaseInsensitively()
+    {
+        var repository = new SqliteRepository(_dbPath);
+        repository.EnsureCreated();
+        repository.CreateProject("2027년 1학기", 2027, "1학기");
+
+        var createError = Assert.Throws<InvalidOperationException>(() =>
+            repository.CreateProject(" 2027년 1학기 ", 2027, "2학기"));
+        var cloneError = Assert.Throws<InvalidOperationException>(() =>
+            repository.CloneProject(ProjectScope.LegacyProjectId, "2027년 1학기", 2028, "1학기"));
+
+        Assert.Contains("같은 프로젝트명", createError.Message);
+        Assert.Contains("같은 프로젝트명", cloneError.Message);
+    }
+
+    [Fact]
+    public void DeleteProject_RemovesOnlyItsProjectScopedTimetables()
+    {
+        var repository = new SqliteRepository(_dbPath);
+        repository.EnsureCreated();
+        var deleted = repository.CreateProject("삭제 대상", 2027, "1학기");
+        var retained = repository.CreateProject("유지 대상", 2027, "2학기");
+        repository.UpsertSavedTimetable(new SavedTimetableRecord("delete-timetable", "삭제 시간표", DateTime.UtcNow, Array.Empty<TimetableAssignmentRow>()), deleted.Id);
+        repository.UpsertSavedTimetable(new SavedTimetableRecord("retain-timetable", "유지 시간표", DateTime.UtcNow, Array.Empty<TimetableAssignmentRow>()), retained.Id);
+
+        repository.DeleteProject(deleted.Id);
+
+        Assert.False(repository.ProjectExists(deleted.Id));
+        Assert.Empty(repository.LoadSavedTimetables(deleted.Id));
+        Assert.True(repository.ProjectExists(retained.Id));
+        Assert.Equal("유지 시간표", Assert.Single(repository.LoadSavedTimetables(retained.Id)).Name);
     }
 
     public void Dispose()

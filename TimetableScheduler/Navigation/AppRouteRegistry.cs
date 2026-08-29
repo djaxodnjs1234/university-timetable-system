@@ -13,7 +13,7 @@ public static class AppRouteRegistry
         new(AppRoute.ProjectList, typeof(ProjectListPage), "전체 프로젝트", "프로젝트", "전체 프로젝트", AppRoute.ProjectList),
         new(AppRoute.NewProjectMethod, typeof(NewProjectMethodPage), "새 프로젝트", "프로젝트", "홈 > 프로젝트 > 새 프로젝트", AppRoute.NewProjectMethod),
         new(AppRoute.NewProjectSetup, typeof(NewProjectSetupPage), "새 프로젝트 기본 정보", "프로젝트", "홈 > 프로젝트 > 새 프로젝트 > 기본 정보", AppRoute.NewProjectMethod),
-        new(AppRoute.ProjectReadiness, typeof(ProjectReadinessPage), "프로젝트 준비 개요", "프로젝트", "홈 > 프로젝트 > 프로젝트 준비 개요", AppRoute.ProjectReadiness),
+        new(AppRoute.ProjectReadiness, typeof(ProjectReadinessPage), "시간표 준비", "프로젝트", "홈 > 프로젝트 > 시간표 준비", AppRoute.ProjectReadiness),
         new(AppRoute.ProjectInfo, typeof(ProjectInfoPage), "프로젝트 기본 정보", "프로젝트", "홈 > 프로젝트 > 프로젝트 기본 정보", AppRoute.ProjectInfo),
 
         new(AppRoute.CourseManagement, typeof(CourseManagementPage), "교과목·분반 관리", "편성 데이터", "홈 > 편성 데이터 > 교과목·분반 관리", AppRoute.CourseManagement),
@@ -26,14 +26,12 @@ public static class AppRouteRegistry
         new(AppRoute.AutoScheduleSettings, typeof(AutoScheduleSettingsPage), "자동 편성 설정", "자동 편성", "홈 > 자동 편성 > 편성 설정", AppRoute.AutoScheduleSettings),
         new(AppRoute.AutoScheduleProgress, typeof(AutoScheduleProgressPage), "자동 편성 진행", "자동 편성", "홈 > 자동 편성 > 편성 진행", AppRoute.AutoScheduleProgress),
         new(AppRoute.AutoScheduleFailure, typeof(AutoScheduleFailurePage), "자동 편성 실패 진단", "자동 편성", "홈 > 자동 편성 > 생성 실패", AppRoute.AutoScheduleFailure),
-        new(AppRoute.SolutionComparison, typeof(SolutionComparisonPage), "시간표 안 비교", "자동 편성", "홈 > 자동 편성 > 시간표 안 비교", AppRoute.SolutionComparison),
-        new(AppRoute.SolutionPreview, typeof(SolutionPreviewPage), "시간표 안 상세 미리보기", "자동 편성", "홈 > 자동 편성 > 시간표 안 비교 > 후보 상세", AppRoute.SolutionPreview),
+        new(AppRoute.SolutionPreview, typeof(SolutionPreviewPage), "후보 1 미리보기", "자동 편성", "홈 > 자동 편성 > 후보 1 미리보기", AppRoute.SolutionPreview),
 
         new(AppRoute.SavedTimetable, typeof(SavedTimetablePage), "시간표 목록", "시간표", "홈 > 시간표 > 시간표 목록", AppRoute.SavedTimetable),
         new(AppRoute.TimetableViewer, typeof(TimetableViewerPage), "시간표 조회", "시간표", "홈 > 시간표 > 시간표 조회", AppRoute.TimetableViewer),
         new(AppRoute.ManualEdit, typeof(ManualEditPage), "수동 편집", "시간표", "홈 > 시간표 > 수동 편집", AppRoute.ManualEdit),
         new(AppRoute.ValidationReport, typeof(ValidationReportPage), "최종 검증 보고서", "시간표", "홈 > 시간표 > 최종 검증", AppRoute.ValidationReport),
-        new(AppRoute.Approval, typeof(ApprovalPage), "승인·확정", "시간표", "홈 > 시간표 > 승인·확정", AppRoute.Approval),
         new(AppRoute.Export, typeof(ExportPage), "내보내기", "시간표", "홈 > 시간표 > 내보내기", AppRoute.Export),
         new(AppRoute.ChangeHistory, typeof(ChangeHistoryPage), "변경 이력", "시간표", "홈 > 시간표 > 변경 이력", AppRoute.ChangeHistory),
 
@@ -72,7 +70,7 @@ public static class AppRouteRegistry
             throw new InvalidOperationException("중복된 PageType Route가 있습니다.");
         if (RouteDefinitions.Any(route => !typeof(Page).IsAssignableFrom(route.PageType)))
             throw new InvalidOperationException("모든 Route PageType은 Microsoft.UI.Xaml.Controls.Page를 상속해야 합니다.");
-        if (RouteDefinitions.Count != 27)
-            throw new InvalidOperationException("전체 사용자용 Shell Route 수는 27개여야 합니다.");
+        if (RouteDefinitions.Count != 25)
+            throw new InvalidOperationException("전체 사용자용 Shell Route 수는 25개여야 합니다.");
     }
 }

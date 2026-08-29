@@ -10,21 +10,8 @@
 
         <StackPanel Spacing="{StaticResource Space4}">
             <TextBlock
-                Text="{x:Bind Eyebrow}"
-                Style="{StaticResource CaptionTextStyle}"
-                FontWeight="SemiBold"
-                TextTrimming="CharacterEllipsis"
-                TextWrapping="NoWrap" />
-            <TextBlock
                 Text="{x:Bind Title}"
                 Style="{StaticResource PageTitleTextStyle}"
-                TextTrimming="CharacterEllipsis"
-                TextWrapping="WrapWholeWords"
-                MaxLines="2" />
-            <TextBlock
-                Text="{x:Bind Description}"
-                Style="{StaticResource BodyTextStyle}"
-                Foreground="{StaticResource InkSecondaryBrush}"
                 TextTrimming="CharacterEllipsis"
                 TextWrapping="WrapWholeWords"
                 MaxLines="2" />

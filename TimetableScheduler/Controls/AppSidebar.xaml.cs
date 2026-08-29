@@ -21,8 +21,28 @@ public sealed partial class AppSidebar : UserControl
     }
 
     public event EventHandler<string>? NavigationRequested;
-    public event EventHandler? PaneToggleRequested;
     public bool IsCompact { get; private set; }
+
+    public void SetProjectNavigationVisible(bool isVisible)
+    {
+        FrameworkElement[] projectNavigationElements =
+        [
+            TimetableListNavigationButton,
+            DataSectionText,
+            CourseManagementNavigationButton,
+            ProfessorManagementNavigationButton,
+            RoomManagementNavigationButton,
+            SchedulingRulesNavigationButton,
+            SettingsSectionText,
+            SemesterSettingsNavigationButton,
+            BackupRestoreNavigationButton,
+            AppSettingsNavigationButton,
+            ChangeHistoryNavigationButton,
+        ];
+
+        foreach (FrameworkElement element in projectNavigationElements)
+            element.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     public void TogglePane()
     {
@@ -35,8 +55,6 @@ public sealed partial class AppSidebar : UserControl
             return;
 
         IsCompact = compact;
-        SidebarPaneToggleButton.Content = IsCompact ? "»" : "«";
-        ToolTipService.SetToolTip(SidebarPaneToggleButton, IsCompact ? "사이드바 확장" : "사이드바 축소");
         VisualStateManager.GoToState(this, IsCompact ? "Compact" : "Expanded", true);
 
         foreach ((Button button, string text) in _expandedContent)
@@ -73,26 +91,12 @@ public sealed partial class AppSidebar : UserControl
         }
     }
 
-    private void SidebarPaneToggleButton_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            PaneToggleRequested?.Invoke(this, EventArgs.Empty);
-        }
-        catch (Exception ex)
-        {
-            App.ReportUnhandledException(ex, "사이드바 접기/펼치기 실패");
-        }
-    }
-
     private void RegisterNavigationButtons()
     {
         Button[] buttons =
         [
-            ProjectListNavigationButton, NewProjectNavigationButton, ProjectReadinessNavigationButton, ProjectInfoNavigationButton,
-            CourseManagementNavigationButton, ProfessorManagementNavigationButton, RoomManagementNavigationButton, SchedulingRulesNavigationButton, ExcelImportNavigationButton, ReadinessIssuesNavigationButton,
-            AutoScheduleSettingsNavigationButton, AutoScheduleProgressNavigationButton, AutoScheduleFailureNavigationButton, SolutionComparisonNavigationButton, SolutionPreviewNavigationButton,
-            SavedTimetableNavigationButton, TimetableViewerNavigationButton, ChangeHistoryNavigationButton, ManualEditNavigationButton, ApprovalNavigationButton, ExportNavigationButton,
+            ProjectListNavigationButton, TimetableListNavigationButton, CourseManagementNavigationButton, ProfessorManagementNavigationButton, 
+            RoomManagementNavigationButton, SchedulingRulesNavigationButton, ChangeHistoryNavigationButton,
             SemesterSettingsNavigationButton, BackupRestoreNavigationButton, AppSettingsNavigationButton, HelpNavigationButton
         ];
 

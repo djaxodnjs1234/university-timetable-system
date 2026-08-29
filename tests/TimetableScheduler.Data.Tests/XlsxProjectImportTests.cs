@@ -17,7 +17,7 @@ public sealed class XlsxProjectImportTests : IDisposable
     }
 
     [Fact]
-    public void ImportFromXlsx_NewProjectPersistsCoursesProfessorsAndRoomsOnlyInThatProject()
+    public void PreviewThenApply_NewProjectPersistsCoursesProfessorsAndRoomsOnlyInThatProject()
     {
         var dbPath = Path.Combine(_tempDir, "project-import.db");
         var xlsxPath = Path.Combine(_tempDir, "courses.xlsx");
@@ -26,7 +26,9 @@ public sealed class XlsxProjectImportTests : IDisposable
         var workspace = new WorkspaceService(repository);
         var project = workspace.CreateEmptyProject("Excel 가져오기 프로젝트", 2028, "2학기");
 
-        workspace.ImportFromXlsx(xlsxPath);
+        var preview = workspace.PrepareExcelImport(xlsxPath);
+        Assert.True(preview.CanApply);
+        workspace.ApplyExcelImport(preview);
         workspace.Reload();
 
         Assert.Equal(project.Id, workspace.ActiveProjectId);

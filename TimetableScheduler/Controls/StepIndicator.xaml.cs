@@ -2,13 +2,23 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using TimetableScheduler.Services;
+using TimetableScheduler.ViewModel;
 
 namespace TimetableScheduler.Controls;
 
 public sealed partial class StepIndicator : UserControl
 {
+    private bool _isHostVisible = true;
+
     public static readonly DependencyProperty CurrentStepProperty = DependencyProperty.Register(
         nameof(CurrentStep), typeof(int), typeof(StepIndicator), new PropertyMetadata(1, OnCurrentStepChanged));
+
+    public static readonly DependencyProperty IsHeaderModeProperty = DependencyProperty.Register(
+        nameof(IsHeaderMode), typeof(bool), typeof(StepIndicator), new PropertyMetadata(false, OnHeaderModeChanged));
+
+    public static readonly DependencyProperty IsNavigationManagedProperty = DependencyProperty.Register(
+        nameof(IsNavigationManaged), typeof(bool), typeof(StepIndicator), new PropertyMetadata(false));
 
     public int CurrentStep
     {
@@ -20,20 +30,89 @@ public sealed partial class StepIndicator : UserControl
     {
         InitializeComponent();
         SizeChanged += (_, args) => ApplyWidth(args.NewSize.Width);
+        Loaded += (_, _) => RefreshForCurrentRoute();
+        Unloaded += (_, _) => NavigationService.Instance.Navigated -= NavigationService_Navigated;
         ApplyCurrentStep();
+    }
+
+    public bool IsHeaderMode
+    {
+        get => (bool)GetValue(IsHeaderModeProperty);
+        set => SetValue(IsHeaderModeProperty, value);
+    }
+
+    public bool IsNavigationManaged
+    {
+        get => (bool)GetValue(IsNavigationManagedProperty);
+        set => SetValue(IsNavigationManagedProperty, value);
+    }
+
+    private void RefreshForCurrentRoute()
+    {
+        if (!IsNavigationManaged)
+        {
+            Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        NavigationService.Instance.Navigated -= NavigationService_Navigated;
+        NavigationService.Instance.Navigated += NavigationService_Navigated;
+        ApplyRouteStep();
+    }
+
+    private void NavigationService_Navigated(object? sender, EventArgs e) => ApplyRouteStep();
+
+    private void ApplyRouteStep()
+    {
+        if (!IsNavigationManaged)
+            return;
+
+        if (!_isHostVisible)
+        {
+            Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        var context = App.GetRequiredService<SchedulerAppContext>();
+        if (!context.IsTimetableCreationWorkflowActive)
+        {
+            Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        var step = WorkflowStepResolver.Resolve(NavigationService.Instance.CurrentRouteKey);
+        Visibility = step.HasValue ? Visibility.Visible : Visibility.Collapsed;
+        if (step.HasValue)
+            CurrentStep = step.Value;
     }
 
     private static void OnCurrentStepChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
         ((StepIndicator)sender).ApplyCurrentStep();
 
+    private static void OnHeaderModeChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
+        var indicator = (StepIndicator)sender;
+        indicator.ApplyHeaderLayout();
+        indicator.ApplyWidth(indicator.ActualWidth);
+    }
+
     private void ApplyWidth(double width)
     {
-        var compact = width < 760;
+        // The application title bar is the primary workflow indicator. It must
+        // always retain all four explicit steps instead of falling back to the
+        // page-local compact summary.
+        var compact = !IsHeaderMode && width < 760;
         StepLabels.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
         CompactStepText.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
     }
 
     public void SetAvailableWidth(double width) => ApplyWidth(width);
+
+    public void SetHostVisible(bool isVisible)
+    {
+        _isHostVisible = isVisible;
+        ApplyRouteStep();
+    }
 
     private void ApplyCurrentStep()
     {
@@ -43,19 +122,30 @@ public sealed partial class StepIndicator : UserControl
         var labels = new[] { "정보 입력", "자동 편성", "검토·수정", "저장·내보내기" };
         var current = Math.Clamp(CurrentStep, 1, 4);
         var activeBackground = (Brush)Application.Current.Resources["AccentLimeBrush"];
-        var completeBackground = (Brush)Application.Current.Resources["AccentLimeSoftBrush"];
         var inactiveBackground = (Brush)Application.Current.Resources["SurfaceSubtleBrush"];
         var ink = (Brush)Application.Current.Resources["InkBrush"];
         var muted = (Brush)Application.Current.Resources["InkSecondaryBrush"];
 
         for (var index = 0; index < badges.Length; index++)
         {
-            badges[index].Background = index + 1 == current ? activeBackground : index + 1 < current ? completeBackground : inactiveBackground;
-            texts[index].Foreground = index + 1 <= current ? ink : muted;
-            texts[index].FontWeight = index + 1 == current ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal;
+            var isCurrent = index + 1 == current;
+            badges[index].Background = isCurrent ? activeBackground : inactiveBackground;
+            texts[index].Text = isCurrent ? $"{index + 1}  {labels[index]}" : (index + 1).ToString();
+            texts[index].Foreground = isCurrent ? ink : muted;
+            texts[index].FontWeight = isCurrent ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal;
         }
 
         CompactStepText.Text = $"{current}/4  {labels[current - 1]}";
         AutomationProperties.SetName(this, $"진행 단계 {current}/4, {labels[current - 1]}");
+    }
+
+    private void ApplyHeaderLayout()
+    {
+        if (StepContainer is null || !IsHeaderMode)
+            return;
+
+        StepContainer.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+        StepContainer.BorderThickness = new Thickness(0);
+        StepContainer.Padding = new Thickness(0);
     }
 }

@@ -210,6 +210,8 @@ public sealed partial class ManualEditPage : Page
             _context.Manual.StagedBlocks.CollectionChanged -= StagedBlocks_CollectionChanged;
             _context.Manual.StagedBlocks.CollectionChanged += StagedBlocks_CollectionChanged;
             ShowAdditionalRoomInfoToggle.IsOn = _context.Manual.ShowRoomAdditionalInfo;
+            ManualEditPreviewGrid.FitRowsToAvailableHeight = true;
+            ManualEditPreviewGrid.ShowAssignmentDetails = ShowAdditionalRoomInfoToggle.IsOn;
             _viewMode = ManualViewMode.Unified;
             ManualScopeComboBox.ItemsSource = Array.Empty<NamedGridViewModel>();
             ManualScopeComboBox.SelectedItem = null;
@@ -664,6 +666,9 @@ public sealed partial class ManualEditPage : Page
         ManualUnifiedViewButton.Style = ViewStyle(_viewMode == ManualViewMode.Unified);
         ManualGradeViewButton.Style = ViewStyle(_viewMode == ManualViewMode.Grade);
         ManualProfessorViewButton.Style = ViewStyle(_viewMode == ManualViewMode.Professor);
+        ManualScopeComboBox.Visibility = _viewMode == ManualViewMode.Unified
+            ? Visibility.Collapsed
+            : Visibility.Visible;
     }
 
     private void OpenBlockEditor(bool focusEditor)
@@ -1189,7 +1194,10 @@ public sealed partial class ManualEditPage : Page
     private void ShowAdditionalRoomInfoToggle_Toggled(object sender, RoutedEventArgs e)
     {
         if (!_isUpdatingControls)
+        {
             _context.Manual.ShowRoomAdditionalInfo = ShowAdditionalRoomInfoToggle.IsOn;
+            ManualEditPreviewGrid.ShowAssignmentDetails = ShowAdditionalRoomInfoToggle.IsOn;
+        }
     }
 
     private async void SaveManualTimetableButton_Click(object sender, RoutedEventArgs e)
@@ -1203,6 +1211,7 @@ public sealed partial class ManualEditPage : Page
         _context.Manual.SaveTimetableCommand.Execute(null);
         _context.RefreshWorkspace(force: true);
         _context.InvalidateReadinessIssues();
+        _context.EndTimetableCreationWorkflow();
         await Task.Yield();
         NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
     }
@@ -1213,6 +1222,11 @@ public sealed partial class ManualEditPage : Page
         {
             Text = _context.Manual.SaveName,
             PlaceholderText = "새 시간표 이름",
+        };
+        nameTextBox.BeforeTextChanging += (_, args) =>
+        {
+            if (TimetableScheduler.ViewModel.TimetableNameValidator.ContainsEmoji(args.NewText))
+                args.Cancel = true;
         };
         var dialog = new ContentDialog
         {

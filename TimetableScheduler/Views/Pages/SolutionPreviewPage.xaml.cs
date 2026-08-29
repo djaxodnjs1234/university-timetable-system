@@ -36,7 +36,6 @@ public sealed partial class SolutionPreviewPage : Page
         if (selected is null)
         {
             SolutionPreviewGrid.SetGrid((TimetableScheduler.ViewModel.Grid.UnifiedTimetableViewModel?)null, "");
-            SolutionPreviewCandidateText.Text = "생성된 후보가 없습니다.";
             SolutionPreviewContextText.Text = "현재 DB 입력으로 생성된 후보가 없습니다.";
             SetActionState(false);
             return;
@@ -53,9 +52,6 @@ public sealed partial class SolutionPreviewPage : Page
             .Distinct(StringComparer.Ordinal)
             .Count();
 
-        SolutionPreviewStatusBadge.Value = row?.IsRecommended == true ? "추천 후보" : "후보";
-        SolutionPreviewStatusBadge.Variant = row?.IsRecommended == true ? "Accent" : "Info";
-        SolutionPreviewCandidateText.Text = $"후보 {row?.Rank ?? 0} · 현재 선택";
         SolutionPreviewErrorBadge.Value = (row?.HardErrorCount ?? 0) == 0 ? "오류 없음" : $"오류 {(row?.HardErrorCount ?? 0)}건";
         SolutionPreviewErrorBadge.Variant = (row?.HardErrorCount ?? 0) == 0 ? "Success" : "Error";
         SolutionPreviewWarningBadge.Value = (row?.WarningCount ?? 0) == 0 ? "경고 없음" : $"경고 {(row?.WarningCount ?? 0)}건";
@@ -80,8 +76,12 @@ public sealed partial class SolutionPreviewPage : Page
             : Microsoft.UI.Xaml.Visibility.Collapsed;
         SelectCurrentSolutionButton.IsEnabled = hasSolution && !_isSaving;
         SelectCurrentSolutionButton.Content = _savedRecordId is null
-            ? "이 후보 선택하고 보기"
-            : "저장한 시간표 보기";
+            ? "저장 후 수정"
+            : "수정";
+        CompleteSavedTimetableButton.Visibility = _savedRecordId is null
+            ? Microsoft.UI.Xaml.Visibility.Collapsed
+            : Microsoft.UI.Xaml.Visibility.Visible;
+        CompleteSavedTimetableButton.IsEnabled = hasSolution && !_isSaving && _savedRecordId is not null;
         PreviousSolutionButton.IsEnabled = hasSolution && _context.Results.Solutions.Count > 1;
         NextSolutionButton.IsEnabled = PreviousSolutionButton.IsEnabled;
     }
@@ -99,28 +99,40 @@ public sealed partial class SolutionPreviewPage : Page
         Render();
     }
 
-    private void KeepCurrentSolutionButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    private async void KeepCurrentSolutionButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
-        SaveSelectedCandidate();
+        if (await EnsureSavedCandidateAsync() is not null)
+            Render();
     }
 
-    private void SelectCurrentSolutionButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    private async void SelectCurrentSolutionButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
-        var record = EnsureSavedCandidate();
+        var record = await EnsureSavedCandidateAsync();
         if (record is null)
             return;
 
         _context.SelectSavedTimetable(record.Id);
-        NavigationService.Instance.Navigate(AppRoute.TimetableViewer);
+        if (!_context.StartManualEditFromSavedTimetable(record))
+        {
+            SaveStatusText.Text = "저장한 시간표를 수동 편집으로 열 수 없습니다.";
+            return;
+        }
+
+        NavigationService.Instance.Navigate(AppRoute.ManualEdit);
     }
 
-    private void SaveSelectedCandidate()
+    private async void CompleteSavedTimetableButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
-        if (EnsureSavedCandidate() is not null)
-            Render();
+        var record = await EnsureSavedCandidateAsync();
+        if (record is null)
+            return;
+
+        _context.SelectSavedTimetable(record.Id);
+        _context.EndTimetableCreationWorkflow();
+        NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
     }
 
-    private TimetableScheduler.Data.SavedTimetableRecord? EnsureSavedCandidate()
+    private async Task<TimetableScheduler.Data.SavedTimetableRecord?> EnsureSavedCandidateAsync()
     {
         if (_isSaving || _context.Results.SelectedSolution is null)
             return null;
@@ -128,16 +140,51 @@ public sealed partial class SolutionPreviewPage : Page
         if (!string.IsNullOrWhiteSpace(_savedRecordId))
             return _context.SelectSavedTimetable(_savedRecordId);
 
+        var nameTextBox = new TextBox
+        {
+            Header = "시간표 이름",
+            Text = $"시간표 {DateTime.Now:yyyy-MM-dd HH:mm}",
+        };
+        nameTextBox.BeforeTextChanging += (_, args) =>
+        {
+            if (TimetableScheduler.ViewModel.TimetableNameValidator.ContainsEmoji(args.NewText))
+                args.Cancel = true;
+        };
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = "시간표 저장",
+            Content = nameTextBox,
+            PrimaryButtonText = "저장",
+            CloseButtonText = "취소",
+            DefaultButton = ContentDialogButton.Primary,
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+            return null;
+
+        var name = nameTextBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            SaveStatusText.Text = "시간표 이름을 입력하세요.";
+            return null;
+        }
+
+        return SaveSelectedCandidate(name);
+    }
+
+    private TimetableScheduler.Data.SavedTimetableRecord? SaveSelectedCandidate(string name)
+    {
+
         _isSaving = true;
         SaveProgressRing.IsActive = true;
         SaveProgressRing.Visibility = Microsoft.UI.Xaml.Visibility.Visible;
         SetActionState(true);
         try
         {
-            var record = _context.PromoteSelectedCandidate();
+            var record = _context.PromoteSelectedCandidate(name);
             if (record is null)
             {
-                SaveStatusText.Text = "저장할 후보를 찾지 못했습니다. 후보 비교에서 다시 선택하세요.";
+                SaveStatusText.Text = "저장할 후보를 찾지 못했습니다. 자동 편성 설정을 확인한 뒤 다시 생성하세요.";
                 return null;
             }
 

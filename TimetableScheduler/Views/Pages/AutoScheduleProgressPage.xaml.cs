@@ -78,8 +78,8 @@ public sealed partial class AutoScheduleProgressPage : Page
 
             if (_context.Input.IsSolveComplete && _context.Results.SelectedSolution is not null)
             {
-                SolverStatusText.Text = "후보 생성을 완료했습니다. 다음을 눌러 후보를 확인하세요.";
-                ProgressPreviewGrid.SetGrid(_context.Results.Unified, "");
+                _context.Results.SelectedSolution = _context.Results.Solutions.FirstOrDefault();
+                SolverStatusText.Text = "후보 생성이 완료되었습니다. 다음을 눌러 후보 1을 확인하세요.";
                 return;
             }
 
@@ -137,8 +137,6 @@ public sealed partial class AutoScheduleProgressPage : Page
         NextAutoScheduleButton.IsEnabled = input.IsSolveComplete && _context.Results.SelectedSolution is not null;
         StopAutoScheduleButton.IsEnabled = input.IsSolving;
 
-        if (_context.Results.SelectedSolution is not null)
-            ProgressPreviewGrid.SetGrid(_context.Results.Unified, "");
     }
 
     private void UpdateRunSummary()
@@ -196,6 +194,7 @@ public sealed partial class AutoScheduleProgressPage : Page
         if (!_context.Input.IsSolveComplete || _context.Results.SelectedSolution is null)
             return;
 
-        NavigationService.Instance.NavigateReplacingCurrent(AppRoute.SolutionComparison);
+        _context.Results.SelectedSolution = _context.Results.Solutions.FirstOrDefault();
+        NavigationService.Instance.NavigateReplacingCurrent(AppRoute.SolutionPreview);
     }
 }

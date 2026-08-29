@@ -789,7 +789,7 @@ public sealed partial class CourseManagementPage : Page
     }
 
     private void CompleteInputButton_Click(object sender, RoutedEventArgs e) =>
-        NavigationService.Instance.Navigate(TimetableScheduler.Navigation.AppRoute.ProjectReadiness);
+        NavigationService.Instance.Navigate(TimetableScheduler.Navigation.AppRoute.ProfessorManagement);
 
     private sealed class CourseGroupListRow
     {

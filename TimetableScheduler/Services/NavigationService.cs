@@ -54,7 +54,11 @@ public sealed class NavigationService
             return false;
         }
 
-        if (_currentRouteKey == routeKey)
+        var resetProjectListSelection = routeKey == AppRoute.ProjectList && parameter is null;
+        if (resetProjectListSelection)
+            parameter = new ProjectListRequest();
+
+        if (_currentRouteKey == routeKey && !resetProjectListSelection)
             return true;
 
         try

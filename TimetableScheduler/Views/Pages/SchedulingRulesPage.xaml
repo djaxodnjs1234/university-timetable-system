@@ -6,10 +6,14 @@
         <StackPanel HorizontalAlignment="Stretch"
                     Spacing="{StaticResource Space24}">
             <c:AppBreadcrumb />
-            <c:StepIndicator CurrentStep="1" />
-            <c:PageHeader Eyebrow="편성 데이터"
-                          Title="편성 규칙 관리"
-                          Description="자동 편성과 수동 검증에 적용할 읽기 전용 규칙을 확인합니다." />
+            <c:StepIndicator />
+            <Grid ColumnSpacing="{StaticResource Space16}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <c:PageHeader Eyebrow="편성 데이터"
+                              Title="편성 규칙 관리"
+                              Description="자동 편성과 수동 검증에 적용할 읽기 전용 규칙을 확인합니다." />
+                <Button x:Name="ReturnToProjectReadinessButton" Grid.Column="1" Content="돌아가기" Style="{StaticResource OutlineButtonStyle}" VerticalAlignment="Center" />
+            </Grid>
 
             <Border Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
                 <StackPanel Spacing="{StaticResource Space12}">
@@ -49,7 +53,7 @@
                     <ColumnDefinition Width="3*" />
                     <ColumnDefinition Width="2*" />
                 </Grid.ColumnDefinitions>
-                <c:DataPanel Title="규칙 목록" Description="코드, 심각도, 필수·활성 상태와 가중치를 표시합니다.">
+                <c:DataPanel Title="규칙 목록" Description="코드, 유형, 적용 상태와 Soft 규칙의 실제 가중치를 표시합니다.">
                     <Grid>
                         <ListView x:Name="RuleListView" ItemsSource="{x:Bind FilteredRules,Mode=OneWay}" SelectionChanged="RuleListView_SelectionChanged" AutomationProperties.Name="편성 규칙 목록">
                             <ListView.ItemTemplate>
@@ -67,6 +71,7 @@
                                         <StackPanel Grid.Column="1" Spacing="{StaticResource Space4}">
                                             <TextBlock Text="{Binding Category}" Style="{StaticResource BodyTextStyle}" TextTrimming="CharacterEllipsis" />
                                             <TextBlock Text="{Binding Severity}" Style="{StaticResource CaptionTextStyle}" />
+                                            <TextBlock Text="{Binding WeightLabel}" Style="{StaticResource CaptionTextStyle}" />
                                         </StackPanel>
                                         <StackPanel Grid.Column="2" Spacing="{StaticResource Space4}" HorizontalAlignment="Right">
                                             <c:StatusBadge Value="{Binding Status}" />

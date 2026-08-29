@@ -25,6 +25,7 @@ public sealed class WorkspaceService
     private readonly HashSet<string> _importedRoomIds = new(StringComparer.Ordinal);
     public IReadOnlySet<string> ImportedRoomIds => _importedRoomIds;
     public string ActiveProjectId { get; private set; }
+    public string? FinalizedTimetableId { get; private set; }
 
     /// <summary>True for a session workspace (snapshot-backed, no DB persistence).</summary>
     public bool IsSession => _repo == null;
@@ -35,8 +36,12 @@ public sealed class WorkspaceService
     public WorkspaceService(SqliteRepository repo)
     {
         _repo = repo;
-        ActiveProjectId = ProjectScope.LegacyProjectId;
         _repo.EnsureCreated();
+        var savedProjectId = _repo.LoadLastActiveProjectId();
+        ActiveProjectId = !string.IsNullOrWhiteSpace(savedProjectId) && _repo.ProjectExists(savedProjectId)
+            ? savedProjectId
+            : _repo.LoadProjects().FirstOrDefault(project => project.Id != ProjectScope.LegacyProjectId)?.Id
+                ?? ProjectScope.LegacyProjectId;
         Reload();
     }
 
@@ -88,6 +93,7 @@ public sealed class WorkspaceService
         foreach (var r in data.RetakeScenarios) RetakeScenarios.Add(r);
         SavedTimetables.Clear();
         foreach (var t in _repo.LoadSavedTimetables(ActiveProjectId)) SavedTimetables.Add(t);
+        FinalizedTimetableId = _repo.LoadFinalizedTimetableId(ActiveProjectId);
         RaiseChanged();
     }
 
@@ -101,6 +107,11 @@ public sealed class WorkspaceService
         string? id = null,
         IReadOnlyDictionary<int, int>? lunchPeriodsByDay = null)
     {
+        if (TimetableNameValidator.ContainsEmoji(name))
+            throw new InvalidOperationException("시간표 이름에는 이모지를 사용할 수 없습니다.");
+        var validation = TimetableValidator.Validate(this, assignments, lunchPeriodsByDay);
+        if (validation.Any(issue => issue.IsError))
+            throw new InvalidOperationException("시간표 검증 오류가 있어 저장할 수 없습니다.");
         var rows = assignments
             .Select(a => new TimetableAssignmentRow(a.CourseId, a.Day, a.Period, a.RoomId, a.AssignmentId))
             .ToList();
@@ -135,6 +146,93 @@ public sealed class WorkspaceService
         _repo!.DeleteSavedTimetable(id, ActiveProjectId);
         var item = SavedTimetables.FirstOrDefault(t => t.Id == id);
         if (item != null) SavedTimetables.Remove(item);
+        if (string.Equals(FinalizedTimetableId, id, StringComparison.Ordinal))
+            FinalizedTimetableId = null;
+        RaiseChanged();
+    }
+
+    public void FinalizeSavedTimetable(string id)
+    {
+        if (_repo is null)
+            throw new InvalidOperationException("세션 작업공간에서는 시간표를 확정할 수 없습니다.");
+
+        var timetable = SavedTimetables.FirstOrDefault(item => item.Id == id)
+            ?? throw new InvalidOperationException("확정할 저장 시간표를 찾을 수 없습니다.");
+        if (string.Equals(FinalizedTimetableId, id, StringComparison.Ordinal))
+            return;
+        if (!string.IsNullOrWhiteSpace(FinalizedTimetableId))
+            throw new InvalidOperationException("이 프로젝트에는 이미 확정된 시간표가 있습니다.");
+        var assignments = timetable.Assignments
+            .Select(row => new SolutionAssignment(row.CourseId, row.Day, row.Period, row.RoomId, row.AssignmentId ?? ""))
+            .ToList();
+        if (TimetableValidator.Validate(this, assignments, timetable.LunchPeriodsByDay).Any(issue => issue.IsError))
+            throw new InvalidOperationException("시간표 검증 오류를 해결한 뒤 확정할 수 있습니다.");
+
+        _repo.FinalizeSavedTimetable(ActiveProjectId, id);
+        Reload();
+    }
+
+    public void UnfinalizeSavedTimetable(string id)
+    {
+        if (_repo is null)
+            throw new InvalidOperationException("세션 작업공간에서는 시간표 확정을 취소할 수 없습니다.");
+        if (!string.Equals(FinalizedTimetableId, id, StringComparison.Ordinal))
+            throw new InvalidOperationException("현재 프로젝트의 확정 시간표만 확정을 취소할 수 있습니다.");
+
+        _repo.UnfinalizeSavedTimetable(ActiveProjectId, id);
+        Reload();
+    }
+
+    public void DeleteProject(string projectId)
+    {
+        if (_repo is null)
+            throw new InvalidOperationException("세션 작업공간에서는 프로젝트를 삭제할 수 없습니다.");
+
+        _repo.DeleteProject(projectId);
+        if (string.Equals(ActiveProjectId, projectId, StringComparison.Ordinal))
+        {
+            var replacement = _repo.LoadProjects()
+                .FirstOrDefault(project => project.Id != ProjectScope.LegacyProjectId)
+                ?? _repo.LoadProjects().FirstOrDefault();
+            ActiveProjectId = replacement?.Id ?? string.Empty;
+            if (replacement is not null)
+                _repo.SaveLastActiveProjectId(replacement.Id);
+        }
+        Reload();
+    }
+
+    public SavedTimetableRecord CloneSavedTimetable(string id)
+    {
+        if (_repo is null)
+            throw new InvalidOperationException("세션 작업공간에서는 시간표를 복제할 수 없습니다.");
+
+        var source = SavedTimetables.FirstOrDefault(t => t.Id == id)
+            ?? throw new InvalidOperationException("복제할 시간표를 찾을 수 없습니다.");
+        var copy = source with
+        {
+            Id = Guid.NewGuid().ToString(),
+            Name = NextTimetableCopyName(source.Name),
+            CreatedAt = DateTime.Now,
+            Assignments = source.Assignments.ToList(),
+            ManualCrossLinks = source.ManualCrossLinks?.ToList() ?? new List<SavedManualCrossLinkRow>(),
+            LunchPeriodsByDay = source.LunchPeriodsByDay is null
+                ? null
+                : new Dictionary<int, int>(source.LunchPeriodsByDay),
+        };
+        _repo.UpsertSavedTimetable(copy, ActiveProjectId);
+        SavedTimetables.Insert(0, copy);
+        return copy;
+    }
+
+    private string NextTimetableCopyName(string sourceName)
+    {
+        var baseName = $"{sourceName.Trim()} 복사본";
+        var name = baseName;
+        var number = 2;
+        var names = SavedTimetables.Select(t => t.Name.Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        while (names.Contains(name))
+            name = $"{baseName} ({number++})";
+        return name;
     }
 
     public IReadOnlyList<SavedTimetableActivityRecord> GetSavedTimetableActivities(string savedTimetableId) =>
@@ -154,6 +252,20 @@ public sealed class WorkspaceService
         _repo?.LoadTimetableVersions(savedTimetableId) ?? Array.Empty<TimetableVersionRecord>();
     public SavedTimetableRecord PromoteSchedulingCandidate(string runId, string candidateId, string name)
     {
+        if (TimetableNameValidator.ContainsEmoji(name))
+            throw new InvalidOperationException("시간표 이름에는 이모지를 사용할 수 없습니다.");
+        var run = _repo!.LoadSchedulingRun(ActiveProjectId, runId)
+            ?? throw new InvalidOperationException("자동 편성 실행 기록을 찾을 수 없습니다.");
+        var candidate = run.Candidates.FirstOrDefault(row => row.Id == candidateId)
+            ?? throw new InvalidOperationException("선택한 후보를 찾을 수 없습니다.");
+        var assignments = run.Assignments
+            .Where(row => row.CandidateId == candidateId)
+            .Select(row => new SolutionAssignment(row.CourseId, (int)row.Day, (int)row.Period, row.RoomId, row.AssignmentId))
+            .ToList();
+        var lunchPeriodsByDay = System.Text.Json.JsonSerializer.Deserialize<Dictionary<int, int>>(candidate.LunchPeriodsJson);
+        if (TimetableValidator.Validate(this, assignments, lunchPeriodsByDay).Any(issue => issue.IsError))
+            throw new InvalidOperationException("시간표 검증 오류가 있어 후보를 저장할 수 없습니다.");
+
         var record = _repo!.PromoteSchedulingCandidate(ActiveProjectId, runId, candidateId, name);
         var existing = SavedTimetables.FirstOrDefault(row => row.Id == record.Id);
         if (existing is null) SavedTimetables.Insert(0, record);
@@ -219,6 +331,7 @@ public sealed class WorkspaceService
             throw new InvalidOperationException("선택한 프로젝트를 찾을 수 없습니다.");
 
         ActiveProjectId = projectId;
+        _repo.SaveLastActiveProjectId(projectId);
         Reload();
     }
 
@@ -258,23 +371,42 @@ public sealed class WorkspaceService
         Reload();
     }
 
-    public void ImportFromXlsx(string path)
+    public ProjectRecord UpdateCurrentProject(string name, int academicYear, string semesterName)
     {
-        var loaded = XlsxLoader.Load(path);
-        Courses.Clear();
-        foreach (var c in loaded.Courses) Courses.Add(c);
-        Professors.Clear();
-        foreach (var p in loaded.Professors) Professors.Add(p);
-        Rooms.Clear();
-        foreach (var r in loaded.Rooms) Rooms.Add(r);
-        _importedRoomIds.Clear();
-        foreach (var room in loaded.Rooms)
-            room.IsImportedFromExcel = true;
-        foreach (var roomId in loaded.Rooms.Select(r => r.Id).Where(id => !string.IsNullOrWhiteSpace(id)))
-            _importedRoomIds.Add(roomId);
-        CrossGroups.Clear();
-        RetakeScenarios.Clear();
-        Persist();
+        if (_repo is null) throw new InvalidOperationException("편집 세션에서는 프로젝트 정보를 수정할 수 없습니다.");
+        return _repo.UpdateProject(ActiveProjectId, name, academicYear, semesterName);
+    }
+
+    public ExcelImportPreview PrepareExcelImport(string path)
+    {
+        try
+        {
+            var loaded = XlsxLoader.Load(path);
+            return new ExcelImportPreview(loaded, loaded.Courses.Count, loaded.Professors.Count, loaded.Rooms.Count,
+                Array.Empty<ExcelImportIssue>());
+        }
+        catch (Exception ex) when (ex is InvalidDataException or IOException)
+        {
+            return new ExcelImportPreview(null, 0, 0, 0,
+                new[] { new ExcelImportIssue(ExcelImportIssueSeverity.Error, ex.Message) });
+        }
+    }
+
+    public void ApplyExcelImport(ExcelImportPreview preview)
+    {
+        ArgumentNullException.ThrowIfNull(preview);
+        if (!preview.CanApply || preview.ParsedData is null)
+            throw new InvalidOperationException("오류가 있는 Excel 미리보기는 적용할 수 없습니다.");
+        if (_repo is null)
+            throw new InvalidOperationException("세션 작업공간에는 Excel 가져오기를 적용할 수 없습니다.");
+
+        var data = new AppData(preview.ParsedData.Courses, preview.ParsedData.Professors,
+            preview.ParsedData.Rooms, new List<CrossGroup>(), new List<RetakeScenario>())
+        {
+            SchedulePolicy = SchedulePolicy,
+        };
+        _repo.ReplaceProjectInputFromExcel(data, ActiveProjectId);
+        Reload();
     }
 
     public void AddCourse(Course c) { Courses.Add(c); Persist(); }
