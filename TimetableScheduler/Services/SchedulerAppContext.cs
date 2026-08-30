@@ -144,7 +144,13 @@ public sealed class SchedulerAppContext
         if (!force && now - _lastWorkspaceReloadAt < WorkspaceReloadCooldown)
             return;
 
+        var selectedTimetableId = CurrentTimetableId;
         Workspace.Reload();
+        if (!string.IsNullOrWhiteSpace(selectedTimetableId))
+        {
+            Selection.SelectedTimetable = Workspace.SavedTimetables.FirstOrDefault(
+                timetable => string.Equals(timetable.Id, selectedTimetableId, StringComparison.Ordinal));
+        }
         _lastWorkspaceReloadAt = now;
         InvalidateReadinessIssues();
     }

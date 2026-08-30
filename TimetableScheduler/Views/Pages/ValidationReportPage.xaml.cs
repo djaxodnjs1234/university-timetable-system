@@ -124,6 +124,9 @@ public sealed partial class ValidationReportPage : Page
         try
         {
             _isApplyingFilters = true;
+            var activeTimetable = _context.SelectSavedTimetable(_context.CurrentTimetableId);
+            var activeTimetableId = activeTimetable?.Id;
+            ValidationReportHeader.Title = activeTimetable?.Name ?? "최종 검증 보고서";
             var previous = SelectedValidationIssue?.Id;
             var rows = SourceRows();
 
@@ -146,9 +149,8 @@ public sealed partial class ValidationReportPage : Page
                 FilteredValidationIssues.Add(row);
 
             ValidationResultCountText.Text = $"전체 {rows.Count}개 중 {FilteredValidationIssues.Count}개 표시";
-            var activeTimetableId = _context.SelectSavedTimetable(_context.CurrentTimetableId)?.Id;
-            var selected = FilteredValidationIssues.FirstOrDefault(row => row.Id == previous)
-                ?? FilteredValidationIssues.FirstOrDefault(row => row.TimetableId == activeTimetableId)
+            var selected = FilteredValidationIssues.FirstOrDefault(row => row.TimetableId == activeTimetableId)
+                ?? FilteredValidationIssues.FirstOrDefault(row => row.Id == previous)
                 ?? FilteredValidationIssues.FirstOrDefault();
             _isRestoringSelection = true;
             SelectedValidationIssue = selected;

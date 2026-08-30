@@ -313,7 +313,14 @@ public sealed partial class ManualEditPage : Page
         if (_viewMode != ManualViewMode.Unified)
             UpdateScopeOptions();
         UpdateViewButtons();
+        UpdateUndoRedoButtons();
         UpdateValidationStatusButton();
+    }
+
+    private void UpdateUndoRedoButtons()
+    {
+        ManualUndoButton.IsEnabled = _context.Manual.UndoCommand.CanExecute(null);
+        ManualRedoButton.IsEnabled = _context.Manual.RedoCommand.CanExecute(null);
     }
 
     private void UpdateStagingOptions()

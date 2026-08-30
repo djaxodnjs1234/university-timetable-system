@@ -48,7 +48,7 @@ public sealed partial class CourseManagementPage : Page
         RefreshList();
     }
 
-    private void RefreshList(string? preferredBaseId = null)
+    private void RefreshList(string? preferredBaseId = null, bool force = false)
     {
         if (_isRefreshing)
             return;
@@ -58,7 +58,8 @@ public sealed partial class CourseManagementPage : Page
         {
             preferredBaseId ??= SelectedCourseGroup?.BaseId;
             var revision = Input.Workspace.Revision;
-            if (_hasRenderedList
+            if (!force
+                && _hasRenderedList
                 && _lastListRevision == revision
                 && string.Equals(_lastPreferredBaseId, preferredBaseId, StringComparison.Ordinal))
             {
@@ -156,7 +157,7 @@ public sealed partial class CourseManagementPage : Page
             Text = item.Sections.Count.ToString(),
             VerticalAlignment = VerticalAlignment.Center,
         });
-        var add = new Button { Content = "+", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
+        var add = new Button { Content = "+", Style = (Style)Application.Current.Resources["OutlineButtonStyle"] };
         add.Click += (_, _) =>
         {
             Execute(Input.AddSectionCommand, item);
@@ -343,21 +344,24 @@ public sealed partial class CourseManagementPage : Page
         }
         else
         {
-            var save = new Button { Content = "완료", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
+            var save = new Button { Content = "완료", Style = (Style)Application.Current.Resources["OutlineButtonStyle"] };
             save.Click += async (_, _) => await SaveCourseAsync(item);
-            var cancel = new Button { Content = "취소", Style = (Style)Application.Current.Resources["OutlineButtonStyle"] };
+            var cancel = new Button { Content = "취소", Style = (Style)Application.Current.Resources["DangerButtonStyle"] };
             cancel.Click += (_, _) =>
             {
                 Execute(Input.CancelGroupCommand, item);
-                RefreshList(item.BaseId);
+                RefreshList(item.BaseId, force: true);
             };
             panel.Children.Add(save);
             panel.Children.Add(cancel);
         }
 
-        var delete = new Button { Content = "삭제", Style = (Style)Application.Current.Resources["DangerButtonStyle"] };
-        delete.Click += async (_, _) => await DeleteCourseAsync(item);
-        panel.Children.Add(delete);
+        if (!item.IsEditing)
+        {
+            var delete = new Button { Content = "삭제", Style = (Style)Application.Current.Resources["DangerButtonStyle"] };
+            delete.Click += async (_, _) => await DeleteCourseAsync(item);
+            panel.Children.Add(delete);
+        }
         return panel;
     }
 

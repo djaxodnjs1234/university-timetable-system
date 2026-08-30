@@ -487,16 +487,14 @@ public sealed partial class DataInputViewModel : PageViewModelBase
             switch (item)
             {
                 case Professor p:
-                    if (IsProfessorUsedByCurrentResults(p.Id))
-                        return BlockDelete("이 교수는 현재 생성된 시간표에서 사용 중이므로 삭제할 수 없습니다.");
                     _workspace.DeleteProfessor(p.Id);
+                    ClearGeneratedSolutions();
                     return true;
                 case Course c:
                     return TryDeleteCourses(new[] { c });
                 case Room r:
-                    if (IsRoomUsedByCurrentResults(r.Id))
-                        return BlockDelete("이 강의실은 현재 생성된 시간표에서 사용 중이므로 삭제할 수 없습니다.");
                     _workspace.DeleteRoom(r.Id);
+                    ClearGeneratedSolutions();
                     return true;
                 default:
                     return false;
@@ -510,28 +508,10 @@ public sealed partial class DataInputViewModel : PageViewModelBase
 
     private bool BlockDelete(string message)
     {
+        StatusMessage = message;
         DeleteBlocked?.Invoke(this, message);
         return false;
     }
-
-    private bool IsProfessorUsedByCurrentResults(string professorId)
-    {
-        if (RankedResults.Count == 0)
-            return false;
-        var taughtCourseIds = _workspace.Courses
-            .Where(c => string.Equals(c.ProfessorId, professorId, StringComparison.Ordinal)
-                || c.CoteachProfs.Contains(professorId, StringComparer.Ordinal))
-            .Select(c => c.Id)
-            .ToHashSet(StringComparer.Ordinal);
-        return RankedResults
-            .SelectMany(r => r.Assignment)
-            .Any(a => taughtCourseIds.Contains(a.CourseId));
-    }
-
-    private bool IsRoomUsedByCurrentResults(string roomId) =>
-        RankedResults
-            .SelectMany(r => r.Assignment)
-            .Any(a => string.Equals(a.RoomId, roomId, StringComparison.Ordinal));
 
     private bool IsCourseUsedByCurrentResults(string courseId) =>
         RankedResults

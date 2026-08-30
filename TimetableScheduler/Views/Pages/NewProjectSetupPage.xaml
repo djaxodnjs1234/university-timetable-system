@@ -62,8 +62,7 @@
                 </StackPanel>
             </Border>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space12}">
-                <Button x:Name="PreviousSetupButton" Content="이전" Style="{StaticResource OutlineButtonStyle}" />
-                <Button x:Name="CancelSetupButton" Content="취소" Style="{StaticResource GhostButtonStyle}" />
+                <Button x:Name="PreviousSetupButton" Content="이전" Style="{StaticResource OutlineButtonStyle}" Click="PreviousSetupButton_Click" />
                 <Button x:Name="NextSetupButton" Content="계속" Style="{StaticResource AccentButtonStyle}" Click="NextSetupButton_Click" />
             </StackPanel>
         </StackPanel>

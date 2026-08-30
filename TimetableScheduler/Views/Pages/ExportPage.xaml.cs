@@ -77,7 +77,7 @@ public sealed partial class ExportPage : Page
         ExportStatusBadge.Variant = "Success";
         ExportStatusText.Text = $"{_record.Name} · 수업 {_record.Assignments.Count}개를 Excel 통합 문서로 내보낼 수 있습니다.";
         ExecuteExportButton.IsEnabled = true;
-        PreviewExportButton.IsEnabled = true;
+        PreviewExportButton.IsEnabled = !_context.IsFinalizedTimetableCollectionActive;
         ExportInfoBar.IsOpen = false;
     }
 
@@ -136,7 +136,11 @@ public sealed partial class ExportPage : Page
                 $"Excel 파일을 저장했습니다: {fileName}",
                 AppRoute.Export,
                 record.Id);
-            ShowInfo("내보내기를 완료했습니다.", InfoBarSeverity.Success);
+            NavigationService.Instance.Navigate(
+                AppRoute.SavedTimetable,
+                _context.IsFinalizedTimetableCollectionActive
+                    ? new FinalizedTimetableCollectionRequest()
+                    : null);
         }
         catch (Exception ex)
         {
@@ -147,7 +151,7 @@ public sealed partial class ExportPage : Page
 
     private void PreviewExportButton_Click(object sender, RoutedEventArgs e)
     {
-        if (!HasRecord(out var record))
+        if (_context.IsFinalizedTimetableCollectionActive || !HasRecord(out var record))
             return;
 
         _context.StartManualEditFromSavedTimetable(record);
@@ -156,6 +160,12 @@ public sealed partial class ExportPage : Page
 
     private void CancelExportButton_Click(object sender, RoutedEventArgs e)
     {
+        if (_context.IsFinalizedTimetableCollectionActive)
+        {
+            NavigationService.Instance.Navigate(AppRoute.SavedTimetable, new FinalizedTimetableCollectionRequest());
+            return;
+        }
+
         if (!NavigationService.Instance.GoBack())
             NavigationService.Instance.Navigate(AppRoute.TimetableViewer);
     }

@@ -208,17 +208,40 @@ public sealed class WorkspaceService
 
         var source = SavedTimetables.FirstOrDefault(t => t.Id == id)
             ?? throw new InvalidOperationException("복제할 시간표를 찾을 수 없습니다.");
-        var copy = source with
-        {
-            Id = Guid.NewGuid().ToString(),
-            Name = NextTimetableCopyName(source.Name),
-            CreatedAt = DateTime.Now,
-            Assignments = source.Assignments.ToList(),
-            ManualCrossLinks = source.ManualCrossLinks?.ToList() ?? new List<SavedManualCrossLinkRow>(),
-            LunchPeriodsByDay = source.LunchPeriodsByDay is null
+        var copy = new SavedTimetableRecord(
+            Guid.NewGuid().ToString(),
+            NextTimetableCopyName(source.Name),
+            DateTime.Now,
+            source.Assignments
+                .Select(row => new TimetableAssignmentRow(
+                    row.CourseId,
+                    row.Day,
+                    row.Period,
+                    row.RoomId,
+                    row.AssignmentId))
+                .ToList(),
+            source.ManualCrossLinks?
+                .Select(link => new SavedManualCrossLinkRow(
+                    link.SourceCourseId,
+                    link.SourceGrade,
+                    link.SourceSection,
+                    link.SourceDay,
+                    link.SourcePeriod,
+                    link.SourceRoomId,
+                    link.TargetCourseId,
+                    link.TargetGrade,
+                    link.TargetSection,
+                    link.TargetDay,
+                    link.TargetPeriod,
+                    link.TargetRoomId,
+                    link.PolicyType,
+                    link.SourceAssignmentId,
+                    link.TargetAssignmentId))
+                .ToList() ?? new List<SavedManualCrossLinkRow>(),
+            source.SnapshotJson,
+            source.LunchPeriodsByDay is null
                 ? null
-                : new Dictionary<int, int>(source.LunchPeriodsByDay),
-        };
+                : source.LunchPeriodsByDay.ToDictionary(pair => pair.Key, pair => pair.Value));
         _repo.UpsertSavedTimetable(copy, ActiveProjectId);
         SavedTimetables.Insert(0, copy);
         return copy;
@@ -516,8 +539,12 @@ public sealed class WorkspaceService
     {
         var p = Professors.FirstOrDefault(x => x.Id == id);
         if (p == null) return;
-        if (IsProfessorInUse(id))
-            throw new InvalidOperationException("이 교수는 교과목 또는 설정에서 사용 중이므로 삭제할 수 없습니다.");
+        foreach (var course in Courses)
+        {
+            if (string.Equals(course.ProfessorId, id, StringComparison.Ordinal))
+                course.ProfessorId = "";
+            course.CoteachProfs.RemoveAll(professorId => string.Equals(professorId, id, StringComparison.Ordinal));
+        }
         Professors.Remove(p);
         Persist();
     }
@@ -534,8 +561,11 @@ public sealed class WorkspaceService
     {
         var r = Rooms.FirstOrDefault(x => x.Id == id);
         if (r == null) return;
-        if (IsRoomInUse(id))
-            throw new InvalidOperationException("이 강의실은 교과목 또는 교수 설정에서 사용 중이므로 삭제할 수 없습니다.");
+        foreach (var course in Courses)
+        {
+            course.FixedRooms.RemoveAll(roomId => string.Equals(roomId, id, StringComparison.Ordinal));
+            course.UnavailableRooms.RemoveAll(roomId => string.Equals(roomId, id, StringComparison.Ordinal));
+        }
         Rooms.Remove(r);
         Persist();
     }
@@ -673,23 +703,6 @@ public sealed class WorkspaceService
         CurrentGrade = src.CurrentGrade,
         RetakeBaseId = src.RetakeBaseId,
     };
-
-    private bool IsProfessorInUse(string id)
-    {
-        if (Courses.Any(c =>
-            string.Equals(c.ProfessorId, id, StringComparison.Ordinal)
-            || c.CoteachProfs.Contains(id, StringComparer.Ordinal)))
-            return true;
-
-        var professor = Professors.FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.Ordinal));
-        return professor != null
-            && professor.UnavailableSlots.Count > 0;
-    }
-
-    private bool IsRoomInUse(string id) =>
-        Courses.Any(c =>
-            c.FixedRooms.Contains(id, StringComparer.Ordinal)
-            || c.UnavailableRooms.Contains(id, StringComparer.Ordinal));
 
     private bool IsCourseInUse(Course course)
     {

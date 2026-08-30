@@ -86,7 +86,7 @@
                                 </Grid>
                             </Border>
                             <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
-                                <Button x:Name="SaveRoomInfoButton" Content="기본 정보 저장" Style="{StaticResource AccentButtonStyle}" Click="SaveRoomInfoButton_Click" AutomationProperties.Name="강의실 기본 정보 저장" />
+                                <Button x:Name="SaveRoomInfoButton" Content="기본 정보 저장" Style="{StaticResource OutlineButtonStyle}" Click="SaveRoomInfoButton_Click" AutomationProperties.Name="강의실 기본 정보 저장" />
                                 <Button x:Name="DeleteRoomButton" Content="강의실 삭제" Style="{StaticResource DangerButtonStyle}" Click="DeleteRoomButton_Click" />
                             </StackPanel>
                         </StackPanel>

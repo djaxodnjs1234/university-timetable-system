@@ -16,6 +16,7 @@ public sealed partial class RoomManagementPage : Page
     private bool _isRefreshing;
     private bool _hasRenderedList;
     private bool _returnToReadiness;
+    private bool _isLoadingRoomInfo;
     private long _lastListRevision = -1;
     private string? _lastPreferredRoomId;
 
@@ -26,6 +27,8 @@ public sealed partial class RoomManagementPage : Page
     {
         InitializeComponent();
         RoomListView.ItemsSource = _roomsView;
+        RoomTypeComboBox.SelectionChanged += RoomInfoEditor_Changed;
+        RoomCapacityNumberBox.ValueChanged += RoomInfoEditor_Changed;
         Input.SelectRoomCommand.Execute(null);
         RefreshList();
     }
@@ -89,24 +92,50 @@ public sealed partial class RoomManagementPage : Page
         var item = SelectedRoomItem;
         if (item == null)
         {
+            _isLoadingRoomInfo = true;
             RoomDetailTitleText.Text = "목록에서 강의실을 선택하세요.";
             RoomCodeText.Text = "-";
             RoomTypeComboBox.SelectedIndex = -1;
             RoomCapacityNumberBox.Value = double.NaN;
+            _isLoadingRoomInfo = false;
             RoomEquipmentInfoText.Text = "-";
             SaveRoomInfoButton.IsEnabled = false;
             DeleteRoomButton.IsEnabled = false;
             return;
         }
+        _isLoadingRoomInfo = true;
         RoomDetailTitleText.Text = item.Room.Name;
         RoomCodeText.Text = item.Room.Id;
         RoomTypeComboBox.SelectedIndex = item.Room.IsLab ? 1 : 0;
         RoomCapacityNumberBox.Value = item.Room.Capacity;
+        _isLoadingRoomInfo = false;
         RoomEquipmentInfoText.Text = item.IsImportedFromExcel
             ? "Excel 원본에 포함된 강의실입니다. 세부 장비 목록 필드는 현재 데이터 모델에 없습니다."
             : "등록된 세부 장비 정보가 없습니다.";
-        SaveRoomInfoButton.IsEnabled = true;
+        UpdateRoomInfoSaveState();
         DeleteRoomButton.IsEnabled = true;
+    }
+
+    private void RoomInfoEditor_Changed(object sender, object e)
+    {
+        if (!_isLoadingRoomInfo)
+            UpdateRoomInfoSaveState();
+    }
+
+    private void UpdateRoomInfoSaveState()
+    {
+        var item = SelectedRoomItem;
+        if (item is null)
+        {
+            SaveRoomInfoButton.IsEnabled = false;
+            return;
+        }
+
+        var capacity = double.IsNaN(RoomCapacityNumberBox.Value)
+            ? 0
+            : Math.Max(0, (int)RoomCapacityNumberBox.Value);
+        SaveRoomInfoButton.IsEnabled = item.Room.IsLab != (RoomTypeComboBox.SelectedIndex == 1)
+            || item.Room.Capacity != capacity;
     }
 
     private async void SaveRoomInfoButton_Click(object sender, RoutedEventArgs e)
@@ -134,11 +163,9 @@ public sealed partial class RoomManagementPage : Page
     private async void DeleteRoomButton_Click(object sender, RoutedEventArgs e)
     {
         var item = SelectedRoomItem;
-        if (item == null || !await ConfirmAsync("삭제 확인", $"강의실 '{Fallback(item.Room.Name, item.Room.Id)}'을 삭제할까요?", "삭제"))
+        if (item == null)
             return;
-        Execute(Input.DeleteRoomItemCommand, item);
-        _context.InvalidateReadinessIssues();
-        RefreshList();
+        await DeleteRoomAsync(item);
     }
 
     private UIElement BuildEditableFields(RoomItem item)
@@ -222,16 +249,30 @@ public sealed partial class RoomManagementPage : Page
         }
 
         var delete = new Button { Content = "삭제", Style = (Style)Application.Current.Resources["DangerButtonStyle"] };
-        delete.Click += async (_, _) =>
-        {
-            if (!await ConfirmAsync("삭제 확인", $"강의실 '{Fallback(item.Room.Name, item.Room.Id)}'을 삭제할까요?", "삭제"))
-                return;
-            Execute(Input.DeleteRoomItemCommand, item);
-            _context.InvalidateReadinessIssues();
-            RefreshList();
-        };
+        delete.Click += async (_, _) => await DeleteRoomAsync(item);
         panel.Children.Add(delete);
         return panel;
+    }
+
+    private async Task DeleteRoomAsync(RoomItem item)
+    {
+        if (!await ConfirmAsync("삭제 확인", $"강의실 '{Fallback(item.Room.Name, item.Room.Id)}'을 삭제할까요?", "삭제"))
+            return;
+
+        var revision = Input.Workspace.Revision;
+        Execute(Input.DeleteRoomItemCommand, item);
+        if (Input.Workspace.Revision == revision)
+        {
+            await ShowMessageAsync("삭제할 수 없음", string.IsNullOrWhiteSpace(Input.StatusMessage)
+                ? "이 강의실은 현재 교과목의 고정 또는 불가 강의실로 사용 중입니다. 교과목 설정을 먼저 변경하세요."
+                : Input.StatusMessage);
+            return;
+        }
+
+        SelectedRoomItem = null;
+        _context.RefreshInput();
+        _context.InvalidateReadinessIssues();
+        RefreshList();
     }
 
     private static Border Surface(UIElement child) =>

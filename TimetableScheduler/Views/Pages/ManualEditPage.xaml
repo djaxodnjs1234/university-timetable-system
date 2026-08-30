@@ -24,27 +24,35 @@
         </StackPanel>
 
         <Border Grid.Row="1" Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
-            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <Grid ColumnSpacing="{StaticResource Space8}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="{StaticResource Space8}">
-                    <Button x:Name="ManualUnifiedViewButton" Content="통합" Style="{StaticResource AccentButtonStyle}" />
-                    <Button x:Name="ManualGradeViewButton" Content="학년별" Style="{StaticResource GhostButtonStyle}" />
-                    <Button x:Name="ManualProfessorViewButton" Content="교수별" Style="{StaticResource GhostButtonStyle}" />
-                    <ComboBox x:Name="ManualScopeComboBox" Width="150" Height="40" DisplayMemberPath="Name" />
-                    <Button x:Name="ManualUndoButton" Content="↶" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="실행 취소" AutomationProperties.Name="실행 취소" />
-                    <Button x:Name="ManualRedoButton" Content="↷" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="다시 실행" AutomationProperties.Name="다시 실행" />
-                    <Button x:Name="ManualResetButton" Content="초기화" Style="{StaticResource OutlineButtonStyle}" />
-                    <Button x:Name="RunFullValidationButton" Content="최종 검증" Style="{StaticResource OutlineButtonStyle}" />
-                    <Button x:Name="ManualZoomOutButton" Content="-" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="축소" AutomationProperties.Name="시간표 축소" />
-                    <TextBlock x:Name="ManualZoomPercentText" Text="100%" Style="{StaticResource CaptionTextStyle}" Width="42" TextAlignment="Center" VerticalAlignment="Center" />
-                    <Button x:Name="ManualZoomInButton" Content="+" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="확대" AutomationProperties.Name="시간표 확대" />
-                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space6}" VerticalAlignment="Center">
-                        <TextBlock Text="강의실 상세" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
-                        <ToggleSwitch x:Name="ShowAdditionalRoomInfoToggle" IsOn="True" OnContent="" OffContent="" />
-                    </StackPanel>
-                    <Button x:Name="OpenBlockEditorButton" Content="블럭 편집기" Style="{StaticResource AccentButtonStyle}" />
-                    <Button x:Name="OpenValidationStatusButton" Content="✅" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="위반사항" AutomationProperties.Name="위반사항 열기" />
+                    <Button x:Name="ManualUndoButton" Content="↶" IsEnabled="False" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="실행 취소" AutomationProperties.Name="실행 취소" />
+                    <Button x:Name="ManualRedoButton" Content="↷" IsEnabled="False" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="다시 실행" AutomationProperties.Name="다시 실행" />
                 </StackPanel>
-            </ScrollViewer>
+                <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="{StaticResource Space8}">
+                        <Button x:Name="ManualUnifiedViewButton" Content="통합" Style="{StaticResource AccentButtonStyle}" />
+                        <Button x:Name="ManualGradeViewButton" Content="학년별" Style="{StaticResource GhostButtonStyle}" />
+                        <Button x:Name="ManualProfessorViewButton" Content="교수별" Style="{StaticResource GhostButtonStyle}" />
+                        <ComboBox x:Name="ManualScopeComboBox" Width="150" Height="40" DisplayMemberPath="Name" />
+                        <Button x:Name="ManualResetButton" Content="초기화" Style="{StaticResource OutlineButtonStyle}" />
+                        <Button x:Name="RunFullValidationButton" Content="최종 검증" Style="{StaticResource OutlineButtonStyle}" />
+                        <Button x:Name="ManualZoomOutButton" Content="-" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="축소" AutomationProperties.Name="시간표 축소" />
+                        <TextBlock x:Name="ManualZoomPercentText" Text="100%" Style="{StaticResource CaptionTextStyle}" Width="42" TextAlignment="Center" VerticalAlignment="Center" />
+                        <Button x:Name="ManualZoomInButton" Content="+" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="확대" AutomationProperties.Name="시간표 확대" />
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space6}" VerticalAlignment="Center">
+                            <TextBlock Text="강의실 상세" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
+                            <ToggleSwitch x:Name="ShowAdditionalRoomInfoToggle" IsOn="True" OnContent="" OffContent="" />
+                        </StackPanel>
+                        <Button x:Name="OpenBlockEditorButton" Content="블럭 편집기" Style="{StaticResource AccentButtonStyle}" />
+                        <Button x:Name="OpenValidationStatusButton" Content="✅" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="위반사항" AutomationProperties.Name="위반사항 열기" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
         </Border>
 
         <Grid Grid.Row="2">

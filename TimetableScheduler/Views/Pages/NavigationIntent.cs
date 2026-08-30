@@ -29,7 +29,6 @@ public static class NavigationIntent
         ["EditCurrentSolutionButton"] = AppRoute.ManualEdit,
         ["OpenManualEditButton"] = AppRoute.ManualEdit,
         ["ExportViewerExcelButton"] = AppRoute.Export,
-        ["ExecuteExportButton"] = AppRoute.SavedTimetable,
         ["DuplicateProjectInfoButton"] = AppRoute.NewProjectMethod,
         ["ReturnToProjectReadinessButton"] = AppRoute.ProjectReadiness
     };
@@ -43,7 +42,6 @@ public static class NavigationIntent
         ["CancelAutoScheduleSettingsButton"] = AppRoute.ProjectReadiness,
         ["BackToAutoScheduleSettingsButton"] = AppRoute.AutoScheduleSettings,
         ["CancelProjectInfoButton"] = AppRoute.ProjectReadiness,
-        ["CancelExportButton"] = AppRoute.TimetableViewer,
         ["CancelSemesterSettingsButton"] = AppRoute.ProjectList,
         ["CancelAppSettingsButton"] = AppRoute.ProjectList
     };

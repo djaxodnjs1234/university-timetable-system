@@ -5,9 +5,8 @@
     xmlns:controls="using:TimetableScheduler.Controls">
     <Grid Background="{StaticResource CanvasBrush}">
         <Grid.RowDefinitions>
-            <RowDefinition Height="96" />
+            <RowDefinition Height="76" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="44" />
         </Grid.RowDefinitions>
 
         <controls:AppTitleBar x:Name="ShellTitleBar" Grid.Row="0" />
@@ -44,7 +43,5 @@
                 </Grid>
             </Grid>
         </Grid>
-
-        <controls:AppStatusBar Grid.Row="2" />
     </Grid>
 </Page>

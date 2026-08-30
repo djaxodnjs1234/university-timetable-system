@@ -15,7 +15,8 @@ public sealed partial class NewProjectSetupPage : Page
     private bool _isCreating;
     private bool _isRendering;
     private bool _termInitialized;
-    private string? _lastSuggestedProjectName;
+    private bool _isApplyingProjectNameSuggestion;
+    private bool _projectNameEditedByUser;
     private string? _excelPreviewPath;
     private XlsxLoadResult? _excelPreview;
 
@@ -25,13 +26,21 @@ public sealed partial class NewProjectSetupPage : Page
         NavigationIntent.Attach(this);
         AcademicYearNumberBox.ValueChanged += (_, _) => ApplyDefaultProjectName();
         SemesterComboBox.SelectionChanged += (_, _) => ApplyDefaultProjectName();
+        ProjectNameTextBox.TextChanged += (_, _) =>
+        {
+            if (!_isApplyingProjectNameSuggestion)
+                _projectNameEditedByUser = true;
+        };
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
         if (e.Parameter is NewProjectSetupRequest request)
+        {
             _request = request;
+            _projectNameEditedByUser = false;
+        }
         if (!_termInitialized)
         {
             AcademicYearNumberBox.Value = DateTime.Now.Year;
@@ -50,8 +59,7 @@ public sealed partial class NewProjectSetupPage : Page
 
     private void ApplyDefaultProjectName()
     {
-        if (_request.Method == NewProjectStartMethod.Duplicate
-            || double.IsNaN(AcademicYearNumberBox.Value)
+        if (double.IsNaN(AcademicYearNumberBox.Value)
             || SemesterComboBox.SelectedItem is not ComboBoxItem semesterItem)
         {
             return;
@@ -59,12 +67,7 @@ public sealed partial class NewProjectSetupPage : Page
 
         var suggestedName = _context.Workspace.SuggestAvailableProjectName(
             $"{(int)AcademicYearNumberBox.Value}년 {semesterItem.Content} - 새 프로젝트");
-        if (string.IsNullOrWhiteSpace(ProjectNameTextBox.Text)
-            || string.Equals(ProjectNameTextBox.Text, _lastSuggestedProjectName, StringComparison.Ordinal))
-        {
-            ProjectNameTextBox.Text = suggestedName;
-        }
-        _lastSuggestedProjectName = suggestedName;
+        ApplySuggestedProjectName(suggestedName);
     }
 
     private void Render()
@@ -120,7 +123,7 @@ public sealed partial class NewProjectSetupPage : Page
 
                 var fileName = Path.GetFileName(_request.ExcelFilePath);
                 SelectedStartMethodText.Text = $"‘{fileName}’ 파일을 새 프로젝트로 가져옵니다.";
-                SetupDataScopeText.Text = "프로젝트를 만든 뒤 시간표 목록에서 Excel 가져오기를 선택해 입력 데이터를 적용할 수 있습니다.";
+                SetupDataScopeText.Text = "프로젝트를 만든 뒤 Excel 미리보기에서 내용을 확인하고 입력 데이터를 적용합니다.";
                 SetupDataStatusBadge.Value = "Excel 파일 선택됨";
                 SetupDataStatusBadge.Variant = "Success";
                 ShowExcelImportScope(preview);
@@ -155,12 +158,7 @@ public sealed partial class NewProjectSetupPage : Page
             }
 
             var suggestedName = _context.Workspace.SuggestAvailableProjectName($"{sourceProject.Name} 복사본");
-            if (string.IsNullOrWhiteSpace(ProjectNameTextBox.Text)
-                || string.Equals(ProjectNameTextBox.Text, _lastSuggestedProjectName, StringComparison.Ordinal))
-            {
-                ProjectNameTextBox.Text = suggestedName;
-            }
-            _lastSuggestedProjectName = suggestedName;
+            ApplySuggestedProjectName(suggestedName);
 
             var unavailableSlots = source.Professors.Sum(professor => professor.UnavailableSlots.Count);
             SelectedStartMethodText.Text = $"‘{sourceProject.Name}’의 입력 데이터, 저장된 시간표와 관련 이력을 복제합니다.";
@@ -237,6 +235,28 @@ public sealed partial class NewProjectSetupPage : Page
         CopyLunchPolicyCheckBox.Visibility = Visibility.Visible;
     }
 
+    private void ApplySuggestedProjectName(string suggestedName)
+    {
+        if (!_projectNameEditedByUser || string.IsNullOrWhiteSpace(ProjectNameTextBox.Text))
+        {
+            _isApplyingProjectNameSuggestion = true;
+            try
+            {
+                ProjectNameTextBox.Text = suggestedName;
+            }
+            finally
+            {
+                _isApplyingProjectNameSuggestion = false;
+            }
+        }
+    }
+
+    private void PreviousSetupButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (!NavigationService.Instance.GoBack())
+            NavigationService.Instance.NavigateReplacingCurrent(AppRoute.ProjectList);
+    }
+
     private void NextSetupButton_Click(object sender, RoutedEventArgs e)
     {
         if (_isCreating)
@@ -292,7 +312,9 @@ public sealed partial class NewProjectSetupPage : Page
                     break;
                 case NewProjectStartMethod.Excel:
                     _context.StartProjectFromExcel(projectName, academicYear, semesterName);
-                    NavigationService.Instance.NavigateReplacingCurrent(AppRoute.SavedTimetable);
+                    NavigationService.Instance.NavigateReplacingCurrent(
+                        AppRoute.ExcelImport,
+                        new ExcelImportRequest(excelFilePath!));
                     break;
             }
         }

@@ -153,7 +153,7 @@ public sealed partial class ShellPage : Page
 
     private void UpdateProjectNavigationContext(string routeKey)
     {
-        if ((routeKey is AppRoute.SavedTimetable or AppRoute.TimetableViewer)
+        if ((routeKey is AppRoute.SavedTimetable or AppRoute.TimetableViewer or AppRoute.Export)
             && App.GetRequiredService<SchedulerAppContext>().IsFinalizedTimetableCollectionActive)
         {
             _hasProjectNavigationContext = false;

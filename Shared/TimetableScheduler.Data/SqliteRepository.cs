@@ -1216,6 +1216,14 @@ public sealed class SqliteRepository
         foreach (var r in data.Rooms)
             conn.Execute("INSERT INTO Rooms (Id,Name,IsLab,Capacity,IsImportedFromExcel,ProjectId) VALUES (@Id,@Name,@IsLab,@Capacity,@IsImportedFromExcel,@ProjectId)", new { r.Id, r.Name, r.IsLab, r.Capacity, r.IsImportedFromExcel, ProjectId = projectId }, tx);
 
+        conn.Execute(@"DELETE FROM ProfessorTimePreferences
+                       WHERE ProjectId = @ProjectId
+                         AND NOT EXISTS (
+                             SELECT 1 FROM Professors
+                             WHERE Professors.ProjectId = ProfessorTimePreferences.ProjectId
+                               AND Professors.Id = ProfessorTimePreferences.ProfessorId)",
+            new { ProjectId = projectId }, tx);
+
         SyncProjectCourseStructure(conn, tx, projectId, data.Courses);
 
         conn.Execute("DELETE FROM ProjectCrossGroups WHERE ProjectId = @ProjectId; " +

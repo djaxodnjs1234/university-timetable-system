@@ -143,6 +143,20 @@ public sealed class ProjectLifecycleTests : IDisposable
     }
 
     [Fact]
+    public void WorkspaceCloneProject_PreservesUserEditedName()
+    {
+        var workspace = new WorkspaceService(new SqliteRepository(_dbPath));
+        var source = workspace.CreateEmptyProject("복제 원본", 2027, "1학기");
+
+        var clone = workspace.CloneProject(source.Id, "사용자가 바꾼 프로젝트명", 2028, "2학기");
+
+        Assert.Equal("사용자가 바꾼 프로젝트명", clone.Name);
+        Assert.Equal(clone.Id, workspace.ActiveProjectId);
+        Assert.Equal("사용자가 바꾼 프로젝트명",
+            workspace.LoadProjects().Single(project => project.Id == clone.Id).Name);
+    }
+
+    [Fact]
     public void WorkspaceSuggestsNumericSuffixBeforeProjectCreation()
     {
         var workspace = new WorkspaceService(new SqliteRepository(_dbPath));

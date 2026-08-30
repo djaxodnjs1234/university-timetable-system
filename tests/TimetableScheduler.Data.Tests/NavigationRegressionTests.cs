@@ -98,7 +98,8 @@ public sealed class NavigationRegressionTests
 
         Assert.Contains("_context.SelectProject(item.ProjectId)", projectList, StringComparison.Ordinal);
         Assert.Contains("NavigationService.Instance.Navigate(AppRoute.SavedTimetable)", projectList, StringComparison.Ordinal);
-        Assert.Equal(3, setup.Split("NavigateReplacingCurrent(AppRoute.SavedTimetable)", StringSplitOptions.None).Length - 1);
+        Assert.Equal(2, setup.Split("NavigateReplacingCurrent(AppRoute.SavedTimetable)", StringSplitOptions.None).Length - 1);
+        Assert.Contains("new ExcelImportRequest(excelFilePath!)", setup, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -182,6 +183,7 @@ public sealed class NavigationRegressionTests
         Assert.Contains("_context.SelectSavedTimetable(_currentTimetable.Id)", viewer, StringComparison.Ordinal);
         Assert.Contains("TimetableValidator", report, StringComparison.Ordinal);
         Assert.Contains("FinalizeSelectedSavedTimetable", report, StringComparison.Ordinal);
+        Assert.Contains("ValidationReportHeader.Title = activeTimetable?.Name", report, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -232,6 +234,18 @@ public sealed class NavigationRegressionTests
         Assert.Contains("Navigate(AppRoute.ProjectReadiness)", page, StringComparison.Ordinal);
         Assert.DoesNotContain("CancelExcelImportButton", intents, StringComparison.Ordinal);
         Assert.DoesNotContain("NextExcelStepButton", intents, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void FinalizedCollectionExportReturnsToTheCollectionList()
+    {
+        var export = ReadAppFile("Views", "Pages", "ExportPage.xaml.cs");
+        var intents = ReadAppFile("Views", "Pages", "NavigationIntent.cs");
+
+        Assert.Contains("new FinalizedTimetableCollectionRequest()", export, StringComparison.Ordinal);
+        Assert.Contains("_context.IsFinalizedTimetableCollectionActive", export, StringComparison.Ordinal);
+        Assert.DoesNotContain("[\"ExecuteExportButton\"] = AppRoute.SavedTimetable", intents, StringComparison.Ordinal);
+        Assert.DoesNotContain("[\"CancelExportButton\"] = AppRoute.TimetableViewer", intents, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -370,6 +384,8 @@ public sealed class NavigationRegressionTests
         Assert.Contains("OpenValidationReportButton.IsEnabled = !isFinalizedCollection", viewer, StringComparison.Ordinal);
         Assert.Contains("ViewerChangeHistoryButton.IsEnabled = !isFinalizedCollection", viewer, StringComparison.Ordinal);
         Assert.Contains("IsFinalizedTimetableCollectionActive", shell, StringComparison.Ordinal);
+        Assert.Contains("AppRoute.SavedTimetable or AppRoute.TimetableViewer or AppRoute.Export", shell, StringComparison.Ordinal);
+        Assert.Contains("PreviewExportButton.IsEnabled = !_context.IsFinalizedTimetableCollectionActive", ReadAppFile("Views", "Pages", "ExportPage.xaml.cs"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -425,6 +441,44 @@ public sealed class NavigationRegressionTests
     }
 
     [Fact]
+    public void RequestedActionLayoutAndCandidateScoreArePresent()
+    {
+        var setup = ReadAppFile("Views", "Pages", "NewProjectSetupPage.xaml");
+        var preview = ReadAppFile("Views", "Pages", "SolutionPreviewPage.xaml.cs");
+        var manual = ReadAppFile("Views", "Pages", "ManualEditPage.xaml");
+
+        Assert.DoesNotContain("CancelSetupButton", setup, StringComparison.Ordinal);
+        Assert.Contains("PreviousSetupButton", setup, StringComparison.Ordinal);
+        Assert.Contains("총점 {selected.Score.Total:0.###}", preview, StringComparison.Ordinal);
+        Assert.True(manual.IndexOf("ManualUndoButton", StringComparison.Ordinal)
+            < manual.IndexOf("ManualUnifiedViewButton", StringComparison.Ordinal));
+        Assert.True(manual.IndexOf("ManualRedoButton", StringComparison.Ordinal)
+            < manual.IndexOf("ManualUnifiedViewButton", StringComparison.Ordinal));
+        Assert.Contains("ManualUndoButton\" Content=\"↶\" IsEnabled=\"False\"", manual, StringComparison.Ordinal);
+        Assert.Contains("ManualRedoButton\" Content=\"↷\" IsEnabled=\"False\"", manual, StringComparison.Ordinal);
+        Assert.Contains("UpdateUndoRedoButtons();", ReadAppFile("Views", "Pages", "ManualEditPage.xaml.cs"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void InputManagementActionsReflectEditingAndUnsavedState()
+    {
+        var room = ReadAppFile("Views", "Pages", "RoomManagementPage.xaml.cs");
+        var roomXaml = ReadAppFile("Views", "Pages", "RoomManagementPage.xaml");
+        var professorXaml = ReadAppFile("Views", "Pages", "ProfessorManagementPage.xaml");
+        var course = ReadAppFile("Views", "Pages", "CourseManagementPage.xaml.cs");
+        var shell = ReadAppFile("Views", "ShellPage.xaml");
+
+        Assert.Contains("UpdateRoomInfoSaveState", room, StringComparison.Ordinal);
+        Assert.Contains("SaveRoomInfoButton\" Content=\"기본 정보 저장\" Style=\"{StaticResource OutlineButtonStyle}\"", roomXaml, StringComparison.Ordinal);
+        Assert.Contains("SaveProfessorPreferencesButton\" Content=\"불가능 시간 저장\" Style=\"{StaticResource OutlineButtonStyle}\"", professorXaml, StringComparison.Ordinal);
+        Assert.Contains("force: true", course, StringComparison.Ordinal);
+        Assert.Contains("Content = \"완료\", Style = (Style)Application.Current.Resources[\"OutlineButtonStyle\"]", course, StringComparison.Ordinal);
+        Assert.Contains("Content = \"취소\", Style = (Style)Application.Current.Resources[\"DangerButtonStyle\"]", course, StringComparison.Ordinal);
+        Assert.Contains("if (!item.IsEditing)", course, StringComparison.Ordinal);
+        Assert.DoesNotContain("AppStatusBar", shell, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void ReadinessRulesAndProfessorPreferencesUseBoundedInteractiveState()
     {
         var dataPanel = ReadAppFile("Controls", "DataPanel.xaml");
@@ -445,6 +499,30 @@ public sealed class NavigationRegressionTests
         Assert.Contains("ProfessorPreferredBrush", matrix, StringComparison.Ordinal);
         Assert.Contains("ProfessorDiscouragedBrush", matrix, StringComparison.Ordinal);
         Assert.Contains("ProfessorUnavailableBrush", matrix, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ValidationReportPrioritizesTheCurrentlyViewedTimetable()
+    {
+        var report = ReadAppFile("Views", "Pages", "ValidationReportPage.xaml.cs");
+
+        Assert.Contains("var activeTimetable = _context.SelectSavedTimetable(_context.CurrentTimetableId)", report, StringComparison.Ordinal);
+        Assert.True(
+            report.IndexOf("FilteredValidationIssues.FirstOrDefault(row => row.TimetableId == activeTimetableId)", StringComparison.Ordinal)
+            < report.IndexOf("FilteredValidationIssues.FirstOrDefault(row => row.Id == previous)", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void WorkspaceReloadPreservesTheSelectedClonedTimetableId()
+    {
+        var context = ReadAppFile("Services", "SchedulerAppContext.cs");
+        var capture = context.IndexOf("var selectedTimetableId = CurrentTimetableId;", StringComparison.Ordinal);
+        var reload = context.IndexOf("Workspace.Reload();", capture, StringComparison.Ordinal);
+        var restore = context.IndexOf("timetable.Id, selectedTimetableId", reload, StringComparison.Ordinal);
+
+        Assert.True(capture >= 0);
+        Assert.True(reload > capture);
+        Assert.True(restore > reload);
     }
 
     private static string ReadAppFile(params string[] parts) => File.ReadAllText(AppPath(parts));

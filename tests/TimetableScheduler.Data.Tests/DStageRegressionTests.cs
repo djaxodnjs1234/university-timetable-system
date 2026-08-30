@@ -139,6 +139,8 @@ public sealed class DStageRegressionTests : IDisposable
         Assert.Equal("원본 복사본", copy.Name);
         Assert.Equal(saved.Assignments, copy.Assignments);
         Assert.Equal(saved.ManualCrossLinks, copy.ManualCrossLinks);
+        Assert.NotSame(saved.Assignments, copy.Assignments);
+        Assert.NotSame(saved.ManualCrossLinks, copy.ManualCrossLinks);
         Assert.Equal(2, workspace.SavedTimetables.Count);
     }
 

@@ -181,11 +181,9 @@ public sealed partial class ProfessorManagementPage : Page
     private async void DeleteProfessorButton_Click(object sender, RoutedEventArgs e)
     {
         var item = SelectedProfessorItem;
-        if (item == null || !await ConfirmAsync("삭제 확인", $"교수 '{Fallback(item.Professor.Name, item.Professor.Id)}'를 삭제할까요?", "삭제"))
+        if (item == null)
             return;
-        Execute(Input.DeleteProfessorItemCommand, item);
-        _context.InvalidateReadinessIssues();
-        RefreshList();
+        await DeleteProfessorAsync(item);
     }
 
     private UIElement BuildActionPanel(ProfessorItem item)
@@ -228,16 +226,30 @@ public sealed partial class ProfessorManagementPage : Page
         }
 
         var delete = new Button { Content = "삭제", Style = (Style)Application.Current.Resources["DangerButtonStyle"] };
-        delete.Click += async (_, _) =>
-        {
-            if (!await ConfirmAsync("삭제 확인", $"교수 '{Fallback(item.Professor.Name, item.Professor.Id)}'를 삭제할까요?", "삭제"))
-                return;
-            Execute(Input.DeleteProfessorItemCommand, item);
-            _context.InvalidateReadinessIssues();
-            RefreshList();
-        };
+        delete.Click += async (_, _) => await DeleteProfessorAsync(item);
         panel.Children.Add(delete);
         return panel;
+    }
+
+    private async Task DeleteProfessorAsync(ProfessorItem item)
+    {
+        if (!await ConfirmAsync("삭제 확인", $"교수 '{Fallback(item.Professor.Name, item.Professor.Id)}'를 삭제할까요?", "삭제"))
+            return;
+
+        var revision = Input.Workspace.Revision;
+        Execute(Input.DeleteProfessorItemCommand, item);
+        if (Input.Workspace.Revision == revision)
+        {
+            await ShowMessageAsync("삭제할 수 없음", string.IsNullOrWhiteSpace(Input.StatusMessage)
+                ? "이 교수는 현재 교과목에서 사용 중입니다. 담당 교수를 먼저 변경하세요."
+                : Input.StatusMessage);
+            return;
+        }
+
+        SelectedProfessorItem = null;
+        _context.RefreshInput();
+        _context.InvalidateReadinessIssues();
+        RefreshList();
     }
 
     private static Border Surface(UIElement child) =>

@@ -86,7 +86,7 @@
                                 <c:ProfessorPreferenceMatrix x:Name="ProfessorPreferenceMatrixControl" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
-                                <Button x:Name="SaveProfessorPreferencesButton" Content="불가능 시간 저장" Style="{StaticResource AccentButtonStyle}" Click="SaveProfessorPreferencesButton_Click" AutomationProperties.Name="교수 불가능 시간 저장" />
+                                <Button x:Name="SaveProfessorPreferencesButton" Content="불가능 시간 저장" Style="{StaticResource OutlineButtonStyle}" Click="SaveProfessorPreferencesButton_Click" AutomationProperties.Name="교수 불가능 시간 저장" />
                                 <Button x:Name="DeleteProfessorButton" Content="교수 삭제" Style="{StaticResource DangerButtonStyle}" Click="DeleteProfessorButton_Click" />
                             </StackPanel>
                             <TextBlock x:Name="ProfessorMatrixStatusText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />

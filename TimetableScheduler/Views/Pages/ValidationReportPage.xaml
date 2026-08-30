@@ -19,6 +19,7 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <c:PageHeader
+                x:Name="ValidationReportHeader"
                 Eyebrow="검증"
                 Title="최종 검증 보고서"
                 Description="저장 또는 내보내기 전에 현재 시간표의 제약조건을 확인합니다." />

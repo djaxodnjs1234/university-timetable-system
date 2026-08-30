@@ -32,7 +32,7 @@
                         <TextBlock x:Name="ExportStatusText" Text="내보낼 시간표를 확인하는 중입니다." TextWrapping="Wrap" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
                             <Button x:Name="CancelExportButton" Content="취소" Style="{StaticResource GhostButtonStyle}" Click="CancelExportButton_Click" />
-                            <Button x:Name="PreviewExportButton" Content="수동 편집에서 보기" Style="{StaticResource OutlineButtonStyle}" Click="PreviewExportButton_Click" />
+                            <Button x:Name="PreviewExportButton" Content="수동 편집" Style="{StaticResource OutlineButtonStyle}" Click="PreviewExportButton_Click" />
                             <Button x:Name="ExecuteExportButton" Content="내보내기" Style="{StaticResource AccentButtonStyle}" Click="ExecuteExportButton_Click" />
                         </StackPanel>
                     </StackPanel>
