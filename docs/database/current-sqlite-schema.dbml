@@ -1,0 +1,234 @@
+Project UniversityTimetableSystem { database_type: 'SQLite' }
+
+Table SchemaMigrations {
+  Version integer
+  Name text
+  Checksum text
+  AppliedAt text
+  AppVersion text
+}
+Table MigrationBackups {
+  Id text
+  CreatedAt text
+  FilePath text
+  SchemaFrom integer
+  SchemaTo integer
+}
+Table Departments {
+  Id text
+  Name text
+  UpdatedAt text
+}
+Table Semesters {
+  Id text
+  Name text
+  UpdatedAt text
+}
+Table Projects {
+  Id text
+  DepartmentId text
+  SemesterId text
+  Name text
+  NameKey text
+  AcademicYear integer
+  CreatedAt text
+  UpdatedAt text
+}
+Table Professors {
+  ProjectId text
+  ProfessorId text
+  Name text
+  UpdatedAt text
+  DeletedAt text
+}
+Table Rooms {
+  ProjectId text
+  RoomId text
+  Name text
+  IsLab integer
+  Capacity integer
+  IsImportedFromExcel integer
+  UpdatedAt text
+  DeletedAt text
+}
+Table ProjectCourses {
+  ProjectId text
+  ProjectCourseId text
+  CourseCode text
+  Name text
+  Grade integer
+  CourseType text
+  Department text
+  UpdatedAt text
+  DeletedAt text
+}
+Table ProjectCourseSections {
+  ProjectId text
+  CourseSectionId text
+  ProjectCourseId text
+  Section integer
+  HoursPerWeek integer
+  Enrollment integer
+  IsFixed integer
+  IsSchoolFixed integer
+  SchoolFixedTargetGrade integer
+  UpdatedAt text
+  DeletedAt text
+}
+Table ProjectCourseBlocks {
+  ProjectId text
+  CourseBlockId text
+  CourseSectionId text
+  BlockOrder integer
+  PeriodCount integer
+  UpdatedAt text
+  DeletedAt text
+}
+Table ProjectCourseSectionProfessors {
+  ProjectId text
+  CourseSectionId text
+  ProfessorId text
+  IsPrimary integer
+}
+Table ProjectCourseSectionRooms {
+  ProjectId text
+  CourseSectionId text
+  RoomId text
+  RelationType text
+}
+Table ProjectCourseSectionFixedSlots {
+  ProjectId text
+  CourseSectionId text
+  Day integer
+  Period integer
+}
+Table ProfessorTimePreferences {
+  ProjectId text
+  ProfessorId text
+  Day integer
+  Period integer
+  State text
+}
+Table ProjectCrossGroups {
+  ProjectId text
+  CrossGroupId text
+  UpdatedAt text
+}
+Table ProjectCrossGroupMembers {
+  ProjectId text
+  CrossGroupId text
+  BaseCourseId text
+}
+Table ProjectRetakeScenarios {
+  ProjectId text
+  CurrentGrade integer
+  RetakeBaseId text
+}
+Table ProjectSettings {
+  ProjectId text
+  SchedulePolicyJson text
+  UpdatedAt text
+}
+Table AppSettings {
+  Id integer
+  LastActiveProjectId text
+}
+Table SchedulingRuns {
+  Id text
+  ProjectId text
+  CreatedAt text
+  CompletedAt text
+  Status text
+  CandidateCount integer
+  TimeLimitSeconds integer
+  DiversityLevel integer
+  RandomSeed integer
+  ExistingTimetableRetentionRate real
+  PreferenceWeight real
+  SnapshotJson text
+  SnapshotSchemaVersion integer
+  SelectedCandidateId text
+  SavedTimetableId text
+}
+Table SchedulingRunLogs {
+  Id text
+  RunId text
+  CreatedAt text
+  Level text
+  Message text
+  Sequence integer
+}
+Table SchedulingCandidates {
+  Id text
+  ProjectId text
+  RunId text
+  Rank integer
+  TotalScore real
+  LunchPeriodsJson text
+}
+Table SchedulingCandidateScores {
+  CandidateId text
+  Metric text
+  Score real
+}
+Table SchedulingCandidateAssignments {
+  CandidateId text
+  AssignmentId text
+  Sequence integer
+  ProjectId text
+  CourseSectionId text
+  CourseBlockId text
+  Day integer
+  Period integer
+  RoomId text
+}
+Table SavedTimetables {
+  Id text
+  ProjectId text
+  Name text
+  NameKey text
+  CreatedAt text
+  UpdatedAt text
+  CurrentVersionId text
+}
+Table TimetableVersions {
+  Id text
+  ProjectId text
+  SavedTimetableId text
+  Version integer
+  CreatedAt text
+  SourceCandidateId text
+  SnapshotJson text
+  SnapshotSchemaVersion integer
+  LunchPeriodsJson text
+}
+Table TimetableVersionAssignments {
+  TimetableVersionId text
+  AssignmentId text
+  Sequence integer
+  ProjectId text
+  CourseSectionId text
+  CourseBlockId text
+  Day integer
+  Period integer
+  RoomId text
+}
+Table TimetableVersionCrossLinks {
+  TimetableVersionId text
+  AssignmentAId text
+  AssignmentBId text
+  CreatedAt text
+}
+Table SavedTimetableActivities {
+  Id text
+  SavedTimetableId text
+  CreatedAt text
+  Category text
+  Description text
+  RouteKey text
+}
+Table FinalizedTimetables {
+  ProjectId text
+  TimetableVersionId text
+  FinalizedAt text
+}

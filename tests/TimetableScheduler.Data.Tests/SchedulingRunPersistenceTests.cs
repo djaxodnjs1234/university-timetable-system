@@ -48,7 +48,7 @@ public sealed class SchedulingRunPersistenceTests : IDisposable
         {
             connection.Open();
             using var command = connection.CreateCommand();
-            command.CommandText = "INSERT INTO Projects (Id, DepartmentId, SemesterId, Name, CreatedAt) VALUES ('project-b','legacy-department','legacy-semester','B','2026-08-17T00:00:00Z')";
+            command.CommandText = "INSERT INTO Projects (Id, DepartmentId, SemesterId, Name, NameKey, AcademicYear, CreatedAt, UpdatedAt) VALUES ('project-b','legacy-department','legacy-semester','B','b',2026,'2026-08-17T00:00:00Z','2026-08-17T00:00:00Z')";
             command.ExecuteNonQuery();
         }
         repo.CreateSchedulingRun(BuildRun("run-a", ProjectScope.LegacyProjectId));

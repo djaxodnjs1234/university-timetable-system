@@ -1,430 +1,227 @@
 using Microsoft.Data.Sqlite;
+using System.Text.Json;
 using TimetableScheduler.Domain;
 
 namespace TimetableScheduler.Data.Tests;
 
 public sealed class ProjectMigrationTests : IDisposable
 {
-    private readonly string _tempDir = Path.Combine(Path.GetTempPath(), "TimetableScheduler.ProjectMigrationTests", Guid.NewGuid().ToString("N"));
-    private readonly string _dbPath;
+    private readonly string _dir=Path.Combine(Path.GetTempPath(),"TimetableScheduler.ProjectMigrationTests",Guid.NewGuid().ToString("N"));
+    private readonly string _db;
 
     public ProjectMigrationTests()
     {
-        Directory.CreateDirectory(_tempDir);
-        _dbPath = Path.Combine(_tempDir, "legacy.db");
+        Directory.CreateDirectory(_dir);
+        _db=Path.Combine(_dir,"schema.db");
     }
 
     [Fact]
-    public void EnsureCreated_MigratesLegacyWorkspaceWithoutLosingInputOrSavedTimetable()
+    public void EnsureCreated_UsesOnlyUnifiedRelationalSchema()
     {
-        var repository = SeedLegacyWorkspace();
-        ResetProjectFoundation();
-
-        repository.EnsureCreated();
-
-        Assert.True(File.Exists(repository.LastMigrationBackupPath));
-        var data = repository.LoadAll();
-        var timetable = Assert.Single(repository.LoadSavedTimetables());
-        Assert.Single(data.Courses);
-        Assert.Single(data.Professors);
-        Assert.Single(data.Rooms);
-        Assert.Equal("saved-1", timetable.Id);
-        Assert.Equal("assignment-1", Assert.Single(timetable.Assignments).AssignmentId);
-
-        using var conn = Open();
-        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 1"));
-        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 2"));
-        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 4"));
-        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 5"));
-        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 6"));
-        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 7"));
-        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 8"));
-        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 9"));
-        Assert.Equal(0L, Scalar(conn, "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'RoomAvailability'"));
-        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM Projects WHERE Id = 'legacy-workspace'"));
-        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM MigrationBackups"));
-        Assert.Equal(0L, Scalar(conn, "SELECT COUNT(*) FROM Courses WHERE ProjectId <> 'legacy-workspace'"));
-        Assert.Equal(0L, Scalar(conn, "SELECT COUNT(*) FROM Professors WHERE ProjectId <> 'legacy-workspace'"));
-        Assert.Equal(0L, Scalar(conn, "SELECT COUNT(*) FROM Rooms WHERE ProjectId <> 'legacy-workspace'"));
-        Assert.Equal(0L, Scalar(conn, "SELECT COUNT(*) FROM SavedTimetables WHERE ProjectId <> 'legacy-workspace'"));
-        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM ProjectCourses"));
-        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM ProjectCourseSections"));
-        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM ProjectCourseBlocks"));
+        Repository().EnsureCreated();
+        using var conn=Open();
+        foreach(var removed in new[]{"Courses","CrossGroups","RetakeScenarios","SavedTimetableManualCrossLinks","RoomAvailability","AppUsers"})
+            Assert.Equal(0,Scalar(conn,"SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='"+removed+"'"));
+        foreach(var required in new[]{"ProjectCourses","ProjectCourseSections","ProjectCourseBlocks","ProjectCourseSectionProfessors","ProjectCourseSectionRooms","ProjectCourseSectionFixedSlots","ProjectCrossGroupMembers","SchedulingCandidateScores","TimetableVersionCrossLinks"})
+            Assert.Equal(1,Scalar(conn,"SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='"+required+"'"));
     }
 
     [Fact]
-    public void EnsureCreated_RemovesObsoleteRoomAvailabilityTable()
+    public void EnsureCreated_UpgradesPopulatedVersionTenDatabaseWithoutDataLoss()
     {
-        var repository = SeedLegacyWorkspace();
-        using (var conn = Open())
-        using (var command = conn.CreateCommand())
-        {
-            command.CommandText = @"
-DELETE FROM SchemaMigrations WHERE Version = 9;
-CREATE TABLE RoomAvailability (
-    ProjectId TEXT NOT NULL,
-    RoomId TEXT NOT NULL,
-    Day INTEGER NOT NULL,
-    Period INTEGER NOT NULL,
-    IsAvailable INTEGER NOT NULL,
-    PRIMARY KEY (ProjectId, RoomId, Day, Period));";
-            command.ExecuteNonQuery();
-        }
+        SeedVersionTenDatabase();
+        var repo=Repository();repo.EnsureCreated();
 
-        repository.EnsureCreated();
-
-        using var check = Open();
-        Assert.Equal(0L, Scalar(check,
-            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'RoomAvailability'"));
-        Assert.Equal(1L, Scalar(check, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 9"));
+        var data=repo.LoadAll();var saved=Assert.Single(repo.LoadSavedTimetables());
+        var course=Assert.Single(data.Courses);
+        Assert.Equal("C1",course.Id);Assert.Equal("P1",course.ProfessorId);Assert.Equal(new[]{"P2"},course.CoteachProfs);
+        Assert.Equal("A1",Assert.Single(saved.Assignments).AssignmentId);
+        Assert.Equal("saved",repo.LoadFinalizedTimetableId(ProjectScope.LegacyProjectId));
+        using var conn=Open();
+        Assert.Equal(0,Scalar(conn,"SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='Courses'"));
+        Assert.Equal(0,Scalar(conn,"SELECT COUNT(*) FROM pragma_table_info('SavedTimetables') WHERE name='AssignmentsJson'"));
+        Assert.Empty(QueryForeignKeyIssues(conn));
     }
 
     [Fact]
-    public void EnsureCreated_AddsAcademicYearToExistingProjectsAndPreservesTheirTerm()
+    public void EnsureCreated_RecordsNamedChecksummedMigrationAndReservedVersionThree()
     {
-        var repository = SeedLegacyWorkspace();
-        RecreateProjectsWithoutAcademicYear();
-
-        repository.EnsureCreated();
-
-        var project = Assert.Single(repository.LoadProjects());
-        Assert.Equal(2026, project.AcademicYear);
-        Assert.Equal("이전 데이터", project.SemesterName);
-        using var conn = Open();
-        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM pragma_table_info('Projects') WHERE name = 'AcademicYear'"));
-        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 7"));
+        Repository().EnsureCreated();
+        using var conn=Open();
+        Assert.Equal("reserved-migration-number",Text(conn,"SELECT Name FROM SchemaMigrations WHERE Version=3"));
+        Assert.Equal("not-released",Text(conn,"SELECT Checksum FROM SchemaMigrations WHERE Version=3"));
+        Assert.Equal("unified-relational-storage",Text(conn,"SELECT Name FROM SchemaMigrations WHERE Version=11"));
+        Assert.Equal(64,Text(conn,"SELECT Checksum FROM SchemaMigrations WHERE Version=11").Length);
     }
 
     [Fact]
-    public void EnsureCreated_HidesEmptyCompatibilityWorkspaceFromProjectList()
+    public void InputAndSavedTimetable_RoundTripWithoutRelationshipJsonColumns()
     {
-        var repository = new SqliteRepository(_dbPath);
-
-        repository.EnsureCreated();
-
-        Assert.Empty(repository.LoadProjects());
-        Assert.True(repository.ProjectExists(ProjectScope.LegacyProjectId));
+        var repo=Repository();repo.EnsureCreated();repo.SaveAll(SampleData());
+        repo.UpsertSavedTimetable(new SavedTimetableRecord("saved","Saved",DateTime.UtcNow,new[]{new TimetableAssignmentRow("C1",0,1,"R1","A1")}));
+        var data=repo.LoadAll();var saved=Assert.Single(repo.LoadSavedTimetables());
+        Assert.Equal("P1",Assert.Single(data.Courses).ProfessorId);
+        Assert.Equal("A1",Assert.Single(saved.Assignments).AssignmentId);
+        using var conn=Open();
+        Assert.Equal(0,Scalar(conn,"SELECT COUNT(*) FROM pragma_table_info('SavedTimetables') WHERE name='AssignmentsJson'"));
+        Assert.Equal(0,Scalar(conn,"SELECT COUNT(*) FROM pragma_table_info('Professors') WHERE name='UnavailableSlotsJson'"));
+        Assert.Equal(0,Scalar(conn,"SELECT COUNT(*) FROM pragma_table_info('ProjectCourses') WHERE name LIKE '%Json'"));
     }
 
     [Fact]
-    public void EnsureCreated_ReplacesLegacyEnglishDisplayNames()
+    public void AssignmentIds_AreUniqueWithinTheirParent()
     {
-        var repository = SeedLegacyWorkspace();
-        using (var conn = Open())
-        using (var command = conn.CreateCommand())
-        {
-            command.CommandText = @"
-UPDATE Projects SET Name = 'Migrated legacy workspace' WHERE Id = 'legacy-workspace';
-UPDATE Departments SET Name = 'Migrated legacy department' WHERE Id = 'legacy-department';
-UPDATE Semesters SET Name = 'Migrated legacy semester' WHERE Id = 'legacy-semester';
-DELETE FROM SchemaMigrations WHERE Version = 8;";
-            command.ExecuteNonQuery();
-        }
-
-        repository.EnsureCreated();
-
-        var project = Assert.Single(repository.LoadProjects());
-        Assert.Equal("기존 데이터 프로젝트", project.Name);
-        Assert.Equal("이전 데이터", project.SemesterName);
-        Assert.Equal("기존 데이터", project.DepartmentName);
+        var repo=Repository();repo.EnsureCreated();repo.SaveAll(SampleData());
+        repo.UpsertSavedTimetable(new SavedTimetableRecord("saved","Saved",DateTime.UtcNow,new[]{new TimetableAssignmentRow("C1",0,1,"R1","A1")}));
+        using var conn=Open();using var command=conn.CreateCommand();
+        command.CommandText=@"INSERT INTO TimetableVersionAssignments
+            (TimetableVersionId,AssignmentId,Sequence,ProjectId,CourseSectionId,CourseBlockId,Day,Period,RoomId)
+            SELECT TimetableVersionId,AssignmentId,99,ProjectId,CourseSectionId,CourseBlockId,Day,Period,RoomId FROM TimetableVersionAssignments LIMIT 1";
+        Assert.Throws<SqliteException>(()=>command.ExecuteNonQuery());
     }
 
     [Fact]
-    public void EnsureCreated_MigratesProjectResourcesToProjectScopedKeysWithoutLosingData()
+    public void CandidateAssignmentIds_AreUniqueWithinCandidate()
     {
-        var repository = SeedLegacyWorkspace();
-        RecreateResourcesWithLegacyKeys();
-
-        repository.EnsureCreated();
-
-        Assert.True(File.Exists(repository.LastMigrationBackupPath));
-        var data = repository.LoadAll();
-        Assert.Single(data.Courses);
-        Assert.Single(data.Professors);
-        Assert.Single(data.Rooms);
-
-        using var conn = Open();
-        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 6"));
-        Assert.Contains("PRIMARY KEY (ProjectId, Id, Section)", TableSql(conn, "Courses"));
-        Assert.Contains("PRIMARY KEY (ProjectId, Id)", TableSql(conn, "Professors"));
-        Assert.Contains("PRIMARY KEY (ProjectId, Id)", TableSql(conn, "Rooms"));
+        var repo=Repository();repo.EnsureCreated();repo.SaveAll(SampleData());
+        var run=new SchedulingRunRecord("run",ProjectScope.LegacyProjectId,DateTime.UtcNow,null,"RUNNING",1,30,0,1,0,1,JsonSerializer.Serialize(AppData.Empty()));
+        repo.CreateSchedulingRun(run);
+        repo.CompleteSchedulingRun(run.Id,"COMPLETED",
+            new[]{new SchedulingCandidateRecord("candidate",run.Id,1,1,1,1,1,1,"{}")},
+            new[]{new SchedulingCandidateAssignmentRecord("candidate",0,"C1",0,1,"R1","A1")});
+        using var conn=Open();using var command=conn.CreateCommand();
+        command.CommandText=@"INSERT INTO SchedulingCandidateAssignments
+            (CandidateId,AssignmentId,Sequence,ProjectId,CourseSectionId,CourseBlockId,Day,Period,RoomId)
+            SELECT CandidateId,AssignmentId,99,ProjectId,CourseSectionId,CourseBlockId,Day,Period,RoomId FROM SchedulingCandidateAssignments LIMIT 1";
+        Assert.Throws<SqliteException>(()=>command.ExecuteNonQuery());
     }
 
     [Fact]
-    public void EnsureCreated_RepairsMissingProjectIdWhenMigrationVersionsAreAlreadyRecorded()
+    public void VersionAssignments_CannotReferenceAnotherProjectsSection()
     {
-        var repository = SeedLegacyWorkspace();
-        RecreateCoursesWithoutProjectId();
-
-        repository.EnsureCreated();
-
-        Assert.True(File.Exists(repository.LastMigrationBackupPath));
-        var course = Assert.Single(repository.LoadAll().Courses);
-        Assert.Equal("CS101", course.Id);
-        using var conn = Open();
-        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 1"));
-        Assert.Equal(1L, Scalar(conn, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 6"));
-        Assert.Equal("legacy-workspace", ScalarText(conn,
-            "SELECT ProjectId FROM Courses WHERE Id = 'CS101'"));
-        Assert.Contains("PRIMARY KEY (ProjectId, Id, Section)", TableSql(conn, "Courses"));
+        var repo=Repository();repo.EnsureCreated();repo.SaveAll(SampleData());
+        repo.UpsertSavedTimetable(new SavedTimetableRecord("saved","Saved",DateTime.UtcNow,new[]{new TimetableAssignmentRow("C1",0,1,"R1","A1")}));
+        var second=repo.CreateProject("Second",2026,"1학기");repo.SaveAll(SampleData(),second.Id);
+        using var conn=Open();using var command=conn.CreateCommand();
+        command.CommandText=@"INSERT INTO TimetableVersionAssignments
+            (TimetableVersionId,AssignmentId,Sequence,ProjectId,CourseSectionId,CourseBlockId,Day,Period,RoomId)
+            SELECT v.Id,'CROSS-PROJECT',99,@ProjectId,s.CourseSectionId,NULL,0,2,'R1'
+            FROM TimetableVersions v,ProjectCourseSections s
+            WHERE v.SavedTimetableId='saved' AND s.ProjectId=@ProjectId LIMIT 1";
+        command.Parameters.AddWithValue("@ProjectId",second.Id);
+        Assert.Throws<SqliteException>(()=>command.ExecuteNonQuery());
     }
 
     [Fact]
-    public void EnsureCreated_RemovesLegacyAppUsersWithoutLosingCurrentData()
+    public void ProfessorPreferences_AreProjectScopedAndForeignKeyProtected()
     {
-        var repository = SeedLegacyWorkspace();
-        using (var conn = Open())
-        using (var command = conn.CreateCommand())
-        {
-            command.CommandText = @"
-CREATE TABLE AppUsers (
-    Id TEXT PRIMARY KEY,
-    Password TEXT NOT NULL,
-    DisplayName TEXT NOT NULL,
-    CreatedAt TEXT NOT NULL
-);
-INSERT INTO AppUsers (Id, Password, DisplayName, CreatedAt)
-VALUES ('legacy-user', 'legacy-password', 'Legacy User', '2026-08-01T00:00:00Z');
-DELETE FROM SchemaMigrations WHERE Version = 5;";
-            command.ExecuteNonQuery();
-        }
-
-        repository.EnsureCreated();
-
-        Assert.True(File.Exists(repository.LastMigrationBackupPath));
-        var data = repository.LoadAll();
-        var timetable = Assert.Single(repository.LoadSavedTimetables());
-        Assert.Single(data.Courses);
-        Assert.Single(data.Professors);
-        Assert.Single(data.Rooms);
-        Assert.Equal("saved-1", timetable.Id);
-
-        using var check = Open();
-        Assert.Equal(0L, Scalar(check, "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'AppUsers'"));
-        Assert.Equal(1L, Scalar(check, "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = 5"));
-        Assert.Equal(1L, Scalar(check, "SELECT COUNT(*) FROM MigrationBackups WHERE SchemaFrom = 4 AND SchemaTo = 5"));
-
-        using var backup = Open(repository.LastMigrationBackupPath!);
-        Assert.Equal(1L, Scalar(backup, "SELECT COUNT(*) FROM AppUsers WHERE Id = 'legacy-user'"));
+        var repo=Repository();repo.EnsureCreated();repo.SaveAll(SampleData());
+        repo.SaveProfessorTimePreferences(ProjectScope.LegacyProjectId,"P1",new[]{new ProfessorTimePreferenceRecord(ProjectScope.LegacyProjectId,"P1",0,1,ProjectInputState.Preferred)});
+        Assert.Equal(ProjectInputState.Preferred,Assert.Single(repo.LoadProfessorTimePreferences(ProjectScope.LegacyProjectId,"P1")).State);
+        Assert.Throws<SqliteException>(()=>repo.SaveProfessorTimePreferences(ProjectScope.LegacyProjectId,"missing",new[]{new ProfessorTimePreferenceRecord(ProjectScope.LegacyProjectId,"missing",0,1,ProjectInputState.Available)}));
     }
 
     [Fact]
-    public void EnsureCreated_WhenProjectMigrationFails_RollsBackAndKeepsBackup()
+    public void Finalization_ReferencesImmutableCurrentVersion()
     {
-        var repository = SeedLegacyWorkspace();
-        ResetProjectFoundation();
-        using (var conn = Open())
-        using (var command = conn.CreateCommand())
-        {
-            command.CommandText = @"CREATE TRIGGER FailProjectMigration
-                BEFORE UPDATE OF ProjectId ON Courses
-                BEGIN SELECT RAISE(ABORT, 'test migration failure'); END;";
-            command.ExecuteNonQuery();
-        }
-
-        Assert.Throws<SqliteException>(() => repository.EnsureCreated());
-
-        Assert.True(File.Exists(repository.LastMigrationBackupPath));
-        using var check = Open();
-        Assert.Equal(0L, Scalar(check, "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'Projects'"));
-        Assert.Equal(1L, Scalar(check, "SELECT COUNT(*) FROM Courses WHERE Id = 'CS101'"));
-        Assert.Equal(0L, Scalar(check, "SELECT COUNT(*) FROM Courses WHERE ProjectId = 'legacy-workspace'"));
+        var repo=Repository();repo.EnsureCreated();repo.SaveAll(SampleData());
+        repo.UpsertSavedTimetable(new SavedTimetableRecord("saved","Saved",DateTime.UtcNow,new[]{new TimetableAssignmentRow("C1",0,1,"R1","A1")}));
+        var version=Assert.Single(repo.LoadTimetableVersions("saved"));repo.FinalizeSavedTimetable(ProjectScope.LegacyProjectId,"saved");
+        using var conn=Open();Assert.Equal(version.Id,Text(conn,"SELECT TimetableVersionId FROM FinalizedTimetables"));
     }
 
     [Fact]
-    public void ProjectTimePreferences_AreProjectScopedAndRoundTrip()
+    public void EnsureCreated_IsIdempotentAndKeepsWalEnabled()
     {
-        var repository = SeedLegacyWorkspace();
-        using (var conn = Open())
-        using (var command = conn.CreateCommand())
-        {
-            command.CommandText = @"INSERT INTO Projects (Id, DepartmentId, SemesterId, Name, CreatedAt)
-                VALUES ('project-b', 'legacy-department', 'legacy-semester', 'Second', '2026-08-17T00:00:00Z');";
-            command.ExecuteNonQuery();
-        }
-        repository.SaveProfessorTimePreferences("legacy-workspace", "P1", new[]
-        {
-            new ProfessorTimePreferenceRecord("legacy-workspace", "P1", 0, 1, ProjectInputState.Preferred),
-            new ProfessorTimePreferenceRecord("legacy-workspace", "P1", 0, 2, ProjectInputState.Unavailable),
-        });
-        repository.SaveProfessorTimePreferences("project-b", "P1", new[]
-        {
-            new ProfessorTimePreferenceRecord("project-b", "P1", 0, 1, ProjectInputState.Discouraged),
-        });
-        Assert.Equal(new[] { ProjectInputState.Preferred, ProjectInputState.Unavailable },
-            repository.LoadProfessorTimePreferences("legacy-workspace", "P1").Select(row => row.State));
-        Assert.Equal(ProjectInputState.Discouraged, Assert.Single(repository.LoadProfessorTimePreferences("project-b", "P1")).State);
+        var repo=Repository();repo.EnsureCreated();repo.EnsureCreated();
+        using var conn=Open();Assert.Equal(1,Scalar(conn,"SELECT COUNT(*) FROM SchemaMigrations WHERE Version=11"));
+        Assert.Equal("wal",Text(conn,"PRAGMA journal_mode").ToLowerInvariant());
     }
 
-    public void Dispose()
+    [Fact]
+    public void EnsureCreated_DetectsChangedAppliedMigration()
     {
-        SqliteConnection.ClearAllPools();
-        if (Directory.Exists(_tempDir))
-            Directory.Delete(_tempDir, recursive: true);
+        var repo=Repository();repo.EnsureCreated();
+        using(var conn=Open()){using var command=conn.CreateCommand();command.CommandText="UPDATE SchemaMigrations SET Checksum='changed' WHERE Version=11";command.ExecuteNonQuery();}
+        Assert.Throws<InvalidOperationException>(()=>repo.EnsureCreated());
     }
 
-    private SqliteRepository SeedLegacyWorkspace()
+    [Fact]
+    public void SnapshotReadsUseStoredSchemaVersion()
     {
-        var repository = new SqliteRepository(_dbPath);
-        repository.EnsureCreated();
-        repository.SaveAll(new AppData(
-            new List<Course>
-            {
-                new() { Id = "CS101", Name = "Data structures", Grade = 2, HoursPerWeek = 2, CourseType = "Major", ProfessorId = "P1" },
-            },
-            new List<Professor> { new() { Id = "P1", Name = "Professor" } },
-            new List<Room> { new() { Id = "R1", Name = "Room" } },
-            new List<CrossGroup>(),
-            new List<RetakeScenario>()));
-        repository.UpsertSavedTimetable(new SavedTimetableRecord(
-            "saved-1", "Saved", DateTime.UtcNow,
-            new[] { new TimetableAssignmentRow("CS101", 0, 1, "R1", "assignment-1") }));
-        return repository;
+        var repo=Repository();repo.EnsureCreated();repo.SaveAll(SampleData());
+        repo.UpsertSavedTimetable(new SavedTimetableRecord("saved","Saved",DateTime.UtcNow,Array.Empty<TimetableAssignmentRow>(),SnapshotJson:"{}"));
+        using(var conn=Open()){using var command=conn.CreateCommand();command.CommandText="UPDATE TimetableVersions SET SnapshotSchemaVersion=99 WHERE SavedTimetableId='saved'";command.ExecuteNonQuery();}
+        Assert.Throws<NotSupportedException>(()=>repo.LoadSavedTimetables());
     }
 
-    private void ResetProjectFoundation()
+    [Fact]
+    public void DatabaseChecksRejectInvalidRanges()
     {
-        using var conn = Open();
-        using var command = conn.CreateCommand();
-        command.CommandText = @"
-DROP TABLE ProfessorTimePreferences;
-DROP TABLE ProjectSettings;
-DROP TABLE ProjectRetakeScenarios;
-DROP TABLE ProjectCrossGroups;
-DROP TABLE ProjectCourseBlocks;
-DROP TABLE ProjectCourseSections;
-DROP TABLE ProjectCourses;
-DROP TABLE MigrationBackups;
-DROP TABLE Projects;
-DROP TABLE Departments;
-DROP TABLE Semesters;
-DROP TABLE SchemaMigrations;
-UPDATE Courses SET ProjectId = '';
-UPDATE Professors SET ProjectId = '';
-UPDATE Rooms SET ProjectId = '';
-UPDATE SavedTimetables SET ProjectId = '';";
-        command.ExecuteNonQuery();
+        var repo=Repository();repo.EnsureCreated();repo.SaveAll(SampleData());
+        using var conn=Open();using var command=conn.CreateCommand();
+        command.CommandText="INSERT INTO ProfessorTimePreferences VALUES('legacy-workspace','P1',99,1,'AVAILABLE')";
+        Assert.Throws<SqliteException>(()=>command.ExecuteNonQuery());
     }
 
-    private void RecreateResourcesWithLegacyKeys()
+    private SqliteRepository Repository()=>new(_db);
+
+    private void SeedVersionTenDatabase()
     {
-        using var conn = Open();
-        using var command = conn.CreateCommand();
-        command.CommandText = @"
-CREATE TABLE Courses_v5 (
-    Id TEXT NOT NULL, Name TEXT NOT NULL, Grade INTEGER NOT NULL, HoursPerWeek INTEGER NOT NULL,
-    CourseType TEXT NOT NULL, ProfessorId TEXT NOT NULL, ExpectedEnrollment INTEGER NULL,
-    Section INTEGER NOT NULL DEFAULT 1, Department TEXT NOT NULL, FixedRoomsJson TEXT NOT NULL,
-    UnavailableRoomsJson TEXT NOT NULL DEFAULT '[]', BlockStructureJson TEXT NOT NULL,
-    IsFixed INTEGER NOT NULL, FixedSlotsJson TEXT NOT NULL, IsSchoolFixed INTEGER NOT NULL DEFAULT 0,
-    SchoolFixedTargetGrade INTEGER NOT NULL DEFAULT 0, CoteachProfsJson TEXT NOT NULL,
-    ProjectId TEXT NOT NULL, PRIMARY KEY (Id, Section)
-);
-INSERT INTO Courses_v5 SELECT Id, Name, Grade, HoursPerWeek, CourseType, ProfessorId, ExpectedEnrollment,
-    Section, Department, FixedRoomsJson, UnavailableRoomsJson, BlockStructureJson, IsFixed, FixedSlotsJson,
-    IsSchoolFixed, SchoolFixedTargetGrade, CoteachProfsJson, ProjectId FROM Courses;
-DROP TABLE Courses;
-ALTER TABLE Courses_v5 RENAME TO Courses;
-CREATE TABLE Professors_v5 (
-    Id TEXT PRIMARY KEY, Name TEXT NOT NULL, UnavailableSlotsJson TEXT NOT NULL,
-    UnavailableRoomsJson TEXT NOT NULL DEFAULT '[]', ProjectId TEXT NOT NULL
-);
-INSERT INTO Professors_v5 SELECT Id, Name, UnavailableSlotsJson, UnavailableRoomsJson, ProjectId FROM Professors;
-DROP TABLE Professors;
-ALTER TABLE Professors_v5 RENAME TO Professors;
-CREATE TABLE Rooms_v5 (
-    Id TEXT PRIMARY KEY, Name TEXT NOT NULL, IsLab INTEGER NOT NULL DEFAULT 0,
-    Capacity INTEGER NOT NULL DEFAULT 0, IsImportedFromExcel INTEGER NOT NULL DEFAULT 0,
-    ProjectId TEXT NOT NULL
-);
-INSERT INTO Rooms_v5 SELECT Id, Name, IsLab, Capacity, IsImportedFromExcel, ProjectId FROM Rooms;
-DROP TABLE Rooms;
-ALTER TABLE Rooms_v5 RENAME TO Rooms;
-DELETE FROM SchemaMigrations WHERE Version = 6;";
-        command.ExecuteNonQuery();
+        using var conn=Open();
+        Execute(conn,LegacySchema("CreateAll"));
+        Execute(conn,LegacySchema("ProjectMigrationFoundation"));
+        Execute(conn,LegacySchema("ProjectInputNormalization"));
+        Execute(conn,LegacySchema("ProjectScopedStorage"));
+        Execute(conn,LegacySchema("SchedulingRunPersistence"));
+        Execute(conn,LegacySchema("RelationalExtensions"));
+        Execute(conn,@"ALTER TABLE SchemaMigrations ADD COLUMN Name TEXT;
+            ALTER TABLE SchemaMigrations ADD COLUMN Checksum TEXT;
+            ALTER TABLE AppSettings ADD COLUMN LastActiveProjectId TEXT NULL;
+            INSERT INTO Departments VALUES('legacy-department','Department');
+            INSERT INTO Semesters VALUES('legacy-semester','Semester');
+            INSERT INTO Projects VALUES('legacy-workspace','legacy-department','legacy-semester','Legacy',2026,'2026-01-01T00:00:00Z');
+            INSERT INTO AppSettings VALUES(1,'{}','legacy-workspace');
+            INSERT INTO Professors VALUES('legacy-workspace','P1','Primary','[]','[]');
+            INSERT INTO Professors VALUES('legacy-workspace','P2','Co-teacher','[]','[]');
+            INSERT INTO Rooms VALUES('legacy-workspace','R1','Room',0,20,0);
+            INSERT INTO Courses VALUES('legacy-workspace','C1','Course',1,1,'MAJOR','P1',10,1,'Department','[""R1""]','[]','[1]',1,'[{""Day"":0,""Period"":1}]',0,0,'[""P2""]');
+            INSERT INTO ProjectCourses VALUES('legacy-workspace:course:C1','legacy-workspace','C1','Course',1,'MAJOR','Department');
+            INSERT INTO ProjectCourseSections VALUES('legacy-workspace:course:C1:section:1','legacy-workspace:course:C1',1,'P1',1,10);
+            INSERT INTO ProjectCourseBlocks VALUES('legacy-workspace:course:C1:section:1:block:1','legacy-workspace:course:C1:section:1',1,1);
+            INSERT INTO ProjectSettings VALUES('legacy-workspace','{}');
+            INSERT INTO SavedTimetables VALUES('saved','legacy-workspace','Saved','2026-01-01T00:00:00Z','[{""CourseId"":""C1"",""Day"":0,""Period"":1,""RoomId"":""R1"",""AssignmentId"":""A1""}]',NULL,NULL);
+            INSERT INTO FinalizedTimetables VALUES('legacy-workspace','saved','2026-01-01T00:00:00Z');
+            INSERT INTO SchemaMigrations(Version,Name,Checksum,AppliedAt)
+              SELECT value,CASE WHEN value=3 THEN 'reserved-migration-number' ELSE 'legacy-migration-'||value END,
+                     CASE WHEN value=3 THEN 'not-released' ELSE 'legacy-unverified' END,'2026-01-01T00:00:00Z'
+              FROM json_each('[1,2,3,4,5,6,7,8,9,10]');");
     }
 
-    private void RecreateProjectsWithoutAcademicYear()
+    private static string LegacySchema(string name)=>
+        (string)typeof(SqliteRepository).Assembly.GetType("TimetableScheduler.Data.SqliteSchema")!
+            .GetField(name,System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.Static)!.GetValue(null)!;
+
+    private static void Execute(SqliteConnection conn,string sql){using var command=conn.CreateCommand();command.CommandText=sql;command.ExecuteNonQuery();}
+    private static List<string> QueryForeignKeyIssues(SqliteConnection conn)
     {
-        using var conn = Open();
-        using var command = conn.CreateCommand();
-        command.CommandText = @"
-PRAGMA foreign_keys = OFF;
-CREATE TABLE Projects_v6 (
-    Id TEXT PRIMARY KEY,
-    DepartmentId TEXT NOT NULL,
-    SemesterId TEXT NOT NULL,
-    Name TEXT NOT NULL,
-    CreatedAt TEXT NOT NULL,
-    FOREIGN KEY (DepartmentId) REFERENCES Departments(Id),
-    FOREIGN KEY (SemesterId) REFERENCES Semesters(Id)
-);
-INSERT INTO Projects_v6 (Id, DepartmentId, SemesterId, Name, CreatedAt)
-SELECT Id, DepartmentId, SemesterId, Name, '2026-08-17T00:00:00Z' FROM Projects;
-DROP TABLE Projects;
-ALTER TABLE Projects_v6 RENAME TO Projects;
-DELETE FROM SchemaMigrations WHERE Version = 7;";
-        command.ExecuteNonQuery();
+        using var command=conn.CreateCommand();command.CommandText="PRAGMA foreign_key_check";using var reader=command.ExecuteReader();
+        var issues=new List<string>();while(reader.Read())issues.Add(reader.GetString(0));return issues;
     }
 
-    private void RecreateCoursesWithoutProjectId()
-    {
-        using var conn = Open();
-        using var command = conn.CreateCommand();
-        command.CommandText = @"
-CREATE TABLE Courses_broken (
-    Id TEXT NOT NULL, Name TEXT NOT NULL, Grade INTEGER NOT NULL, HoursPerWeek INTEGER NOT NULL,
-    CourseType TEXT NOT NULL, ProfessorId TEXT NOT NULL, ExpectedEnrollment INTEGER NULL,
-    Section INTEGER NOT NULL DEFAULT 1, Department TEXT NOT NULL, FixedRoomsJson TEXT NOT NULL,
-    UnavailableRoomsJson TEXT NOT NULL DEFAULT '[]', BlockStructureJson TEXT NOT NULL,
-    IsFixed INTEGER NOT NULL, FixedSlotsJson TEXT NOT NULL, IsSchoolFixed INTEGER NOT NULL DEFAULT 0,
-    SchoolFixedTargetGrade INTEGER NOT NULL DEFAULT 0, CoteachProfsJson TEXT NOT NULL,
-    PRIMARY KEY (Id, Section)
-);
-INSERT INTO Courses_broken
-    (Id, Name, Grade, HoursPerWeek, CourseType, ProfessorId, ExpectedEnrollment, Section, Department,
-     FixedRoomsJson, UnavailableRoomsJson, BlockStructureJson, IsFixed, FixedSlotsJson,
-     IsSchoolFixed, SchoolFixedTargetGrade, CoteachProfsJson)
-SELECT Id, Name, Grade, HoursPerWeek, CourseType, ProfessorId, ExpectedEnrollment, Section, Department,
-       FixedRoomsJson, UnavailableRoomsJson, BlockStructureJson, IsFixed, FixedSlotsJson,
-       IsSchoolFixed, SchoolFixedTargetGrade, CoteachProfsJson
-FROM Courses;
-DROP TABLE Courses;
-ALTER TABLE Courses_broken RENAME TO Courses;";
-        command.ExecuteNonQuery();
-    }
+    private static AppData SampleData()=>new(
+        new List<Course>{new(){Id="C1",Name="Course",Grade=1,HoursPerWeek=1,ProfessorId="P1",FixedRooms=new(){"R1"},BlockStructure=new(){1}}},
+        new List<Professor>{new(){Id="P1",Name="Professor"}},
+        new List<Room>{new(){Id="R1",Name="Room",Capacity=10}},new List<CrossGroup>(),new List<RetakeScenario>());
 
-    private SqliteConnection Open()
-    {
-        return Open(_dbPath);
-    }
+    private SqliteConnection Open(){var conn=new SqliteConnection($"Data Source={_db}");conn.Open();conn.ExecuteForeignKeys();return conn;}
+    private static long Scalar(SqliteConnection conn,string sql){using var command=conn.CreateCommand();command.CommandText=sql;return Convert.ToInt64(command.ExecuteScalar());}
+    private static string Text(SqliteConnection conn,string sql){using var command=conn.CreateCommand();command.CommandText=sql;return Convert.ToString(command.ExecuteScalar())!;}
 
-    private static SqliteConnection Open(string dbPath)
-    {
-        var conn = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = dbPath }.ToString());
-        conn.Open();
-        return conn;
-    }
+    public void Dispose(){SqliteConnection.ClearAllPools();if(Directory.Exists(_dir))Directory.Delete(_dir,true);}
+}
 
-    private static long Scalar(SqliteConnection conn, string sql)
-    {
-        using var command = conn.CreateCommand();
-        command.CommandText = sql;
-        return (long)command.ExecuteScalar()!;
-    }
-
-    private static string ScalarText(SqliteConnection conn, string sql)
-    {
-        using var command = conn.CreateCommand();
-        command.CommandText = sql;
-        return (string)command.ExecuteScalar()!;
-    }
-
-    private static string TableSql(SqliteConnection conn, string tableName)
-    {
-        using var command = conn.CreateCommand();
-        command.CommandText = "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = @name";
-        command.Parameters.AddWithValue("@name", tableName);
-        return (string)command.ExecuteScalar()!;
-    }
+internal static class SqliteTestConnectionExtensions
+{
+    public static void ExecuteForeignKeys(this SqliteConnection connection){using var command=connection.CreateCommand();command.CommandText="PRAGMA foreign_keys=ON";command.ExecuteNonQuery();}
 }
