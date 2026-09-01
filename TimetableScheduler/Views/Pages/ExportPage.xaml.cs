@@ -10,6 +10,7 @@ using TimetableScheduler.Domain;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
 using TimetableScheduler.ViewModel.Grid;
+using Windows.System;
 using Windows.Storage.Pickers;
 using WinRT.Interop;
 
@@ -136,6 +137,11 @@ public sealed partial class ExportPage : Page
                 $"Excel 파일을 저장했습니다: {fileName}",
                 AppRoute.Export,
                 record.Id);
+            try
+            {
+                await Launcher.LaunchFileAsync(file);
+            }
+            catch { }
             NavigationService.Instance.Navigate(
                 AppRoute.SavedTimetable,
                 _context.IsFinalizedTimetableCollectionActive

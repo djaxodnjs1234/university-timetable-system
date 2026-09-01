@@ -27,14 +27,14 @@ public sealed partial class ReadinessIssuesPage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
-        _context.RefreshWorkspace();
+        _context.RefreshWorkspace(force: true);
         InitializeFilterOptions();
         Apply();
     }
 
     private void InitializeFilterOptions()
     {
-        var rows = _context.GetReadinessIssues();
+        var rows = _context.GetReadinessIssues(force: true);
         SetOptions(ReadinessSeverityFilterComboBox, rows.Select(row => row.Severity).Distinct().OrderBy(text => text));
         SetOptions(ReadinessRuleFilterComboBox, rows.Select(row => row.RuleCode).Distinct().OrderBy(text => text));
         SetOptions(ReadinessTargetTypeFilterComboBox, rows.Select(row => row.TargetType).Distinct().OrderBy(text => text));

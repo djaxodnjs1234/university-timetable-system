@@ -16,6 +16,7 @@ public sealed partial class ExcelImportPage : Page
     private string? _selectedPath;
     private ExcelImportPreview? _preview;
     private bool _isImporting;
+    private bool _returnToSavedTimetableList;
 
     public ExcelImportPage()
     {
@@ -28,6 +29,7 @@ public sealed partial class ExcelImportPage : Page
     protected override void OnNavigatedTo(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
+        _returnToSavedTimetableList = e.Parameter is ExcelImportRequest;
         if (e.Parameter is ExcelImportRequest request && File.Exists(request.FilePath))
             SetSelectedFile(request.FilePath);
     }
@@ -75,7 +77,8 @@ public sealed partial class ExcelImportPage : Page
             _context.RefreshInput();
             _context.InvalidateReadinessIssues();
             ExcelImportStatusText.Text = "미리보기 내용을 현재 프로젝트에 적용했습니다.";
-            NavigationService.Instance.Navigate(AppRoute.ProjectReadiness);
+            NavigationService.Instance.NavigateReplacingCurrent(
+                _returnToSavedTimetableList ? AppRoute.SavedTimetable : AppRoute.ProjectReadiness);
         }
         catch (Exception ex)
         {

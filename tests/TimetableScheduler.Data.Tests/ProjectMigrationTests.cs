@@ -22,7 +22,7 @@ public sealed class ProjectMigrationTests : IDisposable
         using var conn=Open();
         foreach(var removed in new[]{"Courses","CrossGroups","RetakeScenarios","SavedTimetableManualCrossLinks","RoomAvailability","AppUsers"})
             Assert.Equal(0,Scalar(conn,"SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='"+removed+"'"));
-        foreach(var required in new[]{"ProjectCourses","ProjectCourseSections","ProjectCourseBlocks","ProjectCourseSectionProfessors","ProjectCourseSectionRooms","ProjectCourseSectionFixedSlots","ProjectCrossGroupMembers","SchedulingCandidateScores","TimetableVersionCrossLinks"})
+        foreach(var required in new[]{"ProjectCourses","ProjectCourseSections","ProjectCourseBlocks","ProjectCourseSectionProfessors","ProjectCourseSectionRooms","ProjectCourseSectionFixedSlots","ProjectCrossGroupMembers","SchedulingCandidateScores","TimetableVersionCrossLinks","TimetableVersionAssignmentSlots"})
             Assert.Equal(1,Scalar(conn,"SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='"+required+"'"));
     }
 
@@ -52,6 +52,37 @@ public sealed class ProjectMigrationTests : IDisposable
         Assert.Equal("not-released",Text(conn,"SELECT Checksum FROM SchemaMigrations WHERE Version=3"));
         Assert.Equal("unified-relational-storage",Text(conn,"SELECT Name FROM SchemaMigrations WHERE Version=11"));
         Assert.Equal(64,Text(conn,"SELECT Checksum FROM SchemaMigrations WHERE Version=11").Length);
+        Assert.Equal("saved-timetable-activity-categories",Text(conn,"SELECT Name FROM SchemaMigrations WHERE Version=12"));
+        Assert.Equal(64,Text(conn,"SELECT Checksum FROM SchemaMigrations WHERE Version=12").Length);
+        Assert.Equal("timetable-assignment-slots",Text(conn,"SELECT Name FROM SchemaMigrations WHERE Version=13"));
+        Assert.Equal(64,Text(conn,"SELECT Checksum FROM SchemaMigrations WHERE Version=13").Length);
+    }
+
+    [Fact]
+    public void EnsureCreated_UpgradesVersionElevenActivityConstraintAndAcceptsApplicationCategories()
+    {
+        var repo=Repository();repo.EnsureCreated();repo.SaveAll(SampleData());
+        repo.UpsertSavedTimetable(new SavedTimetableRecord("saved","Saved",DateTime.UtcNow,Array.Empty<TimetableAssignmentRow>()));
+        using(var conn=Open())
+        {
+            Execute(conn,@"DELETE FROM SchemaMigrations WHERE Version=12;
+                ALTER TABLE SavedTimetableActivities RENAME TO SavedTimetableActivities_latest;
+                CREATE TABLE SavedTimetableActivities (
+                    Id TEXT PRIMARY KEY,SavedTimetableId TEXT NOT NULL,CreatedAt TEXT NOT NULL,
+                    Category TEXT NOT NULL CHECK (Category IN ('CREATED','EDITED','FINALIZED','UNFINALIZED','EXPORTED','RESTORED','INFO','저장','편집','수동 편집','확정','내보내기','복원','정보')),
+                    Description TEXT NOT NULL,RouteKey TEXT NULL,
+                    FOREIGN KEY (SavedTimetableId) REFERENCES SavedTimetables(Id) ON DELETE CASCADE);
+                INSERT INTO SavedTimetableActivities SELECT * FROM SavedTimetableActivities_latest;
+                DROP TABLE SavedTimetableActivities_latest;");
+        }
+
+        repo.EnsureCreated();
+        var categories=new[]{"시간표 불러오기","시간표 저장","시간표 확정","시간표 확정 취소","교수 추가","수동 편집","내보내기"};
+        foreach(var category in categories)
+            repo.AddSavedTimetableActivity(new SavedTimetableActivityRecord(Guid.NewGuid().ToString(),"saved",DateTime.UtcNow,category,"test"));
+
+        Assert.True(File.Exists(repo.LastMigrationBackupPath));
+        Assert.Equal(categories.Order(),repo.LoadSavedTimetableActivities("saved").Select(activity=>activity.Category).Order());
     }
 
     [Fact]

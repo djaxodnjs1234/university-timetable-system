@@ -83,6 +83,14 @@ public sealed class NavigationRegressionTests
     }
 
     [Fact]
+    public void AutoScheduleRunLogShowsNewestEntryFirst()
+    {
+        var progress = ReadAppFile("Views", "Pages", "AutoScheduleProgressPage.xaml.cs");
+
+        Assert.Contains("OrderByDescending(log => log.Sequence)", progress, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void AppStartsAtProjectList()
     {
         var shell = ReadAppFile("Views", "ShellPage.xaml.cs");
@@ -100,6 +108,36 @@ public sealed class NavigationRegressionTests
         Assert.Contains("NavigationService.Instance.Navigate(AppRoute.SavedTimetable)", projectList, StringComparison.Ordinal);
         Assert.Equal(2, setup.Split("NavigateReplacingCurrent(AppRoute.SavedTimetable)", StringSplitOptions.None).Length - 1);
         Assert.Contains("new ExcelImportRequest(excelFilePath!)", setup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ProjectLibrarySupportsMasterDetailSearchAndTermFilters()
+    {
+        var xaml = ReadAppFile("Views", "Pages", "ProjectListPage.xaml");
+        var page = ReadAppFile("Views", "Pages", "ProjectListPage.xaml.cs");
+
+        Assert.Contains("ProjectSearchBox", xaml, StringComparison.Ordinal);
+        Assert.Contains("ProjectYearFilterComboBox", xaml, StringComparison.Ordinal);
+        Assert.Contains("ProjectSemesterFilterComboBox", xaml, StringComparison.Ordinal);
+        Assert.Contains("ProjectPreviewContent", xaml, StringComparison.Ordinal);
+        Assert.Contains("ItemsSource=\"{x:Bind FilteredProjects", xaml, StringComparison.Ordinal);
+        Assert.Contains("item.Name.Contains(search", page, StringComparison.Ordinal);
+        Assert.Contains("item.AcademicYear.ToString() == year", page, StringComparison.Ordinal);
+        Assert.Contains("item.SemesterName == semester", page, StringComparison.Ordinal);
+        Assert.Contains("item.IsLastActive", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SidebarAndRuleFiltersHaveClearSectionsAndLabels()
+    {
+        var sidebar = ReadAppFile("Controls", "AppSidebar.xaml");
+        var rules = ReadAppFile("Views", "Pages", "SchedulingRulesPage.xaml");
+
+        Assert.Contains("x:Name=\"TimetableSectionText\"", sidebar, StringComparison.Ordinal);
+        Assert.True(sidebar.IndexOf("TimetableSectionText", StringComparison.Ordinal)
+                    < sidebar.IndexOf("TimetableListNavigationButton", StringComparison.Ordinal));
+        foreach (var label in new[] { "유형", "심각도", "활성", "필수", "상태" })
+            Assert.Contains($"Text=\"{label}\"", rules, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -222,7 +260,7 @@ public sealed class NavigationRegressionTests
     }
 
     [Fact]
-    public void ExcelImportAppliesThenMovesToReadinessWithoutObsoleteActions()
+    public void ExcelImportAppliesThenReturnsToTheAppropriateDestinationWithoutObsoleteActions()
     {
         var xaml = ReadAppFile("Views", "Pages", "ExcelImportPage.xaml");
         var page = ReadAppFile("Views", "Pages", "ExcelImportPage.xaml.cs");
@@ -231,7 +269,8 @@ public sealed class NavigationRegressionTests
         Assert.DoesNotContain("CancelExcelImportButton", xaml, StringComparison.Ordinal);
         Assert.DoesNotContain("NextExcelStepButton", xaml, StringComparison.Ordinal);
         Assert.Contains("ExcelDropZone.Visibility = Visibility.Collapsed", page, StringComparison.Ordinal);
-        Assert.Contains("Navigate(AppRoute.ProjectReadiness)", page, StringComparison.Ordinal);
+        Assert.Contains("NavigateReplacingCurrent(", page, StringComparison.Ordinal);
+        Assert.Contains("_returnToSavedTimetableList ? AppRoute.SavedTimetable : AppRoute.ProjectReadiness", page, StringComparison.Ordinal);
         Assert.DoesNotContain("CancelExcelImportButton", intents, StringComparison.Ordinal);
         Assert.DoesNotContain("NextExcelStepButton", intents, StringComparison.Ordinal);
     }
@@ -523,6 +562,41 @@ public sealed class NavigationRegressionTests
         Assert.True(capture >= 0);
         Assert.True(reload > capture);
         Assert.True(restore > reload);
+    }
+
+    [Fact]
+    public void CreationWorkflowAndCompletionActionsUseTheExpectedDestinations()
+    {
+        var excel = ReadAppFile("Views", "Pages", "ExcelImportPage.xaml.cs");
+        var course = ReadAppFile("Views", "Pages", "CourseManagementPage.xaml.cs");
+        var professor = ReadAppFile("Views", "Pages", "ProfessorManagementPage.xaml.cs");
+        var failure = ReadAppFile("Views", "Pages", "AutoScheduleFailurePage.xaml");
+        var report = ReadAppFile("Views", "Pages", "ValidationReportPage.xaml.cs");
+        var export = ReadAppFile("Views", "Pages", "ExportPage.xaml.cs");
+
+        Assert.Contains("_returnToSavedTimetableList ? AppRoute.SavedTimetable : AppRoute.ProjectReadiness", excel, StringComparison.Ordinal);
+        Assert.Contains("_returnToReadiness && !_context.IsTimetableCreationWorkflowActive", course, StringComparison.Ordinal);
+        Assert.Contains("_returnToReadiness && !_context.IsTimetableCreationWorkflowActive", professor, StringComparison.Ordinal);
+        Assert.Contains("GoToReadinessIssuesButton", failure, StringComparison.Ordinal);
+        Assert.Contains("Title = timetable.Name", report, StringComparison.Ordinal);
+        Assert.Contains("await Launcher.LaunchFileAsync(file);", export, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ReadinessPageRefreshesCurrentInputAndDeletionDialogsDescribeCleanup()
+    {
+        var readiness = ReadAppFile("Views", "Pages", "ReadinessIssuesPage.xaml.cs");
+        var display = ReadAppFile("Services", "SchedulerDisplayModels.cs");
+        var professor = ReadAppFile("Views", "Pages", "ProfessorManagementPage.xaml.cs");
+        var room = ReadAppFile("Views", "Pages", "RoomManagementPage.xaml.cs");
+        var rules = ReadAppFile("Views", "Pages", "SchedulingRulesPage.xaml");
+
+        Assert.Contains("RefreshWorkspace(force: true)", readiness, StringComparison.Ordinal);
+        Assert.Contains("GetReadinessIssues(force: true)", readiness, StringComparison.Ordinal);
+        Assert.Contains("BuildDiagnosticReadinessIssue", display, StringComparison.Ordinal);
+        Assert.Contains("팀티칭 연결", professor, StringComparison.Ordinal);
+        Assert.Contains("고정 강의실 연결", room, StringComparison.Ordinal);
+        Assert.DoesNotContain("<StackPanel Spacing=\"{StaticResource Space12}\">", rules, StringComparison.Ordinal);
     }
 
     private static string ReadAppFile(params string[] parts) => File.ReadAllText(AppPath(parts));

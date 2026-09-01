@@ -52,6 +52,7 @@
                 </Border>
             </Grid>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space12}">
+                <Button x:Name="GoToReadinessIssuesButton" Content="문제 바로가기" Style="{StaticResource OutlineButtonStyle}" />
                 <Button x:Name="EditSchedulingDataButton" Content="입력 데이터 수정" Style="{StaticResource OutlineButtonStyle}" />
                 <Button x:Name="BackToAutoScheduleSettingsButton" Content="설정으로 돌아가기" Style="{StaticResource GhostButtonStyle}" />
                 <Button x:Name="RetryAutoScheduleButton" Content="다시 확인하고 재시도" Style="{StaticResource AccentButtonStyle}" />

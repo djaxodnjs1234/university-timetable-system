@@ -322,6 +322,53 @@ CREATE INDEX IX_Versions_SavedCreated_v11 ON TimetableVersions_v11(SavedTimetabl
 CREATE INDEX IX_VersionAssignments_ParentSequence_v11 ON TimetableVersionAssignments_v11(TimetableVersionId, Sequence);
 ";
 
+    public const string SavedTimetableActivityCategoriesV12 = @"
+CREATE TABLE SavedTimetableActivities_v12 (
+    Id TEXT PRIMARY KEY,
+    SavedTimetableId TEXT NOT NULL,
+    CreatedAt TEXT NOT NULL,
+    Category TEXT NOT NULL CHECK (Category IN (
+        'CREATED','EDITED','FINALIZED','UNFINALIZED','EXPORTED','RESTORED','INFO',
+        '저장','편집','수동 편집','확정','내보내기','복원','정보',
+        '시간표 불러오기','시간표 저장','시간표 확정','시간표 확정 취소','교수 추가')),
+    Description TEXT NOT NULL,
+    RouteKey TEXT NULL,
+    FOREIGN KEY (SavedTimetableId) REFERENCES SavedTimetables(Id) ON DELETE CASCADE
+);
+INSERT INTO SavedTimetableActivities_v12
+    (Id,SavedTimetableId,CreatedAt,Category,Description,RouteKey)
+SELECT Id,SavedTimetableId,CreatedAt,Category,Description,RouteKey
+FROM SavedTimetableActivities;
+DROP TABLE SavedTimetableActivities;
+ALTER TABLE SavedTimetableActivities_v12 RENAME TO SavedTimetableActivities;
+";
+
+    public const string TimetableAssignmentSlotsV13 = @"
+CREATE TABLE TimetableVersionAssignmentSlots (
+    TimetableVersionId TEXT NOT NULL,
+    AssignmentId TEXT NOT NULL,
+    SlotSequence INTEGER NOT NULL CHECK (SlotSequence >= 0),
+    ProjectId TEXT NOT NULL,
+    Day INTEGER NOT NULL CHECK (Day BETWEEN 0 AND 6),
+    Period INTEGER NOT NULL CHECK (Period BETWEEN 1 AND 24),
+    RoomId TEXT NOT NULL,
+    PRIMARY KEY (TimetableVersionId, AssignmentId, SlotSequence),
+    UNIQUE (TimetableVersionId, SlotSequence),
+    FOREIGN KEY (TimetableVersionId, AssignmentId)
+        REFERENCES TimetableVersionAssignments(TimetableVersionId, AssignmentId) ON DELETE CASCADE,
+    FOREIGN KEY (ProjectId, TimetableVersionId)
+        REFERENCES TimetableVersions(ProjectId, Id) ON DELETE CASCADE,
+    FOREIGN KEY (ProjectId, RoomId)
+        REFERENCES Rooms(ProjectId, RoomId) ON DELETE RESTRICT
+);
+INSERT INTO TimetableVersionAssignmentSlots
+    (TimetableVersionId,AssignmentId,SlotSequence,ProjectId,Day,Period,RoomId)
+SELECT TimetableVersionId,AssignmentId,Sequence,ProjectId,Day,Period,RoomId
+FROM TimetableVersionAssignments;
+CREATE INDEX IX_VersionAssignmentSlots_ParentSequence
+    ON TimetableVersionAssignmentSlots(TimetableVersionId, SlotSequence);
+";
+
     public const string ProjectScopedStorage = @"
 CREATE TABLE IF NOT EXISTS ProjectCrossGroups (
     ProjectId   TEXT NOT NULL,

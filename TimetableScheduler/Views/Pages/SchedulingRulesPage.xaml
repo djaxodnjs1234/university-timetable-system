@@ -19,36 +19,55 @@
             </Grid>
 
             <Border Grid.Row="1" Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
-                <StackPanel Spacing="{StaticResource Space12}">
-                    <Grid ColumnSpacing="{StaticResource Space8}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="2*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <AutoSuggestBox x:Name="RuleSearchBox" TextChanged="RuleSearchBox_TextChanged" PlaceholderText="규칙 코드, 이름, 설명 검색" AutomationProperties.Name="규칙 검색" />
-                        <ComboBox x:Name="RuleCategoryFilterComboBox" Grid.Column="1" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="규칙 카테고리" />
-                        <ComboBox x:Name="RuleSeverityFilterComboBox" Grid.Column="2" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="심각도" />
-                        <ComboBox x:Name="RuleEnabledFilterComboBox" Grid.Column="3" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="활성 여부">
+                <Grid ColumnSpacing="{StaticResource Space12}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <AutoSuggestBox x:Name="RuleSearchBox" TextChanged="RuleSearchBox_TextChanged" PlaceholderText="규칙 코드, 이름, 설명 검색" AutomationProperties.Name="규칙 검색" />
+                    <Grid Grid.Column="1" ColumnSpacing="{StaticResource Space8}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <TextBlock Text="유형" VerticalAlignment="Center" Style="{StaticResource CaptionTextStyle}" />
+                        <ComboBox x:Name="RuleCategoryFilterComboBox" Grid.Column="1" HorizontalAlignment="Stretch" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="규칙 카테고리" />
+                    </Grid>
+                    <Grid Grid.Column="2" ColumnSpacing="{StaticResource Space8}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <TextBlock Text="심각도" VerticalAlignment="Center" Style="{StaticResource CaptionTextStyle}" />
+                        <ComboBox x:Name="RuleSeverityFilterComboBox" Grid.Column="1" HorizontalAlignment="Stretch" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="심각도" />
+                    </Grid>
+                    <Grid Grid.Column="3" ColumnSpacing="{StaticResource Space8}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <TextBlock Text="활성" VerticalAlignment="Center" Style="{StaticResource CaptionTextStyle}" />
+                        <ComboBox x:Name="RuleEnabledFilterComboBox" Grid.Column="1" HorizontalAlignment="Stretch" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="활성 여부">
                             <ComboBoxItem Content="전체" IsSelected="True" />
                             <ComboBoxItem Content="활성" />
                             <ComboBoxItem Content="비활성" />
                         </ComboBox>
-                        <ComboBox x:Name="RuleRequiredFilterComboBox" Grid.Column="4" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="필수 여부">
+                    </Grid>
+                    <Grid Grid.Column="4" ColumnSpacing="{StaticResource Space8}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <TextBlock Text="필수" VerticalAlignment="Center" Style="{StaticResource CaptionTextStyle}" />
+                        <ComboBox x:Name="RuleRequiredFilterComboBox" Grid.Column="1" HorizontalAlignment="Stretch" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="필수 여부">
                             <ComboBoxItem Content="전체" IsSelected="True" />
                             <ComboBoxItem Content="필수" />
                             <ComboBoxItem Content="선택" />
                         </ComboBox>
-                        <ComboBox x:Name="RuleStatusFilterComboBox" Grid.Column="5" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="규칙 상태" />
                     </Grid>
-                    <Grid>
+                    <Grid Grid.Column="5" ColumnSpacing="{StaticResource Space8}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <TextBlock Text="상태" VerticalAlignment="Center" Style="{StaticResource CaptionTextStyle}" />
+                        <ComboBox x:Name="RuleStatusFilterComboBox" Grid.Column="1" HorizontalAlignment="Stretch" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="규칙 상태" />
+                    </Grid>
+                    <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="{StaticResource Space8}" VerticalAlignment="Center">
                         <TextBlock x:Name="RuleResultCountText" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
-                        <Button x:Name="ResetRuleFiltersButton" HorizontalAlignment="Right" Content="필터 초기화" Click="ResetRuleFiltersButton_Click" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.Name="규칙 필터 초기화" />
-                    </Grid>
-                </StackPanel>
+                        <Button x:Name="ResetRuleFiltersButton" Content="필터 초기화" Click="ResetRuleFiltersButton_Click" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.Name="규칙 필터 초기화" />
+                    </StackPanel>
+                </Grid>
             </Border>
 
             <Grid Grid.Row="2" ColumnSpacing="{StaticResource Space24}">

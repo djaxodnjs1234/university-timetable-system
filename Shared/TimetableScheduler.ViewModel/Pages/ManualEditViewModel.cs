@@ -3396,14 +3396,18 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     [RelayCommand(CanExecute = nameof(CanSaveTimetable))]
     private void SaveTimetable()
     {
-        SaveTimetableCore(saveAsCopy: false);
+        TrySaveTimetable();
     }
 
     [RelayCommand(CanExecute = nameof(CanSaveTimetable))]
     private void SaveCopy()
     {
-        SaveTimetableCore(saveAsCopy: true);
+        TrySaveCopy();
     }
+
+    public bool TrySaveTimetable() => SaveTimetableCore(saveAsCopy: false);
+
+    public bool TrySaveCopy() => SaveTimetableCore(saveAsCopy: true);
 
     public bool SaveCurrentForExport() => SaveTimetableCore(saveAsCopy: false, notifySaved: false);
 

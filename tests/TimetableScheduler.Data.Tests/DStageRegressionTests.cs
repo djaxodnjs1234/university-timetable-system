@@ -24,19 +24,98 @@ public sealed class DStageRegressionTests : IDisposable
     }
 
     [Fact]
+    public void ManualEditRoundTripPersistsAllSlotsForOneAssignment()
+    {
+        var repo = new SqliteRepository(_db);
+        repo.EnsureCreated();
+        repo.SaveAll(new AppData(
+            new List<Course> { new() { Id = "C1", Name = "One", Grade = 1, HoursPerWeek = 2, ProfessorId = "P1" } },
+            new List<Professor> { new() { Id = "P1", Name = "Professor" } },
+            new List<Room>
+            {
+                new() { Id = "R1", Name = "Room 1", Capacity = 100 },
+                new() { Id = "R2", Name = "Room 2", Capacity = 100 },
+            },
+            new List<CrossGroup>(), new List<RetakeScenario>()));
+        var rows = new[]
+        {
+            new TimetableAssignmentRow("C1", 0, 1, "R1", "A1"),
+            new TimetableAssignmentRow("C1", 0, 1, "R2", "A1"),
+            new TimetableAssignmentRow("C1", 0, 2, "R1", "A1"),
+            new TimetableAssignmentRow("C1", 0, 2, "R2", "A1"),
+        };
+
+        repo.UpsertSavedTimetable(new SavedTimetableRecord("multi-slot", "multi-slot", DateTime.UtcNow, rows));
+
+        var loaded = Assert.Single(repo.LoadSavedTimetables(ProjectScope.LegacyProjectId));
+        Assert.Equal(rows, loaded.Assignments);
+        using var conn = new SqliteConnection($"Data Source={_db}");
+        conn.Open();
+        using var parentCount = conn.CreateCommand();
+        parentCount.CommandText = "SELECT COUNT(*) FROM TimetableVersionAssignments";
+        Assert.Equal(1L, (long)parentCount.ExecuteScalar()!);
+        using var slotCount = conn.CreateCommand();
+        slotCount.CommandText = "SELECT COUNT(*) FROM TimetableVersionAssignmentSlots";
+        Assert.Equal(4L, (long)slotCount.ExecuteScalar()!);
+    }
+
+    [Fact]
+    public void ManualEditorCanResaveGroupedMultiPeriodOccurrence()
+    {
+        var repo = new SqliteRepository(_db);
+        repo.EnsureCreated();
+        var data = new AppData(
+            new List<Course>
+            {
+                new()
+                {
+                    Id = "C1", Name = "One", Grade = 1, HoursPerWeek = 2, ProfessorId = "P1",
+                    BlockStructure = new List<int> { 2 }, FixedRooms = new List<string> { "R1" },
+                },
+            },
+            new List<Professor> { new() { Id = "P1", Name = "Professor" } },
+            new List<Room> { new() { Id = "R1", Name = "Room", Capacity = 100 } },
+            new List<CrossGroup>(), new List<RetakeScenario>());
+        repo.SaveAll(data);
+        repo.UpsertSavedTimetable(new SavedTimetableRecord("edit-multi", "edit-multi", DateTime.UtcNow,
+            new[]
+            {
+                new TimetableAssignmentRow("C1", 0, 1, "R1", "slot-1"),
+                new TimetableAssignmentRow("C1", 0, 2, "R1", "slot-2"),
+            }, SnapshotJson: System.Text.Json.JsonSerializer.Serialize(data)));
+        var workspace = new WorkspaceService(repo);
+        var manual = new ManualEditViewModel(workspace, new NullConflictDialogService());
+        manual.LoadFromSavedTimetable(Assert.Single(workspace.SavedTimetables));
+
+        Assert.True(manual.TrySaveTimetable());
+
+        var loaded = Assert.Single(repo.LoadSavedTimetables(ProjectScope.LegacyProjectId));
+        Assert.Equal(2, loaded.Assignments.Count);
+        Assert.Single(loaded.Assignments.Select(row => row.AssignmentId).Distinct());
+        Assert.Equal(2, repo.LoadTimetableVersions(loaded.Id).Count);
+    }
+
+    [Fact]
     public void ManualEditCrossRoundTrip()
     {
         var repo = new SqliteRepository(_db);
         repo.EnsureCreated();
         var links = new[] { new SavedManualCrossLinkRow("C1", 1, "1", 0, 1, "R1", "C2", 1, "1", 0, 1, "R1", "HC11_ONLY_EXCEPTION", "A1", "A2") };
         repo.UpsertSavedTimetable(new SavedTimetableRecord("t1", "cross", DateTime.UtcNow,
-            new[] { new TimetableAssignmentRow("C1", 0, 1, "R1", "A1"), new TimetableAssignmentRow("C2", 0, 1, "R1", "A2") }, links));
+            new[]
+            {
+                new TimetableAssignmentRow("C1", 0, 1, "R1", "A1"),
+                new TimetableAssignmentRow("C1", 0, 2, "R1", "A1"),
+                new TimetableAssignmentRow("C2", 0, 1, "R1", "A2"),
+                new TimetableAssignmentRow("C2", 0, 2, "R1", "A2"),
+            }, links));
 
         var loaded = Assert.Single(repo.LoadSavedTimetables(ProjectScope.LegacyProjectId));
         var restored = new ManualEditViewModel(new WorkspaceService(repo), new NullConflictDialogService());
         restored.LoadFromSavedTimetable(loaded);
 
         Assert.Single(loaded.ManualCrossLinks!);
+        Assert.Equal(4, loaded.Assignments.Count);
         Assert.Equal(1, restored.LastRestoredCrossLinkCount);
     }
 

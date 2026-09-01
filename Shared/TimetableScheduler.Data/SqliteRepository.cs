@@ -21,6 +21,12 @@ public sealed class SqliteRepository
     private const int UnifiedSchemaVersion = 11;
     private static readonly string UnifiedSchemaChecksum = Convert.ToHexString(
         SHA256.HashData(Encoding.UTF8.GetBytes(SqliteSchema.UnifiedSchemaV11)));
+    private const int SavedTimetableActivityCategoriesVersion = 12;
+    private static readonly string SavedTimetableActivityCategoriesChecksum = Convert.ToHexString(
+        SHA256.HashData(Encoding.UTF8.GetBytes(SqliteSchema.SavedTimetableActivityCategoriesV12)));
+    private const int TimetableAssignmentSlotsVersion = 13;
+    private static readonly string TimetableAssignmentSlotsChecksum = Convert.ToHexString(
+        SHA256.HashData(Encoding.UTF8.GetBytes(SqliteSchema.TimetableAssignmentSlotsV13)));
     private const int SnapshotSchemaVersion = 1;
     private const string LegacyProjectId = ProjectScope.LegacyProjectId;
     private const string LegacyDepartmentId = "legacy-department";
@@ -61,8 +67,17 @@ public sealed class SqliteRepository
     {
         if (IsUnifiedSchemaApplied())
         {
+            var requiresActivityCategoryMigration = NeedsMigration(SavedTimetableActivityCategoriesVersion);
+            var requiresAssignmentSlotsMigration = NeedsMigration(TimetableAssignmentSlotsVersion);
+            if (requiresActivityCategoryMigration || requiresAssignmentSlotsMigration)
+                LastMigrationBackupPath = CreatePreMigrationBackup();
             using var current = Open();
             current.Execute("PRAGMA journal_mode = WAL");
+            ValidateUnifiedSchema(current);
+            if (requiresActivityCategoryMigration)
+                MigrateSavedTimetableActivityCategories(current);
+            if (requiresAssignmentSlotsMigration)
+                MigrateTimetableAssignmentSlots(current);
             ValidateUnifiedSchema(current);
             return;
         }
@@ -118,6 +133,10 @@ public sealed class SqliteRepository
         EnsureLastActiveProjectSettingColumn(conn);
         conn.Close();
         MigrateToUnifiedSchema();
+        using var unified = Open();
+        MigrateSavedTimetableActivityCategories(unified);
+        MigrateTimetableAssignmentSlots(unified);
+        ValidateUnifiedSchema(unified);
     }
 
     private bool IsUnifiedSchemaApplied()
@@ -764,6 +783,22 @@ public sealed class SqliteRepository
             new { Version = UnifiedSchemaVersion });
         if (!string.Equals(appliedChecksum, UnifiedSchemaChecksum, StringComparison.Ordinal))
             throw new InvalidOperationException("The applied unified database migration checksum does not match this application version.");
+        if (IsMigrationApplied(conn, SavedTimetableActivityCategoriesVersion))
+        {
+            var activityChecksum = conn.QueryFirstOrDefault<string>(
+                "SELECT Checksum FROM SchemaMigrations WHERE Version=@Version",
+                new { Version = SavedTimetableActivityCategoriesVersion });
+            if (!string.Equals(activityChecksum, SavedTimetableActivityCategoriesChecksum, StringComparison.Ordinal))
+                throw new InvalidOperationException("The applied saved-timetable activity migration checksum does not match this application version.");
+        }
+        if (IsMigrationApplied(conn, TimetableAssignmentSlotsVersion))
+        {
+            var assignmentSlotsChecksum = conn.QueryFirstOrDefault<string>(
+                "SELECT Checksum FROM SchemaMigrations WHERE Version=@Version",
+                new { Version = TimetableAssignmentSlotsVersion });
+            if (!string.Equals(assignmentSlotsChecksum, TimetableAssignmentSlotsChecksum, StringComparison.Ordinal))
+                throw new InvalidOperationException("The applied timetable assignment-slot migration checksum does not match this application version.");
+        }
         conn.Execute(@"DROP TABLE IF EXISTS RoomAvailability; DROP TABLE IF EXISTS AppUsers;
             DROP TABLE IF EXISTS Courses; DROP TABLE IF EXISTS CrossGroups; DROP TABLE IF EXISTS RetakeScenarios;
             DROP TABLE IF EXISTS SavedTimetableManualCrossLinks;
@@ -778,6 +813,58 @@ public sealed class SqliteRepository
             throw new InvalidOperationException("Unified database schema failed SQLite integrity validation.");
         var foreignKeys=conn.QueryFirst<long>("PRAGMA foreign_keys");
         if(foreignKeys!=1) throw new InvalidOperationException("SQLite foreign-key enforcement is disabled.");
+    }
+
+    private static void MigrateSavedTimetableActivityCategories(SqliteConnection conn)
+    {
+        if (IsMigrationApplied(conn, SavedTimetableActivityCategoriesVersion))
+            return;
+
+        using var tx = conn.BeginTransaction();
+        try
+        {
+            conn.Execute(SqliteSchema.SavedTimetableActivityCategoriesV12, transaction: tx);
+            conn.Execute(@"INSERT INTO SchemaMigrations(Version,Name,Checksum,AppliedAt,AppVersion)
+                           VALUES(@Version,'saved-timetable-activity-categories',@Checksum,@AppliedAt,NULL)",
+                new
+                {
+                    Version = SavedTimetableActivityCategoriesVersion,
+                    Checksum = SavedTimetableActivityCategoriesChecksum,
+                    AppliedAt = DateTime.UtcNow.ToString("O"),
+                }, tx);
+            tx.Commit();
+        }
+        catch
+        {
+            tx.Rollback();
+            throw;
+        }
+    }
+
+    private static void MigrateTimetableAssignmentSlots(SqliteConnection conn)
+    {
+        if (IsMigrationApplied(conn, TimetableAssignmentSlotsVersion))
+            return;
+
+        using var tx = conn.BeginTransaction();
+        try
+        {
+            conn.Execute(SqliteSchema.TimetableAssignmentSlotsV13, transaction: tx);
+            conn.Execute(@"INSERT INTO SchemaMigrations(Version,Name,Checksum,AppliedAt,AppVersion)
+                           VALUES(@Version,'timetable-assignment-slots',@Checksum,@AppliedAt,NULL)",
+                new
+                {
+                    Version = TimetableAssignmentSlotsVersion,
+                    Checksum = TimetableAssignmentSlotsChecksum,
+                    AppliedAt = DateTime.UtcNow.ToString("O"),
+                }, tx);
+            tx.Commit();
+        }
+        catch
+        {
+            tx.Rollback();
+            throw;
+        }
     }
 
     private static void MigrateSchedulingRunPersistence(SqliteConnection conn)
@@ -1363,7 +1450,14 @@ public sealed class SqliteRepository
                 foreach(var a in conn.Query<dynamic>("SELECT * FROM TimetableVersionAssignments WHERE TimetableVersionId=@Id",new { Id=(string)version.Id },tx))
                 {
                     var refs=MapClonedAssignmentReferences(conn,tx,sourceProjectId,destinationProjectId,(string)a.CourseSectionId,(string?)a.CourseBlockId,(string)a.RoomId);
-                    conn.Execute("INSERT INTO TimetableVersionAssignments VALUES(@V,@A,@Sequence,@P,@S,@B,@Day,@Period,@R)",new { V=vid,A=(string)a.AssignmentId,Sequence=(long)a.Sequence,P=destinationProjectId,S=refs.Section,B=refs.Block,Day=(long)a.Day,Period=(long)a.Period,R=refs.Room },tx);
+                    conn.Execute(@"INSERT INTO TimetableVersionAssignments
+                        (TimetableVersionId,AssignmentId,Sequence,ProjectId,CourseSectionId,CourseBlockId,Day,Period,RoomId)
+                        VALUES(@V,@A,@Sequence,@P,@S,@B,@Day,@Period,@R)",new { V=vid,A=(string)a.AssignmentId,Sequence=(long)a.Sequence,P=destinationProjectId,S=refs.Section,B=refs.Block,Day=(long)a.Day,Period=(long)a.Period,R=refs.Room },tx);
+                    foreach(var slot in conn.Query<dynamic>(@"SELECT * FROM TimetableVersionAssignmentSlots
+                        WHERE TimetableVersionId=@V AND AssignmentId=@A ORDER BY SlotSequence",new { V=(string)version.Id,A=(string)a.AssignmentId },tx))
+                        conn.Execute(@"INSERT INTO TimetableVersionAssignmentSlots
+                            (TimetableVersionId,AssignmentId,SlotSequence,ProjectId,Day,Period,RoomId)
+                            VALUES(@V,@A,@Sequence,@P,@Day,@Period,@Room)",new { V=vid,A=(string)a.AssignmentId,Sequence=(long)slot.SlotSequence,P=destinationProjectId,Day=(long)slot.Day,Period=(long)slot.Period,Room=(string)slot.RoomId },tx);
                 }
                 conn.Execute("INSERT INTO TimetableVersionCrossLinks SELECT @NewId,AssignmentAId,AssignmentBId,CreatedAt FROM TimetableVersionCrossLinks WHERE TimetableVersionId=@OldId",new { NewId=vid,OldId=(string)version.Id },tx);
             }
@@ -1595,22 +1689,27 @@ public sealed class SqliteRepository
     }
 
     private static List<TimetableAssignmentRow> LoadVersionAssignmentRows(SqliteConnection conn,string versionId) =>
-        conn.Query<dynamic>(@"SELECT a.AssignmentId,a.Day,a.Period,a.RoomId,c.CourseCode
+        conn.Query<dynamic>(@"SELECT a.AssignmentId,slot.Day,slot.Period,slot.RoomId,c.CourseCode
             FROM TimetableVersionAssignments a JOIN ProjectCourseSections s ON s.ProjectId=a.ProjectId AND s.CourseSectionId=a.CourseSectionId
             JOIN ProjectCourses c ON c.ProjectId=s.ProjectId AND c.ProjectCourseId=s.ProjectCourseId
-            WHERE a.TimetableVersionId=@V ORDER BY a.Sequence",new { V=versionId })
+            JOIN TimetableVersionAssignmentSlots slot ON slot.TimetableVersionId=a.TimetableVersionId AND slot.AssignmentId=a.AssignmentId
+            WHERE a.TimetableVersionId=@V ORDER BY slot.SlotSequence",new { V=versionId })
         .Select(a=>new TimetableAssignmentRow((string)a.CourseCode,(int)(long)a.Day,(int)(long)a.Period,(string)a.RoomId,(string)a.AssignmentId)).ToList();
 
     private static IReadOnlyList<SavedManualCrossLinkRow> LoadVersionCrossLinks(SqliteConnection conn,string versionId)
     {
         return conn.Query<dynamic>(@"SELECT x.AssignmentAId,x.AssignmentBId,
-            aa.Day AS ADay,aa.Period AS APeriod,aa.RoomId AS ARoom,ca.CourseCode AS ACourse,ca.Grade AS AGrade,sa.Section AS ASection,
-            ab.Day AS BDay,ab.Period AS BPeriod,ab.RoomId AS BRoom,cb.CourseCode AS BCourse,cb.Grade AS BGrade,sb.Section AS BSection
+            aslot.Day AS ADay,aslot.Period AS APeriod,aslot.RoomId AS ARoom,ca.CourseCode AS ACourse,ca.Grade AS AGrade,sa.Section AS ASection,
+            bslot.Day AS BDay,bslot.Period AS BPeriod,bslot.RoomId AS BRoom,cb.CourseCode AS BCourse,cb.Grade AS BGrade,sb.Section AS BSection
             FROM TimetableVersionCrossLinks x
             JOIN TimetableVersionAssignments aa ON aa.TimetableVersionId=x.TimetableVersionId AND aa.AssignmentId=x.AssignmentAId
+            JOIN TimetableVersionAssignmentSlots aslot ON aslot.TimetableVersionId=aa.TimetableVersionId AND aslot.AssignmentId=aa.AssignmentId
+                AND aslot.SlotSequence=(SELECT MIN(s.SlotSequence) FROM TimetableVersionAssignmentSlots s WHERE s.TimetableVersionId=aa.TimetableVersionId AND s.AssignmentId=aa.AssignmentId)
             JOIN ProjectCourseSections sa ON sa.ProjectId=aa.ProjectId AND sa.CourseSectionId=aa.CourseSectionId
             JOIN ProjectCourses ca ON ca.ProjectId=sa.ProjectId AND ca.ProjectCourseId=sa.ProjectCourseId
             JOIN TimetableVersionAssignments ab ON ab.TimetableVersionId=x.TimetableVersionId AND ab.AssignmentId=x.AssignmentBId
+            JOIN TimetableVersionAssignmentSlots bslot ON bslot.TimetableVersionId=ab.TimetableVersionId AND bslot.AssignmentId=ab.AssignmentId
+                AND bslot.SlotSequence=(SELECT MIN(s.SlotSequence) FROM TimetableVersionAssignmentSlots s WHERE s.TimetableVersionId=ab.TimetableVersionId AND s.AssignmentId=ab.AssignmentId)
             JOIN ProjectCourseSections sb ON sb.ProjectId=ab.ProjectId AND sb.CourseSectionId=ab.CourseSectionId
             JOIN ProjectCourses cb ON cb.ProjectId=sb.ProjectId AND cb.ProjectCourseId=sb.ProjectCourseId
             WHERE x.TimetableVersionId=@V",new { V=versionId }).Select(x=>new SavedManualCrossLinkRow(
@@ -1718,9 +1817,22 @@ public sealed class SqliteRepository
     private static void InsertCurrentVersionAssignment(SqliteConnection conn,SqliteTransaction tx,string versionId,string projectId,int sequence,TimetableAssignmentRow row)
     {
         var refs=ResolveCurrentAssignmentReferences(conn,tx,projectId,row.CourseId,row.RoomId,row.AssignmentId);
-        conn.Execute(@"INSERT INTO TimetableVersionAssignments(TimetableVersionId,AssignmentId,Sequence,ProjectId,CourseSectionId,CourseBlockId,Day,Period,RoomId)
-            VALUES(@V,@A,@Sequence,@P,@S,@B,@Day,@Period,@Room)",new { V=versionId,A=NormalizeAssignmentId(row.AssignmentId,row.CourseId,sequence),Sequence=sequence,
-                P=projectId,S=refs.SectionId,B=refs.BlockId,row.Day,row.Period,Room=refs.RoomId },tx);
+        var assignmentId=NormalizeAssignmentId(row.AssignmentId,row.CourseId,sequence);
+        var existing=conn.QueryFirstOrDefault<dynamic>(@"SELECT CourseSectionId,CourseBlockId FROM TimetableVersionAssignments
+            WHERE TimetableVersionId=@V AND AssignmentId=@A",new { V=versionId,A=assignmentId },tx);
+        if(existing is null)
+        {
+            conn.Execute(@"INSERT INTO TimetableVersionAssignments(TimetableVersionId,AssignmentId,Sequence,ProjectId,CourseSectionId,CourseBlockId,Day,Period,RoomId)
+                VALUES(@V,@A,@Sequence,@P,@S,@B,@Day,@Period,@Room)",new { V=versionId,A=assignmentId,Sequence=sequence,
+                    P=projectId,S=refs.SectionId,B=refs.BlockId,row.Day,row.Period,Room=refs.RoomId },tx);
+        }
+        else if(!string.Equals((string)existing.CourseSectionId,refs.SectionId,StringComparison.Ordinal)
+            || !string.Equals((string?)existing.CourseBlockId,refs.BlockId,StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException($"배정 ID '{assignmentId}'가 서로 다른 수업 블록에 사용되었습니다.");
+        }
+        conn.Execute(@"INSERT INTO TimetableVersionAssignmentSlots(TimetableVersionId,AssignmentId,SlotSequence,ProjectId,Day,Period,RoomId)
+            VALUES(@V,@A,@Sequence,@P,@Day,@Period,@Room)",new { V=versionId,A=assignmentId,Sequence=sequence,P=projectId,row.Day,row.Period,Room=refs.RoomId },tx);
     }
 
     private static (string SectionId,string? BlockId,string RoomId) ResolveCurrentAssignmentReferences(SqliteConnection conn,SqliteTransaction tx,string projectId,string courseId,string roomId,string? assignmentId)
@@ -2035,6 +2147,9 @@ public sealed class SqliteRepository
                 Snapshot=(string)run.SnapshotJson,Schema=SnapshotSchemaVersion,Lunch=(string)candidate.LunchPeriodsJson },tx);
         conn.Execute(@"INSERT INTO TimetableVersionAssignments(TimetableVersionId,AssignmentId,Sequence,ProjectId,CourseSectionId,CourseBlockId,Day,Period,RoomId)
             SELECT @VersionId,AssignmentId,Sequence,ProjectId,CourseSectionId,CourseBlockId,Day,Period,RoomId
+            FROM SchedulingCandidateAssignments WHERE CandidateId=@CandidateId",new { VersionId=versionId,CandidateId=candidateId },tx);
+        conn.Execute(@"INSERT INTO TimetableVersionAssignmentSlots(TimetableVersionId,AssignmentId,SlotSequence,ProjectId,Day,Period,RoomId)
+            SELECT @VersionId,AssignmentId,Sequence,ProjectId,Day,Period,RoomId
             FROM SchedulingCandidateAssignments WHERE CandidateId=@CandidateId",new { VersionId=versionId,CandidateId=candidateId },tx);
         conn.Execute("UPDATE SchedulingRuns SET SelectedCandidateId = @CandidateId, SavedTimetableId = @TimetableId WHERE Id = @RunId",
             new { CandidateId = candidateId, TimetableId = timetableId, RunId = runId }, tx);

@@ -256,7 +256,13 @@ public sealed partial class RoomManagementPage : Page
 
     private async Task DeleteRoomAsync(RoomItem item)
     {
-        if (!await ConfirmAsync("삭제 확인", $"강의실 '{Fallback(item.Room.Name, item.Room.Id)}'을 삭제할까요?", "삭제"))
+        var roomId = item.Room.Id;
+        var fixedRoomCourseCount = Input.Workspace.Courses.Count(course =>
+            course.FixedRooms.Contains(roomId, StringComparer.Ordinal));
+        var unavailableRoomCourseCount = Input.Workspace.Courses.Count(course =>
+            course.UnavailableRooms.Contains(roomId, StringComparer.Ordinal));
+        var impact = $"\n\n고정 강의실 연결 {fixedRoomCourseCount}개와 불가 강의실 연결 {unavailableRoomCourseCount}개가 함께 정리됩니다. 교과목 자체는 삭제되지 않습니다.";
+        if (!await ConfirmAsync("삭제 확인", $"강의실 '{Fallback(item.Room.Name, roomId)}'을 삭제할까요?{impact}", "삭제"))
             return;
 
         var revision = Input.Workspace.Revision;

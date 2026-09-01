@@ -505,6 +505,13 @@ public sealed partial class ManualEditPage : Page
 
     private void UpdateViolationStatusText()
     {
+        var statusMessage = _context.Manual.StatusMessage;
+        if (!string.IsNullOrWhiteSpace(statusMessage))
+        {
+            ManualStatusText.Text = statusMessage;
+            return;
+        }
+
         var violationCount = _context.Manual.ConflictGroups.Count;
         ManualStatusText.Text = violationCount == 0
             ? "위반사항이 없습니다."
@@ -1216,7 +1223,11 @@ public sealed partial class ManualEditPage : Page
             return;
         }
 
-        _context.Manual.SaveTimetableCommand.Execute(null);
+        if (!_context.Manual.TrySaveTimetable())
+        {
+            QueueUpdatePage();
+            return;
+        }
         _context.RefreshWorkspace(force: true);
         _context.InvalidateReadinessIssues();
         _context.EndTimetableCreationWorkflow();
@@ -1265,7 +1276,7 @@ public sealed partial class ManualEditPage : Page
         _savingCopyRequested = true;
         try
         {
-            _context.Manual.SaveCopyCommand.Execute(null);
+            _context.Manual.TrySaveCopy();
         }
         finally
         {

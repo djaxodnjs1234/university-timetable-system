@@ -22,6 +22,7 @@ public static class NavigationIntent
         ["ImportProfessorExcelButton"] = AppRoute.ExcelImport,
         ["ImportRoomExcelButton"] = AppRoute.ExcelImport,
         ["RecheckSchedulingDataButton"] = AppRoute.ReadinessIssues,
+        ["GoToReadinessIssuesButton"] = AppRoute.ReadinessIssues,
         ["EditFailureTargetButton"] = AppRoute.ReadinessIssues,
         ["EditSchedulingDataButton"] = AppRoute.ReadinessIssues,
         ["BackToAutoScheduleSettingsButton"] = AppRoute.AutoScheduleSettings,

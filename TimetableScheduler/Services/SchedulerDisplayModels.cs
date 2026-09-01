@@ -353,19 +353,8 @@ public static class SchedulerDisplayText
                 context.Input.ConsiderRetakeStudents,
                 snapshot.SchedulePolicy))
             .Distinct()
-            .Select((diagnostic, index) => new ReadinessIssueDisplayRow
-            {
-                Id = $"{diagnostic.Id}-{index}",
-                Title = diagnostic.Id.StartsWith("GE", StringComparison.Ordinal) ? "생성 조건 확인 필요" : "입력 데이터 확인 필요",
-                RuleCode = diagnostic.Id,
-                TargetDisplay = ExtractTargetDisplay(diagnostic.Message),
-                Description = diagnostic.Message,
-                LocationDisplay = ExtractTargetDisplay(diagnostic.Message),
-                ResolutionHint = "관련 교과목, 교수, 강의실, Cross 조건을 수정한 뒤 다시 검증하세요.",
-                Severity = "오류",
-                Status = "미해결",
-                BlocksSave = true
-            })
+            .Select((diagnostic, index) => BuildDiagnosticReadinessIssue(
+                diagnostic, index, snapshot.Courses, snapshot.Professors, snapshot.Rooms))
             .ToList();
 
         var existingDescriptions = rows.Select(row => row.Description).ToHashSet(StringComparer.Ordinal);
@@ -413,6 +402,62 @@ public static class SchedulerDisplayText
                 BlocksSave = false
             }
         };
+    }
+
+    private static ReadinessIssueDisplayRow BuildDiagnosticReadinessIssue(
+        TimetableDiagnostic diagnostic,
+        int index,
+        IReadOnlyList<Course> courses,
+        IReadOnlyList<Professor> professors,
+        IReadOnlyList<Room> rooms)
+    {
+        var target = ResolveDiagnosticTarget(diagnostic.Message, courses, professors, rooms);
+        return new ReadinessIssueDisplayRow
+        {
+            Id = $"{diagnostic.Id}-{index}",
+            Title = diagnostic.Id.StartsWith("GE", StringComparison.Ordinal) ? "생성 조건 확인 필요" : "입력 데이터 확인 필요",
+            RuleCode = diagnostic.Id,
+            TargetType = target.Type,
+            TargetDisplay = target.Display,
+            Description = diagnostic.Message,
+            LocationDisplay = target.Location,
+            ResolutionHint = "관련 입력 데이터를 수정한 뒤 준비 상태를 다시 확인하세요.",
+            Severity = "오류",
+            Status = "미해결",
+            BlocksSave = true,
+            RouteKey = target.RouteKey,
+            EntityId = target.EntityId,
+        };
+    }
+
+    private static DiagnosticTarget ResolveDiagnosticTarget(
+        string message,
+        IReadOnlyList<Course> courses,
+        IReadOnlyList<Professor> professors,
+        IReadOnlyList<Room> rooms)
+    {
+        var course = courses.FirstOrDefault(item => MessageMentions(message, item.Id, item.Name));
+        if (course is not null)
+            return new("교과목", course.Id, $"교과목 관리 · {course.Name}", AppRoute.CourseManagement);
+
+        var professor = professors.FirstOrDefault(item => MessageMentions(message, item.Id, item.Name));
+        if (professor is not null || message.Contains("교수 관리", StringComparison.Ordinal))
+            return new("교수", professor?.Id, professor is null ? "교수 관리" : $"교수 관리 · {professor.Name}", AppRoute.ProfessorManagement);
+
+        var room = rooms.FirstOrDefault(item => MessageMentions(message, item.Id, item.Name));
+        if (room is not null || message.Contains("강의실 관리", StringComparison.Ordinal))
+            return new("강의실", room?.Id, room is null ? "강의실 관리" : $"강의실 관리 · {room.Name}", AppRoute.RoomManagement);
+
+        return new("입력 데이터", null, ExtractTargetDisplay(message), null);
+    }
+
+    private static bool MessageMentions(string message, string id, string name) =>
+        (!string.IsNullOrWhiteSpace(id) && message.Contains(id, StringComparison.Ordinal)) ||
+        (!string.IsNullOrWhiteSpace(name) && message.Contains(name, StringComparison.Ordinal));
+
+    private sealed record DiagnosticTarget(string Type, string? EntityId, string Display, string? RouteKey)
+    {
+        public string Location => RouteKey is null ? "현재 입력 데이터" : $"{Type} 관리";
     }
 
     public static string SolutionSummary(RankedSolution solution, WorkspaceService workspace)

@@ -213,6 +213,15 @@ Table TimetableVersionAssignments {
   Period integer
   RoomId text
 }
+Table TimetableVersionAssignmentSlots {
+  TimetableVersionId text
+  AssignmentId text
+  SlotSequence integer
+  ProjectId text
+  Day integer
+  Period integer
+  RoomId text
+}
 Table TimetableVersionCrossLinks {
   TimetableVersionId text
   AssignmentAId text

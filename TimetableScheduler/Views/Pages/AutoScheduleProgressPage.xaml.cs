@@ -163,7 +163,9 @@ public sealed partial class AutoScheduleProgressPage : Page
     private void ReloadRunLogs()
     {
         RunLogLines.Clear();
-        foreach (var log in _context.CurrentSchedulingRun?.Logs ?? Array.Empty<TimetableScheduler.Data.SchedulingRunLogRecord>())
+        foreach (var log in (_context.CurrentSchedulingRun?.Logs ?? Array.Empty<TimetableScheduler.Data.SchedulingRunLogRecord>())
+                     .OrderByDescending(log => log.Sequence)
+                     .ThenByDescending(log => log.CreatedAt))
             RunLogLines.Add($"{log.CreatedAt:HH:mm:ss}  [{log.Level}] {log.Message}");
     }
 

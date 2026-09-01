@@ -12,15 +12,19 @@ namespace TimetableScheduler.Views.Pages;
 public sealed partial class ProjectListPage : Page
 {
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
+    private readonly List<ProjectTimetableItem> _allProjects = new();
     private bool _isSelectingDuplicateSource;
-    private bool _suppressProjectOpen;
+    private bool _isInitialized;
+    private bool _isApplyingFilters;
+    private ProjectTimetableItem? _selectedProject;
     private ProjectTimetableItem? _selectedDuplicateSource;
 
-    public ObservableCollection<SemesterProjectGroup> SemesterGroups { get; } = new();
+    public ObservableCollection<ProjectTimetableItem> FilteredProjects { get; } = new();
 
     public ProjectListPage()
     {
         InitializeComponent();
+        _isInitialized = true;
         LoadProjects();
     }
 
@@ -34,6 +38,8 @@ public sealed partial class ProjectListPage : Page
         CreateProjectButton.Visibility = _isSelectingDuplicateSource ? Visibility.Collapsed : Visibility.Visible;
         SelectDuplicateSourceNextButton.Visibility = _isSelectingDuplicateSource ? Visibility.Visible : Visibility.Collapsed;
         FinalizedTimetableCollectionButton.Visibility = _isSelectingDuplicateSource ? Visibility.Collapsed : Visibility.Visible;
+        OpenSelectedProjectButton.Visibility = _isSelectingDuplicateSource ? Visibility.Collapsed : Visibility.Visible;
+        DeleteSelectedProjectButton.Visibility = _isSelectingDuplicateSource ? Visibility.Collapsed : Visibility.Visible;
         SelectDuplicateSourceNextButton.IsEnabled = false;
         _context.RefreshWorkspace();
         LoadProjects();
@@ -41,28 +47,88 @@ public sealed partial class ProjectListPage : Page
 
     private void LoadProjects()
     {
+        var previousId = _selectedProject?.ProjectId;
         var projects = _context.Workspace.LoadProjects();
-        SemesterGroups.Clear();
-
-        foreach (var group in projects
-                     .GroupBy(project => new { project.AcademicYear, project.SemesterName })
-                     .OrderByDescending(group => group.Key.AcademicYear)
-                     .ThenByDescending(group => SemesterOrder(group.Key.SemesterName)))
+        _allProjects.Clear();
+        _allProjects.AddRange(projects.Select(CreateProjectTimetableItem));
+        _isApplyingFilters = true;
+        try
         {
-            var timetables = group
-                .Select(CreateProjectTimetableItem)
-                .OrderByDescending(item => item.LastModifiedAt)
+            InitializeFilterOptions();
+        }
+        finally
+        {
+            _isApplyingFilters = false;
+        }
+        ApplyFilters(previousId ?? _context.Workspace.ActiveProjectId);
+    }
+
+    private void InitializeFilterOptions()
+    {
+        SetFilterOptions(ProjectYearFilterComboBox,
+            _allProjects.Select(item => item.AcademicYear.ToString()).Distinct().OrderByDescending(value => value));
+        SetFilterOptions(ProjectSemesterFilterComboBox,
+            _allProjects.Select(item => item.SemesterName).Where(value => !string.IsNullOrWhiteSpace(value)).Distinct()
+                .OrderByDescending(SemesterOrder));
+    }
+
+    private static void SetFilterOptions(ComboBox comboBox, IEnumerable<string> values)
+    {
+        var selected = (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
+        comboBox.Items.Clear();
+        comboBox.Items.Add(new ComboBoxItem { Content = "전체" });
+        foreach (var value in values)
+            comboBox.Items.Add(new ComboBoxItem { Content = value });
+        comboBox.SelectedIndex = 0;
+
+        if (!string.IsNullOrWhiteSpace(selected))
+            comboBox.SelectedItem = comboBox.Items.OfType<ComboBoxItem>()
+                .FirstOrDefault(item => string.Equals(item.Content?.ToString(), selected, StringComparison.Ordinal))
+                ?? comboBox.Items[0];
+    }
+
+    private void ApplyFilters(string? preferredProjectId = null)
+    {
+        if (!_isInitialized || _isApplyingFilters)
+            return;
+
+        try
+        {
+            _isApplyingFilters = true;
+            var search = ProjectSearchBox.Text?.Trim();
+            var year = FilterValue(ProjectYearFilterComboBox);
+            var semester = FilterValue(ProjectSemesterFilterComboBox);
+            var selectedId = preferredProjectId ?? _selectedProject?.ProjectId;
+            var rows = _allProjects
+                .Where(item => string.IsNullOrWhiteSpace(search)
+                    || item.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase))
+                .Where(item => IsAll(year) || item.AcademicYear.ToString() == year)
+                .Where(item => IsAll(semester) || item.SemesterName == semester)
+                .OrderByDescending(item => item.AcademicYear)
+                .ThenByDescending(item => SemesterOrder(item.SemesterName))
+                .ThenByDescending(item => item.LastModifiedAt)
+                .ThenBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase)
                 .ToList();
 
-            SemesterGroups.Add(new SemesterProjectGroup(
-                group.Key.AcademicYear,
-                group.Key.SemesterName,
-                timetables));
-        }
+            FilteredProjects.Clear();
+            foreach (var item in rows)
+                FilteredProjects.Add(item);
 
-        ProjectEmptyState.Visibility = SemesterGroups.Count == 0
-            ? Visibility.Visible
-            : Visibility.Collapsed;
+            ProjectResultCountText.Text = $"전체 {_allProjects.Count}개 중 {FilteredProjects.Count}개 표시";
+            ProjectEmptyState.Visibility = FilteredProjects.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            ProjectListView.Visibility = FilteredProjects.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+            _selectedProject = FilteredProjects.FirstOrDefault(item => item.ProjectId == selectedId)
+                ?? FilteredProjects.FirstOrDefault(item => item.IsLastActive)
+                ?? FilteredProjects.FirstOrDefault();
+            ProjectListView.SelectedItem = _selectedProject;
+            if (_isSelectingDuplicateSource && _selectedProject is not null)
+                SelectDuplicateSource(_selectedProject);
+            UpdatePreview();
+        }
+        finally
+        {
+            _isApplyingFilters = false;
+        }
     }
 
     private ProjectTimetableItem CreateProjectTimetableItem(ProjectRecord project)
@@ -72,30 +138,37 @@ public sealed partial class ProjectListPage : Page
             .Select(timetable => new { Timetable = timetable, LastModifiedAt = GetLastModifiedAt(timetable) })
             .OrderByDescending(item => item.LastModifiedAt)
             .FirstOrDefault();
-        return new ProjectTimetableItem(
-            project,
-            latest?.Timetable.Id,
-            latest?.LastModifiedAt ?? project.CreatedAt,
-            savedTimetables.Count);
+        return new ProjectTimetableItem(project, latest?.Timetable.Id, latest?.LastModifiedAt ?? project.CreatedAt,
+            savedTimetables.Count, string.Equals(project.Id, _context.Workspace.ActiveProjectId, StringComparison.Ordinal));
     }
 
     private DateTime GetLastModifiedAt(SavedTimetableRecord timetable)
     {
         var latestActivity = _context.Workspace.GetSavedTimetableActivities(timetable.Id)
-            .Select(activity => activity.CreatedAt)
-            .DefaultIfEmpty(timetable.CreatedAt)
-            .Max();
+            .Select(activity => activity.CreatedAt).DefaultIfEmpty(timetable.CreatedAt).Max();
         return latestActivity > timetable.CreatedAt ? latestActivity : timetable.CreatedAt;
     }
 
     private static int SemesterOrder(string semesterName) => semesterName switch
     {
-        "겨울학기" => 4,
-        "2학기" => 3,
-        "여름학기" => 2,
-        "1학기" => 1,
-        _ => 0
+        "겨울학기" => 4, "2학기" => 3, "여름학기" => 2, "1학기" => 1, _ => 0
     };
+
+    private static string FilterValue(ComboBox comboBox) =>
+        (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "전체";
+
+    private static bool IsAll(string value) => string.Equals(value, "전체", StringComparison.Ordinal);
+
+    private void ProjectSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) => ApplyFilters();
+    private void ProjectFilter_SelectionChanged(object sender, SelectionChangedEventArgs e) => ApplyFilters();
+
+    private void ResetProjectFiltersButton_Click(object sender, RoutedEventArgs e)
+    {
+        ProjectSearchBox.Text = "";
+        ProjectYearFilterComboBox.SelectedIndex = 0;
+        ProjectSemesterFilterComboBox.SelectedIndex = 0;
+        ApplyFilters(_context.Workspace.ActiveProjectId);
+    }
 
     private void CreateProjectButton_Click(object sender, RoutedEventArgs e) =>
         NavigationService.Instance.Navigate(AppRoute.NewProjectMethod);
@@ -106,41 +179,44 @@ public sealed partial class ProjectListPage : Page
         NavigationService.Instance.Navigate(AppRoute.SavedTimetable, new FinalizedTimetableCollectionRequest());
     }
 
-    private void TimetableListView_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
+    private void ProjectListView_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {
-        if (_suppressProjectOpen)
-            return;
-
-        if (sender is not ListView { SelectedItem: ProjectTimetableItem item })
-            return;
-
-        if (_isSelectingDuplicateSource)
-        {
-            SelectDuplicateSource(item);
-            return;
-        }
-
-        OpenProject(item);
+        if (_selectedProject is null) return;
+        if (_isSelectingDuplicateSource) SelectDuplicateSource(_selectedProject);
+        else OpenProject(_selectedProject);
     }
 
-    private void TimetableListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void ProjectListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_suppressProjectOpen)
-            return;
+        if (_isApplyingFilters) return;
+        _selectedProject = ProjectListView.SelectedItem as ProjectTimetableItem;
+        if (_isSelectingDuplicateSource && _selectedProject is not null) SelectDuplicateSource(_selectedProject);
+        UpdatePreview();
+    }
 
-        if (sender is not ListView { SelectedItem: ProjectTimetableItem item })
-            return;
-
-        if (_isSelectingDuplicateSource)
-            SelectDuplicateSource(item);
-        else
-            OpenProject(item);
+    private void UpdatePreview()
+    {
+        var item = _selectedProject;
+        ProjectPreviewEmptyState.Visibility = item is null ? Visibility.Visible : Visibility.Collapsed;
+        ProjectPreviewContent.Visibility = item is null ? Visibility.Collapsed : Visibility.Visible;
+        if (item is null) return;
+        ProjectPreviewNameText.Text = item.Name;
+        ProjectPreviewAcademicText.Text = item.AcademicTermDisplay;
+        ProjectPreviewDepartmentText.Text = $"소속: {item.DepartmentName}";
+        ProjectPreviewTimetableText.Text = item.TimetableCountText;
+        ProjectPreviewModifiedText.Text = $"최근 작업: {item.LastModifiedText}";
+        ProjectLastActiveBadge.Visibility = item.IsLastActive ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void SelectDuplicateSource(ProjectTimetableItem item)
     {
         _selectedDuplicateSource = item;
         SelectDuplicateSourceNextButton.IsEnabled = true;
+    }
+
+    private void OpenSelectedProjectButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selectedProject is not null) OpenProject(_selectedProject);
     }
 
     private void OpenProject(ProjectTimetableItem item)
@@ -150,62 +226,39 @@ public sealed partial class ProjectListPage : Page
             ProjectStatusInfoBar.IsOpen = false;
             if (!string.Equals(_context.Workspace.ActiveProjectId, item.ProjectId, StringComparison.Ordinal))
                 _context.SelectProject(item.ProjectId);
-
             NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
         }
-        catch (Exception ex)
-        {
-            ShowError("선택한 프로젝트의 시간표 목록을 열 수 없습니다.", ex);
-        }
+        catch (Exception ex) { ShowError("선택한 프로젝트의 시간표 목록을 열 수 없습니다.", ex); }
     }
 
     private void SelectDuplicateSourceNextButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_selectedDuplicateSource is null)
-            return;
-
-        NavigationService.Instance.Navigate(
-            AppRoute.NewProjectSetup,
+        if (_selectedDuplicateSource is null) return;
+        NavigationService.Instance.Navigate(AppRoute.NewProjectSetup,
             new NewProjectSetupRequest(NewProjectStartMethod.Duplicate, _selectedDuplicateSource.ProjectId));
     }
 
-    private void DeleteProjectButton_PointerPressed(object sender, PointerRoutedEventArgs e) =>
-        _suppressProjectOpen = true;
-
-    private async void DeleteProjectButton_Click(object sender, RoutedEventArgs e)
+    private async void DeleteSelectedProjectButton_Click(object sender, RoutedEventArgs e)
     {
+        var item = _selectedProject;
+        if (_isSelectingDuplicateSource || item is null) return;
         try
         {
-            if (_isSelectingDuplicateSource || sender is not FrameworkElement { DataContext: ProjectTimetableItem item })
-                return;
-
             var dialog = new ContentDialog
             {
                 XamlRoot = XamlRoot,
                 Title = "프로젝트 삭제",
-                Content = new TextBlock
-                {
-                    Text = $"‘{item.Name}’ 프로젝트와 포함된 시간표를 모두 삭제할까요? 이 작업은 되돌릴 수 없습니다.",
-                    TextWrapping = TextWrapping.WrapWholeWords,
-                },
+                Content = new TextBlock { Text = $"‘{item.Name}’ 프로젝트와 포함된 시간표를 모두 삭제할까요? 이 작업은 되돌릴 수 없습니다.", TextWrapping = TextWrapping.WrapWholeWords },
                 PrimaryButtonText = "삭제",
                 CloseButtonText = "취소",
                 DefaultButton = ContentDialogButton.Close,
             };
-            if (await dialog.ShowAsync() != ContentDialogResult.Primary)
-                return;
-
+            if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
             _context.DeleteProject(item.ProjectId);
+            _selectedProject = null;
             LoadProjects();
         }
-        catch (Exception ex)
-        {
-            ShowError("프로젝트를 삭제할 수 없습니다.", ex);
-        }
-        finally
-        {
-            _suppressProjectOpen = false;
-        }
+        catch (Exception ex) { ShowError("프로젝트를 삭제할 수 없습니다.", ex); }
     }
 
     private void ShowError(string title, Exception? exception = null)
@@ -216,38 +269,32 @@ public sealed partial class ProjectListPage : Page
     }
 }
 
-public sealed class SemesterProjectGroup
-{
-    public string Title { get; }
-    public IReadOnlyList<ProjectTimetableItem> Timetables { get; }
-
-    public SemesterProjectGroup(int academicYear, string semesterName, IReadOnlyList<ProjectTimetableItem> timetables)
-    {
-        var semester = string.IsNullOrWhiteSpace(semesterName) ? "미지정 학기" : semesterName;
-        Title = $"{academicYear}년 · {semester}";
-        Timetables = timetables;
-    }
-}
-
 public sealed class ProjectTimetableItem
 {
     public string ProjectId { get; }
     public string Name { get; }
+    public string DepartmentName { get; }
+    public string SemesterName { get; }
+    public int AcademicYear { get; }
     public DateTime LastModifiedAt { get; }
     public string? LatestTimetableId { get; }
     public int TimetableCount { get; }
+    public bool IsLastActive { get; }
+    public string AcademicTermDisplay => $"{AcademicYear}년 · {SemesterName}";
     public string TimetableCountText => $"시간표 {TimetableCount}개";
+    public string LastModifiedText => LastModifiedAt.ToString("yyyy-MM-dd HH:mm");
+    public string LastActiveLabel => IsLastActive ? "● 마지막 작업" : "";
 
-    public ProjectTimetableItem(
-        ProjectRecord project,
-        string? latestTimetableId,
-        DateTime lastModifiedAt,
-        int timetableCount)
+    public ProjectTimetableItem(ProjectRecord project, string? latestTimetableId, DateTime lastModifiedAt, int timetableCount, bool isLastActive)
     {
         ProjectId = project.Id;
         Name = project.Name;
+        DepartmentName = string.IsNullOrWhiteSpace(project.DepartmentName) ? "소속 미지정" : project.DepartmentName;
+        SemesterName = string.IsNullOrWhiteSpace(project.SemesterName) ? "미지정 학기" : project.SemesterName;
+        AcademicYear = project.AcademicYear;
         LatestTimetableId = latestTimetableId;
         TimetableCount = timetableCount;
         LastModifiedAt = lastModifiedAt;
+        IsLastActive = isLastActive;
     }
 }

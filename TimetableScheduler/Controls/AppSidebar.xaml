@@ -46,14 +46,16 @@
                 <StackPanel Spacing="{StaticResource Space4}">
                     <TextBlock x:Name="ProjectSectionText" Text="프로젝트" Style="{StaticResource CaptionTextStyle}" />
                     <Button x:Name="ProjectListNavigationButton" Tag="project.list" Content="▣   전체 프로젝트" Click="NavigationButton_Click" AutomationProperties.Name="전체 프로젝트" ToolTipService.ToolTip="전체 프로젝트" />
+
+                    <TextBlock x:Name="TimetableSectionText" Text="시간표" Style="{StaticResource CaptionTextStyle}" />
                     <Button x:Name="TimetableListNavigationButton" Tag="timetable.saved" Content="▣   전체 시간표" Click="NavigationButton_Click" AutomationProperties.Name="전체 시간표" ToolTipService.ToolTip="전체 시간표" />
+                    <Button x:Name="ChangeHistoryNavigationButton" Tag="timetable.history" Content="◷   변경 이력" Click="NavigationButton_Click" AutomationProperties.Name="변경 이력" ToolTipService.ToolTip="현재 조회 중인 시간표의 변경 이력" />
                     
                     <TextBlock x:Name="DataSectionText" Text="편성 데이터" Style="{StaticResource CaptionTextStyle}" />
                     <Button x:Name="CourseManagementNavigationButton" Tag="data.courses" Content="▤   교과목 관리" Click="NavigationButton_Click" AutomationProperties.Name="교과목 관리" ToolTipService.ToolTip="교과목 관리" />
                     <Button x:Name="ProfessorManagementNavigationButton" Tag="data.professors" Content="♙   교수 관리" Click="NavigationButton_Click" AutomationProperties.Name="교수 관리" ToolTipService.ToolTip="교수 관리" />
                     <Button x:Name="RoomManagementNavigationButton" Tag="data.rooms" Content="□   강의실 관리" Click="NavigationButton_Click" AutomationProperties.Name="강의실 관리" ToolTipService.ToolTip="강의실 관리" />
                     <Button x:Name="SchedulingRulesNavigationButton" Tag="data.rules" Content="⚙   편성 규칙 관리" Click="NavigationButton_Click" AutomationProperties.Name="편성 규칙 관리" ToolTipService.ToolTip="편성 규칙 관리" />
-                    <Button x:Name="ChangeHistoryNavigationButton" Tag="timetable.history" Content="◷   변경 이력" Click="NavigationButton_Click" AutomationProperties.Name="변경 이력" ToolTipService.ToolTip="현재 조회 중인 시간표의 변경 이력" />
 
                     <TextBlock x:Name="SettingsSectionText" Text="설정" Style="{StaticResource CaptionTextStyle}" />
                     <Button x:Name="SemesterSettingsNavigationButton" Tag="settings.semester" Content="◫   편성 정책" Click="NavigationButton_Click" AutomationProperties.Name="편성 정책" ToolTipService.ToolTip="편성 정책" />

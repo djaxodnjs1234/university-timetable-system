@@ -233,7 +233,14 @@ public sealed partial class ProfessorManagementPage : Page
 
     private async Task DeleteProfessorAsync(ProfessorItem item)
     {
-        if (!await ConfirmAsync("삭제 확인", $"교수 '{Fallback(item.Professor.Name, item.Professor.Id)}'를 삭제할까요?", "삭제"))
+        var professorId = item.Professor.Id;
+        var primaryCourseCount = Input.Workspace.Courses.Count(course =>
+            string.Equals(course.ProfessorId, professorId, StringComparison.Ordinal));
+        var coteachCourseCount = Input.Workspace.Courses.Count(course =>
+            course.CoteachProfs.Contains(professorId, StringComparer.Ordinal));
+        var preferenceCount = Input.Workspace.GetProfessorTimePreferences(professorId).Count;
+        var impact = $"\n\n담당 교수 연결 {primaryCourseCount}개, 팀티칭 연결 {coteachCourseCount}개, 시간 선호·불가 설정 {preferenceCount}개가 함께 정리됩니다. 교과목 자체는 삭제되지 않습니다.";
+        if (!await ConfirmAsync("삭제 확인", $"교수 '{Fallback(item.Professor.Name, professorId)}'를 삭제할까요?{impact}", "삭제"))
             return;
 
         var revision = Input.Workspace.Revision;
@@ -386,7 +393,7 @@ public sealed partial class ProfessorManagementPage : Page
     }
 
     private void CompleteInputButton_Click(object sender, RoutedEventArgs e) =>
-        NavigationService.Instance.Navigate(_returnToReadiness
+        NavigationService.Instance.Navigate(_returnToReadiness && !_context.IsTimetableCreationWorkflowActive
             ? TimetableScheduler.Navigation.AppRoute.ProjectReadiness
             : TimetableScheduler.Navigation.AppRoute.RoomManagement);
 

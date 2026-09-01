@@ -27,17 +27,16 @@ public sealed partial class AppSidebar : UserControl
     {
         FrameworkElement[] projectNavigationElements =
         [
+            TimetableSectionText,
             TimetableListNavigationButton,
+            ChangeHistoryNavigationButton,
             DataSectionText,
             CourseManagementNavigationButton,
             ProfessorManagementNavigationButton,
             RoomManagementNavigationButton,
             SchedulingRulesNavigationButton,
-            SettingsSectionText,
             SemesterSettingsNavigationButton,
             BackupRestoreNavigationButton,
-            AppSettingsNavigationButton,
-            ChangeHistoryNavigationButton,
         ];
 
         foreach (FrameworkElement element in projectNavigationElements)
