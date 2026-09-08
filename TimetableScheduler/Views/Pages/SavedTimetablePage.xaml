@@ -8,7 +8,6 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -27,45 +26,32 @@
                 </StackPanel>
             </Grid>
 
-            <Border Grid.Row="3" Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}" HorizontalAlignment="Stretch">
-                <Grid ColumnSpacing="{StaticResource Space8}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <AutoSuggestBox
-                        x:Name="SavedTimetableSearchBox"
-                        TextChanged="Search_TextChanged"
-                        PlaceholderText="시간표 이름 검색"
-                        AutomationProperties.Name="시간표 검색" />
-                    <TextBlock
-                        x:Name="SavedTimetableResultCountText"
-                        Grid.Column="1"
-                        Style="{StaticResource CaptionTextStyle}"
-                        VerticalAlignment="Center" />
-                    <Button
-                        x:Name="ResetSavedTimetableFiltersButton"
-                        Grid.Column="2"
-                        Content="초기화"
-                        Click="Reset_Click"
-                        Style="{StaticResource OutlineButtonStyle}" />
-                </Grid>
-            </Border>
-
-            <Grid x:Name="SavedTimetableContentGrid" Grid.Row="4" ColumnSpacing="{StaticResource Space16}">
+            <Grid x:Name="SavedTimetableContentGrid" Grid.Row="3" ColumnSpacing="{StaticResource Space16}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition x:Name="SavedTimetableListColumn" Width="540" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
                 <c:DataPanel x:Name="SavedTimetableListPanel" Title="시간표 목록" Description="" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                    <Grid RowSpacing="{StaticResource Space12}">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="*" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
+                    <c:DataPanel.HeaderContent>
+                        <AutoSuggestBox
+                            x:Name="SavedTimetableSearchBox"
+                            Width="180"
+                            TextChanged="Search_TextChanged"
+                            PlaceholderText="시간표 이름 검색"
+                            AutomationProperties.Name="시간표 검색" />
+                    </c:DataPanel.HeaderContent>
 
+                    <Grid RowSpacing="{StaticResource Space8}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock
+                            x:Name="SavedTimetableResultCountText"
+                            Style="{StaticResource CaptionTextStyle}"
+                            TextTrimming="CharacterEllipsis" />
+                        <Grid Grid.Row="1">
                         <ListView
                             x:Name="SavedTimetableListView"
                             MaxHeight="760"
@@ -83,7 +69,6 @@
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Spacing="{StaticResource Space4}">
                                             <TextBlock Text="{Binding Name}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Text="{Binding CreatedAtDisplayText}" Style="{StaticResource CaptionTextStyle}" />
                                         </StackPanel>
                                         <Button
                                             Grid.Column="1"
@@ -106,14 +91,16 @@
                             </ListView.ItemTemplate>
                         </ListView>
 
-                    <StackPanel x:Name="SavedTimetableEmptyPanel" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="{StaticResource Space12}">
-                        <c:EmptyState x:Name="SavedTimetableEmptyState" Title="아직 생성된 시간표가 없습니다" Description="교과목, 교수, 강의실 정보를 확인한 뒤 새 시간표를 만들어 보세요." />
-                        <Button x:Name="CreateFirstTimetableButton" Content="새 시간표 만들기" Style="{StaticResource AccentButtonStyle}" Click="CreateTimetableButton_Click" HorizontalAlignment="Center" />
-                    </StackPanel>
-                </Grid>
+                        <StackPanel x:Name="SavedTimetableEmptyPanel" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="{StaticResource Space12}">
+                            <c:EmptyState x:Name="SavedTimetableEmptyState" Title="아직 생성된 시간표가 없습니다" Description="교과목, 교수, 강의실 정보를 확인한 뒤 새 시간표를 만들어 보세요." />
+                            <Button x:Name="CreateFirstTimetableButton" Content="새 시간표 만들기" Style="{StaticResource AccentButtonStyle}" Click="CreateTimetableButton_Click" HorizontalAlignment="Center" />
+                        </StackPanel>
+                        </Grid>
+                    </Grid>
                 </c:DataPanel>
 
                 <c:DataPanel
+                    x:Name="SavedTimetablePreviewPanel"
                     Grid.Column="1"
                     Title="미리보기"
                     HorizontalAlignment="Stretch"

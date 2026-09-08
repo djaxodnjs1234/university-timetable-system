@@ -201,7 +201,7 @@ public sealed partial class SavedTimetablePage : Page
         SavedTimetablePreviewEmptyText.Visibility = Visibility.Collapsed;
         SavedTimetablePreviewTitleText.Text = row.Name;
         SavedTimetablePreviewDetailText.Text =
-            $"{row.CreatedAtDisplayText} · 수업 {row.AssignmentCount}개 · 오류 {row.ErrorCount}건 · 경고 {row.WarningCount}건";
+            $"{row.LastEditedAtDisplayText} · 수업 {row.AssignmentCount}개 · 오류 {row.ErrorCount}건 · 경고 {row.WarningCount}건";
     }
 
     private AppData ResolveSnapshot(SavedTimetableRecord record)
@@ -218,12 +218,6 @@ public sealed partial class SavedTimetablePage : Page
 
     private void Search_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) =>
         Apply();
-
-    private void Reset_Click(object sender, RoutedEventArgs args)
-    {
-        SavedTimetableSearchBox.Text = "";
-        Apply();
-    }
 
     private void List_SelectionChanged(object sender, SelectionChangedEventArgs args)
     {
@@ -266,6 +260,9 @@ public sealed partial class SavedTimetablePage : Page
         SavedTimetableListPanel.Visibility = _isTimetableListCollapsed ? Visibility.Collapsed : Visibility.Visible;
         SavedTimetableListColumn.Width = _isTimetableListCollapsed ? new GridLength(0) : new GridLength(540);
         SavedTimetableContentGrid.ColumnSpacing = _isTimetableListCollapsed ? 0 : (double)Application.Current.Resources["Space16"];
+        Grid.SetColumn(SavedTimetablePreviewPanel, _isTimetableListCollapsed ? 0 : 1);
+        Grid.SetColumnSpan(SavedTimetablePreviewPanel, _isTimetableListCollapsed ? 2 : 1);
+        SavedTimetablePreviewGrid.FitToAvailableWidth = _isTimetableListCollapsed;
         ToggleSavedTimetableListButton.Content = _isTimetableListCollapsed ? "목록 펼치기" : "목록 접기";
     }
 

@@ -186,9 +186,9 @@ public sealed class SavedTimetableDisplayRow
     public int WarningCount { get; }
     public int AssignmentCount => Record.Assignments.Count;
     public int CrossLinkCount => Record.ManualCrossLinks?.Count ?? 0;
-    public DateTime UpdatedAt => Record.CreatedAt;
-    public string UpdatedAtDisplay => Record.CreatedAt.ToString("yyyy-MM-dd HH:mm");
-    public string CreatedAtDisplayText => $"만든 날짜 {UpdatedAtDisplay}";
+    public DateTime UpdatedAt => Record.UpdatedAt == default ? Record.CreatedAt : Record.UpdatedAt;
+    public string UpdatedAtDisplay => UpdatedAt.ToString("yyyy-MM-dd HH:mm");
+    public string LastEditedAtDisplayText => $"최근 편집 일시 {UpdatedAtDisplay}";
     public string SearchText => $"{Id} {Name} {Status} {Year} {Semester} {Department}";
 
     public SavedTimetableDisplayRow(SavedTimetableRecord record, WorkspaceService workspace)

@@ -14,6 +14,13 @@ public sealed partial class DataPanel : UserControl
             typeof(DataPanel),
             new PropertyMetadata(null));
 
+    public static readonly DependencyProperty HeaderContentProperty =
+        DependencyProperty.Register(
+            nameof(HeaderContent),
+            typeof(object),
+            typeof(DataPanel),
+            new PropertyMetadata(null, OnHeaderContentChanged));
+
     public string Eyebrow { get; set; } = string.Empty;
     public string Title { get; set; } = "데이터 패널";
     public string Description { get; set; } = string.Empty;
@@ -27,8 +34,25 @@ public sealed partial class DataPanel : UserControl
         set => SetValue(PanelContentProperty, value);
     }
 
+    public object? HeaderContent
+    {
+        get => GetValue(HeaderContentProperty);
+        set => SetValue(HeaderContentProperty, value);
+    }
+
     public DataPanel()
     {
         InitializeComponent();
+        UpdateHeaderContentVisibility();
+    }
+
+    private static void OnHeaderContentChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs args) =>
+        ((DataPanel)dependencyObject).UpdateHeaderContentVisibility();
+
+    private void UpdateHeaderContentVisibility()
+    {
+        var hasCustomHeaderContent = HeaderContent is not null;
+        HeaderValuePanel.Visibility = hasCustomHeaderContent ? Visibility.Collapsed : Visibility.Visible;
+        HeaderContentPresenter.Visibility = hasCustomHeaderContent ? Visibility.Visible : Visibility.Collapsed;
     }
 }

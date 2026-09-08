@@ -233,6 +233,24 @@ public sealed class NavigationRegressionTests
     }
 
     [Fact]
+    public void SavedTimetableListHidesEditTimeAndKeepsTheDefaultLatestFirstOrder()
+    {
+        var list = ReadAppFile("Views", "Pages", "SavedTimetablePage.xaml");
+        var viewer = ReadAppFile("Views", "Pages", "TimetableViewerPage.xaml.cs");
+
+        Assert.DoesNotContain("CreatedAtDisplayText", list, StringComparison.Ordinal);
+        Assert.Contains("<c:DataPanel.HeaderContent>", list, StringComparison.Ordinal);
+        Assert.DoesNotContain("Text=\"최신순\"", list, StringComparison.Ordinal);
+        Assert.DoesNotContain("ResetSavedTimetableFiltersButton", list, StringComparison.Ordinal);
+        Assert.Contains("SavedTimetableSearchBox", list, StringComparison.Ordinal);
+        Assert.Contains("SavedTimetableResultCountText", list, StringComparison.Ordinal);
+        Assert.Contains("최근 편집 일시", viewer, StringComparison.Ordinal);
+        var listCodeBehind = ReadAppFile("Views", "Pages", "SavedTimetablePage.xaml.cs");
+        Assert.Contains("LastEditedAtDisplayText", listCodeBehind, StringComparison.Ordinal);
+        Assert.Contains("OrderByDescending(row => row.UpdatedAt)", listCodeBehind, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void FinalizationIsDisabledAfterAProjectTimetableIsFinalized()
     {
         var report = ReadAppFile("Views", "Pages", "ValidationReportPage.xaml.cs");
@@ -257,6 +275,10 @@ public sealed class NavigationRegressionTests
         Assert.Contains("Header = \"시간표 이름\"", preview, StringComparison.Ordinal);
         Assert.Contains("TimetableNameValidator.ContainsEmoji", preview, StringComparison.Ordinal);
         Assert.Contains("SavedTimetableContentGrid.ColumnSpacing = _isTimetableListCollapsed ? 0", list, StringComparison.Ordinal);
+        Assert.Contains("Grid.SetColumnSpan(SavedTimetablePreviewPanel, _isTimetableListCollapsed ? 2 : 1)", list, StringComparison.Ordinal);
+        Assert.Contains("SavedTimetablePreviewGrid.FitToAvailableWidth = _isTimetableListCollapsed", list, StringComparison.Ordinal);
+        Assert.Contains("FitToAvailableWidth", ReadAppFile("Controls", "RealTimetableGrid.xaml.cs"), StringComparison.Ordinal);
+        Assert.Contains("NavigationService.Instance.Navigate(AppRoute.SavedTimetable)", ReadAppFile("Views", "Pages", "ManualEditPage.xaml.cs"), StringComparison.Ordinal);
     }
 
     [Fact]

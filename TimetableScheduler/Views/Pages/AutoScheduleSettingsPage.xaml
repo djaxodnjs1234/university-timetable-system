@@ -64,6 +64,92 @@
                             <CheckBox x:Name="UseSc04CheckBox" Content="SC04 선호 조건 우선 반영" />
                         </StackPanel>
                     </c:DataPanel>
+
+                    <c:DataPanel Title="수동 크로스" Description="자동 편성 전에 두 과목의 대응 분반을 같은 시간으로 묶습니다.">
+                        <StackPanel Spacing="{StaticResource Space12}">
+                            <ComboBox
+                                x:Name="ManualCrossGradeComboBox"
+                                Header="학년"
+                                DisplayMemberPath="DisplayName"
+                                HorizontalAlignment="Left"
+                                MinWidth="180"
+                                AutomationProperties.Name="수동 크로스 학년" />
+
+                            <Grid RowSpacing="{StaticResource Space12}" ColumnSpacing="{StaticResource Space12}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Spacing="{StaticResource Space8}">
+                                    <TextBlock Text="첫 과목" Style="{StaticResource CaptionTextStyle}" />
+                                    <ListView
+                                        x:Name="ManualCrossFirstCourseListView"
+                                        MaxHeight="220"
+                                        ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                        AutomationProperties.Name="수동 크로스 첫 과목 목록">
+                                        <ListView.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock
+                                                    Text="{Binding Display}"
+                                                    TextWrapping="Wrap"
+                                                    Style="{StaticResource BodyTextStyle}"
+                                                    Padding="{StaticResource InsetPadding12}" />
+                                            </DataTemplate>
+                                        </ListView.ItemTemplate>
+                                    </ListView>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" Spacing="{StaticResource Space8}">
+                                    <TextBlock Text="두 번째 과목" Style="{StaticResource CaptionTextStyle}" />
+                                    <ListView
+                                        x:Name="ManualCrossSecondCourseListView"
+                                        MaxHeight="220"
+                                        ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                        AutomationProperties.Name="수동 크로스 두 번째 과목 목록">
+                                        <ListView.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock
+                                                    Text="{Binding Display}"
+                                                    TextWrapping="Wrap"
+                                                    Style="{StaticResource BodyTextStyle}"
+                                                    Padding="{StaticResource InsetPadding12}" />
+                                            </DataTemplate>
+                                        </ListView.ItemTemplate>
+                                    </ListView>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Spacing="{StaticResource Space8}">
+                                    <TextBlock Text="등록된 Cross" Style="{StaticResource CaptionTextStyle}" />
+                                    <ListView
+                                        x:Name="ManualCrossGroupListView"
+                                        MaxHeight="140"
+                                        ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                        AutomationProperties.Name="등록된 수동 크로스 목록">
+                                        <ListView.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock
+                                                    Text="{Binding Display}"
+                                                    TextWrapping="Wrap"
+                                                    Style="{StaticResource BodyTextStyle}"
+                                                    Padding="{StaticResource InsetPadding12}" />
+                                            </DataTemplate>
+                                        </ListView.ItemTemplate>
+                                    </ListView>
+                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
+                                        <Button x:Name="AddManualCrossButton" Content="수동 크로스 추가" Style="{StaticResource AccentButtonStyle}" />
+                                        <Button x:Name="DeleteManualCrossButton" Content="선택 삭제" Style="{StaticResource DangerButtonStyle}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock x:Name="ManualCrossStatusText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </c:DataPanel>
                 </StackPanel>
 
                 <Border x:Name="SettingsInspector" Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}">

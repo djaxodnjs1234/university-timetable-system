@@ -117,17 +117,18 @@ public sealed class WorkspaceService
             .ToList();
         var snapshotJson = System.Text.Json.JsonSerializer.Serialize(snapshot ?? Snapshot());
         var recordId = string.IsNullOrWhiteSpace(id) ? Guid.NewGuid().ToString() : id;
+        var existingRecord = SavedTimetables.FirstOrDefault(item => item.Id == recordId);
         var record = new SavedTimetableRecord(
             recordId,
             name,
-            DateTime.Now,
+            existingRecord?.CreatedAt ?? DateTime.Now,
             rows,
             manualCrossLinks?.ToList() ?? new List<SavedManualCrossLinkRow>(),
             snapshotJson,
             lunchPeriodsByDay == null
                 ? null
                 : new Dictionary<int, int>(lunchPeriodsByDay));
-        _repo!.UpsertSavedTimetable(record, ActiveProjectId);
+        record = _repo!.UpsertSavedTimetable(record, ActiveProjectId);
         var existing = SavedTimetables.FirstOrDefault(t => t.Id == record.Id);
         if (existing == null)
         {
@@ -242,7 +243,7 @@ public sealed class WorkspaceService
             source.LunchPeriodsByDay is null
                 ? null
                 : source.LunchPeriodsByDay.ToDictionary(pair => pair.Key, pair => pair.Value));
-        _repo.UpsertSavedTimetable(copy, ActiveProjectId);
+        copy = _repo.UpsertSavedTimetable(copy, ActiveProjectId);
         SavedTimetables.Insert(0, copy);
         return copy;
     }

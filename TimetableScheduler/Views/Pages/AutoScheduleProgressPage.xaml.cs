@@ -146,7 +146,7 @@ public sealed partial class AutoScheduleProgressPage : Page
         RunSummaryText.Text =
             $"후보 {input.TotalSolutions}개 · 제한 {input.TimeLimitSec}초\n" +
             $"점심시간: {input.SelectedLunchPolicy?.Display ?? "미선택"}\n" +
-            $"재수강 고려: {(input.ConsiderRetakeStudents ? "사용" : "사용 안 함")} · 선호 조건 {enabledSoftRules}개";
+            $"재수강 고려: {(input.ConsiderRetakeStudents ? "사용" : "사용 안 함")} · 선호 조건 {enabledSoftRules}개 · 수동 Cross {_context.Workspace.CrossGroups.Count}개";
         RunSummaryText.Text += $"\n다양성 {input.DiversityLevel} · 시드 {input.RandomSeed} · 유지율 {input.ExistingTimetableRetentionRate:0.#}% · 선호 가중치 {input.PreferenceWeight:0.##}";
     }
 

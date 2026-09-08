@@ -7,7 +7,8 @@ public sealed record SavedTimetableRecord(
     IReadOnlyList<TimetableAssignmentRow> Assignments,
     IReadOnlyList<SavedManualCrossLinkRow>? ManualCrossLinks = null,
     string? SnapshotJson = null,
-    IReadOnlyDictionary<int, int>? LunchPeriodsByDay = null);
+    IReadOnlyDictionary<int, int>? LunchPeriodsByDay = null,
+    DateTime UpdatedAt = default);
 
 public sealed record SavedTimetableActivityRecord(
     string Id,

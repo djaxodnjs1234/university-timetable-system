@@ -26,10 +26,16 @@
                         TextWrapping="WrapWholeWords"
                         MaxLines="2" />
                 </StackPanel>
-                <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top" Spacing="{StaticResource Space4}">
-                    <TextBlock Text="{x:Bind Label}" Style="{StaticResource CaptionTextStyle}" />
-                    <TextBlock Text="{x:Bind Value}" Style="{StaticResource BodyStrongTextStyle}" />
-                </StackPanel>
+                <Grid Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top">
+                    <StackPanel x:Name="HeaderValuePanel" Spacing="{StaticResource Space4}">
+                        <TextBlock Text="{x:Bind Label}" Style="{StaticResource CaptionTextStyle}" />
+                        <TextBlock Text="{x:Bind Value}" Style="{StaticResource BodyStrongTextStyle}" />
+                    </StackPanel>
+                    <ContentPresenter
+                        x:Name="HeaderContentPresenter"
+                        Content="{x:Bind HeaderContent, Mode=OneWay}"
+                        Visibility="Collapsed" />
+                </Grid>
             </Grid>
             <ContentPresenter Grid.Row="1"
                               HorizontalContentAlignment="Stretch"

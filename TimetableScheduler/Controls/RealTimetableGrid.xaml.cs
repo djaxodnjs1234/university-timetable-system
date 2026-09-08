@@ -53,6 +53,7 @@ public sealed partial class RealTimetableGrid : UserControl
     private double _zoomScale = 1.0;
     private int _minimumTimetableColumns;
     private bool _fitRowsToAvailableHeight;
+    private bool _fitToAvailableWidth;
     private bool _showAssignmentDetails = true;
     private Canvas? _conflictConnectorCanvas;
     private IReadOnlyList<ConflictConnector> _conflictConnectorModels = Array.Empty<ConflictConnector>();
@@ -99,7 +100,7 @@ public sealed partial class RealTimetableGrid : UserControl
         InitializeComponent();
         TimetableScrollViewer.SizeChanged += (_, _) =>
         {
-            if (_fitRowsToAvailableHeight)
+            if (_fitRowsToAvailableHeight || _fitToAvailableWidth)
                 QueueRender();
         };
     }
@@ -147,6 +148,19 @@ public sealed partial class RealTimetableGrid : UserControl
             TimetableScrollViewer.VerticalScrollMode = value
                 ? ScrollMode.Disabled
                 : ScrollMode.Enabled;
+            Render();
+        }
+    }
+
+    public bool FitToAvailableWidth
+    {
+        get => _fitToAvailableWidth;
+        set
+        {
+            if (_fitToAvailableWidth == value)
+                return;
+
+            _fitToAvailableWidth = value;
             Render();
         }
     }
@@ -536,8 +550,11 @@ public sealed partial class RealTimetableGrid : UserControl
 
         var visibleColumns = Math.Max(1, visibleTimetableColumns);
         var widthColumns = Math.Max(visibleColumns, widthTimetableColumns);
-        var targetWidth = ScaleValue(PeriodColumnWidth + TimeColumnWidth + widthColumns * DayColumnWidth);
-        var useFillColumns = widthColumns > visibleColumns;
+        var naturalWidth = ScaleValue(PeriodColumnWidth + TimeColumnWidth + widthColumns * DayColumnWidth);
+        var targetWidth = _fitToAvailableWidth && TimetableScrollViewer.ActualWidth > 0
+            ? Math.Max(naturalWidth, TimetableScrollViewer.ActualWidth)
+            : naturalWidth;
+        var useFillColumns = targetWidth > naturalWidth;
 
         TimetableRootGrid.Width = targetWidth;
         TimetableRootGrid.MinWidth = targetWidth;

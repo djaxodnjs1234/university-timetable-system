@@ -1677,14 +1677,15 @@ public sealed class SqliteRepository
     {
         using var conn = Open();
         return conn.Query<dynamic>(@"SELECT s.*,v.SnapshotJson,v.SnapshotSchemaVersion,v.LunchPeriodsJson FROM SavedTimetables s
-                LEFT JOIN TimetableVersions v ON v.Id=s.CurrentVersionId WHERE s.ProjectId=@P ORDER BY s.CreatedAt DESC",new { P=projectId })
+                LEFT JOIN TimetableVersions v ON v.Id=s.CurrentVersionId WHERE s.ProjectId=@P ORDER BY s.UpdatedAt DESC,s.CreatedAt DESC",new { P=projectId })
             .Select(s=>
             {
                 var versionId=(string?)s.CurrentVersionId;
                 var assignments=string.IsNullOrWhiteSpace(versionId)?new List<TimetableAssignmentRow>():LoadVersionAssignmentRows(conn,versionId!);
                 return new SavedTimetableRecord((string)s.Id,(string)s.Name,DateTime.Parse((string)s.CreatedAt),assignments,
                     string.IsNullOrWhiteSpace(versionId)?Array.Empty<SavedManualCrossLinkRow>():LoadVersionCrossLinks(conn,versionId!),
-                    ReadSnapshot((string?)s.SnapshotJson,(long?)s.SnapshotSchemaVersion),string.IsNullOrWhiteSpace((string?)s.LunchPeriodsJson)?null:JsonSerializer.Deserialize<Dictionary<int,int>>((string)s.LunchPeriodsJson));
+                    ReadSnapshot((string?)s.SnapshotJson,(long?)s.SnapshotSchemaVersion),string.IsNullOrWhiteSpace((string?)s.LunchPeriodsJson)?null:JsonSerializer.Deserialize<Dictionary<int,int>>((string)s.LunchPeriodsJson),
+                    DateTime.Parse((string)s.UpdatedAt));
             }).ToList();
     }
 
@@ -1863,21 +1864,40 @@ public sealed class SqliteRepository
 
 
 
-    public void UpsertSavedTimetable(SavedTimetableRecord t, string projectId = LegacyProjectId)
+    public SavedTimetableRecord UpsertSavedTimetable(SavedTimetableRecord t, string projectId = LegacyProjectId)
     {
         using var conn = Open();
         using var tx = conn.BeginTransaction();
+        var existing = conn.QueryFirstOrDefault<dynamic>(
+            "SELECT CreatedAt,UpdatedAt,CurrentVersionId FROM SavedTimetables WHERE Id=@Id AND ProjectId=@ProjectId",
+            new { t.Id, ProjectId = projectId }, tx);
+        var createdAt = existing is null ? t.CreatedAt : DateTime.Parse((string)existing.CreatedAt);
+        var isUnchanged = existing is not null && CurrentSnapshotMatches(conn, tx, (string?)existing.CurrentVersionId, t);
+        var updatedAt = existing is null
+            ? (t.UpdatedAt == default ? createdAt : t.UpdatedAt)
+            : isUnchanged
+                ? DateTime.Parse((string)existing.UpdatedAt)
+                : DateTime.Now;
+
+        if (isUnchanged)
+        {
+            conn.Execute(@"UPDATE SavedTimetables SET Name=@Name,NameKey=@NameKey WHERE Id=@Id AND ProjectId=@ProjectId",
+                new { t.Id, ProjectId = projectId, t.Name, NameKey = NameKey(t.Name) }, tx);
+            tx.Commit();
+            return t with { CreatedAt = createdAt, UpdatedAt = updatedAt };
+        }
+
         var sourceCandidateId = conn.QueryFirstOrDefault<string>(
             "SELECT SourceCandidateId FROM TimetableVersions WHERE SavedTimetableId = @SavedTimetableId ORDER BY Version DESC LIMIT 1",
             new { SavedTimetableId = t.Id }, tx);
         var nextVersion = conn.QueryFirstOrDefault<long?>(
             "SELECT MAX(Version) FROM TimetableVersions WHERE SavedTimetableId = @SavedTimetableId",
             new { SavedTimetableId = t.Id }, tx) ?? 0;
-        var now=DateTime.UtcNow.ToString("O");
+        var now=updatedAt.ToString("O");
         conn.Execute(@"INSERT INTO SavedTimetables(Id,ProjectId,Name,NameKey,CreatedAt,UpdatedAt,CurrentVersionId)
             VALUES(@Id,@P,@Name,@NameKey,@Created,@Now,NULL)
             ON CONFLICT(Id) DO UPDATE SET Name=excluded.Name,NameKey=excluded.NameKey,UpdatedAt=excluded.UpdatedAt",
-            new { t.Id,P=projectId,t.Name,NameKey=NameKey(t.Name),Created=t.CreatedAt.ToString("O"),Now=now },tx);
+            new { t.Id,P=projectId,t.Name,NameKey=NameKey(t.Name),Created=createdAt.ToString("O"),Now=now },tx);
         var versionId=Guid.NewGuid().ToString();
         conn.Execute(@"INSERT INTO TimetableVersions(Id,ProjectId,SavedTimetableId,Version,CreatedAt,SourceCandidateId,SnapshotJson,SnapshotSchemaVersion,LunchPeriodsJson)
             VALUES(@Id,@ProjectId,@Saved,@Version,@Now,@Source,@Snapshot,@Schema,@Lunch)",new { Id=versionId,ProjectId=projectId,Saved=t.Id,Version=nextVersion+1,Now=now,
@@ -1895,6 +1915,55 @@ public sealed class SqliteRepository
         conn.Execute("UPDATE SavedTimetables SET CurrentVersionId=@V WHERE Id=@Id",new { V=versionId,t.Id },tx);
 
         tx.Commit();
+        return t with { CreatedAt = createdAt, UpdatedAt = updatedAt };
+    }
+
+    private static bool CurrentSnapshotMatches(
+        SqliteConnection conn,
+        SqliteTransaction tx,
+        string? versionId,
+        SavedTimetableRecord candidate)
+    {
+        if (string.IsNullOrWhiteSpace(versionId))
+            return false;
+
+        var current = conn.QueryFirst<dynamic>(
+            "SELECT SnapshotJson,LunchPeriodsJson FROM TimetableVersions WHERE Id=@Id",
+            new { Id = versionId }, tx);
+        if (!string.Equals((string?)current.SnapshotJson, candidate.SnapshotJson, StringComparison.Ordinal))
+            return false;
+
+        var savedAssignments = LoadVersionAssignmentRows(conn, versionId)
+            .OrderBy(row => row.AssignmentId)
+            .ThenBy(row => row.Day)
+            .ThenBy(row => row.Period)
+            .ThenBy(row => row.RoomId)
+            .ToList();
+        var candidateAssignments = candidate.Assignments
+            .OrderBy(row => row.AssignmentId)
+            .ThenBy(row => row.Day)
+            .ThenBy(row => row.Period)
+            .ThenBy(row => row.RoomId)
+            .ToList();
+        if (!savedAssignments.SequenceEqual(candidateAssignments))
+            return false;
+
+        var savedLinks = LoadVersionCrossLinks(conn, versionId)
+            .OrderBy(link => link.SourceAssignmentId)
+            .ThenBy(link => link.TargetAssignmentId)
+            .ToList();
+        var candidateLinks = (candidate.ManualCrossLinks ?? Array.Empty<SavedManualCrossLinkRow>())
+            .OrderBy(link => link.SourceAssignmentId)
+            .ThenBy(link => link.TargetAssignmentId)
+            .ToList();
+        if (!savedLinks.SequenceEqual(candidateLinks))
+            return false;
+
+        var savedLunch = string.IsNullOrWhiteSpace((string?)current.LunchPeriodsJson)
+            ? new Dictionary<int, int>()
+            : JsonSerializer.Deserialize<Dictionary<int, int>>((string)current.LunchPeriodsJson) ?? new Dictionary<int, int>();
+        var candidateLunch = candidate.LunchPeriodsByDay ?? new Dictionary<int, int>();
+        return savedLunch.OrderBy(pair => pair.Key).SequenceEqual(candidateLunch.OrderBy(pair => pair.Key));
     }
 
     public void DeleteSavedTimetable(string id, string projectId = LegacyProjectId)
@@ -2155,7 +2224,7 @@ public sealed class SqliteRepository
             new { CandidateId = candidateId, TimetableId = timetableId, RunId = runId }, tx);
         tx.Commit();
         return new SavedTimetableRecord(timetableId, name.Trim(), createdAt, rows, new List<SavedManualCrossLinkRow>(), ReadSnapshot((string)run.SnapshotJson,(long)run.SnapshotSchemaVersion),
-            JsonSerializer.Deserialize<Dictionary<int, int>>((string)candidate.LunchPeriodsJson));
+            JsonSerializer.Deserialize<Dictionary<int, int>>((string)candidate.LunchPeriodsJson), createdAt);
     }
 
     public IReadOnlyList<TimetableVersionRecord> LoadTimetableVersions(string savedTimetableId)

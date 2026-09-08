@@ -1274,14 +1274,22 @@ public sealed partial class ManualEditPage : Page
         }
 
         _savingCopyRequested = true;
+        var saved = false;
         try
         {
-            _context.Manual.TrySaveCopy();
+            saved = _context.Manual.TrySaveCopy();
         }
         finally
         {
             _savingCopyRequested = false;
         }
+        if (saved)
+        {
+            _context.RefreshWorkspace(force: true);
+            NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
+            return;
+        }
+
         QueueUpdatePage();
     }
 

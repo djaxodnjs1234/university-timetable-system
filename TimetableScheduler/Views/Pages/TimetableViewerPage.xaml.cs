@@ -108,7 +108,7 @@ public sealed partial class TimetableViewerPage : Page
         var savedRow = new SavedTimetableDisplayRow(record, _context.Workspace);
         ViewerPageHeader.Title = record.Name;
         ViewerPageHeader.Description =
-            $"만든 날짜 {record.CreatedAt:yyyy-MM-dd HH:mm} · 수업 {savedRow.AssignmentCount}개 · " +
+            $"최근 편집 일시 {savedRow.UpdatedAtDisplay} · 수업 {savedRow.AssignmentCount}개 · " +
             $"오류 {savedRow.ErrorCount}건 · 경고 {savedRow.WarningCount}건";
 
         PopulateFilterOptions();
