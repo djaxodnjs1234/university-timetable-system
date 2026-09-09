@@ -169,7 +169,7 @@
                 </Border>
             </Grid>
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space12}">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space12}" Margin="0,0,0,12">
                 <Button x:Name="CancelAutoScheduleSettingsButton" Content="취소" Style="{StaticResource GhostButtonStyle}" />
                 <Button x:Name="StartAutoScheduleButton" Content="자동 편성 시작" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
