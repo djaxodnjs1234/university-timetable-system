@@ -42,7 +42,9 @@ public sealed partial class ValidationReportPage : Page
 
     private IReadOnlyList<ReadinessIssueDisplayRow> SourceRows()
     {
+        var currentTimetableId = _context.CurrentTimetableId;
         return _context.Workspace.SavedTimetables
+            .Where(timetable => string.Equals(timetable.Id, currentTimetableId, StringComparison.Ordinal))
             .SelectMany(BuildTimetableRows)
             .ToList();
     }

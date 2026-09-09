@@ -25,16 +25,11 @@ public sealed partial class AppSidebar : UserControl
 
     public void SetProjectNavigationVisible(bool isVisible)
     {
+        TimetableNavigationSection.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
+        DataNavigationSection.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
+
         FrameworkElement[] projectNavigationElements =
         [
-            TimetableSectionText,
-            TimetableListNavigationButton,
-            ChangeHistoryNavigationButton,
-            DataSectionText,
-            CourseManagementNavigationButton,
-            ProfessorManagementNavigationButton,
-            RoomManagementNavigationButton,
-            SchedulingRulesNavigationButton,
             SemesterSettingsNavigationButton,
             BackupRestoreNavigationButton,
         ];
