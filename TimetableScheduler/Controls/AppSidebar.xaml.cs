@@ -23,24 +23,33 @@ public sealed partial class AppSidebar : UserControl
     public event EventHandler<string>? NavigationRequested;
     public bool IsCompact { get; private set; }
 
-    public void SetProjectNavigationVisible(bool isVisible)
+    public void SetProjectNavigationVisible(bool isVisible, bool isTimetableCreationWorkflowActive)
     {
         FrameworkElement[] projectNavigationElements =
         [
             TimetableSectionText,
             TimetableListNavigationButton,
             ChangeHistoryNavigationButton,
-            DataSectionText,
-            CourseManagementNavigationButton,
-            ProfessorManagementNavigationButton,
-            RoomManagementNavigationButton,
-            SchedulingRulesNavigationButton,
             SemesterSettingsNavigationButton,
             BackupRestoreNavigationButton,
         ];
 
         foreach (FrameworkElement element in projectNavigationElements)
             element.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
+
+        FrameworkElement[] dataManagementNavigationElements =
+        [
+            DataSectionText,
+            CourseManagementNavigationButton,
+            ProfessorManagementNavigationButton,
+            RoomManagementNavigationButton,
+            SchedulingRulesNavigationButton,
+        ];
+
+        foreach (FrameworkElement element in dataManagementNavigationElements)
+            element.Visibility = isVisible && !isTimetableCreationWorkflowActive
+                ? Visibility.Visible
+                : Visibility.Collapsed;
     }
 
     public void TogglePane()

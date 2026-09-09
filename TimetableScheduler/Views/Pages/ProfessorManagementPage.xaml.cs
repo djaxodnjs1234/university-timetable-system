@@ -393,7 +393,7 @@ public sealed partial class ProfessorManagementPage : Page
     }
 
     private void CompleteInputButton_Click(object sender, RoutedEventArgs e) =>
-        NavigationService.Instance.Navigate(_returnToReadiness && !_context.IsTimetableCreationWorkflowActive
+        NavigationService.Instance.Navigate(_returnToReadiness || _context.IsTimetableCreationWorkflowActive
             ? TimetableScheduler.Navigation.AppRoute.ProjectReadiness
             : TimetableScheduler.Navigation.AppRoute.RoomManagement);
 

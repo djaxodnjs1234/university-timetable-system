@@ -38,7 +38,7 @@
         </Border>
 
         <Grid Grid.Row="3" ColumnSpacing="{StaticResource Space24}">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="2*" /></Grid.ColumnDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="2*" /><ColumnDefinition Width="3*" /></Grid.ColumnDefinitions>
             <c:DataPanel Title="프로젝트 목록" Description="조건에 맞는 모든 프로젝트를 최근 작업 순서로 표시합니다.">
                 <Grid RowSpacing="{StaticResource Space8}">
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
@@ -54,7 +54,6 @@
                                             <TextBlock Text="{Binding LastActiveLabel}" Foreground="{StaticResource AccentLimeBrush}" Style="{StaticResource CaptionTextStyle}" />
                                         </StackPanel>
                                         <TextBlock Text="{Binding AcademicTermDisplay}" Style="{StaticResource BodyTextStyle}" />
-                                        <TextBlock Text="{Binding DepartmentName}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="{StaticResource Space4}">
                                         <TextBlock Text="{Binding TimetableCountText}" Style="{StaticResource BodyTextStyle}" HorizontalAlignment="Right" />
@@ -81,7 +80,6 @@
                             <StackPanel Spacing="{StaticResource Space8}">
                                 <TextBlock Text="학사 정보" Style="{StaticResource CaptionTextStyle}" />
                                 <TextBlock x:Name="ProjectPreviewAcademicText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                                <TextBlock x:Name="ProjectPreviewDepartmentText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
                         <StackPanel Spacing="{StaticResource Space8}">

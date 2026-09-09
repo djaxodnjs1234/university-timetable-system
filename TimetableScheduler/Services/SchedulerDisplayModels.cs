@@ -188,7 +188,7 @@ public sealed class SavedTimetableDisplayRow
     public int CrossLinkCount => Record.ManualCrossLinks?.Count ?? 0;
     public DateTime UpdatedAt => Record.UpdatedAt == default ? Record.CreatedAt : Record.UpdatedAt;
     public string UpdatedAtDisplay => UpdatedAt.ToString("yyyy-MM-dd HH:mm");
-    public string LastEditedAtDisplayText => $"최근 편집 일시 {UpdatedAtDisplay}";
+    public string LastEditedAtDisplayText => $"최근 작업 {UpdatedAtDisplay}";
     public string SearchText => $"{Id} {Name} {Status} {Year} {Semester} {Department}";
 
     public SavedTimetableDisplayRow(SavedTimetableRecord record, WorkspaceService workspace)

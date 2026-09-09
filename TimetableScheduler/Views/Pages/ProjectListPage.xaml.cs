@@ -202,7 +202,6 @@ public sealed partial class ProjectListPage : Page
         if (item is null) return;
         ProjectPreviewNameText.Text = item.Name;
         ProjectPreviewAcademicText.Text = item.AcademicTermDisplay;
-        ProjectPreviewDepartmentText.Text = $"소속: {item.DepartmentName}";
         ProjectPreviewTimetableText.Text = item.TimetableCountText;
         ProjectPreviewModifiedText.Text = $"최근 작업: {item.LastModifiedText}";
         ProjectLastActiveBadge.Visibility = item.IsLastActive ? Visibility.Visible : Visibility.Collapsed;
@@ -273,7 +272,6 @@ public sealed class ProjectTimetableItem
 {
     public string ProjectId { get; }
     public string Name { get; }
-    public string DepartmentName { get; }
     public string SemesterName { get; }
     public int AcademicYear { get; }
     public DateTime LastModifiedAt { get; }
@@ -289,7 +287,6 @@ public sealed class ProjectTimetableItem
     {
         ProjectId = project.Id;
         Name = project.Name;
-        DepartmentName = string.IsNullOrWhiteSpace(project.DepartmentName) ? "소속 미지정" : project.DepartmentName;
         SemesterName = string.IsNullOrWhiteSpace(project.SemesterName) ? "미지정 학기" : project.SemesterName;
         AcademicYear = project.AcademicYear;
         LatestTimetableId = latestTimetableId;

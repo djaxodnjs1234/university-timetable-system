@@ -40,7 +40,10 @@ public sealed class ManualCrossManager
         _workspace = workspace;
     }
 
-    public IReadOnlyList<ManualCrossCourseOption> GetFirstCourseOptions(int grade)
+    public IReadOnlyList<ManualCrossCourseOption> GetFirstCourseOptions(int grade) =>
+        GetCourseOptions(grade);
+
+    public IReadOnlyList<ManualCrossCourseOption> GetCourseOptions(int grade)
     {
         var usedBaseIds = UsedBaseIds();
         return CourseBaseGroups()
@@ -59,13 +62,9 @@ public sealed class ManualCrossManager
         if (string.IsNullOrWhiteSpace(firstBaseId))
             return Array.Empty<ManualCrossCourseOption>();
 
-        return CourseBaseGroups()
-            .Where(pair => !string.Equals(pair.Key, firstBaseId, StringComparison.Ordinal))
-            .Where(pair => IsCrossCandidateGrade(pair.Value[0].Grade))
-            .Where(pair => pair.Value[0].Grade == grade)
-            .Where(pair => ValidatePair(firstBaseId, pair.Key).CanAdd)
-            .OrderBy(pair => pair.Key, StringComparer.Ordinal)
-            .Select(pair => ToCourseOption(pair.Key, pair.Value))
+        return GetCourseOptions(grade)
+            .Where(option => !string.Equals(option.BaseId, firstBaseId, StringComparison.Ordinal))
+            .Where(option => ValidatePair(firstBaseId, option.BaseId).CanAdd)
             .ToList();
     }
 

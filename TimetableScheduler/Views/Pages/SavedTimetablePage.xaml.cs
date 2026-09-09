@@ -241,7 +241,7 @@ public sealed partial class SavedTimetablePage : Page
     {
         _context.RefreshWorkspace();
         _context.BeginTimetableCreationWorkflow();
-        NavigationService.Instance.Navigate(AppRoute.CourseManagement);
+        NavigationService.Instance.Navigate(AppRoute.ProjectReadiness);
     }
 
     private void ConfigureFinalizedCollectionMode()

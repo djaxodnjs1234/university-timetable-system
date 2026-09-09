@@ -63,8 +63,11 @@ public sealed class ManualCrossManagerTests : IDisposable
         var manager = new ManualCrossManager(workspace);
 
         var secondOptions = manager.GetSecondCourseOptions(2, "A").Select(option => option.BaseId).ToList();
+        var gradeOptions = manager.GetCourseOptions(2).Select(option => option.BaseId).ToList();
 
         Assert.Equal(new[] { "B" }, secondOptions);
+        Assert.Equal(new[] { "A", "B", "E", "F", "G" }, gradeOptions);
+        Assert.False(manager.ValidatePair("A", "C").CanAdd);
         Assert.DoesNotContain(manager.GetFirstCourseOptions(2), option => option.BaseId == "H");
     }
 

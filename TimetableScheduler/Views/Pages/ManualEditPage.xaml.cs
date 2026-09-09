@@ -1286,6 +1286,8 @@ public sealed partial class ManualEditPage : Page
         if (saved)
         {
             _context.RefreshWorkspace(force: true);
+            _context.EndTimetableCreationWorkflow();
+            await Task.Yield();
             NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
             return;
         }

@@ -56,99 +56,97 @@
                         </StackPanel>
                     </c:DataPanel>
 
-                    <c:DataPanel Title="선호 조건" Description="생성된 시간표 품질을 높이기 위한 선택 조건입니다.">
-                        <StackPanel Spacing="{StaticResource Space8}">
-                            <CheckBox x:Name="UseSc01CheckBox" Content="SC01 선호 조건 우선 반영" />
-                            <CheckBox x:Name="UseSc02CheckBox" Content="SC02 선호 조건 우선 반영" />
-                            <CheckBox x:Name="UseSc03CheckBox" Content="SC03 선호 조건 우선 반영" />
-                            <CheckBox x:Name="UseSc04CheckBox" Content="SC04 선호 조건 우선 반영" />
-                        </StackPanel>
-                    </c:DataPanel>
-
                     <c:DataPanel Title="수동 크로스" Description="자동 편성 전에 두 과목의 대응 분반을 같은 시간으로 묶습니다.">
-                        <StackPanel Spacing="{StaticResource Space12}">
-                            <ComboBox
-                                x:Name="ManualCrossGradeComboBox"
-                                Header="학년"
-                                DisplayMemberPath="DisplayName"
-                                HorizontalAlignment="Left"
-                                MinWidth="180"
-                                AutomationProperties.Name="수동 크로스 학년" />
+                        <Grid RowSpacing="{StaticResource Space12}" ColumnSpacing="{StaticResource Space12}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
 
-                            <Grid RowSpacing="{StaticResource Space12}" ColumnSpacing="{StaticResource Space12}">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <StackPanel Spacing="{StaticResource Space8}">
-                                    <TextBlock Text="첫 과목" Style="{StaticResource CaptionTextStyle}" />
-                                    <ListView
-                                        x:Name="ManualCrossFirstCourseListView"
-                                        MaxHeight="220"
-                                        ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                        AutomationProperties.Name="수동 크로스 첫 과목 목록">
-                                        <ListView.ItemTemplate>
-                                            <DataTemplate>
+                            <StackPanel Spacing="{StaticResource Space8}">
+                                <ComboBox
+                                    x:Name="ManualCrossGradeComboBox"
+                                    Header="학년"
+                                    DisplayMemberPath="DisplayName"
+                                    HorizontalAlignment="Left"
+                                    MinWidth="180"
+                                    AutomationProperties.Name="수동 크로스 학년" />
+                                <Grid ColumnSpacing="{StaticResource Space8}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="3*" />
+                                        <ColumnDefinition Width="2*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="교과목 선택 (최대 2개)" Style="{StaticResource CaptionTextStyle}" />
+                                    <TextBlock Grid.Column="1" Text="블록" Style="{StaticResource CaptionTextStyle}" />
+                                </Grid>
+                                <ListView
+                                    x:Name="ManualCrossCourseListView"
+                                    MaxHeight="340"
+                                    SelectionMode="Multiple"
+                                    ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                    AutomationProperties.Name="수동 크로스 교과목 목록">
+                                    <ListView.ItemContainerStyle>
+                                        <Style TargetType="ListViewItem">
+                                            <Setter Property="IsEnabled" Value="{Binding IsEnabled}" />
+                                            <Setter Property="Opacity" Value="{Binding Opacity}" />
+                                            <Setter Property="FontWeight" Value="{Binding FontWeight}" />
+                                            <Setter Property="ToolTipService.ToolTip" Value="{Binding DisabledReason}" />
+                                        </Style>
+                                    </ListView.ItemContainerStyle>
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Padding="{StaticResource InsetPadding12}" ColumnSpacing="{StaticResource Space8}">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                </Grid.RowDefinitions>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="3*" />
+                                                    <ColumnDefinition Width="2*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding CourseName}" TextTrimming="CharacterEllipsis" Style="{StaticResource BodyTextStyle}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding BlockDisplay}" TextTrimming="CharacterEllipsis" Style="{StaticResource BodyTextStyle}" />
                                                 <TextBlock
-                                                    Text="{Binding Display}"
-                                                    TextWrapping="Wrap"
-                                                    Style="{StaticResource BodyTextStyle}"
-                                                    Padding="{StaticResource InsetPadding12}" />
-                                            </DataTemplate>
-                                        </ListView.ItemTemplate>
-                                    </ListView>
-                                </StackPanel>
+                                                    Grid.Row="1"
+                                                    Grid.ColumnSpan="2"
+                                                    Text="{Binding DisabledReason}"
+                                                    Visibility="{Binding DisabledReasonVisibility}"
+                                                    Foreground="{StaticResource WarningBrush}"
+                                                    Style="{StaticResource CaptionTextStyle}"
+                                                    TextWrapping="Wrap" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                                <Button x:Name="AddManualCrossButton" Content="수동 크로스 추가" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Left" />
+                            </StackPanel>
 
-                                <StackPanel Grid.Column="1" Spacing="{StaticResource Space8}">
-                                    <TextBlock Text="두 번째 과목" Style="{StaticResource CaptionTextStyle}" />
-                                    <ListView
-                                        x:Name="ManualCrossSecondCourseListView"
-                                        MaxHeight="220"
-                                        ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                        AutomationProperties.Name="수동 크로스 두 번째 과목 목록">
-                                        <ListView.ItemTemplate>
-                                            <DataTemplate>
-                                                <TextBlock
-                                                    Text="{Binding Display}"
-                                                    TextWrapping="Wrap"
-                                                    Style="{StaticResource BodyTextStyle}"
-                                                    Padding="{StaticResource InsetPadding12}" />
-                                            </DataTemplate>
-                                        </ListView.ItemTemplate>
-                                    </ListView>
-                                </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="{StaticResource Space8}">
+                                <TextBlock Text="등록된 Cross" Style="{StaticResource CaptionTextStyle}" />
+                                <ListView
+                                    x:Name="ManualCrossGroupListView"
+                                    MaxHeight="420"
+                                    ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                    AutomationProperties.Name="등록된 수동 크로스 목록">
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock
+                                                Text="{Binding Display}"
+                                                TextWrapping="Wrap"
+                                                Style="{StaticResource BodyTextStyle}"
+                                                Padding="{StaticResource InsetPadding12}" />
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                                <Button x:Name="DeleteManualCrossButton" Content="선택 삭제" Style="{StaticResource DangerButtonStyle}" HorizontalAlignment="Left" />
+                            </StackPanel>
 
-                                <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Spacing="{StaticResource Space8}">
-                                    <TextBlock Text="등록된 Cross" Style="{StaticResource CaptionTextStyle}" />
-                                    <ListView
-                                        x:Name="ManualCrossGroupListView"
-                                        MaxHeight="140"
-                                        ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                        AutomationProperties.Name="등록된 수동 크로스 목록">
-                                        <ListView.ItemTemplate>
-                                            <DataTemplate>
-                                                <TextBlock
-                                                    Text="{Binding Display}"
-                                                    TextWrapping="Wrap"
-                                                    Style="{StaticResource BodyTextStyle}"
-                                                    Padding="{StaticResource InsetPadding12}" />
-                                            </DataTemplate>
-                                        </ListView.ItemTemplate>
-                                    </ListView>
-                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
-                                        <Button x:Name="AddManualCrossButton" Content="수동 크로스 추가" Style="{StaticResource AccentButtonStyle}" />
-                                        <Button x:Name="DeleteManualCrossButton" Content="선택 삭제" Style="{StaticResource DangerButtonStyle}" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </Grid>
-
-                            <TextBlock x:Name="ManualCrossStatusText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                        </StackPanel>
+                            <TextBlock x:Name="ManualCrossStatusText" Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                        </Grid>
                     </c:DataPanel>
                 </StackPanel>
 
@@ -158,6 +156,14 @@
                         <TextBlock x:Name="InputSummaryText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                         <c:StatusBadge x:Name="InputStatusBadge" Variant="Info" />
                         <TextBlock x:Name="InputIssueSummaryText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                        <c:DataPanel Title="선호 조건" Description="생성된 시간표 품질을 높이기 위한 선택 조건입니다.">
+                            <StackPanel Spacing="{StaticResource Space8}">
+                                <CheckBox x:Name="UseSc01CheckBox" Content="SC01 선호 조건 우선 반영" />
+                                <CheckBox x:Name="UseSc02CheckBox" Content="SC02 선호 조건 우선 반영" />
+                                <CheckBox x:Name="UseSc03CheckBox" Content="SC03 선호 조건 우선 반영" />
+                                <CheckBox x:Name="UseSc04CheckBox" Content="SC04 선호 조건 우선 반영" />
+                            </StackPanel>
+                        </c:DataPanel>
                         <TextBlock Text="고정 시간, 교수 가능 시간, 강의실 제약, Cross 규칙은 DB에서 읽습니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>

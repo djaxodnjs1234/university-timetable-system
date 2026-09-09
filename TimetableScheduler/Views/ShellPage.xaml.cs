@@ -140,7 +140,9 @@ public sealed partial class ShellPage : Page
                 isFinalizedCollection ? "" : activeProject?.AcademicTermDisplay ?? "",
                 e.CanGoBack);
             ShellTitleBar.SetProjectNavigationContext(_hasProjectNavigationContext);
-            ShellSidebar.SetProjectNavigationVisible(_hasProjectNavigationContext);
+            ShellSidebar.SetProjectNavigationVisible(
+                _hasProjectNavigationContext,
+                context.IsTimetableCreationWorkflowActive);
             ShellSidebar.SetSelectedRoute(e.RouteKey);
             NavigationErrorInfoBar.IsOpen = false;
         }

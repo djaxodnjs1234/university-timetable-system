@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
@@ -38,8 +39,7 @@ public sealed partial class AutoScheduleSettingsPage : Page
         PreferenceWeightNumberBox.ValueChanged += Settings_ValueChanged;
         LunchPolicyComboBox.SelectionChanged += Settings_SelectionChanged;
         ManualCrossGradeComboBox.SelectionChanged += ManualCrossGradeComboBox_SelectionChanged;
-        ManualCrossFirstCourseListView.SelectionChanged += ManualCrossFirstCourseListView_SelectionChanged;
-        ManualCrossSecondCourseListView.SelectionChanged += ManualCrossSecondCourseListView_SelectionChanged;
+        ManualCrossCourseListView.SelectionChanged += ManualCrossCourseListView_SelectionChanged;
         ManualCrossGroupListView.SelectionChanged += ManualCrossGroupListView_SelectionChanged;
         ConsiderRetakeStudentsCheckBox.Checked += Settings_CheckChanged;
         ConsiderRetakeStudentsCheckBox.Unchecked += Settings_CheckChanged;
@@ -141,7 +141,10 @@ public sealed partial class AutoScheduleSettingsPage : Page
         NavigationService.Instance.Navigate(AppRoute.AutoScheduleProgress);
     }
 
-    private void RebuildManualCrossSection(bool resetCourseSelection = false, string? selectedCrossGroupId = null)
+    private void RebuildManualCrossSection(
+        bool resetCourseSelection = false,
+        string? selectedCrossGroupId = null,
+        IReadOnlyList<string>? selectedCourseIds = null)
     {
         _isUpdatingManualCrossControls = true;
         try
@@ -150,27 +153,32 @@ public sealed partial class AutoScheduleSettingsPage : Page
                 ManualCrossGradeComboBox.SelectedItem = AcademicLevels.All.FirstOrDefault();
 
             var grade = SelectedManualCrossGrade();
-            var previousFirstId = resetCourseSelection
-                ? null
-                : (ManualCrossFirstCourseListView.SelectedItem as ManualCrossCourseOption)?.BaseId;
-            var previousSecondId = resetCourseSelection
-                ? null
-                : (ManualCrossSecondCourseListView.SelectedItem as ManualCrossCourseOption)?.BaseId;
+            var previousCourseIds = resetCourseSelection
+                ? Array.Empty<string>()
+                : selectedCourseIds
+                    ?? ManualCrossCourseListView.SelectedItems
+                        .OfType<ManualCrossCourseListItem>()
+                        .Select(item => item.BaseId)
+                        .ToArray();
             var previousCrossGroupId = selectedCrossGroupId
                 ?? (ManualCrossGroupListView.SelectedItem as ManualCrossGroupOption)?.Id;
 
-            var firstOptions = _manualCrossManager.GetFirstCourseOptions(grade);
-            ManualCrossFirstCourseListView.ItemsSource = firstOptions;
-            var firstSelection = firstOptions.FirstOrDefault(option =>
-                string.Equals(option.BaseId, previousFirstId, StringComparison.Ordinal));
-            ManualCrossFirstCourseListView.SelectedItem = firstSelection;
-
-            var secondOptions = firstSelection is null
-                ? Array.Empty<ManualCrossCourseOption>()
-                : _manualCrossManager.GetSecondCourseOptions(grade, firstSelection.BaseId);
-            ManualCrossSecondCourseListView.ItemsSource = secondOptions;
-            ManualCrossSecondCourseListView.SelectedItem = secondOptions.FirstOrDefault(option =>
-                string.Equals(option.BaseId, previousSecondId, StringComparison.Ordinal));
+            var allOptions = _manualCrossManager.GetCourseOptions(grade);
+            var availableBaseIds = _manualCrossManager.GetFirstCourseOptions(grade)
+                .Select(option => option.BaseId)
+                .ToHashSet(StringComparer.Ordinal);
+            var retainedCourseIds = previousCourseIds
+                .Where(id => allOptions.Any(option => string.Equals(option.BaseId, id, StringComparison.Ordinal)))
+                .Distinct(StringComparer.Ordinal)
+                .Take(2)
+                .ToArray();
+            var courseItems = allOptions
+                .Select(option => BuildManualCrossCourseListItem(option, retainedCourseIds, availableBaseIds))
+                .ToList();
+            ManualCrossCourseListView.SelectedItems.Clear();
+            ManualCrossCourseListView.ItemsSource = courseItems;
+            foreach (var item in courseItems.Where(item => retainedCourseIds.Contains(item.BaseId, StringComparer.Ordinal)))
+                ManualCrossCourseListView.SelectedItems.Add(item);
 
             var registered = _manualCrossManager.GetRegisteredCrossGroups();
             ManualCrossGroupListView.ItemsSource = registered;
@@ -183,6 +191,34 @@ public sealed partial class AutoScheduleSettingsPage : Page
         }
 
         UpdateManualCrossActionState();
+    }
+
+    private ManualCrossCourseListItem BuildManualCrossCourseListItem(
+        ManualCrossCourseOption option,
+        IReadOnlyList<string> selectedCourseIds,
+        IReadOnlySet<string> availableBaseIds)
+    {
+        if (selectedCourseIds.Contains(option.BaseId, StringComparer.Ordinal))
+            return new ManualCrossCourseListItem(option, true, "", true);
+
+        if (selectedCourseIds.Count == 0)
+        {
+            return availableBaseIds.Contains(option.BaseId)
+                ? new ManualCrossCourseListItem(option, true, "", false)
+                : new ManualCrossCourseListItem(
+                    option,
+                    false,
+                    "이미 등록되었거나 Cross 등록 조건을 만족하지 않는 과목입니다.",
+                    false);
+        }
+
+        if (selectedCourseIds.Count == 1)
+        {
+            var validation = _manualCrossManager.ValidatePair(selectedCourseIds[0], option.BaseId);
+            return new ManualCrossCourseListItem(option, validation.CanAdd, validation.Message, false);
+        }
+
+        return new ManualCrossCourseListItem(option, false, "수동 Cross는 한 번에 두 과목만 선택할 수 있습니다.", false);
     }
 
     private int SelectedManualCrossGrade() =>
@@ -199,9 +235,14 @@ public sealed partial class AutoScheduleSettingsPage : Page
 
     private void UpdateManualCrossActionState()
     {
-        var first = ManualCrossFirstCourseListView.SelectedItem as ManualCrossCourseOption;
-        var second = ManualCrossSecondCourseListView.SelectedItem as ManualCrossCourseOption;
-        var validation = _manualCrossManager.ValidatePair(first?.BaseId, second?.BaseId);
+        var selectedCourseIds = ManualCrossCourseListView.SelectedItems
+            .OfType<ManualCrossCourseListItem>()
+            .Select(item => item.BaseId)
+            .Take(2)
+            .ToArray();
+        var validation = _manualCrossManager.ValidatePair(
+            selectedCourseIds.ElementAtOrDefault(0),
+            selectedCourseIds.ElementAtOrDefault(1));
 
         AddManualCrossButton.IsEnabled = validation.CanAdd;
         ToolTipService.SetToolTip(
@@ -224,19 +265,19 @@ public sealed partial class AutoScheduleSettingsPage : Page
         RebuildManualCrossSection(resetCourseSelection: true);
     }
 
-    private void ManualCrossFirstCourseListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void ManualCrossCourseListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_isUpdatingManualCrossControls)
             return;
 
         ManualCrossStatusText.Text = "";
-        RebuildManualCrossSection();
-    }
-
-    private void ManualCrossSecondCourseListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (!_isUpdatingManualCrossControls)
-            UpdateManualCrossActionState();
+        var selectedCourseIds = ManualCrossCourseListView.SelectedItems
+            .OfType<ManualCrossCourseListItem>()
+            .Select(item => item.BaseId)
+            .Distinct(StringComparer.Ordinal)
+            .Take(2)
+            .ToArray();
+        RebuildManualCrossSection(selectedCourseIds: selectedCourseIds);
     }
 
     private void ManualCrossGroupListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -247,9 +288,14 @@ public sealed partial class AutoScheduleSettingsPage : Page
 
     private void AddManualCrossButton_Click(object sender, RoutedEventArgs e)
     {
-        var first = ManualCrossFirstCourseListView.SelectedItem as ManualCrossCourseOption;
-        var second = ManualCrossSecondCourseListView.SelectedItem as ManualCrossCourseOption;
-        var result = _manualCrossManager.TryAddCross(first?.BaseId, second?.BaseId);
+        var selectedCourseIds = ManualCrossCourseListView.SelectedItems
+            .OfType<ManualCrossCourseListItem>()
+            .Select(item => item.BaseId)
+            .Take(2)
+            .ToArray();
+        var result = _manualCrossManager.TryAddCross(
+            selectedCourseIds.ElementAtOrDefault(0),
+            selectedCourseIds.ElementAtOrDefault(1));
         ManualCrossStatusText.Text = result.Message;
         if (!result.Success)
         {
@@ -330,4 +376,18 @@ public sealed partial class AutoScheduleSettingsPage : Page
 
     private static double ReadDouble(double value, double fallback) =>
         double.IsNaN(value) || double.IsInfinity(value) ? fallback : value;
+
+    private sealed record ManualCrossCourseListItem(
+        ManualCrossCourseOption Course,
+        bool IsEnabled,
+        string DisabledReason,
+        bool IsSelected)
+    {
+        public string BaseId => Course.BaseId;
+        public string CourseName => Course.Name;
+        public string BlockDisplay => Course.BlockStructure;
+        public double Opacity => IsEnabled ? 1 : 0.38;
+        public Windows.UI.Text.FontWeight FontWeight => IsSelected ? FontWeights.SemiBold : FontWeights.Normal;
+        public Visibility DisabledReasonVisibility => IsEnabled ? Visibility.Collapsed : Visibility.Visible;
+    }
 }
