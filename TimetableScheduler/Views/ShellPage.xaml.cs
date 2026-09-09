@@ -52,7 +52,7 @@ public sealed partial class ShellPage : Page
     {
         try
         {
-            NavigationService.Instance.Navigate(routeKey);
+            NavigationService.Instance.NavigateExitingTimetableCreationWorkflow(routeKey);
         }
         catch (System.Exception ex)
         {
@@ -65,7 +65,7 @@ public sealed partial class ShellPage : Page
     {
         try
         {
-            NavigationService.Instance.GoBack();
+            NavigationService.Instance.GoBackExitingTimetableCreationWorkflow();
         }
         catch (System.Exception ex)
         {

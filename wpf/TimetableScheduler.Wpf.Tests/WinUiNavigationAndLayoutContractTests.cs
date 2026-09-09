@@ -53,6 +53,24 @@ public class WinUiNavigationAndLayoutContractTests
         Assert.Contains("NavigationService.Instance.Navigate(AppRoute.ProjectList);", shell);
     }
 
+    [Fact]
+    public void TimetableCreationWorkflow_ExitsThroughBackSidebarAndExplicitCancel()
+    {
+        var navigationService = ReadWinUiFile("Services", "NavigationService.cs");
+        var shell = ReadWinUiFile("Views", "ShellPage.xaml.cs");
+        var navigationIntent = ReadWinUiFile("Views", "Pages", "NavigationIntent.cs");
+
+        Assert.Contains("NavigateExitingTimetableCreationWorkflow", navigationService);
+        Assert.Contains("GoBackExitingTimetableCreationWorkflow", navigationService);
+        Assert.Contains("context.EndTimetableCreationWorkflow();", navigationService);
+        Assert.Contains("if (!navigated && wasActive)", navigationService);
+        Assert.Contains("context.BeginTimetableCreationWorkflow();", navigationService);
+        Assert.Contains("NavigationService.Instance.NavigateExitingTimetableCreationWorkflow(routeKey);", shell);
+        Assert.Contains("NavigationService.Instance.GoBackExitingTimetableCreationWorkflow();", shell);
+        Assert.Contains("name == \"CancelAutoScheduleSettingsButton\"", navigationIntent);
+        Assert.Contains("NavigationService.Instance.GoBackExitingTimetableCreationWorkflow()", navigationIntent);
+    }
+
     private static string ReadWinUiFile(params string[] relativeParts)
     {
         foreach (var start in new[]

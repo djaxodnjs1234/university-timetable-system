@@ -97,6 +97,26 @@ public sealed class NavigationService
         }
     }
 
+    public bool NavigateExitingTimetableCreationWorkflow(string routeKey, object? parameter = null) =>
+        ExitTimetableCreationWorkflowForNavigation(() => Navigate(routeKey, parameter));
+
+    public bool GoBackExitingTimetableCreationWorkflow() =>
+        ExitTimetableCreationWorkflowForNavigation(GoBack);
+
+    private static bool ExitTimetableCreationWorkflowForNavigation(Func<bool> navigate)
+    {
+        var context = App.GetRequiredService<SchedulerAppContext>();
+        var wasActive = context.IsTimetableCreationWorkflowActive;
+        if (wasActive)
+            context.EndTimetableCreationWorkflow();
+
+        var navigated = navigate();
+        if (!navigated && wasActive)
+            context.BeginTimetableCreationWorkflow();
+
+        return navigated;
+    }
+
     public bool NavigateReplacingCurrent(string routeKey, object? parameter = null)
     {
         if (_frame is null)

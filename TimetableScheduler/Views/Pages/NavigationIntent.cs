@@ -85,8 +85,17 @@ public static class NavigationIntent
 
             if (BackFallbackRoutes.TryGetValue(name, out var fallbackRoute))
             {
-                if (!NavigationService.Instance.GoBack())
-                    NavigationService.Instance.Navigate(fallbackRoute);
+                var exitsTimetableCreation = name == "CancelAutoScheduleSettingsButton";
+                var wentBack = exitsTimetableCreation
+                    ? NavigationService.Instance.GoBackExitingTimetableCreationWorkflow()
+                    : NavigationService.Instance.GoBack();
+                if (!wentBack)
+                {
+                    if (exitsTimetableCreation)
+                        NavigationService.Instance.NavigateExitingTimetableCreationWorkflow(fallbackRoute);
+                    else
+                        NavigationService.Instance.Navigate(fallbackRoute);
+                }
                 return;
             }
 
