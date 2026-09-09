@@ -28,7 +28,7 @@ public static class AppRouteRegistry
         new(AppRoute.AutoScheduleFailure, typeof(AutoScheduleFailurePage), "자동 편성 실패 진단", "자동 편성", "홈 > 자동 편성 > 생성 실패", AppRoute.AutoScheduleFailure),
         new(AppRoute.SolutionPreview, typeof(SolutionPreviewPage), "후보 1 미리보기", "자동 편성", "홈 > 자동 편성 > 후보 1 미리보기", AppRoute.SolutionPreview),
 
-        new(AppRoute.SavedTimetable, typeof(SavedTimetablePage), "시간표 목록", "시간표", "홈 > 시간표 > 시간표 목록", AppRoute.SavedTimetable),
+        new(AppRoute.SavedTimetable, typeof(SavedTimetablePage), "전체 시간표", "시간표", "홈 > 시간표 > 전체 시간표", AppRoute.SavedTimetable),
         new(AppRoute.TimetableViewer, typeof(TimetableViewerPage), "시간표 조회", "시간표", "홈 > 시간표 > 시간표 조회", AppRoute.TimetableViewer),
         new(AppRoute.ManualEdit, typeof(ManualEditPage), "수동 편집", "시간표", "홈 > 시간표 > 수동 편집", AppRoute.ManualEdit),
         new(AppRoute.ValidationReport, typeof(ValidationReportPage), "최종 검증 보고서", "시간표", "홈 > 시간표 > 최종 검증", AppRoute.ValidationReport),

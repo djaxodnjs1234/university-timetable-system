@@ -232,9 +232,16 @@ public sealed partial class ProjectListPage : Page
 
     private void SelectDuplicateSourceNextButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_selectedDuplicateSource is null) return;
+        var source = ProjectListView.SelectedItem as ProjectTimetableItem ?? _selectedDuplicateSource;
+        if (source is null)
+        {
+            ShowError("복제할 원본 프로젝트를 선택하세요.");
+            return;
+        }
+
+        _selectedDuplicateSource = source;
         NavigationService.Instance.Navigate(AppRoute.NewProjectSetup,
-            new NewProjectSetupRequest(NewProjectStartMethod.Duplicate, _selectedDuplicateSource.ProjectId));
+            new NewProjectSetupRequest(NewProjectStartMethod.Duplicate, source.ProjectId));
     }
 
     private async void DeleteSelectedProjectButton_Click(object sender, RoutedEventArgs e)

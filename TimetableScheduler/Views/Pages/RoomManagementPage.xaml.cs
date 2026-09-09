@@ -27,7 +27,7 @@ public sealed partial class RoomManagementPage : Page
     {
         InitializeComponent();
         RoomListView.ItemsSource = _roomsView;
-        RoomTypeComboBox.SelectionChanged += RoomInfoEditor_Changed;
+        RoomIsLabToggle.Toggled += RoomInfoEditor_Changed;
         RoomCapacityNumberBox.ValueChanged += RoomInfoEditor_Changed;
         Input.SelectRoomCommand.Execute(null);
         RefreshList();
@@ -95,10 +95,9 @@ public sealed partial class RoomManagementPage : Page
             _isLoadingRoomInfo = true;
             RoomDetailTitleText.Text = "목록에서 강의실을 선택하세요.";
             RoomCodeText.Text = "-";
-            RoomTypeComboBox.SelectedIndex = -1;
+            RoomIsLabToggle.IsOn = false;
             RoomCapacityNumberBox.Value = double.NaN;
             _isLoadingRoomInfo = false;
-            RoomEquipmentInfoText.Text = "-";
             SaveRoomInfoButton.IsEnabled = false;
             DeleteRoomButton.IsEnabled = false;
             return;
@@ -106,12 +105,9 @@ public sealed partial class RoomManagementPage : Page
         _isLoadingRoomInfo = true;
         RoomDetailTitleText.Text = item.Room.Name;
         RoomCodeText.Text = item.Room.Id;
-        RoomTypeComboBox.SelectedIndex = item.Room.IsLab ? 1 : 0;
+        RoomIsLabToggle.IsOn = item.Room.IsLab;
         RoomCapacityNumberBox.Value = item.Room.Capacity;
         _isLoadingRoomInfo = false;
-        RoomEquipmentInfoText.Text = item.IsImportedFromExcel
-            ? "Excel 원본에 포함된 강의실입니다. 세부 장비 목록 필드는 현재 데이터 모델에 없습니다."
-            : "등록된 세부 장비 정보가 없습니다.";
         UpdateRoomInfoSaveState();
         DeleteRoomButton.IsEnabled = true;
     }
@@ -134,7 +130,7 @@ public sealed partial class RoomManagementPage : Page
         var capacity = double.IsNaN(RoomCapacityNumberBox.Value)
             ? 0
             : Math.Max(0, (int)RoomCapacityNumberBox.Value);
-        SaveRoomInfoButton.IsEnabled = item.Room.IsLab != (RoomTypeComboBox.SelectedIndex == 1)
+        SaveRoomInfoButton.IsEnabled = item.Room.IsLab != RoomIsLabToggle.IsOn
             || item.Room.Capacity != capacity;
     }
 
@@ -146,7 +142,7 @@ public sealed partial class RoomManagementPage : Page
 
         try
         {
-            item.Room.IsLab = RoomTypeComboBox.SelectedIndex == 1;
+            item.Room.IsLab = RoomIsLabToggle.IsOn;
             item.Room.Capacity = double.IsNaN(RoomCapacityNumberBox.Value)
                 ? 0
                 : Math.Max(0, (int)RoomCapacityNumberBox.Value);

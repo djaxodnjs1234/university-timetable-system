@@ -106,8 +106,9 @@ public sealed class NavigationRegressionTests
 
         Assert.Contains("_context.SelectProject(item.ProjectId)", projectList, StringComparison.Ordinal);
         Assert.Contains("NavigationService.Instance.Navigate(AppRoute.SavedTimetable)", projectList, StringComparison.Ordinal);
-        Assert.Equal(2, setup.Split("NavigateReplacingCurrent(AppRoute.SavedTimetable)", StringSplitOptions.None).Length - 1);
-        Assert.Contains("new ExcelImportRequest(excelFilePath!)", setup, StringComparison.Ordinal);
+        Assert.Equal(3, setup.Split("NavigateReplacingCurrent(AppRoute.SavedTimetable)", StringSplitOptions.None).Length - 1);
+        Assert.Contains("_context.Workspace.ApplyExcelImport(excelImportPreview!)", setup, StringComparison.Ordinal);
+        Assert.DoesNotContain("new ExcelImportRequest(excelFilePath!)", setup, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -466,7 +467,7 @@ public sealed class NavigationRegressionTests
         Assert.Contains("entry.Parameter is not FinalizedTimetableCollectionRequest", navigation, StringComparison.Ordinal);
         Assert.Contains("확정 시간표 모아보기", shell, StringComparison.Ordinal);
         Assert.Contains("확정 시간표 모아보기", breadcrumb, StringComparison.Ordinal);
-        Assert.Contains("현재 프로젝트 · 확정 시간표 모아보기", savedList, StringComparison.Ordinal);
+        Assert.Contains("현재 프로젝트: 확정 시간표 모아보기", savedList, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -502,9 +503,10 @@ public sealed class NavigationRegressionTests
         Assert.Contains("CompleteInputButton.Visibility = _context.IsTimetableCreationWorkflowActive", course, StringComparison.Ordinal);
         Assert.Contains("CompleteInputButton.Visibility = _context.IsTimetableCreationWorkflowActive", professor, StringComparison.Ordinal);
         Assert.Contains("CompleteInputButton.Visibility = _context.IsTimetableCreationWorkflowActive", room, StringComparison.Ordinal);
-        Assert.Contains("isVisible && !isTimetableCreationWorkflowActive", sidebar, StringComparison.Ordinal);
+        Assert.Contains("isVisible && showDataNavigation", sidebar, StringComparison.Ordinal);
         Assert.Contains("SchedulingRulesNavigationButton", sidebar, StringComparison.Ordinal);
-        Assert.Contains("context.IsTimetableCreationWorkflowActive", shell, StringComparison.Ordinal);
+        Assert.Contains("e.RouteKey == AppRoute.SavedTimetable", shell, StringComparison.Ordinal);
+        Assert.Contains("&& !isFinalizedCollection", shell, StringComparison.Ordinal);
         Assert.DoesNotContain("RoomAvailabilityMatrix", roomXaml, StringComparison.Ordinal);
         Assert.DoesNotContain("SaveRoomAvailabilityButton", roomXaml, StringComparison.Ordinal);
         Assert.Contains("Grid.ColumnSpan=\"7\"", titleBar, StringComparison.Ordinal);
@@ -588,8 +590,8 @@ public sealed class NavigationRegressionTests
         Assert.Contains("FitRowsToAvailableHeight = true", preview, StringComparison.Ordinal);
         Assert.Contains("ProfessorPreferenceMatrixControl.HasChanges", professor, StringComparison.Ordinal);
         Assert.Contains("ProfessorAvailableBrush", matrix, StringComparison.Ordinal);
-        Assert.Contains("ProfessorPreferredBrush", matrix, StringComparison.Ordinal);
-        Assert.Contains("ProfessorDiscouragedBrush", matrix, StringComparison.Ordinal);
+        Assert.DoesNotContain("ProfessorPreferredBrush", matrix, StringComparison.Ordinal);
+        Assert.DoesNotContain("ProfessorDiscouragedBrush", matrix, StringComparison.Ordinal);
         Assert.Contains("ProfessorUnavailableBrush", matrix, StringComparison.Ordinal);
     }
 

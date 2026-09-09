@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using TimetableScheduler.Data;
+using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
 
 namespace TimetableScheduler.Views.Pages;
@@ -71,6 +72,7 @@ public sealed partial class ProjectInfoPage : Page
             _project = updated;
             LoadProject();
             ShowMessage("프로젝트 정보를 저장했습니다.", InfoBarSeverity.Success);
+            NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
         }
         catch (Exception ex)
         {

@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Navigation;
 using TimetableScheduler.Data;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
+using TimetableScheduler.ViewModel;
 
 namespace TimetableScheduler.Views.Pages;
 
@@ -277,11 +278,22 @@ public sealed partial class NewProjectSetupPage : Page
         }
 
         var excelFilePath = _request.ExcelFilePath;
+        ExcelImportPreview? excelImportPreview = null;
         if (_request.Method == NewProjectStartMethod.Excel
             && (string.IsNullOrWhiteSpace(excelFilePath) || !File.Exists(excelFilePath)))
         {
             SelectedStartMethodText.Text = "Excel 파일을 다시 선택하세요.";
             return;
+        }
+        if (_request.Method == NewProjectStartMethod.Excel)
+        {
+            excelImportPreview = _context.Workspace.PrepareExcelImport(excelFilePath!);
+            if (!excelImportPreview.CanApply)
+            {
+                SelectedStartMethodText.Text = excelImportPreview.Issues.FirstOrDefault()?.Message
+                    ?? "Excel 파일을 적용할 수 없습니다.";
+                return;
+            }
         }
 
         if (double.IsNaN(AcademicYearNumberBox.Value)
@@ -311,10 +323,19 @@ public sealed partial class NewProjectSetupPage : Page
                     NavigationService.Instance.NavigateReplacingCurrent(AppRoute.SavedTimetable);
                     break;
                 case NewProjectStartMethod.Excel:
-                    _context.StartProjectFromExcel(projectName, academicYear, semesterName);
-                    NavigationService.Instance.NavigateReplacingCurrent(
-                        AppRoute.ExcelImport,
-                        new ExcelImportRequest(excelFilePath!));
+                    var project = _context.StartProjectFromExcel(projectName, academicYear, semesterName);
+                    try
+                    {
+                        _context.Workspace.ApplyExcelImport(excelImportPreview!);
+                    }
+                    catch
+                    {
+                        _context.DeleteProject(project.Id);
+                        throw;
+                    }
+                    _context.RefreshInput();
+                    _context.InvalidateReadinessIssues();
+                    NavigationService.Instance.NavigateReplacingCurrent(AppRoute.SavedTimetable);
                     break;
             }
         }

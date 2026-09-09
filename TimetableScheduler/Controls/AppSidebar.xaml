@@ -9,7 +9,7 @@
         Background="{StaticResource SurfaceBrush}"
         BorderBrush="{StaticResource BorderBrush}"
         BorderThickness="0,0,1,0"
-        Padding="{StaticResource InputPadding}">
+        Padding="0">
         <Grid x:Name="SidebarRoot">
             <VisualStateManager.VisualStateGroups>
                 <VisualStateGroup x:Name="SidebarPaneStates">
@@ -38,7 +38,7 @@
                 <StackPanel Spacing="{StaticResource Space4}">
                     <TextBlock x:Name="BrandText" Text="TIMETABLE AI" Style="{StaticResource BodyStrongTextStyle}" />
                     <TextBlock x:Name="ProductText" Text="교수용 시간표 편성 시스템" Style="{StaticResource CaptionTextStyle}" />
-                    <TextBlock x:Name="ProjectContextText" Text="2026-1학기 · 컴퓨터공학과 · 작성 중" Style="{StaticResource CaptionTextStyle}" Foreground="{StaticResource InkSecondaryBrush}" />
+                    <TextBlock x:Name="ProjectContextText" Style="{StaticResource CaptionTextStyle}" Foreground="{StaticResource InkSecondaryBrush}" />
                 </StackPanel>
             </Grid>
 

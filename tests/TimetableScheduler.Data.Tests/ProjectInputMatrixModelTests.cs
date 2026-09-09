@@ -6,15 +6,11 @@ namespace TimetableScheduler.Data.Tests;
 public sealed class ProjectInputMatrixModelTests
 {
     [Fact]
-    public void ProfessorMatrix_CyclesFourStatesAndCreatesCompleteProjectScopedRecords()
+    public void ProfessorMatrix_TogglesAvailableAndUnavailableAndCreatesCompleteProjectScopedRecords()
     {
         var model = new ProfessorPreferenceMatrixModel();
         var cell = model.Rows[0].Cells[0];
 
-        cell.ToggleUnavailable();
-        Assert.Equal(ProjectInputState.Preferred, cell.State);
-        cell.ToggleUnavailable();
-        Assert.Equal(ProjectInputState.Discouraged, cell.State);
         cell.ToggleUnavailable();
         Assert.Equal(ProjectInputState.Unavailable, cell.State);
         cell.ToggleUnavailable();
@@ -30,7 +26,7 @@ public sealed class ProjectInputMatrixModelTests
     }
 
     [Fact]
-    public void ProfessorMatrix_LoadPreservesEveryPersistedState()
+    public void ProfessorMatrix_LoadNormalizesLegacySoftStatesToAvailable()
     {
         var model = new ProfessorPreferenceMatrixModel();
         model.Load(new[]
@@ -42,8 +38,8 @@ public sealed class ProjectInputMatrixModelTests
         });
 
         Assert.Equal(ProjectInputState.Available, model.Rows[0].Cells[0].State);
-        Assert.Equal(ProjectInputState.Preferred, model.Rows[0].Cells[1].State);
-        Assert.Equal(ProjectInputState.Discouraged, model.Rows[0].Cells[2].State);
+        Assert.Equal(ProjectInputState.Available, model.Rows[0].Cells[1].State);
+        Assert.Equal(ProjectInputState.Available, model.Rows[0].Cells[2].State);
         Assert.Equal(ProjectInputState.Unavailable, model.Rows[0].Cells[3].State);
     }
 

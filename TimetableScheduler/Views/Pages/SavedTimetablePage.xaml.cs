@@ -133,10 +133,10 @@ public sealed partial class SavedTimetablePage : Page
 
             SavedTimetableResultCountText.Text = $"전체 {rows.Count}개 중 {FilteredTimetables.Count}개";
             CurrentProjectText.Text = _isFinalizedCollection
-                ? "현재 프로젝트 · 확정 시간표 모아보기"
+                ? "현재 프로젝트: 확정 시간표 모아보기"
                 : _context.Workspace.LoadProjects()
                     .FirstOrDefault(project => project.Id == _context.Workspace.ActiveProjectId) is { } project
-                        ? $"현재 프로젝트 · {project.Name}"
+                        ? $"현재 프로젝트: {project.Name}"
                         : "현재 프로젝트를 선택하세요.";
             var selected = FilteredTimetables.FirstOrDefault(row => row.Id == previous)
                 ?? FilteredTimetables.FirstOrDefault();
@@ -246,7 +246,7 @@ public sealed partial class SavedTimetablePage : Page
 
     private void ConfigureFinalizedCollectionMode()
     {
-        SavedTimetablePageHeader.Title = _isFinalizedCollection ? "확정 시간표 모아보기" : "시간표 목록";
+        SavedTimetablePageHeader.Title = _isFinalizedCollection ? "확정 시간표 모아보기" : "전체 시간표";
         CreateTimetableButton.Visibility = _isFinalizedCollection ? Visibility.Collapsed : Visibility.Visible;
         CreateFirstTimetableButton.Visibility = _isFinalizedCollection ? Visibility.Collapsed : Visibility.Visible;
         EditProjectInfoButton.Visibility = _isFinalizedCollection ? Visibility.Collapsed : Visibility.Visible;
