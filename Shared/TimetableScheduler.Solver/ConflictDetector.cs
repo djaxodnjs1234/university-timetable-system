@@ -153,10 +153,17 @@ public static class ConflictDetector
 
             if (!actual.SetEquals(expected))
             {
+                var markerSlot = actual.FirstOrDefault();
+                var markerAssignments = courseAssignments
+                    .Where(assignment => assignment.Day == markerSlot.Day
+                        && assignment.Period == markerSlot.Period)
+                    .DistinctBy(AssignmentConflictIdentity)
+                    .ToList();
                 list.Add(new ConflictItem(
                     ConflictType.FixedTimeViolation, ConflictSeverity.Error,
                     $"{c.Name}({c.Id})은 고정 시간표를 벗어날 수 없습니다.",
-                    actual.FirstOrDefault().Day, actual.FirstOrDefault().Period));
+                    markerSlot.Day, markerSlot.Period,
+                    markerAssignments));
             }
         }
         foreach (var ((pid, d, p), assignmentIds) in profSlots)

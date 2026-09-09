@@ -26,7 +26,7 @@ public sealed partial class ManualEditPage : Page
     private const double MinZoomScale = 0.7;
     private const double MaxZoomScale = 2.8;
     private const double ZoomStep = 0.1;
-    private const double BaseVisualZoomScale = 0.7;
+    private const double BaseVisualZoomScale = 1.0;
     private const int StagedBlocksPerRow = 2;
     private const double StagedBlockPeriodHeight = 42.0;
 
@@ -211,7 +211,7 @@ public sealed partial class ManualEditPage : Page
             _context.Manual.StagedBlocks.CollectionChanged += StagedBlocks_CollectionChanged;
             _context.Manual.ShowRoomAdditionalInfo = true;
             ShowAdditionalRoomInfoToggle.IsOn = true;
-            ManualEditPreviewGrid.FitRowsToAvailableHeight = true;
+            ManualEditPreviewGrid.FitRowsToAvailableHeight = false;
             ManualEditPreviewGrid.ShowAssignmentDetails = ShowAdditionalRoomInfoToggle.IsOn;
             _viewMode = ManualViewMode.Unified;
             ManualScopeComboBox.ItemsSource = Array.Empty<NamedGridViewModel>();

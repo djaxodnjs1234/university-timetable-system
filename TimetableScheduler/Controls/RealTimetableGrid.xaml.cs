@@ -23,7 +23,7 @@ public sealed partial class RealTimetableGrid : UserControl
     private const double DayColumnWidth = 80;
     private const double HeaderRowHeight = 24;
     private const double GradeHeaderRowHeight = 4;
-    private const double PeriodRowHeight = 64;
+    private const double PeriodRowHeight = 80;
     private const double NightSeparatorThickness = 3;
     private const int MaxCardTitleLinesPerBlock = 2;
     private const int MaxCardProfessorLinesPerBlock = 2;

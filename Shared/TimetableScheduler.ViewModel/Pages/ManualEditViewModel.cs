@@ -4975,12 +4975,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     private static List<int> GetOccupiedPeriods(int startPeriod, int rowSpan) =>
         Enumerable.Range(startPeriod, rowSpan).ToList();
 
-    private static string? GetSoftWarning(int day, int period) => (day, period) switch
-    {
-        (0, 1) => "주의 필요: 월요일 오전 1교시입니다.",
-        (4, >= 6) => "주의 필요: 금요일 오후 시간대입니다.",
-        _ => null,
-    };
+    private static string? GetSoftWarning(int day, int period) => null;
 
     private bool WouldCreateOneHourAboveMultiHourPattern(
         CellAssignment assignment,
@@ -6458,9 +6453,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
     private IReadOnlyList<UnifiedCell> ResolveConflictCells(ConflictItem conflict)
     {
-        var assignments = conflict.Assignments is { Count: > 0 }
-            ? conflict.Assignments
-            : _working
+        var assignments = conflict.Assignments
+            ?? _working
                 .Where(assignment => assignment.Day == conflict.Day
                     && assignment.Period == conflict.Period)
                 .ToList();
@@ -6475,7 +6469,9 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                 cell.SubColumnIdx))
             .ToList();
 
-        if (cells.Count == 0 && ResolveConflictFocusCell(conflict) is { } fallback)
+        if (cells.Count == 0
+            && conflict.Assignments == null
+            && ResolveConflictFocusCell(conflict) is { } fallback)
             cells.Add(fallback);
 
         return cells;
@@ -7241,9 +7237,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
     private (SolutionAssignment Assignment, Course? Course)? ResolveRepresentativeConflictAssignment(ConflictItem conflict)
     {
-        var slotAssignments = conflict.Assignments is { Count: > 0 }
-            ? conflict.Assignments.ToList()
-            : _working
+        var slotAssignments = conflict.Assignments?.ToList()
+            ?? _working
                 .Where(a => a.Day == conflict.Day && a.Period == conflict.Period)
                 .ToList();
         if (slotAssignments.Count == 0)
@@ -7283,7 +7278,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
     private IReadOnlyList<SolutionAssignment> ConflictAssignmentsInSlot(ConflictItem conflict)
     {
-        if (conflict.Assignments is { Count: > 0 })
+        if (conflict.Assignments != null)
             return conflict.Assignments;
 
         return _working
@@ -7310,9 +7305,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         if (preferredAssignment.HasValue && ResolveConflictFocusCell(preferredAssignment.Value) is { } preferredCell)
             return preferredCell;
 
-        var assignments = conflict.Assignments is { Count: > 0 }
-            ? conflict.Assignments
-            : _working
+        var assignments = conflict.Assignments
+            ?? _working
                 .Where(a => a.Day == conflict.Day && a.Period == conflict.Period)
                 .ToList();
 
@@ -7326,7 +7320,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                 return cell;
         }
 
-        if (IsDisplayableSlot(conflict.Day, conflict.Period))
+        if (conflict.Assignments == null && IsDisplayableSlot(conflict.Day, conflict.Period))
         {
             var cell = Grid.Cells.FirstOrDefault(c => c.Day == conflict.Day
                 && conflict.Period >= c.Period

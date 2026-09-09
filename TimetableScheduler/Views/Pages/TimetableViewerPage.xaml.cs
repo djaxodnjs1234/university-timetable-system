@@ -15,7 +15,7 @@ public sealed partial class TimetableViewerPage : Page
     private const double MinZoomScale = 0.7;
     private const double MaxZoomScale = 2.8;
     private const double ZoomStep = 0.1;
-    private const double BaseVisualZoomScale = 0.7;
+    private const double BaseVisualZoomScale = 1.0;
     private const double OverviewZoomScale = 1.0;
 
     private enum TimetableViewerMode
