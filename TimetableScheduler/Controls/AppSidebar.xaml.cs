@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using TimetableScheduler.Navigation;
+using TimetableScheduler.Services;
 
 namespace TimetableScheduler.Controls;
 
@@ -15,6 +16,7 @@ public sealed partial class AppSidebar : UserControl
     public AppSidebar()
     {
         InitializeComponent();
+        ProjectContextText.Text = SchoolOnboardingSettings.SchoolName;
         RegisterNavigationButtons();
         VisualStateManager.GoToState(this, "Expanded", false);
         SetSelectedRoute(AppRoute.ProjectList);
@@ -23,10 +25,12 @@ public sealed partial class AppSidebar : UserControl
     public event EventHandler<string>? NavigationRequested;
     public bool IsCompact { get; private set; }
 
-    public void SetProjectNavigationVisible(bool isVisible, bool isTimetableCreationWorkflowActive)
+    public void SetProjectNavigationVisible(bool isVisible, bool showDataNavigation)
     {
         TimetableNavigationSection.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
-        DataNavigationSection.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
+        DataNavigationSection.Visibility = isVisible && showDataNavigation
+            ? Visibility.Visible
+            : Visibility.Collapsed;
 
         FrameworkElement[] projectNavigationElements =
         [
@@ -40,19 +44,6 @@ public sealed partial class AppSidebar : UserControl
         foreach (FrameworkElement element in projectNavigationElements)
             element.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
 
-        FrameworkElement[] dataManagementNavigationElements =
-        [
-            DataSectionText,
-            CourseManagementNavigationButton,
-            ProfessorManagementNavigationButton,
-            RoomManagementNavigationButton,
-            SchedulingRulesNavigationButton,
-        ];
-
-        foreach (FrameworkElement element in dataManagementNavigationElements)
-            element.Visibility = isVisible && !isTimetableCreationWorkflowActive
-                ? Visibility.Visible
-                : Visibility.Collapsed;
     }
 
     public void TogglePane()

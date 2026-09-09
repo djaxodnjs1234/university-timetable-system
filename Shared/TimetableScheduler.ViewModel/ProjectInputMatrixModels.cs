@@ -19,26 +19,16 @@ public sealed partial class ProfessorPreferenceCell : ObservableObject
     [NotifyPropertyChangedFor(nameof(Tooltip))]
     private string state = ProjectInputState.Available;
 
-    public string StateLabel => State switch
-    {
-        ProjectInputState.Preferred => "선호",
-        ProjectInputState.Discouraged => "회피",
-        ProjectInputState.Unavailable => "불가",
-        _ => "가능",
-    };
+    public string StateLabel => State == ProjectInputState.Unavailable ? "불가" : "가능";
 
-    public string Tooltip => $"{ProjectInputMatrix.DayNames[Day]}요일 {Period}교시: {StateLabel}. 선택하면 가능 → 선호 → 회피 → 불가 순서로 변경합니다.";
+    public string Tooltip => $"{ProjectInputMatrix.DayNames[Day]}요일 {Period}교시: {StateLabel}. 선택하면 가능과 불가가 전환됩니다.";
 
     public ProfessorPreferenceCell(int day, int period) => (Day, Period) = (day, period);
 
     public void ToggleUnavailable() =>
-        State = State switch
-        {
-            ProjectInputState.Available => ProjectInputState.Preferred,
-            ProjectInputState.Preferred => ProjectInputState.Discouraged,
-            ProjectInputState.Discouraged => ProjectInputState.Unavailable,
-            _ => ProjectInputState.Available,
-        };
+        State = State == ProjectInputState.Unavailable
+            ? ProjectInputState.Available
+            : ProjectInputState.Unavailable;
 }
 
 public sealed class ProfessorPreferenceRow
@@ -61,7 +51,10 @@ public sealed class ProfessorPreferenceMatrixModel
     {
         var values = records.ToDictionary(row => ((int)row.Day, (int)row.Period), row => row.State);
         foreach (var cell in Rows.SelectMany(row => row.Cells))
-            cell.State = values.GetValueOrDefault((cell.Day, cell.Period), ProjectInputState.Available);
+            cell.State = values.GetValueOrDefault((cell.Day, cell.Period), ProjectInputState.Available)
+                == ProjectInputState.Unavailable
+                    ? ProjectInputState.Unavailable
+                    : ProjectInputState.Available;
     }
 
     public IReadOnlyList<ProfessorTimePreferenceRecord> ToRecords(string projectId, string professorId) =>

@@ -19,8 +19,7 @@
                 </Grid.ColumnDefinitions>
 
                 <c:DataPanel
-                    Title="교과목 목록"
-                    Description="WPF처럼 같은 교과목의 분반을 하나의 그룹으로 관리합니다.">
+                    Title="교과목 목록">
                     <Grid>
                         <ListView
                             x:Name="CourseListView"

@@ -65,7 +65,15 @@ public sealed partial class ShellPage : Page
     {
         try
         {
-            NavigationService.Instance.GoBackExitingTimetableCreationWorkflow();
+            var context = App.GetRequiredService<SchedulerAppContext>();
+            var preserveCreationWorkflow = context.IsTimetableCreationWorkflowActive
+                && NavigationService.Instance.CurrentRouteKey is AppRoute.CourseManagement
+                    or AppRoute.ProfessorManagement
+                    or AppRoute.RoomManagement;
+            if (preserveCreationWorkflow)
+                NavigationService.Instance.GoBack();
+            else
+                NavigationService.Instance.GoBackExitingTimetableCreationWorkflow();
         }
         catch (System.Exception ex)
         {
@@ -140,9 +148,11 @@ public sealed partial class ShellPage : Page
                 isFinalizedCollection ? "" : activeProject?.AcademicTermDisplay ?? "",
                 e.CanGoBack);
             ShellTitleBar.SetProjectNavigationContext(_hasProjectNavigationContext);
+            var showDataNavigation = e.RouteKey == AppRoute.SavedTimetable
+                && !isFinalizedCollection;
             ShellSidebar.SetProjectNavigationVisible(
                 _hasProjectNavigationContext,
-                context.IsTimetableCreationWorkflowActive);
+                showDataNavigation);
             ShellSidebar.SetSelectedRoute(e.RouteKey);
             NavigationErrorInfoBar.IsOpen = false;
         }

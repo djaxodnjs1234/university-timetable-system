@@ -16,7 +16,7 @@
             <Grid Grid.Row="2" ColumnSpacing="{StaticResource Space16}">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                 <StackPanel Spacing="{StaticResource Space4}">
-                    <c:PageHeader x:Name="SavedTimetablePageHeader" Eyebrow="시간표" Title="시간표 목록" Description="저장된 시간표를 선택해서 조회합니다." />
+                    <c:PageHeader x:Name="SavedTimetablePageHeader" Eyebrow="시간표" Title="전체 시간표" Description="저장된 시간표를 선택해서 조회합니다." />
                     <TextBlock x:Name="CurrentProjectText" Style="{StaticResource CaptionTextStyle}" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space8}" VerticalAlignment="Center">

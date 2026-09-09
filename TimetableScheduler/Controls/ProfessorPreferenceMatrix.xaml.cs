@@ -75,8 +75,6 @@ public sealed partial class ProfessorPreferenceMatrix : UserControl
     {
         var resourceKey = state switch
         {
-            ProjectInputState.Preferred => "ProfessorPreferredBrush",
-            ProjectInputState.Discouraged => "ProfessorDiscouragedBrush",
             ProjectInputState.Unavailable => "ProfessorUnavailableBrush",
             _ => "ProfessorAvailableBrush",
         };

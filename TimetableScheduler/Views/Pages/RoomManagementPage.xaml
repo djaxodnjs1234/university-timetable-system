@@ -43,8 +43,7 @@
                 </VisualStateManager.VisualStateGroups>
 
                 <c:DataPanel
-                    Title="강의실 목록"
-                    Description="Excel 가져오기 항목은 WPF와 같은 데이터로 편집됩니다.">
+                    Title="강의실 목록">
                     <Grid>
                         <ListView x:Name="RoomListView" MaxHeight="680" ScrollViewer.VerticalScrollBarVisibility="Auto" SelectionChanged="RoomListView_SelectionChanged">
                             <ListView.ItemTemplate>
@@ -76,13 +75,11 @@
                                 <TextBlock x:Name="RoomDetailTitleText" Text="목록에서 강의실을 선택하세요." Style="{StaticResource BodyStrongTextStyle}" />
                             </StackPanel>
                             <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" Padding="{StaticResource InsetPadding12}">
-                                <Grid ColumnSpacing="{StaticResource Space12}" RowSpacing="{StaticResource Space8}">
+                                <Grid ColumnSpacing="{StaticResource Space12}">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                                     <StackPanel Spacing="4"><TextBlock Text="강의실 코드" Style="{StaticResource CaptionTextStyle}" /><TextBlock x:Name="RoomCodeText" Style="{StaticResource BodyStrongTextStyle}" /></StackPanel>
-                                    <StackPanel Grid.Column="1" Spacing="4"><TextBlock Text="유형" Style="{StaticResource CaptionTextStyle}" /><ComboBox x:Name="RoomTypeComboBox" AutomationProperties.Name="강의실 유형"><ComboBoxItem Content="일반 강의실" /><ComboBoxItem Content="실습실" /></ComboBox></StackPanel>
+                                    <ToggleSwitch x:Name="RoomIsLabToggle" Grid.Column="1" Header="실습실" OnContent="사용" OffContent="사용 안 함" AutomationProperties.Name="실습실 여부" />
                                     <StackPanel Grid.Column="2" Spacing="4"><TextBlock Text="수용 인원" Style="{StaticResource CaptionTextStyle}" /><NumberBox x:Name="RoomCapacityNumberBox" Minimum="0" SpinButtonPlacementMode="Compact" AutomationProperties.Name="강의실 수용 인원" /></StackPanel>
-                                    <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Spacing="4"><TextBlock Text="장비 정보" Style="{StaticResource CaptionTextStyle}" /><TextBlock x:Name="RoomEquipmentInfoText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" /></StackPanel>
                                 </Grid>
                             </Border>
                             <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">

@@ -114,20 +114,6 @@ public sealed partial class CourseManagementPage : Page
             }
 
             var rep = item.Sections[0];
-            CourseDetailEditorPanel.Children.Add(SectionTitle("교과목 상세"));
-            CourseDetailEditorPanel.Children.Add(new TextBlock
-            {
-                Text = $"{item.HeaderCode}  {item.HeaderName}",
-                Style = (Style)Application.Current.Resources["BodyStrongTextStyle"],
-                TextWrapping = TextWrapping.WrapWholeWords,
-            });
-            CourseDetailEditorPanel.Children.Add(ReadOnlyBlock(
-                $"분반: {item.HeaderSectionInfo} / 교수: {Fallback(item.HeaderProfessor)} / 블럭: {Fallback(item.HeaderBlockStructure)}\n" +
-                $"공동강의: {Fallback(item.HeaderCoteachProfessors)}\n" +
-                $"불가 강의실: {Fallback(item.HeaderUnavailableRooms)}\n" +
-                $"고정 강의실: {Fallback(item.HeaderFixedRooms)}\n" +
-                $"고정 시간: {Fallback(item.HeaderFixedTimes)}"));
-
             CourseDetailEditorPanel.Children.Add(BuildSectionCountPanel(item));
             CourseDetailEditorPanel.Children.Add(BuildBasicPanel(item, rep));
             CourseDetailEditorPanel.Children.Add(BuildOperationPanel(item));
@@ -211,8 +197,11 @@ public sealed partial class CourseManagementPage : Page
 
         if (!item.IsEditing)
         {
+            var representative = item.Sections[0];
+            var representativeName = Input.Workspace.Professors
+                .FirstOrDefault(professor => professor.Id == representative.ProfessorId)?.Name ?? "-";
             panel.Children.Add(ReadOnlyBlock(
-                $"분반별 교수: {item.ReadOnlyProfessor}\n" +
+                $"대표 교수: {representativeName}\n" +
                 $"공동강의 교수: {item.ReadOnlyCoteachProfessors}\n" +
                 $"불가 강의실: {item.ReadOnlyUnavailableRooms}\n" +
                 $"고정 강의실: {item.ReadOnlyFixedRooms}\n" +
@@ -220,11 +209,8 @@ public sealed partial class CourseManagementPage : Page
             return Surface(panel);
         }
 
-        panel.Children.Add(SectionTitle("분반별 교수"));
-        var sections = new StackPanel { Spacing = 6 };
-        foreach (var section in item.Sections.OrderBy(section => section.Section))
-            sections.Children.Add(BuildSectionProfessorRow(section, item.Sections[0].IsSchoolFixed));
-        panel.Children.Add(sections);
+        panel.Children.Add(SectionTitle("대표 교수"));
+        panel.Children.Add(BuildRepresentativeProfessorEditor(item.Sections[0]));
 
         panel.Children.Add(SectionTitle("공동강의 교수"));
         var coteachPicker = new CheckListPickerControl();
@@ -289,7 +275,38 @@ public sealed partial class CourseManagementPage : Page
         _fixedSlotEditor = new FixedSlotEditorControl();
         _fixedSlotEditor.SetEditor(item.FixedSlotEditor);
         panel.Children.Add(_fixedSlotEditor);
+
+        var sections = new StackPanel { Spacing = 6 };
+        foreach (var section in item.Sections.OrderBy(section => section.Section))
+            sections.Children.Add(BuildSectionProfessorRow(
+                section,
+                item.Sections[0].IsSchoolFixed,
+                ReferenceEquals(section, item.Sections[0])));
+        panel.Children.Add(new Expander
+        {
+            Header = "고급 기능 · 분반별 교수 지정",
+            Content = sections,
+        });
         return Surface(panel);
+    }
+
+    private UIElement BuildRepresentativeProfessorEditor(Course representative)
+    {
+        var professorCombo = new ComboBox
+        {
+            ItemsSource = Input.Workspace.Professors,
+            DisplayMemberPath = nameof(Professor.Name),
+            SelectedValuePath = nameof(Professor.Id),
+            SelectedValue = representative.ProfessorId,
+            IsEnabled = !representative.IsSchoolFixed,
+            MinWidth = 240,
+        };
+        professorCombo.SelectionChanged += (_, _) =>
+        {
+            if (!_isBuildingDetail && professorCombo.SelectedValue is string professorId)
+                representative.ProfessorId = professorId;
+        };
+        return professorCombo;
     }
 
     private UIElement BuildUnavailableRoomHeader(CourseGroupItem item)
@@ -435,13 +452,11 @@ public sealed partial class CourseManagementPage : Page
         RefreshList();
     }
 
-    private UIElement BuildSectionProfessorRow(Course section, bool isSchoolFixed)
+    private UIElement BuildSectionProfessorRow(Course section, bool isSchoolFixed, bool isRepresentativeSection)
     {
         var grid = new Grid { ColumnSpacing = 8 };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(64) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(200) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(90) });
 
         grid.Children.Add(new TextBlock
         {
@@ -455,7 +470,7 @@ public sealed partial class CourseManagementPage : Page
             DisplayMemberPath = nameof(Professor.Name),
             SelectedValuePath = nameof(Professor.Id),
             SelectedValue = section.ProfessorId,
-            IsEnabled = !isSchoolFixed,
+            IsEnabled = !isSchoolFixed && !isRepresentativeSection,
             MinWidth = 180,
         };
         professorCombo.SelectionChanged += (_, _) =>
@@ -465,28 +480,6 @@ public sealed partial class CourseManagementPage : Page
         };
         Grid.SetColumn(professorCombo, 1);
         grid.Children.Add(professorCombo);
-
-        var enrollmentLabel = new TextBlock
-        {
-            Text = "수강 인원",
-            VerticalAlignment = VerticalAlignment.Center,
-        };
-        Grid.SetColumn(enrollmentLabel, 2);
-        grid.Children.Add(enrollmentLabel);
-
-        var enrollmentBox = new TextBox
-        {
-            Text = section.ExpectedEnrollment?.ToString() ?? "",
-            IsEnabled = !isSchoolFixed,
-        };
-        enrollmentBox.TextChanged += (_, _) =>
-        {
-            if (_isBuildingDetail)
-                return;
-            section.ExpectedEnrollment = int.TryParse(enrollmentBox.Text, out var value) ? value : null;
-        };
-        Grid.SetColumn(enrollmentBox, 3);
-        grid.Children.Add(enrollmentBox);
         return grid;
     }
 

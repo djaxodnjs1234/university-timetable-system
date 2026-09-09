@@ -27,10 +27,12 @@ public class WinUiNavigationAndLayoutContractTests
         Assert.Contains("<Setter Property=\"HorizontalAlignment\" Value=\"Stretch\" />", navigation);
         Assert.Contains("<Setter Property=\"CornerRadius\" Value=\"0\" />", navigation);
         Assert.Contains("<Setter Property=\"Shadow\" Value=\"{x:Null}\" />", navigation);
+        Assert.Contains("<Setter Property=\"MinHeight\" Value=\"48\" />", navigation);
+        Assert.Contains("Padding=\"0\"", sidebar);
 
         var codeBehind = ReadWinUiFile("Controls", "AppSidebar.xaml.cs");
         Assert.Contains("TimetableNavigationSection.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;", codeBehind);
-        Assert.Contains("DataNavigationSection.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;", codeBehind);
+        Assert.Contains("DataNavigationSection.Visibility = isVisible && showDataNavigation", codeBehind);
     }
 
     [Fact]
@@ -66,9 +68,106 @@ public class WinUiNavigationAndLayoutContractTests
         Assert.Contains("if (!navigated && wasActive)", navigationService);
         Assert.Contains("context.BeginTimetableCreationWorkflow();", navigationService);
         Assert.Contains("NavigationService.Instance.NavigateExitingTimetableCreationWorkflow(routeKey);", shell);
+        Assert.Contains("preserveCreationWorkflow", shell);
+        Assert.Contains("NavigationService.Instance.CurrentRouteKey is AppRoute.CourseManagement", shell);
+        Assert.Contains("NavigationService.Instance.GoBack();", shell);
         Assert.Contains("NavigationService.Instance.GoBackExitingTimetableCreationWorkflow();", shell);
         Assert.Contains("name == \"CancelAutoScheduleSettingsButton\"", navigationIntent);
         Assert.Contains("NavigationService.Instance.GoBackExitingTimetableCreationWorkflow()", navigationIntent);
+    }
+
+    [Fact]
+    public void ShellButtonsAreFlatAndSidebarShowsOnboardingSchoolName()
+    {
+        var buttons = ReadWinUiFile("Styles", "Buttons.xaml");
+        var navigation = ReadWinUiFile("Styles", "Navigation.xaml");
+        var titleBar = ReadWinUiFile("Controls", "AppTitleBar.xaml");
+        var sidebar = ReadWinUiFile("Controls", "AppSidebar.xaml");
+        var sidebarCode = ReadWinUiFile("Controls", "AppSidebar.xaml.cs");
+
+        Assert.Contains("x:Key=\"HeaderIconButtonStyle\"", buttons);
+        Assert.Contains("<Setter Property=\"BorderThickness\" Value=\"0\" />", buttons);
+        Assert.Contains("<Setter Property=\"BorderThickness\" Value=\"0\" />", navigation);
+        Assert.Contains("Style=\"{StaticResource HeaderIconButtonStyle}\"", titleBar);
+        Assert.DoesNotContain("2026-1학기 · 컴퓨터공학과 · 작성 중", sidebar);
+        Assert.Contains("ProjectContextText.Text = SchoolOnboardingSettings.SchoolName;", sidebarCode);
+    }
+
+    [Fact]
+    public void DataNavigationOnlyAppearsOnProjectTimetableListAndRequestedHeaderButtonsAreLarger()
+    {
+        var shell = ReadWinUiFile("Views", "ShellPage.xaml.cs");
+        var titleBar = ReadWinUiFile("Controls", "AppTitleBar.xaml");
+        var breadcrumb = ReadWinUiFile("Controls", "AppBreadcrumb.xaml");
+
+        Assert.Contains("var showDataNavigation = e.RouteKey == AppRoute.SavedTimetable", shell);
+        Assert.Contains("&& !isFinalizedCollection;", shell);
+        Assert.Contains("x:Name=\"BackButton\" Width=\"48\" Height=\"48\"", titleBar);
+        Assert.Contains("x:Name=\"RecentActivityButton\" Grid.Column=\"4\" Width=\"48\" Height=\"48\"", titleBar);
+        Assert.Contains("x:Name=\"TitleBarHelpButton\" Grid.Column=\"5\" Width=\"48\" Height=\"48\"", titleBar);
+        Assert.Contains("x:Name=\"AllProjectsButton\" Content=\"전체 프로젝트\" Style=\"{StaticResource GhostButtonStyle}\" BorderThickness=\"0\" Shadow=\"{x:Null}\"", breadcrumb);
+        Assert.Contains("x:Name=\"CurrentProjectButton\" Style=\"{StaticResource GhostButtonStyle}\" BorderThickness=\"0\" Shadow=\"{x:Null}\"", breadcrumb);
+    }
+
+    [Fact]
+    public void DuplicateAndExcelProjectFlowsUseCurrentSelectionAndSkipImportPage()
+    {
+        var projectList = ReadWinUiFile("Views", "Pages", "ProjectListPage.xaml.cs");
+        var setup = ReadWinUiFile("Views", "Pages", "NewProjectSetupPage.xaml.cs");
+
+        Assert.Contains("ProjectListView.SelectedItem as ProjectTimetableItem ?? _selectedDuplicateSource", projectList);
+        Assert.Contains("ShowError(\"복제할 원본 프로젝트를 선택하세요.\")", projectList);
+        Assert.Contains("_context.Workspace.ApplyExcelImport(excelImportPreview!)", setup);
+        Assert.Contains("NavigationService.Instance.NavigateReplacingCurrent(AppRoute.SavedTimetable);", setup);
+        Assert.DoesNotContain("new ExcelImportRequest(excelFilePath!)", setup);
+    }
+
+    [Fact]
+    public void RequestedTimetableAndInputCopyIsApplied()
+    {
+        var routes = ReadWinUiFile("Navigation", "AppRouteRegistry.cs");
+        var savedXaml = ReadWinUiFile("Views", "Pages", "SavedTimetablePage.xaml");
+        var savedCode = ReadWinUiFile("Views", "Pages", "SavedTimetablePage.xaml.cs");
+        var projectInfo = ReadWinUiFile("Views", "Pages", "ProjectInfoPage.xaml.cs");
+        var course = ReadWinUiFile("Views", "Pages", "CourseManagementPage.xaml.cs");
+        var professorPage = ReadWinUiFile("Views", "Pages", "ProfessorManagementPage.xaml");
+        var professorMatrix = ReadWinUiFile("Controls", "ProfessorPreferenceMatrix.xaml");
+
+        Assert.Contains("\"전체 시간표\", \"시간표\", \"홈 > 시간표 > 전체 시간표\"", routes);
+        Assert.Contains("Title=\"전체 시간표\"", savedXaml);
+        Assert.Contains("현재 프로젝트: {project.Name}", savedCode);
+        Assert.Contains("NavigationService.Instance.Navigate(AppRoute.SavedTimetable);", projectInfo);
+        Assert.DoesNotContain("SectionTitle(\"교과목 상세\")", course);
+        Assert.Contains("BuildSectionCountPanel(item)", course);
+        Assert.Contains("BuildBasicPanel(item, rep)", course);
+        Assert.Contains("BuildOperationPanel(item)", course);
+        Assert.DoesNotContain("Excel 가져오기 항목은", professorPage);
+        Assert.Contains("상태: 가능 · 불가", professorMatrix);
+        Assert.DoesNotContain("선호는 배치 우선", professorMatrix);
+    }
+
+    [Fact]
+    public void CourseAndRoomDetailsFollowRequestedEditors()
+    {
+        var courseXaml = ReadWinUiFile("Views", "Pages", "CourseManagementPage.xaml");
+        var courseCode = ReadWinUiFile("Views", "Pages", "CourseManagementPage.xaml.cs");
+        var roomXaml = ReadWinUiFile("Views", "Pages", "RoomManagementPage.xaml");
+        var roomCode = ReadWinUiFile("Views", "Pages", "RoomManagementPage.xaml.cs");
+
+        Assert.Contains("SectionTitle(\"대표 교수\")", courseCode);
+        Assert.Contains("BuildRepresentativeProfessorEditor(item.Sections[0])", courseCode);
+        Assert.Contains("Header = \"고급 기능 · 분반별 교수 지정\"", courseCode);
+        Assert.Contains("!isSchoolFixed && !isRepresentativeSection", courseCode);
+        Assert.DoesNotContain("Text = \"수강 인원\"", courseCode);
+        Assert.DoesNotContain("ExpectedEnrollment", courseCode);
+        Assert.DoesNotContain("Description=\"WPF처럼 같은 교과목", courseXaml);
+
+        Assert.Contains("x:Name=\"RoomIsLabToggle\"", roomXaml);
+        Assert.DoesNotContain("RoomTypeComboBox", roomXaml);
+        Assert.DoesNotContain("장비 정보", roomXaml);
+        Assert.DoesNotContain("RoomEquipmentInfoText", roomCode);
+        Assert.Contains("item.Room.IsLab = RoomIsLabToggle.IsOn;", roomCode);
+        Assert.DoesNotContain("Description=\"Excel 가져오기 항목은", roomXaml);
     }
 
     private static string ReadWinUiFile(params string[] relativeParts)
