@@ -85,9 +85,13 @@
                             Grid.Column="6"
                             Content="Excel 내보내기"
                             Style="{StaticResource SecondaryButtonStyle}" />
-                        <Button x:Name="ViewerZoomOutButton" Grid.Column="8" Content="-" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="축소" AutomationProperties.Name="시간표 축소" Click="ViewerZoomOutButton_Click" />
+                        <Button x:Name="ViewerZoomOutButton" Grid.Column="8" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="축소" AutomationProperties.Name="시간표 축소" Click="ViewerZoomOutButton_Click">
+                            <FontIcon Glyph="&#xE738;" FontSize="20" />
+                        </Button>
                         <TextBlock x:Name="ViewerZoomPercentText" Grid.Column="9" Text="100%" Style="{StaticResource CaptionTextStyle}" Width="42" TextAlignment="Center" VerticalAlignment="Center" />
-                        <Button x:Name="ViewerZoomInButton" Grid.Column="10" Content="+" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="확대" AutomationProperties.Name="시간표 확대" Click="ViewerZoomInButton_Click" />
+                        <Button x:Name="ViewerZoomInButton" Grid.Column="10" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="확대" AutomationProperties.Name="시간표 확대" Click="ViewerZoomInButton_Click">
+                            <FontIcon Glyph="&#xE710;" FontSize="20" />
+                        </Button>
                         <Button x:Name="ViewerFitButton" Grid.Column="11" Content="한눈에" Style="{StaticResource OutlineButtonStyle}" Click="ViewerFitButton_Click" />
                         <Button x:Name="ToggleViewerFiltersButton" Grid.Column="12" Content="필터 펼치기" Style="{StaticResource OutlineButtonStyle}" Click="ToggleViewerFiltersButton_Click" />
                     </Grid>

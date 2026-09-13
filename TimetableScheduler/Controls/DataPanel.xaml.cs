@@ -21,6 +21,13 @@ public sealed partial class DataPanel : UserControl
             typeof(DataPanel),
             new PropertyMetadata(null, OnHeaderContentChanged));
 
+    public static readonly DependencyProperty HeaderTextVerticalAlignmentProperty =
+        DependencyProperty.Register(
+            nameof(HeaderTextVerticalAlignment),
+            typeof(VerticalAlignment),
+            typeof(DataPanel),
+            new PropertyMetadata(VerticalAlignment.Top));
+
     public string Eyebrow { get; set; } = string.Empty;
     public string Title { get; set; } = "데이터 패널";
     public string Description { get; set; } = string.Empty;
@@ -38,6 +45,12 @@ public sealed partial class DataPanel : UserControl
     {
         get => GetValue(HeaderContentProperty);
         set => SetValue(HeaderContentProperty, value);
+    }
+
+    public VerticalAlignment HeaderTextVerticalAlignment
+    {
+        get => (VerticalAlignment)GetValue(HeaderTextVerticalAlignmentProperty);
+        set => SetValue(HeaderTextVerticalAlignmentProperty, value);
     }
 
     public DataPanel()

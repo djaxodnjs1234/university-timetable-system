@@ -34,7 +34,6 @@ public sealed partial class AppSidebar : UserControl
 
         FrameworkElement[] projectNavigationElements =
         [
-            TimetableSectionText,
             TimetableListNavigationButton,
             ChangeHistoryNavigationButton,
             SemesterSettingsNavigationButton,
@@ -44,6 +43,7 @@ public sealed partial class AppSidebar : UserControl
         foreach (FrameworkElement element in projectNavigationElements)
             element.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
 
+        UpdateCompactPresentation();
     }
 
     public void TogglePane()
@@ -60,7 +60,15 @@ public sealed partial class AppSidebar : UserControl
         VisualStateManager.GoToState(this, IsCompact ? "Compact" : "Expanded", true);
 
         foreach ((Button button, string text) in _expandedContent)
+        {
             button.Content = IsCompact && text.Length > 0 ? text[..1] : text;
+            button.HorizontalContentAlignment = IsCompact
+                ? HorizontalAlignment.Center
+                : HorizontalAlignment.Left;
+            button.Padding = IsCompact ? new Thickness(0) : new Thickness(28, 9, 20, 9);
+        }
+
+        UpdateCompactPresentation();
     }
 
     public void SetSelectedRoute(string? routeKey)
@@ -105,5 +113,23 @@ public sealed partial class AppSidebar : UserControl
         _navigationButtons.AddRange(buttons);
         foreach (Button button in buttons)
             _expandedContent.Add(button, button.Content?.ToString() ?? string.Empty);
+    }
+
+    private void UpdateCompactPresentation()
+    {
+        Visibility descriptionVisibility = IsCompact ? Visibility.Collapsed : Visibility.Visible;
+        BrandPanel.Visibility = Visibility.Visible;
+        BrandText.Visibility = descriptionVisibility;
+        ProductText.Visibility = descriptionVisibility;
+        ProjectContextText.Visibility = descriptionVisibility;
+        ProjectSectionText.Visibility = descriptionVisibility;
+        TimetableSectionText.Visibility = !IsCompact && TimetableNavigationSection.Visibility == Visibility.Visible
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        DataSectionText.Visibility = !IsCompact && DataNavigationSection.Visibility == Visibility.Visible
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        SettingsSectionText.Visibility = descriptionVisibility;
+        SupportSectionText.Visibility = descriptionVisibility;
     }
 }

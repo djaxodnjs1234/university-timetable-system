@@ -16,6 +16,8 @@
                     <VisualState x:Name="Expanded" />
                     <VisualState x:Name="Compact">
                         <VisualState.Setters>
+                            <Setter Target="BrandPanel.Background" Value="Transparent" />
+                            <Setter Target="BrandPanel.BorderBrush" Value="Transparent" />
                             <Setter Target="BrandText.Visibility" Value="Collapsed" />
                             <Setter Target="ProductText.Visibility" Value="Collapsed" />
                             <Setter Target="ProjectContextText.Visibility" Value="Collapsed" />
@@ -34,23 +36,23 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <Grid Margin="{StaticResource InputPadding}">
+            <Border x:Name="BrandPanel" Height="Auto" Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="28,18,16,14">
                 <StackPanel Spacing="{StaticResource Space4}">
                     <TextBlock x:Name="BrandText" Text="TIMETABLE AI" Style="{StaticResource BodyStrongTextStyle}" />
                     <TextBlock x:Name="ProductText" Text="교수용 시간표 편성 시스템" Style="{StaticResource CaptionTextStyle}" />
                     <TextBlock x:Name="ProjectContextText" Style="{StaticResource CaptionTextStyle}" Foreground="{StaticResource InkSecondaryBrush}" />
                 </StackPanel>
-            </Grid>
+            </Border>
 
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ScrollViewer Grid.Row="1" Padding="0,12,0,16" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Spacing="{StaticResource Space16}">
                     <StackPanel Spacing="{StaticResource Space4}">
-                        <TextBlock x:Name="ProjectSectionText" Text="프로젝트" Style="{StaticResource CaptionTextStyle}" />
+                        <TextBlock x:Name="ProjectSectionText" Text="프로젝트" Style="{StaticResource CaptionTextStyle}" Margin="28,0" />
                         <Button x:Name="ProjectListNavigationButton" Tag="project.list" Content="▣   전체 프로젝트" Click="NavigationButton_Click" AutomationProperties.Name="전체 프로젝트" ToolTipService.ToolTip="전체 프로젝트" />
                     </StackPanel>
 
                     <StackPanel x:Name="TimetableNavigationSection" Spacing="{StaticResource Space4}">
-                        <TextBlock x:Name="TimetableSectionText" Text="시간표" Style="{StaticResource CaptionTextStyle}" />
+                        <TextBlock x:Name="TimetableSectionText" Text="시간표" Style="{StaticResource CaptionTextStyle}" Margin="28,0" />
                         <StackPanel Spacing="0">
                             <Button x:Name="TimetableListNavigationButton" Tag="timetable.saved" Content="▣   전체 시간표" Click="NavigationButton_Click" AutomationProperties.Name="전체 시간표" ToolTipService.ToolTip="전체 시간표" />
                             <Button x:Name="ChangeHistoryNavigationButton" Tag="timetable.history" Content="◷   변경 이력" Click="NavigationButton_Click" AutomationProperties.Name="변경 이력" ToolTipService.ToolTip="현재 조회 중인 시간표의 변경 이력" />
@@ -58,7 +60,7 @@
                     </StackPanel>
 
                     <StackPanel x:Name="DataNavigationSection" Spacing="{StaticResource Space4}">
-                        <TextBlock x:Name="DataSectionText" Text="편성 데이터" Style="{StaticResource CaptionTextStyle}" />
+                        <TextBlock x:Name="DataSectionText" Text="편성 데이터" Style="{StaticResource CaptionTextStyle}" Margin="28,0" />
                         <StackPanel Spacing="0">
                             <Button x:Name="CourseManagementNavigationButton" Tag="data.courses" Content="▤   교과목 관리" Click="NavigationButton_Click" AutomationProperties.Name="교과목 관리" ToolTipService.ToolTip="교과목 관리" />
                             <Button x:Name="ProfessorManagementNavigationButton" Tag="data.professors" Content="♙   교수 관리" Click="NavigationButton_Click" AutomationProperties.Name="교수 관리" ToolTipService.ToolTip="교수 관리" />
@@ -68,7 +70,7 @@
                     </StackPanel>
 
                     <StackPanel Spacing="{StaticResource Space4}">
-                        <TextBlock x:Name="SettingsSectionText" Text="설정" Style="{StaticResource CaptionTextStyle}" />
+                        <TextBlock x:Name="SettingsSectionText" Text="설정" Style="{StaticResource CaptionTextStyle}" Margin="28,0" />
                         <StackPanel Spacing="0">
                             <Button x:Name="SemesterSettingsNavigationButton" Tag="settings.semester" Content="◫   편성 정책" Click="NavigationButton_Click" AutomationProperties.Name="편성 정책" ToolTipService.ToolTip="편성 정책" />
                             <Button x:Name="BackupRestoreNavigationButton" Tag="settings.backup" Content="↻   백업·복원" Click="NavigationButton_Click" AutomationProperties.Name="백업·복원" ToolTipService.ToolTip="백업·복원" />
@@ -77,7 +79,7 @@
                     </StackPanel>
 
                     <StackPanel Spacing="{StaticResource Space4}">
-                        <TextBlock x:Name="SupportSectionText" Text="지원" Style="{StaticResource CaptionTextStyle}" />
+                        <TextBlock x:Name="SupportSectionText" Text="지원" Style="{StaticResource CaptionTextStyle}" Margin="28,0" />
                         <Button x:Name="HelpNavigationButton" Tag="support.help" Content="?   도움말" Click="NavigationButton_Click" AutomationProperties.Name="도움말" ToolTipService.ToolTip="도움말" />
                     </StackPanel>
                 </StackPanel>

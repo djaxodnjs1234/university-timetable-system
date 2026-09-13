@@ -32,7 +32,7 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <c:DataPanel x:Name="SavedTimetableListPanel" Title="시간표 목록" Description="" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                <c:DataPanel x:Name="SavedTimetableListPanel" Title="시간표 목록" Description="" HeaderTextVerticalAlignment="Center" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                     <c:DataPanel.HeaderContent>
                         <AutoSuggestBox
                             x:Name="SavedTimetableSearchBox"
@@ -42,7 +42,7 @@
                             AutomationProperties.Name="시간표 검색" />
                     </c:DataPanel.HeaderContent>
 
-                    <Grid RowSpacing="{StaticResource Space8}">
+                    <Grid RowSpacing="{StaticResource Space8}" Margin="0,-8,0,0">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
@@ -67,8 +67,8 @@
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <StackPanel Spacing="{StaticResource Space4}">
-                                            <TextBlock Text="{Binding Name}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" />
+                                        <StackPanel Spacing="{StaticResource Space4}" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource SectionTitleTextStyle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
                                         <Button
                                             Grid.Column="1"

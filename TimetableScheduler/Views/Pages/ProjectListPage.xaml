@@ -6,7 +6,6 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -14,8 +13,8 @@
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
             <c:PageHeader Eyebrow="전체 프로젝트" Title="전체 프로젝트" Description="모든 프로젝트를 검색하고 연도·학기로 필터링한 뒤 세부 정보를 확인합니다." />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space8}" VerticalAlignment="Center">
-                <Button x:Name="FinalizedTimetableCollectionButton" Content="✅  확정 시간표 모아보기" Style="{StaticResource OutlineButtonStyle}" Click="FinalizedTimetableCollectionButton_Click" />
-                <Button x:Name="CreateProjectButton" Content="＋  새 프로젝트 만들기" Style="{StaticResource AccentButtonStyle}" Click="CreateProjectButton_Click" />
+                <Button x:Name="FinalizedTimetableCollectionButton" Content="✅  확정 시간표" Style="{StaticResource OutlineButtonStyle}" Click="FinalizedTimetableCollectionButton_Click" />
+                <Button x:Name="CreateProjectButton" Content="＋  새 프로젝트" Style="{StaticResource AccentButtonStyle}" Click="CreateProjectButton_Click" />
                 <Button x:Name="SelectDuplicateSourceNextButton" Content="다음" Style="{StaticResource AccentButtonStyle}" IsEnabled="False" Visibility="Collapsed" Click="SelectDuplicateSourceNextButton_Click" />
             </StackPanel>
         </Grid>
@@ -25,25 +24,30 @@
             <TextBlock x:Name="DuplicateSourceSelectionNotice" Text="복제할 원본 프로젝트를 선택한 뒤 다음을 누르세요." Style="{StaticResource BodyStrongTextStyle}" Visibility="Collapsed" />
         </StackPanel>
 
-        <Border Grid.Row="2" Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
-            <Grid ColumnSpacing="{StaticResource Space12}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="2*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <AutoSuggestBox x:Name="ProjectSearchBox" Header="이름" PlaceholderText="프로젝트 이름 검색" TextChanged="ProjectSearchBox_TextChanged" AutomationProperties.Name="프로젝트 이름 검색" />
-                <ComboBox x:Name="ProjectYearFilterComboBox" Grid.Column="1" Header="연도" HorizontalAlignment="Stretch" SelectionChanged="ProjectFilter_SelectionChanged" AutomationProperties.Name="프로젝트 연도" />
-                <ComboBox x:Name="ProjectSemesterFilterComboBox" Grid.Column="2" Header="학기" HorizontalAlignment="Stretch" SelectionChanged="ProjectFilter_SelectionChanged" AutomationProperties.Name="프로젝트 학기" />
-                <Button Grid.Column="3" Content="필터 초기화" VerticalAlignment="Bottom" Style="{StaticResource OutlineButtonStyle}" Click="ResetProjectFiltersButton_Click" />
-            </Grid>
-        </Border>
-
-        <Grid Grid.Row="3" ColumnSpacing="{StaticResource Space24}">
+        <Grid Grid.Row="2" ColumnSpacing="{StaticResource Space24}">
             <Grid.ColumnDefinitions><ColumnDefinition Width="2*" /><ColumnDefinition Width="3*" /></Grid.ColumnDefinitions>
             <c:DataPanel Title="프로젝트 목록" Description="조건에 맞는 모든 프로젝트를 최근 작업 순서로 표시합니다.">
-                <Grid RowSpacing="{StaticResource Space8}">
-                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                    <TextBlock x:Name="ProjectResultCountText" Style="{StaticResource CaptionTextStyle}" />
-                    <ListView x:Name="ProjectListView" Grid.Row="1" ItemsSource="{x:Bind FilteredProjects, Mode=OneWay}" SelectionMode="Single" SelectionChanged="ProjectListView_SelectionChanged" DoubleTapped="ProjectListView_DoubleTapped" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollMode="Enabled">
+                <Grid RowSpacing="{StaticResource Space8}" Margin="0,-8,0,0">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                    <Border Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}" Margin="0,0,0,16">
+                        <Grid ColumnSpacing="{StaticResource Space12}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" /><ColumnDefinition Width="96" /><ColumnDefinition Width="96" /><ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <AutoSuggestBox x:Name="ProjectSearchBox" PlaceholderText="프로젝트 이름 검색" TextChanged="ProjectSearchBox_TextChanged" AutomationProperties.Name="프로젝트 이름 검색">
+                                <AutoSuggestBox.Header><TextBlock Text="이름" FontSize="12" /></AutoSuggestBox.Header>
+                            </AutoSuggestBox>
+                            <ComboBox x:Name="ProjectYearFilterComboBox" Grid.Column="1" MinWidth="0" HorizontalAlignment="Stretch" SelectionChanged="ProjectFilter_SelectionChanged" AutomationProperties.Name="프로젝트 연도">
+                                <ComboBox.Header><TextBlock Text="연도" FontSize="12" /></ComboBox.Header>
+                            </ComboBox>
+                            <ComboBox x:Name="ProjectSemesterFilterComboBox" Grid.Column="2" MinWidth="0" HorizontalAlignment="Stretch" SelectionChanged="ProjectFilter_SelectionChanged" AutomationProperties.Name="프로젝트 학기">
+                                <ComboBox.Header><TextBlock Text="학기" FontSize="12" /></ComboBox.Header>
+                            </ComboBox>
+                            <Button Grid.Column="3" Content="초기화" VerticalAlignment="Bottom" Style="{StaticResource OutlineButtonStyle}" Click="ResetProjectFiltersButton_Click" />
+                        </Grid>
+                    </Border>
+                    <TextBlock x:Name="ProjectResultCountText" Grid.Row="1" Style="{StaticResource CaptionTextStyle}" />
+                    <ListView x:Name="ProjectListView" Grid.Row="2" ItemsSource="{x:Bind FilteredProjects, Mode=OneWay}" SelectionMode="Single" SelectionChanged="ProjectListView_SelectionChanged" DoubleTapped="ProjectListView_DoubleTapped" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollMode="Enabled">
                         <ListView.ItemTemplate>
                             <DataTemplate>
                                 <Grid Padding="{StaticResource InsetPadding12}" ColumnSpacing="{StaticResource Space12}" MinHeight="70">
@@ -63,7 +67,7 @@
                             </DataTemplate>
                         </ListView.ItemTemplate>
                     </ListView>
-                    <c:EmptyState x:Name="ProjectEmptyState" Grid.Row="1" Title="조건에 맞는 프로젝트가 없습니다" Description="검색어 또는 연도·학기 필터를 변경해 보세요." Visibility="Collapsed" />
+                    <c:EmptyState x:Name="ProjectEmptyState" Grid.Row="2" Title="조건에 맞는 프로젝트가 없습니다" Description="검색어 또는 연도·학기 필터를 변경해 보세요." Visibility="Collapsed" />
                 </Grid>
             </c:DataPanel>
 

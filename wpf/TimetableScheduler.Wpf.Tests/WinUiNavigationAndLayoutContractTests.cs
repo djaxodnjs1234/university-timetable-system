@@ -102,11 +102,107 @@ public class WinUiNavigationAndLayoutContractTests
 
         Assert.Contains("var showDataNavigation = e.RouteKey == AppRoute.SavedTimetable", shell);
         Assert.Contains("&& !isFinalizedCollection;", shell);
-        Assert.Contains("x:Name=\"BackButton\" Width=\"48\" Height=\"48\"", titleBar);
-        Assert.Contains("x:Name=\"RecentActivityButton\" Grid.Column=\"4\" Width=\"48\" Height=\"48\"", titleBar);
-        Assert.Contains("x:Name=\"TitleBarHelpButton\" Grid.Column=\"5\" Width=\"48\" Height=\"48\"", titleBar);
-        Assert.Contains("x:Name=\"AllProjectsButton\" Content=\"전체 프로젝트\" Style=\"{StaticResource GhostButtonStyle}\" BorderThickness=\"0\" Shadow=\"{x:Null}\"", breadcrumb);
-        Assert.Contains("x:Name=\"CurrentProjectButton\" Style=\"{StaticResource GhostButtonStyle}\" BorderThickness=\"0\" Shadow=\"{x:Null}\"", breadcrumb);
+        Assert.Equal(4, titleBar.Split("Width=\"40\" Height=\"40\"", StringSplitOptions.None).Length - 1);
+        Assert.Contains("x:Name=\"AllProjectsButton\" Content=\"전체 프로젝트\" Style=\"{StaticResource GhostButtonStyle}\" FontSize=\"16\"", breadcrumb);
+        Assert.Contains("x:Name=\"CurrentProjectButton\" Style=\"{StaticResource GhostButtonStyle}\" FontSize=\"16\"", breadcrumb);
+        Assert.Contains("BorderThickness=\"0\" Shadow=\"{x:Null}\"", breadcrumb);
+    }
+
+    [Fact]
+    public void ProjectFiltersSidebarBackIconAndAppFontFollowRequestedLayout()
+    {
+        var projectList = ReadWinUiFile("Views", "Pages", "ProjectListPage.xaml");
+        var sidebar = ReadWinUiFile("Controls", "AppSidebar.xaml");
+        var navigation = ReadWinUiFile("Styles", "Navigation.xaml");
+        var titleBar = ReadWinUiFile("Controls", "AppTitleBar.xaml");
+        var typography = ReadWinUiFile("Styles", "Typography.xaml");
+        var mainWindow = ReadWinUiFile("MainWindow.xaml");
+
+        var panelStart = projectList.IndexOf("<c:DataPanel Title=\"프로젝트 목록\"", StringComparison.Ordinal);
+        var filterStart = projectList.IndexOf("x:Name=\"ProjectSearchBox\"", StringComparison.Ordinal);
+        Assert.True(panelStart >= 0 && filterStart > panelStart);
+        Assert.Contains("x:Name=\"ProjectListView\" Grid.Row=\"2\"", projectList);
+        Assert.Contains("Padding=\"0,12,0,16\"", sidebar);
+        Assert.Contains("Background=\"{StaticResource SurfaceSubtleBrush}\"", sidebar);
+        Assert.Contains("<Setter Property=\"Padding\" Value=\"28,9\" />", navigation);
+        Assert.Contains("<FontIcon Glyph=\"&#xE72B;\"", titleBar);
+        Assert.Contains("<FontFamily x:Key=\"AppFontFamily\">Segoe UI Variable</FontFamily>", typography);
+        Assert.Contains("<Style TargetType=\"Page\">", typography);
+        Assert.Contains("<Setter Property=\"FontFamily\" Value=\"{StaticResource AppFontFamily}\" />", typography);
+        Assert.DoesNotContain("FontFamily=\"{StaticResource AppFontFamily}\"", mainWindow);
+    }
+
+    [Fact]
+    public void CompactProjectFiltersAndHeaderSidebarAlignmentAreConsistent()
+    {
+        var projectList = ReadWinUiFile("Views", "Pages", "ProjectListPage.xaml");
+        var buttons = ReadWinUiFile("Styles", "Buttons.xaml");
+        var titleBar = ReadWinUiFile("Controls", "AppTitleBar.xaml");
+        var sidebar = ReadWinUiFile("Controls", "AppSidebar.xaml");
+        var sidebarCode = ReadWinUiFile("Controls", "AppSidebar.xaml.cs");
+        var navigation = ReadWinUiFile("Styles", "Navigation.xaml");
+
+        Assert.Contains("<ColumnDefinition Width=\"*\" /><ColumnDefinition Width=\"96\" /><ColumnDefinition Width=\"96\" /><ColumnDefinition Width=\"Auto\" />", projectList);
+        Assert.Contains("x:Name=\"ProjectYearFilterComboBox\" Grid.Column=\"1\" MinWidth=\"0\"", projectList);
+        Assert.Contains("x:Name=\"ProjectSemesterFilterComboBox\" Grid.Column=\"2\" MinWidth=\"0\"", projectList);
+        Assert.Contains("x:Key=\"HeaderIconButtonStyle\"", buttons);
+        Assert.Contains("<Setter Property=\"Width\" Value=\"48\" />", buttons);
+        Assert.Equal(4, titleBar.Split("FontSize=\"16\"", StringSplitOptions.None).Length - 1);
+        Assert.Contains("Target=\"BrandPanel.Background\" Value=\"Transparent\"", sidebar);
+        Assert.Contains("Margin=\"28,0\"", sidebar);
+        Assert.Contains("HorizontalAlignment.Center", sidebarCode);
+        Assert.Contains("new Thickness(0)", sidebarCode);
+        Assert.Contains("<Setter Property=\"Padding\" Value=\"28,9\" />", navigation);
+    }
+
+    [Fact]
+    public void FilterLabelsCompactDescriptionsBreadcrumbAndTimetableTitlesAreReadable()
+    {
+        var projectList = ReadWinUiFile("Views", "Pages", "ProjectListPage.xaml");
+        var sidebar = ReadWinUiFile("Controls", "AppSidebar.xaml.cs");
+        var breadcrumb = ReadWinUiFile("Controls", "AppBreadcrumb.xaml");
+        var savedTimetables = ReadWinUiFile("Views", "Pages", "SavedTimetablePage.xaml");
+
+        Assert.Contains("RowSpacing=\"{StaticResource Space8}\" Margin=\"0,-8,0,0\"", projectList);
+        Assert.Equal(3, projectList.Split("FontSize=\"12\"", StringSplitOptions.None).Length - 1);
+        Assert.Contains("BrandPanel.Visibility = Visibility.Visible;", sidebar);
+        Assert.Contains("ProjectSectionText.Visibility = descriptionVisibility;", sidebar);
+        Assert.Contains("TimetableSectionText.Visibility = !IsCompact", sidebar);
+        Assert.Contains("DataSectionText.Visibility = !IsCompact", sidebar);
+        Assert.Contains("SettingsSectionText.Visibility = descriptionVisibility;", sidebar);
+        Assert.Contains("SupportSectionText.Visibility = descriptionVisibility;", sidebar);
+        Assert.Equal(5, breadcrumb.Split("FontSize=\"16\"", StringSplitOptions.None).Length - 1);
+        Assert.Contains("Style=\"{StaticResource SectionTitleTextStyle}\" VerticalAlignment=\"Center\"", savedTimetables);
+        Assert.Contains("Spacing=\"{StaticResource Space4}\" VerticalAlignment=\"Center\"", savedTimetables);
+    }
+
+    [Fact]
+    public void ListSpacingSidebarFootprintAndZoomIconsFollowRequestedAlignment()
+    {
+        var projectList = ReadWinUiFile("Views", "Pages", "ProjectListPage.xaml");
+        var sidebarXaml = ReadWinUiFile("Controls", "AppSidebar.xaml");
+        var sidebarCode = ReadWinUiFile("Controls", "AppSidebar.xaml.cs");
+        var dataPanel = ReadWinUiFile("Controls", "DataPanel.xaml");
+        var dataPanelCode = ReadWinUiFile("Controls", "DataPanel.xaml.cs");
+        var savedTimetables = ReadWinUiFile("Views", "Pages", "SavedTimetablePage.xaml");
+        var viewer = ReadWinUiFile("Views", "Pages", "TimetableViewerPage.xaml");
+        var manualEdit = ReadWinUiFile("Views", "Pages", "ManualEditPage.xaml");
+
+        Assert.Contains("Margin=\"0,0,0,16\"", projectList);
+        Assert.Contains("x:Name=\"BrandPanel\" Height=\"86\"", sidebarXaml);
+        Assert.Contains("Target=\"BrandPanel.Background\" Value=\"Transparent\"", sidebarXaml);
+        Assert.Contains("Padding=\"28,18,16,14\"", sidebarXaml);
+        Assert.Contains("new Thickness(28, 9, 20, 9)", sidebarCode);
+        Assert.Contains("HeaderTextVerticalAlignment, Mode=OneWay", dataPanel);
+        Assert.Contains("HeaderTextVerticalAlignmentProperty", dataPanelCode);
+        Assert.Contains("HeaderTextVerticalAlignment=\"Center\"", savedTimetables);
+        Assert.Contains("RowSpacing=\"{StaticResource Space8}\" Margin=\"0,-8,0,0\"", savedTimetables);
+        Assert.Contains("x:Name=\"ViewerZoomOutButton\"", viewer);
+        Assert.Contains("Glyph=\"&#xE738;\" FontSize=\"20\"", viewer);
+        Assert.Contains("Glyph=\"&#xE710;\" FontSize=\"20\"", viewer);
+        Assert.Contains("x:Name=\"ManualZoomOutButton\"", manualEdit);
+        Assert.Contains("Glyph=\"&#xE738;\" FontSize=\"20\"", manualEdit);
+        Assert.Contains("Glyph=\"&#xE710;\" FontSize=\"20\"", manualEdit);
     }
 
     [Fact]
