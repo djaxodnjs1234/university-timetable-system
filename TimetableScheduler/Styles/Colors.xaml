@@ -14,6 +14,10 @@
 
     <SolidColorBrush x:Key="AccentLimeBrush" Color="#C8FF00" />
     <SolidColorBrush x:Key="AccentLimeSoftBrush" Color="#F3FFD1" />
+    <SolidColorBrush x:Key="ManualCrossSelectedBrush" Color="#F3FFD1" />
+    <SolidColorBrush x:Key="ManualCrossCheckboxBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ManualCrossDisabledBrush" Color="#EEF1F0" />
+    <SolidColorBrush x:Key="ManualCrossDisabledBorderBrush" Color="#DCE4E3" />
     <SolidColorBrush x:Key="ProfessorAvailableBrush" Color="#F3FFD1" />
     <SolidColorBrush x:Key="ProfessorPreferredBrush" Color="#C8FF00" />
     <SolidColorBrush x:Key="ProfessorDiscouragedBrush" Color="#FFDCDC" />

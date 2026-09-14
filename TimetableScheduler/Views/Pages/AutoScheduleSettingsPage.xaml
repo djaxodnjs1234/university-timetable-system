@@ -77,11 +77,12 @@
                                     AutomationProperties.Name="수동 크로스 학년" />
                                 <Grid ColumnSpacing="{StaticResource Space8}">
                                     <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="28" />
                                         <ColumnDefinition Width="3*" />
                                         <ColumnDefinition Width="2*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="교과목 선택 (최대 2개)" Style="{StaticResource CaptionTextStyle}" />
-                                    <TextBlock Grid.Column="1" Text="블록" Style="{StaticResource CaptionTextStyle}" />
+                                    <TextBlock Grid.Column="1" Text="교과목 선택" Style="{StaticResource CaptionTextStyle}" />
+                                    <TextBlock Grid.Column="2" Text="블록" Style="{StaticResource CaptionTextStyle}" />
                                 </Grid>
                                 <ListView
                                     x:Name="ManualCrossCourseListView"
@@ -95,30 +96,42 @@
                                             <Setter Property="Opacity" Value="{Binding Opacity}" />
                                             <Setter Property="FontWeight" Value="{Binding FontWeight}" />
                                             <Setter Property="ToolTipService.ToolTip" Value="{Binding DisabledReason}" />
+                                            <Setter Property="Padding" Value="0" />
                                         </Style>
                                     </ListView.ItemContainerStyle>
                                     <ListView.ItemTemplate>
                                         <DataTemplate>
+                                            <Border
+                                                Background="Transparent"
+                                                BorderBrush="{StaticResource BorderSubtleBrush}"
+                                                BorderThickness="0,0,0,1">
                                             <Grid Padding="{StaticResource InsetPadding12}" ColumnSpacing="{StaticResource Space8}">
-                                                <Grid.RowDefinitions>
-                                                    <RowDefinition Height="Auto" />
-                                                    <RowDefinition Height="Auto" />
-                                                </Grid.RowDefinitions>
                                                 <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="20" />
                                                     <ColumnDefinition Width="3*" />
                                                     <ColumnDefinition Width="2*" />
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding CourseName}" TextTrimming="CharacterEllipsis" Style="{StaticResource BodyTextStyle}" />
-                                                <TextBlock Grid.Column="1" Text="{Binding BlockDisplay}" TextTrimming="CharacterEllipsis" Style="{StaticResource BodyTextStyle}" />
-                                                <TextBlock
-                                                    Grid.Row="1"
-                                                    Grid.ColumnSpan="2"
-                                                    Text="{Binding DisabledReason}"
-                                                    Visibility="{Binding DisabledReasonVisibility}"
-                                                    Foreground="{StaticResource WarningBrush}"
-                                                    Style="{StaticResource CaptionTextStyle}"
-                                                    TextWrapping="Wrap" />
+                                                <Border
+                                                    Width="20"
+                                                    Height="20"
+                                                    Background="{Binding CheckboxBackgroundBrush}"
+                                                    BorderBrush="{Binding CheckboxBorderBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="4"
+                                                    VerticalAlignment="Center">
+                                                    <TextBlock
+                                                        Text="✓"
+                                                        FontSize="14"
+                                                        FontWeight="SemiBold"
+                                                        Foreground="{StaticResource InkBrush}"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"
+                                                        Visibility="{Binding CheckmarkVisibility}" />
+                                                </Border>
+                                                <TextBlock Grid.Column="1" Text="{Binding CourseName}" TextTrimming="CharacterEllipsis" Foreground="{Binding ForegroundBrush}" Style="{StaticResource BodyTextStyle}" />
+                                                <TextBlock Grid.Column="2" Text="{Binding BlockDisplay}" TextTrimming="CharacterEllipsis" Foreground="{Binding ForegroundBrush}" Style="{StaticResource BodyTextStyle}" />
                                             </Grid>
+                                            </Border>
                                         </DataTemplate>
                                     </ListView.ItemTemplate>
                                 </ListView>

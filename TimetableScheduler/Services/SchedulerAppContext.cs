@@ -269,7 +269,7 @@ public sealed class SchedulerAppContext
             return null;
         var candidate = bundle.Candidates.OrderBy(row => row.Rank).ElementAt(index);
         var record = Workspace.PromoteSchedulingCandidate(bundle.Run.Id, candidate.Id,
-            string.IsNullOrWhiteSpace(name) ? $"시간표 {DateTime.Now:yyyy-MM-dd HH:mm}" : name.Trim());
+            string.IsNullOrWhiteSpace(name) ? Workspace.SuggestNextTimetableName() : name.Trim());
         CurrentSchedulingRun = Workspace.GetLatestSchedulingRun();
         Selection.SelectedTimetable = record;
         LastGeneratedTimetable = record;

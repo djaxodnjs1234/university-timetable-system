@@ -259,6 +259,24 @@ public sealed class WorkspaceService
         return name;
     }
 
+    public string SuggestNextTimetableName()
+    {
+        const string prefix = "시간표 ";
+        var usedNumbers = SavedTimetables
+            .Select(timetable => timetable.Name.Trim())
+            .Where(name => name.StartsWith(prefix, StringComparison.Ordinal))
+            .Select(name => name[prefix.Length..])
+            .Select(text => int.TryParse(text, out var number) ? number : 0)
+            .Where(number => number > 0)
+            .ToHashSet();
+
+        var number = 1;
+        while (usedNumbers.Contains(number))
+            number++;
+
+        return $"{prefix}{number}";
+    }
+
     public IReadOnlyList<SavedTimetableActivityRecord> GetSavedTimetableActivities(string savedTimetableId) =>
         _repo!.LoadSavedTimetableActivities(savedTimetableId);
 

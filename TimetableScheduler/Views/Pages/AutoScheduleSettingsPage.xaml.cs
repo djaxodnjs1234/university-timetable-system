@@ -3,6 +3,7 @@ using System.Linq;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 using TimetableScheduler.Domain;
 using TimetableScheduler.Navigation;
@@ -215,10 +216,14 @@ public sealed partial class AutoScheduleSettingsPage : Page
         if (selectedCourseIds.Count == 1)
         {
             var validation = _manualCrossManager.ValidatePair(selectedCourseIds[0], option.BaseId);
-            return new ManualCrossCourseListItem(option, validation.CanAdd, validation.Message, false);
+            return new ManualCrossCourseListItem(
+                option,
+                validation.CanAdd,
+                validation.CanAdd ? "" : "선택한 과목과 Cross로 묶을 수 없습니다.",
+                false);
         }
 
-        return new ManualCrossCourseListItem(option, false, "수동 Cross는 한 번에 두 과목만 선택할 수 있습니다.", false);
+        return new ManualCrossCourseListItem(option, false, "선택을 해제한 뒤 다른 과목을 선택하세요.", false);
     }
 
     private int SelectedManualCrossGrade() =>
@@ -386,8 +391,19 @@ public sealed partial class AutoScheduleSettingsPage : Page
         public string BaseId => Course.BaseId;
         public string CourseName => Course.Name;
         public string BlockDisplay => Course.BlockStructure;
-        public double Opacity => IsEnabled ? 1 : 0.38;
+        public double Opacity => 1;
         public Windows.UI.Text.FontWeight FontWeight => IsSelected ? FontWeights.SemiBold : FontWeights.Normal;
-        public Visibility DisabledReasonVisibility => IsEnabled ? Visibility.Collapsed : Visibility.Visible;
+        public Brush CheckboxBackgroundBrush => IsSelected
+            ? ResourceBrush("ManualCrossSelectedBrush")
+            : IsEnabled ? ResourceBrush("ManualCrossCheckboxBrush") : ResourceBrush("ManualCrossDisabledBrush");
+        public Brush CheckboxBorderBrush => IsSelected
+            ? ResourceBrush("AccentLimeBrush")
+            : IsEnabled ? ResourceBrush("BorderSubtleBrush") : ResourceBrush("ManualCrossDisabledBorderBrush");
+        public Brush ForegroundBrush => IsEnabled ? ResourceBrush("InkBrush") : ResourceBrush("InkMutedBrush");
+        public Visibility CheckmarkVisibility => IsSelected ? Visibility.Visible : Visibility.Collapsed;
+
+        private static Brush ResourceBrush(string key) =>
+            Application.Current.Resources[key] as Brush
+            ?? throw new InvalidOperationException($"Missing required brush resource: {key}");
     }
 }

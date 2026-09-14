@@ -104,15 +104,15 @@ public sealed partial class SolutionPreviewPage : Page
         Render();
     }
 
-    private async void KeepCurrentSolutionButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    private void KeepCurrentSolutionButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
-        if (await EnsureSavedCandidateAsync() is not null)
+        if (EnsureSavedCandidate() is not null)
             Render();
     }
 
-    private async void SelectCurrentSolutionButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    private void SelectCurrentSolutionButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
-        var record = await EnsureSavedCandidateAsync();
+        var record = EnsureSavedCandidate();
         if (record is null)
             return;
 
@@ -126,9 +126,9 @@ public sealed partial class SolutionPreviewPage : Page
         NavigationService.Instance.Navigate(AppRoute.ManualEdit);
     }
 
-    private async void CompleteSavedTimetableButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    private void CompleteSavedTimetableButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
-        var record = await EnsureSavedCandidateAsync();
+        var record = EnsureSavedCandidate();
         if (record is null)
             return;
 
@@ -137,7 +137,7 @@ public sealed partial class SolutionPreviewPage : Page
         NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
     }
 
-    private async Task<TimetableScheduler.Data.SavedTimetableRecord?> EnsureSavedCandidateAsync()
+    private TimetableScheduler.Data.SavedTimetableRecord? EnsureSavedCandidate()
     {
         if (_isSaving || _context.Results.SelectedSolution is null)
             return null;
@@ -145,36 +145,7 @@ public sealed partial class SolutionPreviewPage : Page
         if (!string.IsNullOrWhiteSpace(_savedRecordId))
             return _context.SelectSavedTimetable(_savedRecordId);
 
-        var nameTextBox = new TextBox
-        {
-            Header = "시간표 이름",
-            Text = $"시간표 {DateTime.Now:yyyy-MM-dd HH:mm}",
-        };
-        nameTextBox.BeforeTextChanging += (_, args) =>
-        {
-            if (TimetableScheduler.ViewModel.TimetableNameValidator.ContainsEmoji(args.NewText))
-                args.Cancel = true;
-        };
-        var dialog = new ContentDialog
-        {
-            XamlRoot = XamlRoot,
-            Title = "시간표 저장",
-            Content = nameTextBox,
-            PrimaryButtonText = "저장",
-            CloseButtonText = "취소",
-            DefaultButton = ContentDialogButton.Primary,
-        };
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
-            return null;
-
-        var name = nameTextBox.Text.Trim();
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            SaveStatusText.Text = "시간표 이름을 입력하세요.";
-            return null;
-        }
-
-        return SaveSelectedCandidate(name);
+        return SaveSelectedCandidate(_context.Workspace.SuggestNextTimetableName());
     }
 
     private TimetableScheduler.Data.SavedTimetableRecord? SaveSelectedCandidate(string name)
