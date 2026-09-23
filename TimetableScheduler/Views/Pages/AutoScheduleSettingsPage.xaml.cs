@@ -1,10 +1,14 @@
 using System;
 using System.Linq;
+using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
+using TimetableScheduler.Domain;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
+using TimetableScheduler.ViewModel;
 using TimetableScheduler.ViewModel.Pages;
 
 namespace TimetableScheduler.Views.Pages;
@@ -12,29 +16,38 @@ namespace TimetableScheduler.Views.Pages;
 public sealed partial class AutoScheduleSettingsPage : Page
 {
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
+    private readonly ManualCrossManager _manualCrossManager;
     private bool _isUpdatingControls;
+    private bool _isUpdatingManualCrossControls;
 
     public AutoScheduleSettingsPage()
     {
+        _manualCrossManager = new ManualCrossManager(_context.Workspace);
         InitializeComponent();
+        SizeChanged += (_, args) => ApplyResponsiveLayout(args.NewSize.Width);
         NavigationIntent.Attach(this);
         LunchPolicyComboBox.ItemsSource = _context.Input.LunchPolicyOptions;
+        ManualCrossGradeComboBox.ItemsSource = AcademicLevels.All;
 
         StartAutoScheduleButton.Click += StartAutoScheduleButton_Click;
-        RecheckSchedulingDataButton.Click += RecheckSchedulingDataButton_Click;
+        AddManualCrossButton.Click += AddManualCrossButton_Click;
+        DeleteManualCrossButton.Click += DeleteManualCrossButton_Click;
         CandidateCountNumberBox.ValueChanged += Settings_ValueChanged;
         TimeLimitSecondsNumberBox.ValueChanged += Settings_ValueChanged;
+        DiversityLevelNumberBox.ValueChanged += Settings_ValueChanged;
+        RandomSeedNumberBox.ValueChanged += Settings_ValueChanged;
+        RetentionRateNumberBox.ValueChanged += Settings_ValueChanged;
+        PreferenceWeightNumberBox.ValueChanged += Settings_ValueChanged;
         LunchPolicyComboBox.SelectionChanged += Settings_SelectionChanged;
+        ManualCrossGradeComboBox.SelectionChanged += ManualCrossGradeComboBox_SelectionChanged;
+        ManualCrossCourseListView.SelectionChanged += ManualCrossCourseListView_SelectionChanged;
+        ManualCrossGroupListView.SelectionChanged += ManualCrossGroupListView_SelectionChanged;
         ConsiderRetakeStudentsCheckBox.Checked += Settings_CheckChanged;
         ConsiderRetakeStudentsCheckBox.Unchecked += Settings_CheckChanged;
-        UseSc01CheckBox.Checked += Settings_CheckChanged;
-        UseSc01CheckBox.Unchecked += Settings_CheckChanged;
-        UseSc02CheckBox.Checked += Settings_CheckChanged;
-        UseSc02CheckBox.Unchecked += Settings_CheckChanged;
-        UseSc03CheckBox.Checked += Settings_CheckChanged;
-        UseSc03CheckBox.Unchecked += Settings_CheckChanged;
-        UseSc04CheckBox.Checked += Settings_CheckChanged;
-        UseSc04CheckBox.Unchecked += Settings_CheckChanged;
+        UseSc01Toggle.Toggled += Settings_CheckChanged;
+        UseSc02Toggle.Toggled += Settings_CheckChanged;
+        UseSc03Toggle.Toggled += Settings_CheckChanged;
+        UseSc04Toggle.Toggled += Settings_CheckChanged;
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -43,6 +56,7 @@ public sealed partial class AutoScheduleSettingsPage : Page
         _context.RefreshWorkspace();
         _context.RefreshInput();
         LoadControlsFromInput();
+        RebuildManualCrossSection(resetCourseSelection: true);
         UpdateSummary(_context.GetReadinessIssues());
     }
 
@@ -54,12 +68,16 @@ public sealed partial class AutoScheduleSettingsPage : Page
             var input = _context.Input;
             CandidateCountNumberBox.Value = Math.Max(1, input.TotalSolutions);
             TimeLimitSecondsNumberBox.Value = Math.Max(1, input.TimeLimitSec);
+            DiversityLevelNumberBox.Value = Math.Clamp(input.DiversityLevel, 1, 3);
+            RandomSeedNumberBox.Value = input.RandomSeed;
+            RetentionRateNumberBox.Value = Math.Clamp(input.ExistingTimetableRetentionRate, 0, 100);
+            PreferenceWeightNumberBox.Value = Math.Max(0, input.PreferenceWeight);
             LunchPolicyComboBox.SelectedItem = input.SelectedLunchPolicy;
             ConsiderRetakeStudentsCheckBox.IsChecked = input.ConsiderRetakeStudents;
-            UseSc01CheckBox.IsChecked = input.UseSc01;
-            UseSc02CheckBox.IsChecked = input.UseSc02;
-            UseSc03CheckBox.IsChecked = input.UseSc03;
-            UseSc04CheckBox.IsChecked = input.UseSc04;
+            UseSc01Toggle.IsOn = input.UseSc01;
+            UseSc02Toggle.IsOn = input.UseSc02;
+            UseSc03Toggle.IsOn = input.UseSc03;
+            UseSc04Toggle.IsOn = input.UseSc04;
         }
         finally
         {
@@ -72,27 +90,26 @@ public sealed partial class AutoScheduleSettingsPage : Page
         var input = _context.Input;
         input.TotalSolutions = ReadPositiveInt(CandidateCountNumberBox.Value, input.TotalSolutions);
         input.TimeLimitSec = ReadPositiveInt(TimeLimitSecondsNumberBox.Value, input.TimeLimitSec);
+        input.DiversityLevel = Math.Clamp(ReadInt(DiversityLevelNumberBox.Value, input.DiversityLevel), 1, 3);
+        input.RandomSeed = ReadInt(RandomSeedNumberBox.Value, input.RandomSeed);
+        input.ExistingTimetableRetentionRate = Math.Clamp(ReadDouble(RetentionRateNumberBox.Value, input.ExistingTimetableRetentionRate), 0, 100);
+        input.PreferenceWeight = Math.Max(0, ReadDouble(PreferenceWeightNumberBox.Value, input.PreferenceWeight));
         if (LunchPolicyComboBox.SelectedItem is LunchPolicyOption lunchPolicy)
             input.SelectedLunchPolicy = lunchPolicy;
         input.ConsiderRetakeStudents = ConsiderRetakeStudentsCheckBox.IsChecked == true;
-        input.UseSc01 = UseSc01CheckBox.IsChecked == true;
-        input.UseSc02 = UseSc02CheckBox.IsChecked == true;
-        input.UseSc03 = UseSc03CheckBox.IsChecked == true;
-        input.UseSc04 = UseSc04CheckBox.IsChecked == true;
+        input.UseSc01 = UseSc01Toggle.IsOn;
+        input.UseSc02 = UseSc02Toggle.IsOn;
+        input.UseSc03 = UseSc03Toggle.IsOn;
+        input.UseSc04 = UseSc04Toggle.IsOn;
     }
 
     private void UpdateSummary(IReadOnlyList<ReadinessIssueDisplayRow> issues)
     {
         var workspace = _context.Workspace;
         var blockingIssues = issues.Count(issue => issue.BlocksSave);
-        CourseCountMetric.Value = workspace.Courses.Count.ToString();
-        ProfessorCountMetric.Value = workspace.Professors.Count.ToString();
-        RoomCountMetric.Value = workspace.Rooms.Count.ToString();
-        IssueCountMetric.Value = blockingIssues.ToString();
-
         InputSummaryText.Text =
             $"교과목 {workspace.Courses.Count}개 · 교수 {workspace.Professors.Count}명 · 강의실 {workspace.Rooms.Count}개\n" +
-            $"후보 {Math.Max(1, _context.Input.TotalSolutions)}개 · 제한 {_context.Input.TimeLimitSec}초\n" +
+            $"후보 {Math.Max(1, _context.Input.TotalSolutions)}개 · 제한 {_context.Input.TimeLimitSec}초 · 수동 Cross {workspace.CrossGroups.Count}개\n" +
             $"점심시간: {_context.Input.SelectedLunchPolicy?.Display ?? "미선택"}";
         InputStatusBadge.Value = blockingIssues == 0 ? "생성 가능" : "입력 확인 필요";
         InputStatusBadge.Variant = blockingIssues == 0 ? "Success" : "Warning";
@@ -117,33 +134,224 @@ public sealed partial class AutoScheduleSettingsPage : Page
             return;
         }
 
+        _context.BeginSchedulingRun();
         NavigationService.Instance.Navigate(AppRoute.AutoScheduleProgress);
     }
 
-    private void RecheckSchedulingDataButton_Click(object sender, RoutedEventArgs e)
+    private void RebuildManualCrossSection(
+        bool resetCourseSelection = false,
+        string? selectedCrossGroupId = null,
+        IReadOnlyList<string>? selectedCourseIds = null)
     {
-        SyncInputsFromControls();
-        _context.RefreshWorkspace(force: true);
+        _isUpdatingManualCrossControls = true;
+        try
+        {
+            if (ManualCrossGradeComboBox.SelectedItem is not AcademicLevel)
+                ManualCrossGradeComboBox.SelectedItem = AcademicLevels.All.FirstOrDefault();
+
+            var grade = SelectedManualCrossGrade();
+            var previousCourseIds = resetCourseSelection
+                ? Array.Empty<string>()
+                : selectedCourseIds
+                    ?? ManualCrossCourseListView.SelectedItems
+                        .OfType<ManualCrossCourseListItem>()
+                        .Select(item => item.BaseId)
+                        .ToArray();
+            var previousCrossGroupId = selectedCrossGroupId
+                ?? (ManualCrossGroupListView.SelectedItem as ManualCrossGroupOption)?.Id;
+
+            var allOptions = _manualCrossManager.GetCourseOptions(grade);
+            var availableBaseIds = _manualCrossManager.GetFirstCourseOptions(grade)
+                .Select(option => option.BaseId)
+                .ToHashSet(StringComparer.Ordinal);
+            var retainedCourseIds = previousCourseIds
+                .Where(id => allOptions.Any(option => string.Equals(option.BaseId, id, StringComparison.Ordinal)))
+                .Distinct(StringComparer.Ordinal)
+                .Take(2)
+                .ToArray();
+            var courseItems = allOptions
+                .Select(option => BuildManualCrossCourseListItem(option, retainedCourseIds, availableBaseIds))
+                .ToList();
+            ManualCrossCourseListView.SelectedItems.Clear();
+            ManualCrossCourseListView.ItemsSource = courseItems;
+            foreach (var item in courseItems.Where(item => retainedCourseIds.Contains(item.BaseId, StringComparer.Ordinal)))
+                ManualCrossCourseListView.SelectedItems.Add(item);
+
+            var registered = _manualCrossManager.GetRegisteredCrossGroups();
+            ManualCrossGroupListView.ItemsSource = registered;
+            ManualCrossGroupListView.SelectedItem = registered.FirstOrDefault(option =>
+                string.Equals(option.Id, previousCrossGroupId, StringComparison.Ordinal));
+        }
+        finally
+        {
+            _isUpdatingManualCrossControls = false;
+        }
+
+        UpdateManualCrossActionState();
+    }
+
+    private ManualCrossCourseListItem BuildManualCrossCourseListItem(
+        ManualCrossCourseOption option,
+        IReadOnlyList<string> selectedCourseIds,
+        IReadOnlySet<string> availableBaseIds)
+    {
+        if (selectedCourseIds.Contains(option.BaseId, StringComparer.Ordinal))
+            return new ManualCrossCourseListItem(option, true, "", true);
+
+        if (selectedCourseIds.Count == 0)
+        {
+            return availableBaseIds.Contains(option.BaseId)
+                ? new ManualCrossCourseListItem(option, true, "", false)
+                : new ManualCrossCourseListItem(
+                    option,
+                    false,
+                    "이미 등록되었거나 Cross 등록 조건을 만족하지 않는 과목입니다.",
+                    false);
+        }
+
+        if (selectedCourseIds.Count == 1)
+        {
+            var validation = _manualCrossManager.ValidatePair(selectedCourseIds[0], option.BaseId);
+            return new ManualCrossCourseListItem(
+                option,
+                validation.CanAdd,
+                validation.CanAdd ? "" : "선택한 과목과 Cross로 묶을 수 없습니다.",
+                false);
+        }
+
+        return new ManualCrossCourseListItem(option, false, "선택을 해제한 뒤 다른 과목을 선택하세요.", false);
+    }
+
+    private int SelectedManualCrossGrade() =>
+        ManualCrossGradeComboBox.SelectedItem is AcademicLevel level
+            ? level.Grade
+            : AcademicLevels.All.First().Grade;
+
+    private void RefreshAfterManualCrossChange()
+    {
         _context.RefreshInput();
+        _context.InvalidateReadinessIssues();
         UpdateSummary(_context.GetReadinessIssues(force: true));
+    }
+
+    private void UpdateManualCrossActionState()
+    {
+        var selectedCourseIds = ManualCrossCourseListView.SelectedItems
+            .OfType<ManualCrossCourseListItem>()
+            .Select(item => item.BaseId)
+            .Take(2)
+            .ToArray();
+        var validation = _manualCrossManager.ValidatePair(
+            selectedCourseIds.ElementAtOrDefault(0),
+            selectedCourseIds.ElementAtOrDefault(1));
+
+        AddManualCrossButton.IsEnabled = validation.CanAdd;
+        ToolTipService.SetToolTip(
+            AddManualCrossButton,
+            validation.CanAdd ? "선택한 두 과목을 수동 Cross로 등록합니다." : validation.Message);
+
+        var canDelete = ManualCrossGroupListView.SelectedItem is ManualCrossGroupOption;
+        DeleteManualCrossButton.IsEnabled = canDelete;
+        ToolTipService.SetToolTip(
+            DeleteManualCrossButton,
+            canDelete ? "선택한 Cross를 삭제합니다." : "삭제할 Cross를 선택하세요.");
+    }
+
+    private void ManualCrossGradeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isUpdatingManualCrossControls)
+            return;
+
+        ManualCrossStatusText.Text = "";
+        RebuildManualCrossSection(resetCourseSelection: true);
+    }
+
+    private void ManualCrossCourseListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isUpdatingManualCrossControls)
+            return;
+
+        ManualCrossStatusText.Text = "";
+        var selectedCourseIds = ManualCrossCourseListView.SelectedItems
+            .OfType<ManualCrossCourseListItem>()
+            .Select(item => item.BaseId)
+            .Distinct(StringComparer.Ordinal)
+            .Take(2)
+            .ToArray();
+        RebuildManualCrossSection(selectedCourseIds: selectedCourseIds);
+    }
+
+    private void ManualCrossGroupListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_isUpdatingManualCrossControls)
+            UpdateManualCrossActionState();
+    }
+
+    private void AddManualCrossButton_Click(object sender, RoutedEventArgs e)
+    {
+        var selectedCourseIds = ManualCrossCourseListView.SelectedItems
+            .OfType<ManualCrossCourseListItem>()
+            .Select(item => item.BaseId)
+            .Take(2)
+            .ToArray();
+        var result = _manualCrossManager.TryAddCross(
+            selectedCourseIds.ElementAtOrDefault(0),
+            selectedCourseIds.ElementAtOrDefault(1));
+        ManualCrossStatusText.Text = result.Message;
+        if (!result.Success)
+        {
+            UpdateManualCrossActionState();
+            return;
+        }
+
+        RebuildManualCrossSection(resetCourseSelection: true, selectedCrossGroupId: result.CrossGroup?.Id);
+        RefreshAfterManualCrossChange();
+    }
+
+    private void DeleteManualCrossButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (ManualCrossGroupListView.SelectedItem is not ManualCrossGroupOption selected)
+        {
+            ManualCrossStatusText.Text = "삭제할 Cross를 선택하세요.";
+            UpdateManualCrossActionState();
+            return;
+        }
+
+        var deleted = _manualCrossManager.DeleteCrossGroup(selected.Id);
+        ManualCrossStatusText.Text = deleted
+            ? "선택한 Cross를 삭제했습니다."
+            : "삭제할 Cross를 찾을 수 없습니다.";
+        RebuildManualCrossSection(resetCourseSelection: true);
+        if (deleted)
+            RefreshAfterManualCrossChange();
     }
 
     private void Settings_ValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)
     {
         if (!_isUpdatingControls)
+        {
             SyncInputsFromControls();
+            UpdateSummary(_context.GetReadinessIssues());
+        }
     }
 
     private void Settings_SelectionChanged(object sender, SelectionChangedEventArgs args)
     {
         if (!_isUpdatingControls)
+        {
             SyncInputsFromControls();
+            _context.InvalidateReadinessIssues();
+            UpdateSummary(_context.GetReadinessIssues(force: true));
+        }
     }
 
     private void Settings_CheckChanged(object sender, RoutedEventArgs e)
     {
         if (!_isUpdatingControls)
+        {
             SyncInputsFromControls();
+            UpdateSummary(_context.GetReadinessIssues());
+        }
     }
 
     private static int ReadPositiveInt(double value, int fallback)
@@ -152,5 +360,45 @@ public sealed partial class AutoScheduleSettingsPage : Page
             return Math.Max(1, fallback);
 
         return Math.Max(1, (int)Math.Round(value));
+    }
+
+    private void ApplyResponsiveLayout(double width)
+    {
+        var narrow = width < 900;
+        SettingsInspectorColumn.Width = narrow ? new GridLength(0) : new GridLength(2, GridUnitType.Star);
+        Grid.SetRow(SettingsInspector, narrow ? 1 : 0);
+        Grid.SetColumn(SettingsInspector, narrow ? 0 : 1);
+        SettingsInspector.Margin = narrow ? new Thickness(0, 16, 0, 0) : new Thickness(0);
+    }
+
+    private static int ReadInt(double value, int fallback) =>
+        double.IsNaN(value) || double.IsInfinity(value) ? fallback : (int)Math.Round(value);
+
+    private static double ReadDouble(double value, double fallback) =>
+        double.IsNaN(value) || double.IsInfinity(value) ? fallback : value;
+
+    private sealed record ManualCrossCourseListItem(
+        ManualCrossCourseOption Course,
+        bool IsEnabled,
+        string DisabledReason,
+        bool IsSelected)
+    {
+        public string BaseId => Course.BaseId;
+        public string CourseName => Course.Name;
+        public string BlockDisplay => Course.BlockStructure;
+        public double Opacity => 1;
+        public Windows.UI.Text.FontWeight FontWeight => IsSelected ? FontWeights.SemiBold : FontWeights.Normal;
+        public Brush CheckboxBackgroundBrush => IsSelected
+            ? ResourceBrush("ManualCrossSelectedBrush")
+            : IsEnabled ? ResourceBrush("ManualCrossCheckboxBrush") : ResourceBrush("ManualCrossDisabledBrush");
+        public Brush CheckboxBorderBrush => IsSelected
+            ? ResourceBrush("AccentLimeBrush")
+            : IsEnabled ? ResourceBrush("BorderSubtleBrush") : ResourceBrush("ManualCrossDisabledBorderBrush");
+        public Brush ForegroundBrush => IsEnabled ? ResourceBrush("InkBrush") : ResourceBrush("InkMutedBrush");
+        public Visibility CheckmarkVisibility => IsSelected ? Visibility.Visible : Visibility.Collapsed;
+
+        private static Brush ResourceBrush(string key) =>
+            Application.Current.Resources[key] as Brush
+            ?? throw new InvalidOperationException($"Missing required brush resource: {key}");
     }
 }

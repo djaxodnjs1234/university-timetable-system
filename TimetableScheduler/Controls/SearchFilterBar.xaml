@@ -2,7 +2,7 @@
     x:Class="TimetableScheduler.Controls.SearchFilterBar"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Border Style="{StaticResource SearchFilterBarBorderStyle}">
+    <Border Style="{StaticResource CardControlStripStyle}">
         <Grid ColumnSpacing="{StaticResource Space12}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="2*" />

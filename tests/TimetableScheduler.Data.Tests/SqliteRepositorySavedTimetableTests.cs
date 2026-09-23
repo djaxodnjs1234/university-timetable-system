@@ -46,6 +46,70 @@ public sealed class SqliteRepositorySavedTimetableTests : IDisposable
         Assert.Equal("a2", loadedLink.TargetAssignmentId);
     }
 
+    [Fact]
+    public void SavedTimetableActivities_AreStoredPerTimetableAndIncludedInBackup()
+    {
+        var source = CreateRepository("source-activities.db");
+        source.EnsureCreated();
+        var snapshot = BuildSnapshot();
+        source.UpsertSavedTimetable(BuildSavedTimetable(snapshot));
+        source.AddSavedTimetableActivity(new SavedTimetableActivityRecord(
+            "activity-1",
+            "saved-1",
+            new DateTime(2026, 8, 7, 10, 30, 0, DateTimeKind.Utc),
+            "수동 편집",
+            "'자료구조' 수업을 1일차 1교시에서 1일차 3교시로 옮겼습니다.",
+            "timetable.manual"));
+        var backupPath = Path.Combine(_tempDir, "activities-backup.db");
+
+        source.ExportTo(backupPath);
+        var target = CreateRepository("target-activities.db");
+        target.EnsureCreated();
+        target.ReplaceWith(backupPath);
+
+        var activity = Assert.Single(target.LoadSavedTimetableActivities("saved-1"));
+        Assert.Equal("수동 편집", activity.Category);
+        Assert.Equal("timetable.manual", activity.RouteKey);
+        Assert.Contains("옮겼습니다", activity.Description);
+    }
+
+    [Fact]
+    public void UpsertSavedTimetable_UpdatesEditTimeOnlyWhenTheSnapshotChanges()
+    {
+        var repository = CreateRepository("saved-edit-time.db");
+        repository.EnsureCreated();
+        var createdAt = new DateTime(2026, 1, 1, 9, 0, 0, DateTimeKind.Utc);
+        var original = new SavedTimetableRecord(
+            "saved-edit-time",
+            "편집 시간 확인",
+            createdAt,
+            new[] { new TimetableAssignmentRow("CS101", 0, 1, "R101", "a1") });
+        repository.UpsertSavedTimetable(original);
+
+        var preservedEditTime = new DateTime(2026, 2, 1, 9, 0, 0, DateTimeKind.Utc);
+        using (var connection = new SqliteConnection($"Data Source={Path.Combine(_tempDir, "saved-edit-time.db")}"))
+        {
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = "UPDATE SavedTimetables SET UpdatedAt=@UpdatedAt WHERE Id='saved-edit-time'";
+            command.Parameters.AddWithValue("@UpdatedAt", preservedEditTime.ToString("O"));
+            command.ExecuteNonQuery();
+        }
+
+        var unchanged = repository.UpsertSavedTimetable(Assert.Single(repository.LoadSavedTimetables()));
+        var changed = repository.UpsertSavedTimetable(unchanged with
+        {
+            Assignments = new[] { new TimetableAssignmentRow("CS101", 0, 2, "R101", "a1") },
+        });
+
+        Assert.Equal(createdAt, unchanged.CreatedAt.ToUniversalTime());
+        Assert.Equal(preservedEditTime, unchanged.UpdatedAt.ToUniversalTime());
+        Assert.Equal(createdAt, changed.CreatedAt.ToUniversalTime());
+        Assert.NotEqual(preservedEditTime, changed.UpdatedAt);
+        Assert.Equal(2, repository.LoadTimetableVersions(changed.Id).Count);
+        Assert.Equal(changed.UpdatedAt, Assert.Single(repository.LoadSavedTimetables()).UpdatedAt);
+    }
+
     public void Dispose()
     {
         SqliteConnection.ClearAllPools();

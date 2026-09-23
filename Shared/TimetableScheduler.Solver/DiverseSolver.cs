@@ -52,6 +52,16 @@ public sealed record DiverseSolverResult(
 public static class DiverseSolver
 {
     public static DiverseSolverResult Solve(
+        SchedulerInput input,
+        DiverseSolverOptions? options = null,
+        IProgress<SolverProgress>? progress = null,
+        CancellationToken cancellationToken = default) =>
+        Solve(input.Courses, input.Professors, input.Rooms, options, input.CrossGroups,
+            input.RetakeScenarios, progress, cancellationToken,
+            SchoolFixedTimePolicy.SchoolFixedCourses(input.Courses), input.SchedulePolicy,
+            input.ProfessorTimePreferences);
+
+    public static DiverseSolverResult Solve(
         IReadOnlyList<Course> courses,
         IReadOnlyList<Professor> professors,
         IReadOnlyList<Room> rooms,
@@ -61,7 +71,8 @@ public static class DiverseSolver
         IProgress<SolverProgress>? progress = null,
         CancellationToken cancellationToken = default,
         IReadOnlyList<Course>? schoolFixedCourses = null,
-        SchedulePolicy? schedulePolicy = null)
+        SchedulePolicy? schedulePolicy = null,
+        IReadOnlyList<SolverProfessorTimePreference>? professorTimePreferences = null)
     {
         options ??= new DiverseSolverOptions();
         schedulePolicy ??= SchedulePolicy.Default;
@@ -70,19 +81,22 @@ public static class DiverseSolver
         courses = schedulableCourses;
         var effectiveRetakes = EffectiveRetakes(courses, retakes, options.ConsiderRetakeStudents);
         var totalSw = Stopwatch.StartNew();
+        BuildResult BuildModel() => ModelBuilder.Build(courses, professors, rooms, crosses, effectiveRetakes,
+            blockingCourses, schedulePolicy, professorTimePreferences);
 
         int? sc01Bound = null, sc02Bound = null, sc03Bound = null, sc04Bound = null;
         if (cancellationToken.IsCancellationRequested)
             return Cancelled();
 
-        if (options.UseSc01)
+        var hasProfessorSoftPreferences = professorTimePreferences?.Any(row =>
+            row.State is "PREFERRED" or "DISCOURAGED") == true;
+        if (options.UseSc01 || hasProfessorSoftPreferences)
         {
             if (cancellationToken.IsCancellationRequested)
                 return Cancelled(sc01Bound, sc02Bound, sc03Bound);
             progress?.Report(new SolverProgress("1A", "SC-01 측정 중", 0, 0, 0));
-            var p1 = ModelBuilder.Build(
-                courses, professors, rooms, crosses, effectiveRetakes, blockingCourses, schedulePolicy);
-            var term = SoftConstraints.Sc01PenaltyTerm(p1.X, courses, rooms);
+            var p1 = BuildModel();
+            var term = SoftConstraints.Sc01PenaltyTerm(p1.X, courses, rooms, professorTimePreferences);
             p1.Model.Minimize(term);
             if (!TryGetSolveTimeLimit(options, totalSw, 2d, out var sc01TimeLimit))
                 return Unknown(sc01Bound, sc02Bound, sc03Bound);
@@ -111,10 +125,9 @@ public static class DiverseSolver
             if (cancellationToken.IsCancellationRequested)
                 return Cancelled(sc01Bound, sc02Bound, sc03Bound);
             progress?.Report(new SolverProgress("1B", "SC-02 측정 중", 0, 0, 0));
-            var p2 = ModelBuilder.Build(
-                courses, professors, rooms, crosses, effectiveRetakes, blockingCourses, schedulePolicy);
+            var p2 = BuildModel();
             if (sc01Bound.HasValue)
-                p2.Model.Add(SoftConstraints.Sc01PenaltyTerm(p2.X, courses, rooms) <= sc01Bound.Value);
+                p2.Model.Add(SoftConstraints.Sc01PenaltyTerm(p2.X, courses, rooms, professorTimePreferences) <= sc01Bound.Value);
             var term = SoftConstraints.Sc02PenaltyTerm(p2.Model, p2.X, courses, rooms);
             p2.Model.Minimize(term);
             if (!TryGetSolveTimeLimit(options, totalSw, 2d, out var sc02TimeLimit))
@@ -144,10 +157,9 @@ public static class DiverseSolver
             if (cancellationToken.IsCancellationRequested)
                 return Cancelled(sc01Bound, sc02Bound, sc03Bound);
             progress?.Report(new SolverProgress("1C", "SC-03 측정 중", 0, 0, 0));
-            var p3 = ModelBuilder.Build(
-                courses, professors, rooms, crosses, effectiveRetakes, blockingCourses, schedulePolicy);
+            var p3 = BuildModel();
             if (sc01Bound.HasValue)
-                p3.Model.Add(SoftConstraints.Sc01PenaltyTerm(p3.X, courses, rooms) <= sc01Bound.Value);
+                p3.Model.Add(SoftConstraints.Sc01PenaltyTerm(p3.X, courses, rooms, professorTimePreferences) <= sc01Bound.Value);
             if (sc02Bound.HasValue)
                 p3.Model.Add(SoftConstraints.Sc02PenaltyTerm(p3.Model, p3.X, courses, rooms) <= sc02Bound.Value);
             var term = SoftConstraints.Sc03PenaltyTerm(p3.Model, p3.DayVarsByCourse, courses);
@@ -179,10 +191,9 @@ public static class DiverseSolver
             if (cancellationToken.IsCancellationRequested)
                 return Cancelled(sc01Bound, sc02Bound, sc03Bound, sc04Bound: sc04Bound);
             progress?.Report(new SolverProgress("1D", "SC-04 측정 중", 0, 0, 0));
-            var p4 = ModelBuilder.Build(
-                courses, professors, rooms, crosses, effectiveRetakes, blockingCourses, schedulePolicy);
+            var p4 = BuildModel();
             if (sc01Bound.HasValue)
-                p4.Model.Add(SoftConstraints.Sc01PenaltyTerm(p4.X, courses, rooms) <= sc01Bound.Value);
+                p4.Model.Add(SoftConstraints.Sc01PenaltyTerm(p4.X, courses, rooms, professorTimePreferences) <= sc01Bound.Value);
             if (sc02Bound.HasValue)
                 p4.Model.Add(SoftConstraints.Sc02PenaltyTerm(p4.Model, p4.X, courses, rooms) <= sc02Bound.Value);
             if (sc03Bound.HasValue)
@@ -220,10 +231,9 @@ public static class DiverseSolver
 
         // Phase 2: build full model with SC bounds, seed loop
         progress?.Report(new SolverProgress("2", "Phase 2 모델 빌드", 0, options.TotalSolutions, 0));
-        var build = ModelBuilder.Build(
-            courses, professors, rooms, crosses, effectiveRetakes, blockingCourses, schedulePolicy);
+        var build = BuildModel();
         if (sc01Bound.HasValue)
-            build.Model.Add(SoftConstraints.Sc01PenaltyTerm(build.X, courses, rooms) <= sc01Bound.Value);
+            build.Model.Add(SoftConstraints.Sc01PenaltyTerm(build.X, courses, rooms, professorTimePreferences) <= sc01Bound.Value);
         if (sc02Bound.HasValue)
             build.Model.Add(SoftConstraints.Sc02PenaltyTerm(build.Model, build.X, courses, rooms) <= sc02Bound.Value);
         if (sc03Bound.HasValue)

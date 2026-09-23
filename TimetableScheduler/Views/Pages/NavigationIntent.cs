@@ -13,16 +13,8 @@ public static class NavigationIntent
     private static readonly ConditionalWeakTable<Page, object> AttachedPages = new();
     private static readonly IReadOnlyDictionary<string, string> Routes = new Dictionary<string, string>(StringComparer.Ordinal)
     {
-        ["LoginButton"] = AppRoute.Home,
-        ["NextNewProjectButton"] = AppRoute.NewProjectSetup,
-        ["NextSetupButton"] = AppRoute.ProjectReadiness,
-        ["NextExcelStepButton"] = AppRoute.ProjectReadiness,
-        ["ExecuteExcelImportButton"] = AppRoute.ProjectReadiness,
         ["EditProjectInfoButton"] = AppRoute.ProjectInfo,
         ["OpenAutoScheduleSettingsButton"] = AppRoute.AutoScheduleSettings,
-        ["EditCoursesButton"] = AppRoute.CourseManagement,
-        ["EditProfessorsButton"] = AppRoute.ProfessorManagement,
-        ["EditRoomsButton"] = AppRoute.RoomManagement,
         ["EditRulesButton"] = AppRoute.SchedulingRules,
         ["OpenExcelImportButton"] = AppRoute.ExcelImport,
         ["ValidateAllDataButton"] = AppRoute.ReadinessIssues,
@@ -30,22 +22,15 @@ public static class NavigationIntent
         ["ImportProfessorExcelButton"] = AppRoute.ExcelImport,
         ["ImportRoomExcelButton"] = AppRoute.ExcelImport,
         ["RecheckSchedulingDataButton"] = AppRoute.ReadinessIssues,
+        ["GoToReadinessIssuesButton"] = AppRoute.ReadinessIssues,
         ["EditFailureTargetButton"] = AppRoute.ReadinessIssues,
         ["EditSchedulingDataButton"] = AppRoute.ReadinessIssues,
-        ["BackToAutoScheduleSettingsButton"] = AppRoute.AutoScheduleSettings,
         ["RetryAutoScheduleButton"] = AppRoute.AutoScheduleSettings,
         ["EditCurrentSolutionButton"] = AppRoute.ManualEdit,
         ["OpenManualEditButton"] = AppRoute.ManualEdit,
-        ["OpenValidationReportButton"] = AppRoute.ValidationReport,
         ["ExportViewerExcelButton"] = AppRoute.Export,
-        ["RunFullValidationButton"] = AppRoute.ValidationReport,
-        ["ExportManualExcelButton"] = AppRoute.Export,
-        ["ViewApprovalChangesButton"] = AppRoute.ChangeHistory,
-        ["ComparePreviousVersionButton"] = AppRoute.TimetableViewer,
-        ["RequestRevisionButton"] = AppRoute.ManualEdit,
-        ["ConfirmTimetableButton"] = AppRoute.Export,
-        ["ExecuteExportButton"] = AppRoute.SavedTimetable,
-        ["DuplicateProjectInfoButton"] = AppRoute.NewProjectMethod
+        ["DuplicateProjectInfoButton"] = AppRoute.NewProjectMethod,
+        ["ReturnToProjectReadinessButton"] = AppRoute.ProjectReadiness
     };
 
     private static readonly IReadOnlyDictionary<string, string> BackFallbackRoutes = new Dictionary<string, string>(StringComparer.Ordinal)
@@ -53,14 +38,11 @@ public static class NavigationIntent
         ["CancelNewProjectButton"] = AppRoute.ProjectList,
         ["PreviousSetupButton"] = AppRoute.NewProjectMethod,
         ["CancelSetupButton"] = AppRoute.ProjectList,
-        ["CancelExcelImportButton"] = AppRoute.ProjectReadiness,
         ["PreviousExcelStepButton"] = AppRoute.NewProjectSetup,
         ["CancelAutoScheduleSettingsButton"] = AppRoute.ProjectReadiness,
-        ["BackToSolutionComparisonButton"] = AppRoute.SolutionComparison,
-        ["CancelProjectInfoButton"] = AppRoute.ProjectReadiness,
-        ["CancelExportButton"] = AppRoute.TimetableViewer,
-        ["CancelSemesterSettingsButton"] = AppRoute.Home,
-        ["CancelAppSettingsButton"] = AppRoute.Home
+        ["BackToAutoScheduleSettingsButton"] = AppRoute.AutoScheduleSettings,
+        ["CancelSemesterSettingsButton"] = AppRoute.ProjectList,
+        ["CancelAppSettingsButton"] = AppRoute.ProjectList
     };
 
     public static void Attach(Page page)
@@ -99,10 +81,14 @@ public static class NavigationIntent
             if (sender is not FrameworkElement { Name: var name } || string.IsNullOrWhiteSpace(name))
                 return;
 
-            if (BackFallbackRoutes.TryGetValue(name, out var fallbackRoute))
+            // 취소 / 이전 / 돌아가기 share the shell 뒤로가기 rules: move to the declared parent screen
+            // and keep the 시간표 생성 workflow alive unless that parent sits outside it.
+            if (BackFallbackRoutes.TryGetValue(name, out var backRoute))
             {
-                if (!NavigationService.Instance.GoBack())
-                    NavigationService.Instance.Navigate(fallbackRoute);
+                var preserveCreationWorkflow =
+                    App.GetRequiredService<SchedulerAppContext>().IsTimetableCreationWorkflowActive
+                    && AppBackPolicy.IsCreationFlowRoute(backRoute);
+                NavigationService.Instance.NavigateToParent(backRoute, preserveCreationWorkflow);
                 return;
             }
 
@@ -115,3 +101,5 @@ public static class NavigationIntent
         }
     }
 }
+
+public sealed record InputManagementRequest(bool ReturnToReadiness, string? EntityId = null);

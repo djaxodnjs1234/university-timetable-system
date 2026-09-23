@@ -2943,7 +2943,7 @@ public class ManualEditViewModelTests : IDisposable
     }
 
     [Fact]
-    public void SelectCell_BuildsPerGradeMoveStatesAndWarnings()
+    public void SelectCell_BuildsPerGradeMoveStatesWithoutFixedSlotWarnings()
     {
         var vm = _sp.GetRequiredService<ManualEditViewModel>();
         var sol = MakeSolution(new SolutionAssignment("X-01", 2, 1, "R1"));
@@ -2957,10 +2957,10 @@ public class ManualEditViewModelTests : IDisposable
             TimetableScheduler.ViewModel.Grid.ManualMoveCellState.Selected,
             vm.Grid.EditStates[new TimetableScheduler.ViewModel.Grid.UnifiedCellKey(2, 1, 2, 0)].State);
         Assert.Equal(
-            TimetableScheduler.ViewModel.Grid.ManualMoveCellState.Warning,
+            TimetableScheduler.ViewModel.Grid.ManualMoveCellState.Movable,
             vm.Grid.EditStates[new TimetableScheduler.ViewModel.Grid.UnifiedCellKey(0, 1, 2, 0)].State);
-        Assert.Contains(
-            "월요일 오전",
+        Assert.Equal(
+            "이동 가능",
             vm.Grid.EditStates[new TimetableScheduler.ViewModel.Grid.UnifiedCellKey(0, 1, 2, 0)].Reason);
         Assert.Equal(
             TimetableScheduler.ViewModel.Grid.ManualMoveCellState.Normal,
@@ -2968,7 +2968,7 @@ public class ManualEditViewModelTests : IDisposable
     }
 
     [Fact]
-    public void SelectCell_FlagsFridayAfternoonAsWarning()
+    public void SelectCell_TreatsFridayAfternoonAsMovable()
     {
         var vm = _sp.GetRequiredService<ManualEditViewModel>();
         var sol = MakeSolution(new SolutionAssignment("X-01", 2, 1, "R1"));
@@ -2979,18 +2979,18 @@ public class ManualEditViewModelTests : IDisposable
         vm.SelectCell(2, 1, 2, 0, assignment);
 
         var state = vm.Grid.EditStates[new TimetableScheduler.ViewModel.Grid.UnifiedCellKey(4, 6, 2, 0)];
-        Assert.Equal(TimetableScheduler.ViewModel.Grid.ManualMoveCellState.Warning, state.State);
-        Assert.Contains("금요일 오후", state.Reason);
+        Assert.Equal(TimetableScheduler.ViewModel.Grid.ManualMoveCellState.Movable, state.State);
+        Assert.Equal("이동 가능", state.Reason);
 
         vm.SelectCell(4, 6, 2, 0, assignment);
 
         Assert.False(vm.HasBlockingReasons);
-        Assert.True(vm.HasWarningReasons);
-        Assert.True(vm.HasAnyConstraintReasons);
+        Assert.False(vm.HasWarningReasons);
+        Assert.False(vm.HasAnyConstraintReasons);
     }
 
     [Fact]
-    public void HandleCellClick_WarningTarget_MovesAndShowsWarningMessage()
+    public void HandleCellClick_OrdinaryTarget_MovesWithoutWarningMessage()
     {
         var vm = _sp.GetRequiredService<ManualEditViewModel>();
         var sol = MakeSolution(new SolutionAssignment("X-01", 2, 1, "R1"));
@@ -3005,7 +3005,7 @@ public class ManualEditViewModelTests : IDisposable
         Assert.Null(vm.SelectedDay);
         Assert.Null(vm.SelectedPeriod);
         Assert.Contains("이동 완료", vm.StatusMessage);
-        Assert.Contains("월요일 오전", vm.StatusMessage);
+        Assert.DoesNotContain("주의", vm.StatusMessage);
     }
 
     [Fact]
@@ -3051,7 +3051,7 @@ public class ManualEditViewModelTests : IDisposable
     }
 
     [Fact]
-    public void SaveTimetable_WarningOnly_AllowsSave()
+    public void SaveTimetable_OrdinaryMondaySlot_AllowsSave()
     {
         var vm = _sp.GetRequiredService<ManualEditViewModel>();
         vm.LoadFromSolution(MakeSolution(new SolutionAssignment("X-01", 0, 1, "R1")));

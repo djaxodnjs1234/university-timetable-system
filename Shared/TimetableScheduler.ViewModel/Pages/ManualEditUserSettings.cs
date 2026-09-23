@@ -6,7 +6,7 @@ internal sealed class ManualEditUserSettings
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
-    public bool ShowRoomAdditionalInfo { get; set; }
+    public bool ShowRoomAdditionalInfo { get; set; } = true;
 
     public static string SettingsPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),

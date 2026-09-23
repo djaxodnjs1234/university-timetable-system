@@ -4,22 +4,8 @@
       xmlns:c="using:TimetableScheduler.Controls">
     <ScrollViewer Padding="{StaticResource CardPadding}">
         <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
-            <c:AppBreadcrumb />
-            <c:PageHeader Eyebrow="자동 편성" Title="시간표 후보를 생성하지 못했습니다" Description="현재 DB 준비 문제를 해결한 뒤 다시 시도하세요." />
-            <c:StepIndicator />
+            <c:PageHeader Eyebrow="자동 편성" Title="시간표 후보를 생성하지 못했습니다" />
             <InfoBar x:Name="FailureInfoBar" IsOpen="True" Severity="Error" />
-            <Grid ColumnSpacing="{StaticResource Space16}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <c:MetricCard x:Name="FailureErrorMetric" Label="오류" Detail="차단 문제" Variant="Error" />
-                <c:MetricCard x:Name="FailureWarningMetric" Grid.Column="1" Label="경고" Detail="비차단 문제" Variant="Warning" />
-                <c:MetricCard x:Name="FailureRuleMetric" Grid.Column="2" Label="규칙" Detail="영향받은 규칙" Variant="Error" />
-                <c:MetricCard x:Name="FailureTargetMetric" Grid.Column="3" Label="대상" Detail="영향받은 항목" Variant="Warning" />
-            </Grid>
             <Grid ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="3*" />
@@ -30,7 +16,7 @@
                         <ListView x:Name="FailureIssueListView" ItemsSource="{x:Bind FailureIssues, Mode=OneWay}">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Padding="{StaticResource InputPadding}" ColumnSpacing="{StaticResource Space12}">
+                                    <Grid Padding="{StaticResource StripPadding}" ColumnSpacing="{StaticResource Space12}">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="2*" />
                                             <ColumnDefinition Width="*" />
@@ -57,13 +43,14 @@
                         <TextBlock Text="현재 진단" Style="{StaticResource SectionTitleTextStyle}" />
                         <c:StatusBadge x:Name="FailureStatusBadge" Variant="Error" />
                         <TextBlock x:Name="FailureDetailText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                        <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
+                        <Border Style="{StaticResource InsetSurfaceStyle}">
                             <TextBlock Text="영향을 받은 입력 데이터를 수정하고 준비 상태를 다시 확인한 뒤 자동 편성으로 돌아가세요." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                         </Border>
                     </StackPanel>
                 </Border>
             </Grid>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space12}">
+                <Button x:Name="GoToReadinessIssuesButton" Content="문제 바로가기" Style="{StaticResource OutlineButtonStyle}" />
                 <Button x:Name="EditSchedulingDataButton" Content="입력 데이터 수정" Style="{StaticResource OutlineButtonStyle}" />
                 <Button x:Name="BackToAutoScheduleSettingsButton" Content="설정으로 돌아가기" Style="{StaticResource GhostButtonStyle}" />
                 <Button x:Name="RetryAutoScheduleButton" Content="다시 확인하고 재시도" Style="{StaticResource AccentButtonStyle}" />

@@ -2,121 +2,128 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:c="using:TimetableScheduler.Controls">
-    <ScrollViewer Padding="{StaticResource CardPadding}">
-        <StackPanel HorizontalAlignment="Stretch"
-                    Spacing="{StaticResource Space24}">
-            <c:AppBreadcrumb />
-            <c:PageHeader Eyebrow="편성 데이터"
-                          Title="편성 규칙 관리"
-                          Description="자동 편성과 수동 검증에 적용할 읽기 전용 규칙을 확인합니다." />
-
-            <Grid ColumnSpacing="{StaticResource Space16}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <c:MetricCard x:Name="RuleTotalMetric" Label="전체 규칙" Detail="등록된 제약" Variant="Info" />
-                <c:MetricCard x:Name="RuleHardMetric" Grid.Column="1" Label="Hard 규칙" Detail="필수 제약" Variant="Error" />
-                <c:MetricCard x:Name="RuleEnabledMetric" Grid.Column="2" Label="활성 규칙" Detail="현재 적용" Variant="Success" />
-                <c:MetricCard x:Name="RuleRequiredMetric" Grid.Column="3" Label="필수 규칙" Detail="필수 입력" Variant="Warning" />
+    <Grid Padding="{StaticResource CardPadding}" RowSpacing="{StaticResource Space24}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+            <Grid Grid.Row="0" ColumnSpacing="{StaticResource Space16}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <c:PageHeader Eyebrow="편성 데이터"
+                              Title="편성 규칙 관리" />
+                <Button x:Name="ReturnToProjectReadinessButton" Grid.Column="1" Content="돌아가기" Style="{StaticResource OutlineButtonStyle}" VerticalAlignment="Center" />
             </Grid>
 
-            <Border Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
-                <StackPanel Spacing="{StaticResource Space12}">
-                    <Grid ColumnSpacing="{StaticResource Space8}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="2*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <AutoSuggestBox x:Name="RuleSearchBox" TextChanged="RuleSearchBox_TextChanged" PlaceholderText="규칙 코드, 이름, 설명 검색" AutomationProperties.Name="규칙 검색" />
-                        <ComboBox x:Name="RuleCategoryFilterComboBox" Grid.Column="1" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="규칙 카테고리" />
-                        <ComboBox x:Name="RuleSeverityFilterComboBox" Grid.Column="2" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="심각도" />
-                        <ComboBox x:Name="RuleEnabledFilterComboBox" Grid.Column="3" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="활성 여부">
-                            <ComboBoxItem Content="전체" IsSelected="True" />
-                            <ComboBoxItem Content="활성" />
-                            <ComboBoxItem Content="비활성" />
-                        </ComboBox>
-                        <ComboBox x:Name="RuleRequiredFilterComboBox" Grid.Column="4" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="필수 여부">
-                            <ComboBoxItem Content="전체" IsSelected="True" />
-                            <ComboBoxItem Content="필수" />
-                            <ComboBoxItem Content="선택" />
-                        </ComboBox>
-                        <ComboBox x:Name="RuleStatusFilterComboBox" Grid.Column="5" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="규칙 상태" />
-                    </Grid>
-                    <Grid>
-                        <TextBlock x:Name="RuleResultCountText" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
-                        <Button x:Name="ResetRuleFiltersButton" HorizontalAlignment="Right" Content="필터 초기화" Click="ResetRuleFiltersButton_Click" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.Name="규칙 필터 초기화" />
-                    </Grid>
-                </StackPanel>
-            </Border>
-
-            <Grid ColumnSpacing="{StaticResource Space24}">
+            <Grid Grid.Row="1" ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="3*" />
                     <ColumnDefinition Width="2*" />
                 </Grid.ColumnDefinitions>
-                <c:DataPanel Title="규칙 목록" Description="코드, 심각도, 필수·활성 상태와 가중치를 표시합니다.">
+                <!-- Table card: no padding so the selected row fills to the card edges. -->
+                <Border Style="{StaticResource TableSurfaceStyle}">
                     <Grid>
-                        <ListView x:Name="RuleListView" ItemsSource="{x:Bind FilteredRules,Mode=OneWay}" SelectionChanged="RuleListView_SelectionChanged" AutomationProperties.Name="편성 규칙 목록">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- The filters belong to this table, so they sit inside its card and are
+                             separated from the rows by the same hairline the header uses. -->
+                        <Border Style="{StaticResource CardControlStripStyle}">
+                            <Grid ColumnSpacing="{StaticResource Space8}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <AutoSuggestBox x:Name="RuleSearchBox" TextChanged="RuleSearchBox_TextChanged" PlaceholderText="규칙 코드, 이름, 설명 검색" AutomationProperties.Name="규칙 검색" />
+                                    <TextBlock x:Name="RuleResultCountText" Grid.Column="1" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+
+                        <Border Grid.Row="1" Style="{StaticResource TableHeaderStyle}">
+                            <Grid ColumnSpacing="{StaticResource Space12}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="92" />
+                                    <ColumnDefinition Width="88" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="규칙명" Style="{StaticResource TableHeaderTextStyle}" />
+                                <TextBlock Grid.Column="1" Text="유형" Style="{StaticResource TableHeaderTextStyle}" />
+                                <TextBlock Grid.Column="2" Text="상태" Style="{StaticResource TableHeaderTextStyle}" />
+                            </Grid>
+                        </Border>
+
+                        <ListView x:Name="RuleListView" Grid.Row="2" ItemsSource="{x:Bind FilteredRules,Mode=OneWay}" SelectionChanged="RuleListView_SelectionChanged" ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="편성 규칙 목록">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Padding="{StaticResource InsetPadding12}" ColumnSpacing="{StaticResource Space12}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="2*" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel Spacing="{StaticResource Space4}">
-                                            <TextBlock Text="{Binding Code}" Style="{StaticResource CaptionTextStyle}" />
-                                            <TextBlock Text="{Binding Name}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="1" Spacing="{StaticResource Space4}">
-                                            <TextBlock Text="{Binding Category}" Style="{StaticResource BodyTextStyle}" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Text="{Binding Severity}" Style="{StaticResource CaptionTextStyle}" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="2" Spacing="{StaticResource Space4}" HorizontalAlignment="Right">
-                                            <c:StatusBadge Value="{Binding Status}" />
-                                            <TextBlock Text="필수 · 활성" Style="{StaticResource CaptionTextStyle}" HorizontalAlignment="Right" />
-                                        </StackPanel>
-                                    </Grid>
+                                    <Border Style="{StaticResource TableRowStyle}">
+                                        <Grid ColumnSpacing="{StaticResource Space12}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="92" />
+                                                <ColumnDefinition Width="88" />
+                                            </Grid.ColumnDefinitions>
+                                            <!-- The rule code is support detail, not something to scan past on every
+                                                 row; it lives in the detail panel and is still searchable. -->
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource TablePrimaryTextStyle}" VerticalAlignment="Center" />
+                                            <c:StatusBadge Grid.Column="1" Value="{Binding CategoryLabel}" Variant="{Binding CategoryVariant}" HorizontalAlignment="Left" />
+                                            <c:StatusBadge Grid.Column="2" Value="{Binding Status}" Variant="Neutral" HorizontalAlignment="Left" />
+                                        </Grid>
+                                    </Border>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
-                        <c:EmptyState x:Name="RuleEmptyState" Visibility="Collapsed" />
+                        <c:EmptyState x:Name="RuleEmptyState" Grid.Row="2" Glyph="&#xE71C;" Visibility="Collapsed" />
                     </Grid>
-                </c:DataPanel>
+                </Border>
 
-                <Border x:Name="RuleDetailPanel" Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}">
+                <Border x:Name="RuleDetailPanel" Grid.Column="1" VerticalAlignment="Stretch" Style="{StaticResource InspectorPanelBorderStyle}">
                     <Grid>
                         <c:EmptyState x:Name="RuleDetailSelectionEmptyState" />
                         <StackPanel x:Name="RuleDetailContentPanel" Visibility="Collapsed" Spacing="{StaticResource Space16}">
-                            <StackPanel Spacing="{StaticResource Space4}">
-                                <TextBlock Text="기본 정보" Style="{StaticResource SectionTitleTextStyle}" />
-                                <TextBlock x:Name="RuleDetailName" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
+                            <TextBlock Text="규칙 상세 정보" Style="{StaticResource CardTitleTextStyle}" />
+
+                            <StackPanel Spacing="{StaticResource Space6}">
+                                <TextBlock Text="규칙명 및 설명" Style="{StaticResource CaptionTextStyle}" />
+                                <TextBlock x:Name="RuleDetailName" Style="{StaticResource SectionTitleTextStyle}" TextWrapping="Wrap" />
+                                <TextBlock x:Name="RuleDetailDescription" Style="{StaticResource BodyTextStyle}" Foreground="{ThemeResource InkSecondaryBrush}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
-                                <StackPanel Spacing="{StaticResource Space8}">
-                                    <TextBlock Text="규칙 설명 · 적용 조건" Style="{StaticResource CaptionTextStyle}" />
-                                    <TextBlock x:Name="RuleDetailInfo" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
+
+                            <Grid ColumnSpacing="{StaticResource Space12}" RowSpacing="{StaticResource Space16}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                <c:FormField Label="규칙 유형">
+                                    <c:FormField.FieldContent>
+                                        <c:StatusBadge x:Name="RuleDetailCategoryBadge" HorizontalAlignment="Left" />
+                                    </c:FormField.FieldContent>
+                                </c:FormField>
+                                <c:FormField Grid.Column="1" Label="가중치">
+                                    <c:FormField.FieldContent>
+                                        <TextBlock x:Name="RuleDetailWeightText" Style="{StaticResource BodyStrongTextStyle}" />
+                                    </c:FormField.FieldContent>
+                                </c:FormField>
+                                <c:FormField Grid.Row="1" Grid.ColumnSpan="2" Label="적용 상태">
+                                    <c:FormField.FieldContent>
+                                        <TextBlock x:Name="RuleDetailStateText" Style="{StaticResource BodyStrongTextStyle}" />
+                                    </c:FormField.FieldContent>
+                                </c:FormField>
+                            </Grid>
+
                             <StackPanel Spacing="{StaticResource Space8}">
-                                <TextBlock Text="심각도 · 가중치" Style="{StaticResource CaptionTextStyle}" />
-                                <TextBlock Text="규칙은 읽기 전용이며 자동 편성과 전체 검증에 동일하게 적용됩니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                                <TextBlock Text="적용 조건" Style="{StaticResource CaptionTextStyle}" />
+                                <Border Style="{StaticResource InsetSurfaceStyle}">
+                                    <TextBlock x:Name="RuleDetailConditionText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                                </Border>
                             </StackPanel>
-                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
-                                <TextBlock Text="필수 · 활성 · 상태" Style="{StaticResource BodyTextStyle}" />
-                            </Border>
+
+                            <StackPanel Spacing="{StaticResource Space8}">
+                                <TextBlock Text="출처" Style="{StaticResource CaptionTextStyle}" />
+                                <TextBlock x:Name="RuleDetailSourceText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
                         </StackPanel>
                     </Grid>
                 </Border>
             </Grid>
-        </StackPanel>
-    </ScrollViewer>
+    </Grid>
 </Page>

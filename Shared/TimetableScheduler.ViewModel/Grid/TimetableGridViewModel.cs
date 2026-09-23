@@ -71,10 +71,6 @@ public sealed partial class TimetableGridViewModel : ObservableObject
             .ToHashSet(StringComparer.Ordinal);
         var professorNames = BuildNameMap(professors);
         var roomNames = BuildNameMap(rooms);
-        var runs = TimetableRuns.ComputeRuns(assignmentCourseKeys
-            .Select(a => new SolutionAssignment(a.CourseKey, a.Assignment.Day, a.Assignment.Period, a.Assignment.RoomId))
-            .ToList());
-
         // group by (course metadata key, day, period) -> set of rooms (for multi-room courses)
         var roomsBySlot = new Dictionary<(string CourseKey, int Day, int Period), HashSet<string>>();
         foreach (var (a, courseKey) in assignmentCourseKeys)
@@ -86,6 +82,12 @@ public sealed partial class TimetableGridViewModel : ObservableObject
                 roomsBySlot[key] = set = new HashSet<string>();
             set.Add(a.RoomId);
         }
+
+        // Runs must be based on the displayed slots. Computing them before the scope predicate
+        // makes a 2–3 period class appear as an orphaned one-period card in filtered views.
+        var runs = TimetableRuns.ComputeRuns(roomsBySlot.Keys
+            .Select(key => new SolutionAssignment(key.CourseKey, key.Day, key.Period, ""))
+            .ToList());
 
         // For each unique (cid, day, period) entry, place CellAssignment at the START of the run only.
         // Skip cells that are "inside" the run.

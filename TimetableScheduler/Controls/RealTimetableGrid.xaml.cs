@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using TimetableScheduler.Domain;
+using TimetableScheduler.Services;
 using TimetableScheduler.ViewModel.Grid;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Foundation;
@@ -23,7 +24,7 @@ public sealed partial class RealTimetableGrid : UserControl
     private const double DayColumnWidth = 80;
     private const double HeaderRowHeight = 24;
     private const double GradeHeaderRowHeight = 4;
-    private const double PeriodRowHeight = 64;
+    private const double PeriodRowHeight = 80;
     private const double NightSeparatorThickness = 3;
     private const int MaxCardTitleLinesPerBlock = 2;
     private const int MaxCardProfessorLinesPerBlock = 2;
@@ -32,24 +33,31 @@ public sealed partial class RealTimetableGrid : UserControl
     private const double CardMetaLineHeight = 10;
 
     private static readonly string[] DayNames = { "월", "화", "수", "목", "금" };
-    private readonly SolidColorBrush _headerBrush = new(Color.FromArgb(255, 248, 248, 248));
-    private readonly SolidColorBrush _lineBrush = new(Color.FromArgb(255, 236, 239, 243));
-    private readonly SolidColorBrush _boundaryBrush = new(Color.FromArgb(255, 148, 163, 184));
-    private readonly SolidColorBrush _mutedBrush = new(Color.FromArgb(255, 100, 116, 139));
-    private readonly SolidColorBrush _textBrush = new(Color.FromArgb(255, 17, 24, 39));
-    private readonly SolidColorBrush _emptyBrush = new(Color.FromArgb(255, 255, 255, 255));
-    private readonly SolidColorBrush _selectedBrush = new(Color.FromArgb(255, 219, 234, 254));
-    private readonly SolidColorBrush _movableBrush = new(Color.FromArgb(255, 232, 245, 233));
-    private readonly SolidColorBrush _warningBrush = new(Color.FromArgb(255, 255, 235, 238));
-    private readonly SolidColorBrush _blockedBrush = new(Color.FromArgb(255, 255, 235, 238));
-    private readonly SolidColorBrush _violationTextBrush = new(Color.FromArgb(255, 186, 26, 26));
-    private readonly SolidColorBrush _courseBlockBorderBrush = new(Color.FromArgb(255, 216, 216, 216));
+    // Palette comes from Styles/Colors.xaml and Styles/Timetable.xaml; ApplyThemeBrushes
+    // re-resolves them whenever the theme changes.
+    private Brush _headerBrush = new SolidColorBrush();
+    private Brush _lineBrush = new SolidColorBrush();
+    private Brush _boundaryBrush = new SolidColorBrush();
+    private Brush _mutedBrush = new SolidColorBrush();
+    private Brush _textBrush = new SolidColorBrush();
+    private Brush _emptyBrush = new SolidColorBrush();
+    private Brush _selectedBrush = new SolidColorBrush();
+    private Brush _movableBrush = new SolidColorBrush();
+    private Brush _warningBrush = new SolidColorBrush();
+    private Brush _blockedBrush = new SolidColorBrush();
+    private Brush _movableOverlayBorderBrush = new SolidColorBrush();
+    private Brush _blockedOverlayBorderBrush = new SolidColorBrush();
+    private Brush _violationTextBrush = new SolidColorBrush();
+    private Brush _courseBlockBorderBrush = new SolidColorBrush();
     private readonly SolidColorBrush _transparentBrush = new(Color.FromArgb(0, 255, 255, 255));
 
     private TimetableGridViewModel? _model;
     private UnifiedTimetableViewModel? _unifiedModel;
     private double _zoomScale = 1.0;
     private int _minimumTimetableColumns;
+    private bool _fitRowsToAvailableHeight;
+    private bool _fitToAvailableWidth;
+    private bool _showAssignmentDetails = true;
     private Canvas? _conflictConnectorCanvas;
     private IReadOnlyList<ConflictConnector> _conflictConnectorModels = Array.Empty<ConflictConnector>();
     private IReadOnlyDictionary<UnifiedCellKey, Border> _conflictConnectorBlockBorders =
@@ -67,9 +75,9 @@ public sealed partial class RealTimetableGrid : UserControl
     private bool _suppressNextTap;
     private Border? _dragHoverBorder;
     private Border? _dragHoverOverlay;
-    private UIElement? _dragHoverOriginalChild;
-    private bool _dragHoverWrappedChild;
     private string _dragHoverSignature = "";
+    private readonly Dictionary<UnifiedCellKey, (int Row, int Column)> _unifiedCellLocations = new();
+    private readonly List<Border> _dragCandidateOverlays = new();
 
     public event EventHandler<TimetableGridCellTappedEventArgs>? CellTapped;
     public event EventHandler<TimetableGridCellTappedEventArgs>? CrossAddRequested;
@@ -93,6 +101,17 @@ public sealed partial class RealTimetableGrid : UserControl
     public RealTimetableGrid()
     {
         InitializeComponent();
+        ApplyThemeBrushes();
+        ActualThemeChanged += (_, _) =>
+        {
+            ApplyThemeBrushes();
+            QueueRender();
+        };
+        TimetableScrollViewer.SizeChanged += (_, _) =>
+        {
+            if (_fitRowsToAvailableHeight || _fitToAvailableWidth)
+                QueueRender();
+        };
     }
 
     public double ZoomScale
@@ -119,6 +138,51 @@ public sealed partial class RealTimetableGrid : UserControl
                 return;
 
             _minimumTimetableColumns = normalized;
+            Render();
+        }
+    }
+
+    public bool FitRowsToAvailableHeight
+    {
+        get => _fitRowsToAvailableHeight;
+        set
+        {
+            if (_fitRowsToAvailableHeight == value)
+                return;
+
+            _fitRowsToAvailableHeight = value;
+            TimetableScrollViewer.VerticalScrollBarVisibility = value
+                ? ScrollBarVisibility.Disabled
+                : ScrollBarVisibility.Auto;
+            TimetableScrollViewer.VerticalScrollMode = value
+                ? ScrollMode.Disabled
+                : ScrollMode.Enabled;
+            Render();
+        }
+    }
+
+    public bool FitToAvailableWidth
+    {
+        get => _fitToAvailableWidth;
+        set
+        {
+            if (_fitToAvailableWidth == value)
+                return;
+
+            _fitToAvailableWidth = value;
+            Render();
+        }
+    }
+
+    public bool ShowAssignmentDetails
+    {
+        get => _showAssignmentDetails;
+        set
+        {
+            if (_showAssignmentDetails == value)
+                return;
+
+            _showAssignmentDetails = value;
             Render();
         }
     }
@@ -255,7 +319,7 @@ public sealed partial class RealTimetableGrid : UserControl
             TimetableRootGrid.Children.Add(new Border
             {
                 Padding = new Thickness(16),
-                Background = new SolidColorBrush(Color.FromArgb(255, 255, 248, 248)),
+                Background = ThemeBrushes.Get(this, "ErrorSurfaceBrush"),
                 BorderBrush = _violationTextBrush,
                 BorderThickness = new Thickness(1),
                 Child = new TextBlock
@@ -276,6 +340,7 @@ public sealed partial class RealTimetableGrid : UserControl
     {
         ResetConflictConnectorOverlayState();
         ClearDragState();
+        _unifiedCellLocations.Clear();
         TimetableRootGrid.Width = double.NaN;
         TimetableRootGrid.MinWidth = 0;
         TimetableRootGrid.Children.Clear();
@@ -318,6 +383,24 @@ public sealed partial class RealTimetableGrid : UserControl
                 null,
                 disableAnimation: true);
         }
+    }
+
+    private void TimetableScrollViewer_PointerWheelChanged(object sender, PointerRoutedEventArgs e)
+    {
+        var delta = e.GetCurrentPoint(TimetableScrollViewer).Properties.MouseWheelDelta;
+        if (delta == 0)
+            return;
+
+        var maximum = Math.Max(0, TimetableScrollViewer.ExtentWidth - TimetableScrollViewer.ViewportWidth);
+        if (maximum <= 0)
+            return;
+
+        TimetableScrollViewer.ChangeView(
+            Math.Clamp(TimetableScrollViewer.HorizontalOffset - delta, 0, maximum),
+            null,
+            null,
+            disableAnimation: true);
+        e.Handled = true;
     }
 
     private void RenderSimple()
@@ -427,6 +510,8 @@ public sealed partial class RealTimetableGrid : UserControl
             {
                 var slot = columnSlots[gridColumn];
                 var isLunch = model.IsLunch(slot.Day, period);
+                if (slot.Grade is int grade)
+                    _unifiedCellLocations[new UnifiedCellKey(slot.Day, period, grade, slot.SubColumnIdx)] = (row, gridColumn);
                 AddUnifiedSlotBackground(
                     isLunch ? "점심" : "",
                     row,
@@ -474,8 +559,11 @@ public sealed partial class RealTimetableGrid : UserControl
 
         var visibleColumns = Math.Max(1, visibleTimetableColumns);
         var widthColumns = Math.Max(visibleColumns, widthTimetableColumns);
-        var targetWidth = ScaleValue(PeriodColumnWidth + TimeColumnWidth + widthColumns * DayColumnWidth);
-        var useFillColumns = widthColumns > visibleColumns;
+        var naturalWidth = ScaleValue(PeriodColumnWidth + TimeColumnWidth + widthColumns * DayColumnWidth);
+        var targetWidth = _fitToAvailableWidth && TimetableScrollViewer.ActualWidth > 0
+            ? Math.Max(naturalWidth, TimetableScrollViewer.ActualWidth)
+            : naturalWidth;
+        var useFillColumns = targetWidth > naturalWidth;
 
         TimetableRootGrid.Width = targetWidth;
         TimetableRootGrid.MinWidth = targetWidth;
@@ -495,8 +583,20 @@ public sealed partial class RealTimetableGrid : UserControl
     {
         TimetableRootGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(ScaleValue(HeaderRowHeight)) });
         TimetableRootGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(ScaleValue(GradeHeaderRowHeight)) });
+        var periodRowHeight = ResolvePeriodRowHeight(periodCount);
         foreach (var _ in Enumerable.Range(0, periodCount))
-            TimetableRootGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(ScaleValue(PeriodRowHeight)) });
+            TimetableRootGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(periodRowHeight) });
+    }
+
+    private double ResolvePeriodRowHeight(int periodCount)
+    {
+        var defaultHeight = ScaleValue(PeriodRowHeight);
+        if (!_fitRowsToAvailableHeight || periodCount <= 0 || TimetableScrollViewer.ActualHeight <= 0)
+            return defaultHeight;
+
+        var headerHeight = ScaleValue(HeaderRowHeight + GradeHeaderRowHeight);
+        var available = Math.Max(ScaleValue(24), TimetableScrollViewer.ActualHeight - headerHeight);
+        return Math.Min(defaultHeight, available / periodCount);
     }
 
     private void AddHeaderCell(
@@ -631,7 +731,7 @@ public sealed partial class RealTimetableGrid : UserControl
     {
         var border = new Border
         {
-            Background = isLunch ? _emptyBrush : new SolidColorBrush(Color.FromArgb(255, 255, 255, 255)),
+            Background = _emptyBrush,
             BorderBrush = _lineBrush,
             BorderThickness = new Thickness(ScaleValue(0.5)),
         };
@@ -850,7 +950,7 @@ public sealed partial class RealTimetableGrid : UserControl
             var crossState = GetCrossDropHoverState(rawDropArgs, isSameInternalTarget);
             var canSwap = swapState.CanSwap;
             var canCross = crossState.CanCreate;
-            ShowDragHoverOverlay(sender as Border, rawTarget, canMove, swapState, crossState, isSameInternalTarget);
+            ShowDragHoverOverlay(sender as Border, moveTarget, canMove, swapState, crossState, isSameInternalTarget);
             if (canMove || canSwap || canCross)
             {
                 args.AcceptedOperation = DataPackageOperation.Move;
@@ -982,6 +1082,7 @@ public sealed partial class RealTimetableGrid : UserControl
             {
                 _dragPreviewStarted = true;
                 DragMovePreviewStarted?.Invoke(this, source);
+                ShowDragCandidateOverlays();
             }
             catch (Exception ex)
             {
@@ -993,6 +1094,7 @@ public sealed partial class RealTimetableGrid : UserControl
     private void ClearDragState()
     {
         ClearDragHoverOverlay();
+        ClearDragCandidateOverlays();
         var shouldRenderAfterDrag = _renderAfterDrag;
         var previewStarted = _dragPreviewStarted;
         _renderAfterDrag = false;
@@ -1071,6 +1173,36 @@ public sealed partial class RealTimetableGrid : UserControl
         return overlay;
     }
 
+    private void ShowDragCandidateOverlays()
+    {
+        ClearDragCandidateOverlays();
+        if (_unifiedModel is not { EditStates.Count: > 0 } model)
+            return;
+
+        foreach (var (key, state) in model.EditStates)
+        {
+            if (state.State is not (ManualMoveCellState.Movable or ManualMoveCellState.Warning or ManualMoveCellState.Blocked)
+                || !_unifiedCellLocations.TryGetValue(key, out var location))
+            {
+                continue;
+            }
+
+            var overlay = CreateMoveStateOverlay(state);
+            Canvas.SetZIndex(overlay, 5);
+            Grid.SetRow(overlay, location.Row);
+            Grid.SetColumn(overlay, location.Column);
+            TimetableRootGrid.Children.Add(overlay);
+            _dragCandidateOverlays.Add(overlay);
+        }
+    }
+
+    private void ClearDragCandidateOverlays()
+    {
+        foreach (var overlay in _dragCandidateOverlays)
+            TimetableRootGrid.Children.Remove(overlay);
+        _dragCandidateOverlays.Clear();
+    }
+
     private void ShowDragHoverOverlay(
         Border? border,
         TimetableGridCellTappedEventArgs target,
@@ -1079,7 +1211,7 @@ public sealed partial class RealTimetableGrid : UserControl
         CrossHoverState crossState,
         bool isSameInternalTarget)
     {
-        if (border == null || isSameInternalTarget)
+        if (border == null || isSameInternalTarget || _dragSource?.Assignment == null)
         {
             ClearDragHoverOverlay();
             return;
@@ -1089,6 +1221,18 @@ public sealed partial class RealTimetableGrid : UserControl
         var state = new EditCellState(
             canDrop ? ManualMoveCellState.Movable : ManualMoveCellState.Blocked,
             DragHoverReason(canMove, swapState, crossState, canDrop));
+        var row = Grid.GetRow(border) - _dragGrabbedPeriodOffset;
+        var rowSpan = Math.Max(1, _dragSource.Assignment.RowSpan);
+        if (row < 2 || row >= TimetableRootGrid.RowDefinitions.Count)
+        {
+            row = Grid.GetRow(border);
+            rowSpan = 1;
+        }
+        else
+        {
+            rowSpan = Math.Min(rowSpan, TimetableRootGrid.RowDefinitions.Count - row);
+        }
+
         var signature = string.Join(
             ":",
             target.Day,
@@ -1096,6 +1240,7 @@ public sealed partial class RealTimetableGrid : UserControl
             target.Grade,
             target.SubColumnIdx,
             canDrop ? "ok" : "blocked",
+            rowSpan,
             state.Reason);
 
         if (ReferenceEquals(border, _dragHoverBorder)
@@ -1106,24 +1251,12 @@ public sealed partial class RealTimetableGrid : UserControl
 
         ClearDragHoverOverlay();
 
-        var overlay = CreateMoveStateOverlay(state);
-        if (border.Child is Grid existingHost)
-        {
-            existingHost.Children.Add(overlay);
-            _dragHoverWrappedChild = false;
-        }
-        else
-        {
-            var originalChild = border.Child;
-            border.Child = null;
-            var host = new Grid();
-            if (originalChild != null)
-                host.Children.Add(originalChild);
-            host.Children.Add(overlay);
-            border.Child = host;
-            _dragHoverOriginalChild = originalChild;
-            _dragHoverWrappedChild = true;
-        }
+        var overlay = CreateDragPlacementOverlay(state);
+        Grid.SetRow(overlay, row);
+        Grid.SetColumn(overlay, Grid.GetColumn(border));
+        Grid.SetRowSpan(overlay, rowSpan);
+        Canvas.SetZIndex(overlay, 10);
+        TimetableRootGrid.Children.Add(overlay);
 
         _dragHoverBorder = border;
         _dragHoverOverlay = overlay;
@@ -1149,28 +1282,38 @@ public sealed partial class RealTimetableGrid : UserControl
         return canDrop ? "배치 가능" : "이 위치에는 배치할 수 없습니다.";
     }
 
+    private Border CreateDragPlacementOverlay(EditCellState state)
+    {
+        var canPlace = state.State == ManualMoveCellState.Movable;
+        var overlay = new Border
+        {
+            Background = ResolveMoveStateBrush(state.State),
+            BorderBrush = canPlace ? _movableOverlayBorderBrush : _blockedOverlayBorderBrush,
+            BorderThickness = new Thickness(ScaleValue(2)),
+            CornerRadius = new CornerRadius(ScaleValue(5)),
+            Margin = new Thickness(ScaleValue(2)),
+            Opacity = 0.78,
+            IsHitTestVisible = false,
+            Child = new TextBlock
+            {
+                Text = canPlace ? "이동할 위치" : "이동 불가",
+                Foreground = canPlace ? _movableOverlayBorderBrush : _blockedOverlayBorderBrush,
+                FontSize = ScaleValue(11),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+            },
+        };
+        if (!string.IsNullOrWhiteSpace(state.Reason))
+            ToolTipService.SetToolTip(overlay, state.Reason);
+        return overlay;
+    }
+
     private void ClearDragHoverOverlay()
     {
         try
         {
             if (_dragHoverBorder != null && _dragHoverOverlay != null)
-            {
-                if (_dragHoverWrappedChild)
-                {
-                    if (_dragHoverBorder.Child is Grid host)
-                    {
-                        host.Children.Remove(_dragHoverOverlay);
-                        if (_dragHoverOriginalChild != null)
-                            host.Children.Remove(_dragHoverOriginalChild);
-                    }
-
-                    _dragHoverBorder.Child = _dragHoverOriginalChild;
-                }
-                else if (_dragHoverBorder.Child is Grid host)
-                {
-                    host.Children.Remove(_dragHoverOverlay);
-                }
-            }
+                TimetableRootGrid.Children.Remove(_dragHoverOverlay);
         }
         catch
         {
@@ -1180,8 +1323,6 @@ public sealed partial class RealTimetableGrid : UserControl
         {
             _dragHoverBorder = null;
             _dragHoverOverlay = null;
-            _dragHoverOriginalChild = null;
-            _dragHoverWrappedChild = false;
             _dragHoverSignature = "";
         }
     }
@@ -1194,7 +1335,7 @@ public sealed partial class RealTimetableGrid : UserControl
             Margin = new Thickness(ScaleValue(2)),
             Padding = new Thickness(ScaleValue(2), 0, ScaleValue(2), 0),
             CornerRadius = new CornerRadius(ScaleValue(2)),
-            Background = new SolidColorBrush(Color.FromArgb(220, 255, 255, 255)),
+            Background = ThemeBrushes.Get(this, "TimetableScrimBrush"),
             IsHitTestVisible = false,
             Child = new TextBlock
             {
@@ -1240,7 +1381,7 @@ public sealed partial class RealTimetableGrid : UserControl
         ClearAllHoverBadges();
         if (swapState.CanSwap)
         {
-            var swapBadge = CreateHoverBadge("S", HorizontalAlignment.Left, new SolidColorBrush(Color.FromArgb(255, 85, 107, 47)));
+            var swapBadge = CreateHoverBadge("S", HorizontalAlignment.Left, ThemeBrushes.Get(this, "SuccessBrush"));
             ToolTipService.SetToolTip(swapBadge, string.IsNullOrWhiteSpace(swapState.Reason) ? "Swap" : swapState.Reason);
             swapBadge.Click += (sender, eventArgs) =>
             {
@@ -1252,7 +1393,7 @@ public sealed partial class RealTimetableGrid : UserControl
 
         if (crossState.CanCreate)
         {
-            var crossBadge = CreateHoverBadge("+", HorizontalAlignment.Right, new SolidColorBrush(Color.FromArgb(255, 0, 95, 184)));
+            var crossBadge = CreateHoverBadge("+", HorizontalAlignment.Right, ThemeBrushes.Get(this, "InfoBrush"));
             ToolTipService.SetToolTip(crossBadge, string.IsNullOrWhiteSpace(crossState.Reason) ? "Cross" : crossState.Reason);
             crossBadge.Click += (sender, eventArgs) =>
             {
@@ -1275,9 +1416,9 @@ public sealed partial class RealTimetableGrid : UserControl
             HorizontalAlignment = alignment,
             VerticalAlignment = VerticalAlignment.Top,
             Background = background,
-            Foreground = new SolidColorBrush(Color.FromArgb(255, 255, 255, 255)),
+            Foreground = ThemeBrushes.Get(this, "PrimaryButtonForegroundBrush"),
             BorderThickness = new Thickness(0),
-            FontSize = ScaleFont(11),
+            FontSize = ScaleFont(ShowAssignmentDetails ? 11 : 15),
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
         };
 
@@ -1480,7 +1621,7 @@ public sealed partial class RealTimetableGrid : UserControl
 
     private Brush ResolveUnifiedBorderBrush(UnifiedCellKey key)
         => _unifiedModel?.SelectedCell == key
-            ? new SolidColorBrush(Color.FromArgb(255, 0, 95, 184))
+            ? ThemeBrushes.Get(this, "AccentLimeBrush")
             : _transparentBrush;
 
     private Brush ResolveUnifiedCellBrush(CellAssignment item, UnifiedCellKey key, int? grade)
@@ -1515,20 +1656,23 @@ public sealed partial class RealTimetableGrid : UserControl
         panel.Children.Add(new TextBlock
         {
             Text = item.TitleLabel,
-            FontSize = ScaleFont(11),
+            FontSize = ScaleFont(ShowAssignmentDetails ? 11 : 15),
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
             TextWrapping = TextWrapping.Wrap,
             TextTrimming = TextTrimming.CharacterEllipsis,
             MaxLines = titleLines,
-            MaxHeight = ScaleValue(CardTitleLineHeight * titleLines),
-            LineHeight = ScaleValue(CardTitleLineHeight),
+            MaxHeight = ScaleValue((ShowAssignmentDetails ? CardTitleLineHeight : CardTitleLineHeight + 4) * titleLines),
+            LineHeight = ScaleValue(ShowAssignmentDetails ? CardTitleLineHeight : CardTitleLineHeight + 4),
             LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
             Foreground = _textBrush,
             TextAlignment = TextAlignment.Center,
         });
 
-        AddOptionalLine(panel, item.ProfessorLine, professorLines, wrap: true);
-        AddOptionalLine(panel, FormatRoomsForCard(item.RoomsLabel), roomLines, wrap: roomLines != 1);
+        if (ShowAssignmentDetails)
+        {
+            AddOptionalLine(panel, item.ProfessorLine, professorLines, wrap: true);
+            AddOptionalLine(panel, FormatRoomsForCard(item.RoomsLabel), roomLines, wrap: roomLines != 1);
+        }
 
         var cardGrid = new Grid();
         cardGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(ScaleValue(4)) });
@@ -1548,10 +1692,10 @@ public sealed partial class RealTimetableGrid : UserControl
         return new Border
         {
             Background = GradeLightBrush(grade ?? item.Grade),
-            BorderBrush = _transparentBrush,
-            BorderThickness = new Thickness(0),
-            CornerRadius = new CornerRadius(ScaleValue(5)),
-            Margin = new Thickness(ScaleValue(2)),
+            BorderBrush = GradeAccentBrush(grade ?? item.Grade),
+            BorderThickness = new Thickness(ScaleValue(0.75)),
+            CornerRadius = new CornerRadius(ScaleValue(7)),
+            Margin = new Thickness(ScaleValue(3)),
             Child = cardGrid,
         };
     }
@@ -1646,7 +1790,7 @@ public sealed partial class RealTimetableGrid : UserControl
         {
             BorderBrush = _boundaryBrush,
             BorderThickness = new Thickness(0, ScaleValue(NightSeparatorThickness), 0, 0),
-            Background = new SolidColorBrush(Color.FromArgb(0, 255, 255, 255)),
+            Background = _transparentBrush,
             IsHitTestVisible = false,
         };
         Grid.SetRow(border, index + 2);
@@ -1711,16 +1855,39 @@ public sealed partial class RealTimetableGrid : UserControl
         return new SolidColorBrush(Color.FromArgb(color.A, Clamp(color.R * 0.72), Clamp(color.G * 0.72), Clamp(color.B * 0.72)));
     }
 
-    private static Color GradeBaseColor(int? grade) =>
-        grade switch
+    private Color GradeBaseColor(int? grade)
+    {
+        var key = grade switch
         {
-            1 => Color.FromArgb(255, 255, 249, 196),
-            2 => Color.FromArgb(255, 220, 237, 200),
-            3 => Color.FromArgb(255, 187, 222, 251),
-            4 => Color.FromArgb(255, 255, 205, 210),
-            AcademicLevels.GraduateGrade => Color.FromArgb(255, 209, 196, 233),
-            _ => Color.FromArgb(255, 248, 248, 248),
+            1 => "TimetableGrade1Brush",
+            2 => "TimetableGrade2Brush",
+            3 => "TimetableGrade3Brush",
+            4 => "TimetableGrade4Brush",
+            AcademicLevels.GraduateGrade => "TimetableGradeGraduateBrush",
+            _ => "TimetableGradeDefaultBrush",
         };
+        return ThemeBrushes.Get(this, key) is SolidColorBrush brush
+            ? brush.Color
+            : Color.FromArgb(255, 236, 236, 230);
+    }
+
+    private void ApplyThemeBrushes()
+    {
+        _headerBrush = ThemeBrushes.Get(this, "TimetableHeaderBrush");
+        _lineBrush = ThemeBrushes.Get(this, "TimetableLineBrush");
+        _boundaryBrush = ThemeBrushes.Get(this, "TimetableBoundaryBrush");
+        _mutedBrush = ThemeBrushes.Get(this, "InkMutedBrush");
+        _textBrush = ThemeBrushes.Get(this, "InkBrush");
+        _emptyBrush = ThemeBrushes.Get(this, "TimetableEmptyBrush");
+        _selectedBrush = ThemeBrushes.Get(this, "TimetableSelectedBrush");
+        _movableBrush = ThemeBrushes.Get(this, "SuccessSurfaceBrush");
+        _warningBrush = ThemeBrushes.Get(this, "ErrorSurfaceBrush");
+        _blockedBrush = ThemeBrushes.Get(this, "ErrorSurfaceBrush");
+        _movableOverlayBorderBrush = ThemeBrushes.Get(this, "SuccessBrush");
+        _blockedOverlayBorderBrush = ThemeBrushes.Get(this, "ErrorBrush");
+        _violationTextBrush = ThemeBrushes.Get(this, "ErrorBrush");
+        _courseBlockBorderBrush = ThemeBrushes.Get(this, "TimetableBlockBorderBrush");
+    }
 
     private static Color Blend(Color source, Color target, double ratio) =>
         Color.FromArgb(

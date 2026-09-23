@@ -88,6 +88,7 @@ public sealed partial class ProfessorItem : ObservableObject
     public string HeaderName => Professor.Name;
     public string HeaderUnavailableSlots { get; init; } = "없음";
     public bool IsImportedFromExcel { get; init; }
+    public string SourceLabel => IsImportedFromExcel ? "Excel" : "수동";
 
     [ObservableProperty]
     private bool isEditing;
@@ -180,6 +181,13 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     public WorkspaceService Workspace => _workspace;
 
     public bool IsSessionMode => _workspace.IsSession;
+
+    /// <summary>Returns data-management pages to the active project's persistent workspace.</summary>
+    public void UseProjectWorkspace()
+    {
+        SwitchWorkspace(_globalWorkspace);
+        IsExistingMode = false;
+    }
 
     /// <summary>True when editing an existing timetable's snapshot (session workspace).</summary>
     [ObservableProperty]
@@ -487,16 +495,14 @@ public sealed partial class DataInputViewModel : PageViewModelBase
             switch (item)
             {
                 case Professor p:
-                    if (IsProfessorUsedByCurrentResults(p.Id))
-                        return BlockDelete("이 교수는 현재 생성된 시간표에서 사용 중이므로 삭제할 수 없습니다.");
                     _workspace.DeleteProfessor(p.Id);
+                    ClearGeneratedSolutions();
                     return true;
                 case Course c:
                     return TryDeleteCourses(new[] { c });
                 case Room r:
-                    if (IsRoomUsedByCurrentResults(r.Id))
-                        return BlockDelete("이 강의실은 현재 생성된 시간표에서 사용 중이므로 삭제할 수 없습니다.");
                     _workspace.DeleteRoom(r.Id);
+                    ClearGeneratedSolutions();
                     return true;
                 default:
                     return false;
@@ -510,28 +516,10 @@ public sealed partial class DataInputViewModel : PageViewModelBase
 
     private bool BlockDelete(string message)
     {
+        StatusMessage = message;
         DeleteBlocked?.Invoke(this, message);
         return false;
     }
-
-    private bool IsProfessorUsedByCurrentResults(string professorId)
-    {
-        if (RankedResults.Count == 0)
-            return false;
-        var taughtCourseIds = _workspace.Courses
-            .Where(c => string.Equals(c.ProfessorId, professorId, StringComparison.Ordinal)
-                || c.CoteachProfs.Contains(professorId, StringComparer.Ordinal))
-            .Select(c => c.Id)
-            .ToHashSet(StringComparer.Ordinal);
-        return RankedResults
-            .SelectMany(r => r.Assignment)
-            .Any(a => taughtCourseIds.Contains(a.CourseId));
-    }
-
-    private bool IsRoomUsedByCurrentResults(string roomId) =>
-        RankedResults
-            .SelectMany(r => r.Assignment)
-            .Any(a => string.Equals(a.RoomId, roomId, StringComparison.Ordinal));
 
     private bool IsCourseUsedByCurrentResults(string courseId) =>
         RankedResults
@@ -724,13 +712,6 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     {
         if (item is null) return;
         TryDeleteItem(item.Room);
-    }
-
-    [RelayCommand]
-    private void ImportXlsx(string path)
-    {
-        if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
-        _workspace.ImportFromXlsx(path);
     }
 
     // ------------------------------------------------------------------
@@ -993,6 +974,18 @@ public sealed partial class DataInputViewModel : PageViewModelBase
 
     [ObservableProperty]
     private int timeLimitSec = new DiverseSolverOptions().TimeLimitSec;
+
+    [ObservableProperty]
+    private int diversityLevel = 2;
+
+    [ObservableProperty]
+    private int randomSeed;
+
+    [ObservableProperty]
+    private double existingTimetableRetentionRate;
+
+    [ObservableProperty]
+    private double preferenceWeight = 1.0;
 
     [ObservableProperty]
     private bool considerRetakeStudents;
@@ -2141,6 +2134,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
                 TotalSolutions = TotalSolutions,
                 TimeLimitSec = Math.Max(1, TimeLimitSec),
                 PerSolveTimeSec = 0,
+                BaseSeed = RandomSeed,
                 ConsiderRetakeStudents = ConsiderRetakeStudents,
                 UseSc01 = UseSc01,
                 UseSc02 = UseSc02,

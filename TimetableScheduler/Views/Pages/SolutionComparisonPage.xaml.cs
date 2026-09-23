@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using TimetableScheduler.Navigation;
@@ -22,6 +23,7 @@ public sealed partial class SolutionComparisonPage : Page
     public SolutionComparisonPage()
     {
         InitializeComponent();
+        SizeChanged += (_, args) => ApplyResponsiveLayout(args.NewSize.Width);
         _isInitialized = true;
         Apply();
     }
@@ -29,6 +31,8 @@ public sealed partial class SolutionComparisonPage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
+        if (_context.Results.Solutions.Count == 0)
+            _context.RestoreLatestSchedulingRun();
         Apply();
     }
 
@@ -63,13 +67,6 @@ public sealed partial class SolutionComparisonPage : Page
                     return row;
                 })
                 .ToList();
-
-            ComparisonTotalMetric.Value = source.Count.ToString();
-            ComparisonErrorFreeMetric.Value = source.Count(row => row.HardErrorCount == 0).ToString();
-            ComparisonRecommendedMetric.Value = source.Count(row => row.IsRecommended).ToString();
-            ComparisonBestScoreMetric.Value = source.Count == 0
-                ? "-"
-                : source.Max(row => row.TotalScore).ToString("0.###");
 
             var query = source.Where(row =>
                 Contains(row.SearchText, SolutionSearchBox.Text)
@@ -153,6 +150,7 @@ public sealed partial class SolutionComparisonPage : Page
         if (row is null)
         {
             OpenSolutionPreviewButton.IsEnabled = false;
+            PromoteCandidateButton.IsEnabled = false;
             ToolTipService.SetToolTip(OpenSolutionPreviewButton, "후보를 선택하면 미리보기를 열 수 있습니다.");
             return;
         }
@@ -160,11 +158,12 @@ public sealed partial class SolutionComparisonPage : Page
         SolutionDetailName.Text = $"후보 {row.Rank} · {row.Id}";
         SolutionDetailInfo.Text =
             $"점수 {row.TotalScore}\n" +
-            $"Hard 오류 {row.HardErrorCount} · 경고 {row.WarningCount}\n" +
+            $"차단 오류 {row.HardErrorCount}건 · 경고 {row.WarningCount}건\n" +
             $"수업 배정 {row.AssignmentCount}개\n" +
             $"추천 {(row.IsRecommended ? "예" : "아니오")} · 보관 {(row.IsKept ? "예" : "아니오")} · 선택됨 {(row.IsSelected ? "예" : "아니오")}\n" +
             row.Summary;
         OpenSolutionPreviewButton.IsEnabled = true;
+        PromoteCandidateButton.IsEnabled = _context.CurrentSchedulingRun?.Run.SavedTimetableId is null;
         ToolTipService.SetToolTip(OpenSolutionPreviewButton, "선택한 후보의 시간표를 확인합니다.");
     }
 
@@ -213,5 +212,26 @@ public sealed partial class SolutionComparisonPage : Page
     {
         if (SelectedSolution is not null)
             NavigationService.Instance.Navigate(AppRoute.SolutionPreview);
+    }
+
+    private void ApplyResponsiveLayout(double width)
+    {
+        var narrow = width < 980;
+        ComparisonDetailColumn.Width = narrow ? new GridLength(0) : new GridLength(2, GridUnitType.Star);
+        Grid.SetRow(SolutionDetailPanel, narrow ? 1 : 0);
+        Grid.SetColumn(SolutionDetailPanel, narrow ? 0 : 1);
+        SolutionDetailPanel.Margin = narrow ? new Thickness(0, 16, 0, 0) : new Thickness(0);
+    }
+
+    private void PromoteCandidateButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    {
+        var record = _context.PromoteSelectedCandidate();
+        if (record is null)
+        {
+            PromotionStatusText.Text = "시간표로 만들 후보를 선택하세요.";
+            return;
+        }
+        PromotionStatusText.Text = $"{record.Name} 및 버전 1을 생성했습니다.";
+        PromoteCandidateButton.IsEnabled = false;
     }
 }

@@ -12,9 +12,19 @@
     <EnableMsixTooling>true</EnableMsixTooling>
     <WindowsPackageType>None</WindowsPackageType>
     <Nullable>enable</Nullable>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
+    <Content Include="Assets\app.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Fonts\Pretendard-Bold.otf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Fonts\Pretendard-ExtraLight.otf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Fonts\Pretendard-Light.otf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Fonts\Pretendard-Regular.otf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Fonts\WantedSans-SemiBold.otf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Fonts\README.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Icons\check.svg" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Icons\trash.svg" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\SplashScreen.scale-200.png" />
     <Content Include="Assets\LockScreenLogo.scale-200.png" />
     <Content Include="Assets\Square150x150Logo.scale-200.png" />

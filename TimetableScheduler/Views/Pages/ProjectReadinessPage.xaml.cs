@@ -1,8 +1,14 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Navigation;
+using Microsoft.UI.Xaml.Media;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
+
 namespace TimetableScheduler.Views.Pages;
+
 public sealed partial class ProjectReadinessPage : Page
 {
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
@@ -11,41 +17,158 @@ public sealed partial class ProjectReadinessPage : Page
     {
         InitializeComponent();
         NavigationIntent.Attach(this);
+        ActualThemeChanged += (_, _) => BuildChecklist();
     }
 
-    protected override void OnNavigatedTo(NavigationEventArgs e)
+    protected override void OnNavigatedTo(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
-        _context.RefreshWorkspace();
-        Render();
+        _context.RefreshWorkspace(force: true);
+        BuildChecklist();
     }
 
-    private void Render()
+    /// <summary>
+    /// The reference shows readiness as a checklist rather than a row of shortcut cards.
+    /// Each step reports whether the data it needs actually exists.
+    /// </summary>
+    private void BuildChecklist()
     {
-        var workspace = _context.Workspace;
-        var issues = _context.GetReadinessIssues();
-        var blocking = issues.Count(issue => issue.BlocksSave);
-        var completeGroups = new[]
+        ReadinessChecklistPanel.Children.Clear();
+
+        var courses = _context.Workspace.Courses.Count;
+        var professors = _context.Workspace.Professors.Count;
+        var rooms = _context.Workspace.Rooms.Count;
+        var blockingIssues = _context.GetReadinessIssues(force: true).Count(issue => issue.BlocksSave);
+
+        var steps = new List<ChecklistStep>
         {
-            workspace.Courses.Count > 0,
-            workspace.Professors.Count > 0,
-            workspace.Rooms.Count > 0
-        }.Count(value => value);
+            new("교과목 입력", courses > 0,
+                courses > 0 ? $"교과목 {courses}개가 등록되어 있습니다." : "등록된 교과목이 없습니다.",
+                new (string Label, Action Navigate)[]
+                {
+                    ("교과목 관리 이동", () => OpenInputManagement(AppRoute.CourseManagement)),
+                    ("Excel 가져오기", () => NavigationService.Instance.Navigate(AppRoute.ExcelImport)),
+                }),
+            new("강의실 입력", rooms > 0,
+                rooms > 0 ? $"강의실 {rooms}개가 등록되어 있습니다." : "등록된 강의실이 없습니다.",
+                new (string Label, Action Navigate)[]
+                {
+                    ("강의실 관리 이동", () => OpenInputManagement(AppRoute.RoomManagement)),
+                }),
+            new("교수 입력", professors > 0,
+                professors > 0 ? $"교수 {professors}명이 등록되어 있습니다." : "등록된 교수가 없습니다.",
+                new (string Label, Action Navigate)[]
+                {
+                    ("교수 관리 이동", () => OpenInputManagement(AppRoute.ProfessorManagement)),
+                }),
+            new("규칙 및 제약 조건 확인", true,
+                "자동 편성과 최종 검증에 적용될 읽기 전용 규칙입니다.",
+                new (string Label, Action Navigate)[]
+                {
+                    ("편성 규칙 보기", () => NavigationService.Instance.Navigate(AppRoute.SchedulingRules)),
+                }),
+            new("데이터 최종 검토", blockingIssues == 0,
+                blockingIssues == 0
+                    ? "자동 편성을 막는 오류가 없습니다."
+                    : $"해결해야 할 오류가 {blockingIssues}건 있습니다.",
+                new (string Label, Action Navigate)[]
+                {
+                    ("준비 상태 확인", () => NavigationService.Instance.Navigate(AppRoute.ReadinessIssues)),
+                }),
+        };
 
-        ReadinessCourseMetric.Value = workspace.Courses.Count.ToString();
-        ReadinessProfessorMetric.Value = workspace.Professors.Count.ToString();
-        ReadinessRoomMetric.Value = workspace.Rooms.Count.ToString();
-        ReadinessRuleMetric.Value = issues.Count.ToString();
-        ProjectReadinessProgressBar.Value = completeGroups / 3d * 100d;
+        foreach (var step in steps)
+            ReadinessChecklistPanel.Children.Add(BuildChecklistRow(step));
 
-        var hasInput = completeGroups == 3;
-        var completionText = hasInput ? "입력 그룹 준비 완료" : $"입력 그룹 {completeGroups}/3";
-        var issueText = blocking == 0 ? "저장 차단 없음" : $"저장 차단 {blocking}건";
-        ReadinessCompleteStatusBadge.Value = completionText;
-        ReadinessCompleteStatusBadge.Variant = hasInput ? "Success" : "Info";
-        ReadinessIssueStatusBadge.Value = issueText;
-        ReadinessIssueStatusBadge.Variant = blocking == 0 ? "Success" : "Warning";
-        ReadinessSummaryStatusBadge.Value = blocking == 0 ? "자동 편성 가능" : "수정 필요";
-        ReadinessSummaryStatusBadge.Variant = blocking == 0 ? "Success" : "Warning";
+        var allDone = steps.All(step => step.IsDone);
+        OpenAutoScheduleSettingsButton.IsEnabled = allDone;
+        OpenAutoScheduleSettingsButton.Content = allDone
+            ? "자동 편성 설정으로 이동"
+            : "자동 편성 설정으로 이동 (모든 단계 완료 필요)";
     }
+
+    private UIElement BuildChecklistRow(ChecklistStep step)
+    {
+        // Done rows are filled; pending rows stay outlined, matching the reference.
+        var row = new Border
+        {
+            Background = step.IsDone ? ThemeBrushes.Get(this, "SurfaceSubtleBrush") : null,
+            BorderBrush = step.IsDone ? null : ThemeBrushes.Get(this, "BorderBrush"),
+            BorderThickness = new Thickness(step.IsDone ? 0 : 1),
+            CornerRadius = AppRadii.Input,
+            Padding = new Thickness(16, 14, 16, 14),
+        };
+
+        var layout = new Grid { ColumnSpacing = 14 };
+        layout.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+        var marker = new Border
+        {
+            Width = 28,
+            Height = 28,
+            CornerRadius = AppRadii.Small,
+            VerticalAlignment = VerticalAlignment.Top,
+            Background = step.IsDone
+                ? ThemeBrushes.Get(this, "AccentLimeBrush")
+                : ThemeBrushes.Get(this, "SurfaceSubtleBrush"),
+            Child = new FontIcon
+            {
+                Glyph = step.IsDone ? "" : "",
+                FontSize = step.IsDone ? 12 : 8,
+                Foreground = step.IsDone
+                    ? ThemeBrushes.Get(this, "InkOnAccentBrush")
+                    : ThemeBrushes.Get(this, "InkMutedBrush"),
+            },
+        };
+        layout.Children.Add(marker);
+
+        var text = new StackPanel { Spacing = 4 };
+        text.Children.Add(new TextBlock
+        {
+            Text = step.Title,
+            Style = (Style)Application.Current.Resources["BodyStrongTextStyle"],
+        });
+        text.Children.Add(new TextBlock
+        {
+            Text = step.Detail,
+            Style = (Style)Application.Current.Resources["CaptionTextStyle"],
+            TextWrapping = TextWrapping.WrapWholeWords,
+        });
+
+        // These read as plain text as hyperlinks, so they are real buttons: the checklist is
+        // the only way into each input screen from here.
+        var links = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            Margin = new Thickness(0, 8, 0, 0),
+        };
+        foreach (var (label, navigate) in step.Links)
+        {
+            var link = new Button
+            {
+                Content = label,
+                MinWidth = 0,
+                Style = (Style)Application.Current.Resources["OutlineButtonStyle"],
+            };
+            link.Click += (_, _) => navigate();
+            links.Children.Add(link);
+        }
+        text.Children.Add(links);
+
+        Grid.SetColumn(text, 1);
+        layout.Children.Add(text);
+        row.Child = layout;
+        return row;
+    }
+
+    private static void OpenInputManagement(string routeKey) =>
+        NavigationService.Instance.Navigate(routeKey, new InputManagementRequest(ReturnToReadiness: true));
+
+    private sealed record ChecklistStep(
+        string Title,
+        bool IsDone,
+        string Detail,
+        (string Label, Action Navigate)[] Links);
 }

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Specialized;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.UI.Text;
@@ -18,18 +17,16 @@ using TimetableScheduler.ViewModel.Grid;
 using TimetableScheduler.ViewModel.Pages;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Foundation;
-using Windows.Storage.Pickers;
 using Windows.UI;
-using WinRT.Interop;
 
 namespace TimetableScheduler.Views.Pages;
 
 public sealed partial class ManualEditPage : Page
 {
-    private const double MinZoomScale = 0.7;
-    private const double MaxZoomScale = 2.8;
+    private const double MinZoomScale = 0.5;
+    private const double MaxZoomScale = 2.0;
     private const double ZoomStep = 0.1;
-    private const double BaseVisualZoomScale = 0.7;
+    private const double BaseVisualZoomScale = 1.0;
     private const int StagedBlocksPerRow = 2;
     private const double StagedBlockPeriodHeight = 42.0;
 
@@ -38,13 +35,11 @@ public sealed partial class ManualEditPage : Page
         Unified,
         Grade,
         Professor,
-        Room,
     }
 
     private enum ManualToolOverlayKind
     {
-        Inspector,
-        BlockStorage,
+        BlockEditor,
         Validation,
     }
 
@@ -56,11 +51,19 @@ public sealed partial class ManualEditPage : Page
     private double _zoomScale = 1.0;
     private double _stagedDragClickY;
     private bool _suppressNextStagedTap;
+    private bool _isBlockEditorAdvancedVisible;
 
     public ManualEditPage()
     {
         InitializeComponent();
+        SizeChanged += (_, args) => ManualToolOverlay.Width = args.NewSize.Width >= 900 ? 440 : 360;
         NavigationIntent.Attach(this);
+        // The staged-block cards and conflict cards are built in code, so repaint on a theme switch.
+        ActualThemeChanged += (_, _) =>
+        {
+            RebuildStagedBlockCards();
+            RebuildConflictGroups();
+        };
 
         ManualEditPreviewGrid.CellTapped += ManualEditPreviewGrid_CellTapped;
         ManualEditPreviewGrid.CrossAddRequested += ManualEditPreviewGrid_CrossAddRequested;
@@ -150,61 +153,47 @@ public sealed partial class ManualEditPage : Page
         ManualUnifiedViewButton.Click += (_, _) => SetViewMode(ManualViewMode.Unified);
         ManualGradeViewButton.Click += (_, _) => SetViewMode(ManualViewMode.Grade);
         ManualProfessorViewButton.Click += (_, _) => SetViewMode(ManualViewMode.Professor);
-        ManualRoomViewButton.Click += (_, _) => SetViewMode(ManualViewMode.Room);
         ManualScopeComboBox.SelectionChanged += ManualScopeComboBox_SelectionChanged;
         ManualUndoButton.Click += (_, _) => ExecuteCommand(_context.Manual.UndoCommand);
         ManualRedoButton.Click += (_, _) => ExecuteCommand(_context.Manual.RedoCommand);
         ManualResetButton.Click += (_, _) => ExecuteCommand(_context.Manual.ResetCommand);
         RunFullValidationButton.Click += (_, _) => ExecuteCommand(_context.Manual.ValidateAllCommand);
-        ClearSelectionButton.Click += (_, _) => ExecuteCommand(_context.Manual.ClearSelectionCommand);
-        DeleteManualBlockButton.Click += (_, _) => ExecuteCommand(_context.Manual.DeleteSelectedBlockCommand);
-        OpenInspectorButton.Click += (_, _) => ShowManualToolOverlay(ManualToolOverlayKind.Inspector);
-        OpenBlockStorageButton.Click += (_, _) => OpenBlockStorage(focusEditor: true);
+        OpenBlockEditorButton.Click += (_, _) => OpenBlockEditor(focusEditor: true);
         OpenValidationStatusButton.Click += (_, _) => ShowManualToolOverlay(ManualToolOverlayKind.Validation);
         CloseManualToolOverlayButton.Click += (_, _) => HideManualToolOverlay();
         StageSelectedBlockButton.Click += (_, _) =>
-            ExecuteStorageCommand(_context.Manual.StageSelectedBlockCommand, openStorage: true);
-        ApplyRoomChangeButton.Click += (_, _) => ExecuteCommand(_context.Manual.ApplyRoomChangeCommand);
-        ApplyProfessorChangeButton.Click += (_, _) => ExecuteCommand(_context.Manual.ApplyPrimaryProfessorChangeCommand);
-        AddCoteachProfessorButton.Click += (_, _) => ExecuteCommand(_context.Manual.AddCoteachProfessorCommand);
-        RemoveAssignedRoomButton.Click += RemoveAssignedRoomButton_Click;
-        AddRoomButton.Click += (_, _) => ExecuteCommand(_context.Manual.AddSelectedRoomToAssignmentCommand);
-        RemoveCoteachProfessorButton.Click += RemoveCoteachProfessorButton_Click;
-        ClearStagedSelectionButton.Click += (_, _) =>
-            ExecuteStorageCommand(_context.Manual.ClearStagedBlockSelectionCommand, openStorage: true);
-        UpdateStagedBlockButton.Click += (_, _) =>
-            ExecuteStorageCommand(_context.Manual.UpdateSelectedStagedBlockCommand, openStorage: true);
+            ExecuteStorageCommand(_context.Manual.StageSelectedBlockCommand, focusEditor: true);
         DeleteStagedBlockButton.Click += (_, _) =>
-            ExecuteStorageCommand(_context.Manual.DeleteSelectedStagedBlockCommand, openStorage: true);
-        AddManualBlockButton.Click += (_, _) =>
-            ExecuteStorageCommand(_context.Manual.AddManualBlockToStagingCommand, openStorage: true);
+            ExecuteStorageCommand(_context.Manual.DeleteSelectedStagedBlockCommand, focusEditor: true);
+        ApplyBlockEditorToSelectionButton.Click += (_, _) =>
+            ExecuteStorageCommand(_context.Manual.ApplyBlockEditorToSelectionCommand);
+        AddManualBlockButton.Click += (_, _) => AddManualBlockToStaging();
         ResetManualBlockButton.Click += (_, _) =>
-            ExecuteStorageCommand(_context.Manual.ResetManualBlockEditorCommand, openStorage: true, focusEditor: true);
+            ExecuteStorageCommand(_context.Manual.ResetManualBlockEditorCommand, focusEditor: true);
+        ToggleBlockEditorAdvancedButton.Click += (_, _) =>
+        {
+            _isBlockEditorAdvancedVisible = !_isBlockEditorAdvancedVisible;
+            UpdateBlockEditorAdvancedVisibility();
+        };
         ManualZoomOutButton.Click += (_, _) => ApplyManualZoomScale(_zoomScale - ZoomStep);
         ManualZoomInButton.Click += (_, _) => ApplyManualZoomScale(_zoomScale + ZoomStep);
-        ManualZoomResetButton.Click += (_, _) => ApplyManualZoomScale(1.0);
         SaveManualTimetableButton.Click += SaveManualTimetableButton_Click;
         SaveManualTimetableAsButton.Click += SaveManualTimetableAsButton_Click;
         ExportManualExcelButton.Click += ExportManualExcelButton_Click;
-        ManualSaveNameTextBox.TextChanged += ManualSaveNameTextBox_TextChanged;
         ShowAdditionalRoomInfoToggle.Toggled += ShowAdditionalRoomInfoToggle_Toggled;
-        RoomReplacementComboBox.SelectionChanged += RoomReplacementComboBox_SelectionChanged;
-        AssignedRoomComboBox.SelectionChanged += AssignedRoomComboBox_SelectionChanged;
-        AddRoomComboBox.SelectionChanged += AddRoomComboBox_SelectionChanged;
-        ProfessorChangeComboBox.SelectionChanged += ProfessorChangeComboBox_SelectionChanged;
-        CoteachProfessorComboBox.SelectionChanged += CoteachProfessorComboBox_SelectionChanged;
-        DeleteEntireSelectedCourseCheckBox.Checked += DeleteEntireSelectedCourseCheckBox_Changed;
-        DeleteEntireSelectedCourseCheckBox.Unchecked += DeleteEntireSelectedCourseCheckBox_Changed;
         ManualBlockKindComboBox.SelectionChanged += ManualBlockKindComboBox_SelectionChanged;
         NewBlockCourseNameTextBox.TextChanged += NewBlockCourseNameTextBox_TextChanged;
         NewBlockProfessorNameTextBox.TextChanged += NewBlockProfessorNameTextBox_TextChanged;
+        NewBlockCoteachProfessorNamesTextBox.TextChanged += NewBlockCoteachProfessorNamesTextBox_TextChanged;
         NewBlockRoomNameTextBox.TextChanged += NewBlockRoomNameTextBox_TextChanged;
+        NewBlockSharedRoomNamesTextBox.TextChanged += NewBlockSharedRoomNamesTextBox_TextChanged;
         NewBlockGradeComboBox.SelectionChanged += NewBlockGradeComboBox_SelectionChanged;
         NewBlockRowSpanComboBox.SelectionChanged += NewBlockRowSpanComboBox_SelectionChanged;
         NewBlockStructureEnabledCheckBox.Checked += NewBlockStructureEnabledCheckBox_Changed;
         NewBlockStructureEnabledCheckBox.Unchecked += NewBlockStructureEnabledCheckBox_Changed;
         NewBlockStructureComboBox.SelectionChanged += NewBlockStructureComboBox_SelectionChanged;
         NewBlockSectionCountTextBox.TextChanged += NewBlockSectionCountTextBox_TextChanged;
+        UpdateBlockEditorAdvancedVisibility();
         ApplyManualZoomScale(_zoomScale);
     }
 
@@ -213,7 +202,11 @@ public sealed partial class ManualEditPage : Page
         base.OnNavigatedTo(e);
         try
         {
-            _context.EnsureManualEditLoaded();
+            if (!_context.EnsureManualEditLoaded())
+            {
+                ManualStatusText.Text = "편집할 저장 시간표를 찾을 수 없습니다. 전체 시간표에서 다시 선택해 주세요.";
+                return;
+            }
             _context.Manual.PropertyChanged -= Manual_PropertyChanged;
             _context.Manual.PropertyChanged += Manual_PropertyChanged;
             _context.Manual.SavedRequested -= Manual_SavedRequested;
@@ -222,8 +215,10 @@ public sealed partial class ManualEditPage : Page
             _context.Manual.Grid.Rebuilt += ManualGrid_Rebuilt;
             _context.Manual.StagedBlocks.CollectionChanged -= StagedBlocks_CollectionChanged;
             _context.Manual.StagedBlocks.CollectionChanged += StagedBlocks_CollectionChanged;
-            ManualSaveNameTextBox.Text = _context.Manual.SaveName;
-            ShowAdditionalRoomInfoToggle.IsOn = _context.Manual.ShowRoomAdditionalInfo;
+            _context.Manual.ShowRoomAdditionalInfo = true;
+            ShowAdditionalRoomInfoToggle.IsOn = true;
+            ManualEditPreviewGrid.FitRowsToAvailableHeight = false;
+            ManualEditPreviewGrid.ShowAssignmentDetails = ShowAdditionalRoomInfoToggle.IsOn;
             _viewMode = ManualViewMode.Unified;
             ManualScopeComboBox.ItemsSource = Array.Empty<NamedGridViewModel>();
             ManualScopeComboBox.SelectedItem = null;
@@ -249,6 +244,7 @@ public sealed partial class ManualEditPage : Page
 
     private void Manual_SavedRequested(object? sender, SavedTimetableRecord record)
     {
+        _context.Selection.SelectedTimetable = record;
         _context.RecordActivity(
             "시간표 저장",
             record.Name,
@@ -317,78 +313,20 @@ public sealed partial class ManualEditPage : Page
     private void UpdatePage()
     {
         var manual = _context.Manual;
-        SelectedCourseText.Text = manual.InspectorAssignment is null
-            ? "선택한 수업이 없습니다."
-            : $"{manual.InspectorAssignment.CourseName} · {manual.InspectorAssignment.SectionLabel}";
-        SelectedLocationText.Text = $"위치: {manual.SelectedLocationText}";
-        SelectedProfessorText.Text = $"교수: {manual.SelectedProfessorName} · 팀티칭: {manual.SelectedCoteachText}";
-        SelectedRoomText.Text = $"강의실: {manual.SelectedRoomsText} · {manual.SelectedMultiRoomText}";
-        SelectedSlotText.Text = $"시간: {manual.SelectedSlotDisplayText} · {manual.SelectedDurationText} · {manual.SelectedFixedText}";
-        SelectedConstraintText.Text = manual.HasAnyConstraintReasons
-            ? $"차단: {manual.SelectedBlockedReasonText}\n경고: {manual.SelectedWarningReasonText}"
-            : $"상태: {manual.SelectedMoveStateText}\nCross: {manual.SelectedCrossGroupText}";
-        ManualStatusText.Text = manual.StatusMessage;
+        UpdateViolationStatusText();
         RebuildConflictGroups();
-        ManualEditFooterText.Text =
-            $"선택: {(manual.HasInspectorSelection ? manual.SelectedSlotDisplayText : "없음")} · " +
-            $"보관 블록: {manual.StagedBlockCount}개 · Cross: {manual.WorkingCrossLinks.Count}개";
-
-        UpdateInspectorOptions();
         UpdateStagingOptions();
         if (_viewMode != ManualViewMode.Unified)
             UpdateScopeOptions();
         UpdateViewButtons();
+        UpdateUndoRedoButtons();
+        UpdateValidationStatusButton();
     }
 
-    private void UpdateInspectorOptions()
+    private void UpdateUndoRedoButtons()
     {
-        _isUpdatingControls = true;
-        try
-        {
-            var manual = _context.Manual;
-            var roomOptions = manual.ReplacementRoomOptions.ToList();
-            RoomReplacementComboBox.ItemsSource = roomOptions;
-            RoomReplacementComboBox.SelectedItem = roomOptions.FirstOrDefault(option =>
-                string.Equals(option.RoomId, manual.SelectedReplacementRoomId, StringComparison.Ordinal))
-                ?? roomOptions.FirstOrDefault();
-
-            var professorOptions = manual.ProfessorOptions.ToList();
-            ProfessorChangeComboBox.ItemsSource = professorOptions;
-            ProfessorChangeComboBox.SelectedItem = professorOptions.FirstOrDefault(option =>
-                string.Equals(option.ProfessorId, manual.SelectedPrimaryProfessorId, StringComparison.Ordinal))
-                ?? professorOptions.FirstOrDefault();
-
-            var coteachOptions = manual.AddableCoteachProfessorOptions.ToList();
-            CoteachProfessorComboBox.ItemsSource = coteachOptions;
-            CoteachProfessorComboBox.SelectedItem = coteachOptions.FirstOrDefault(option =>
-                string.Equals(option.ProfessorId, manual.SelectedCoteachProfessorId, StringComparison.Ordinal))
-                ?? coteachOptions.FirstOrDefault();
-
-            var assignedRoomOptions = manual.AssignedRoomOptions.ToList();
-            AssignedRoomComboBox.ItemsSource = assignedRoomOptions;
-            AssignedRoomComboBox.SelectedItem = assignedRoomOptions.FirstOrDefault(option =>
-                string.Equals(option.RoomId, manual.SelectedOldRoomId, StringComparison.Ordinal))
-                ?? assignedRoomOptions.FirstOrDefault();
-            RemoveAssignedRoomButton.IsEnabled = assignedRoomOptions.Count > 0 && manual.HasInspectorSelection;
-
-            var addRoomOptions = manual.AddableRoomOptions.ToList();
-            AddRoomComboBox.ItemsSource = addRoomOptions;
-            AddRoomComboBox.SelectedItem = addRoomOptions.FirstOrDefault(option =>
-                string.Equals(option.RoomId, manual.SelectedRoomToAddId, StringComparison.Ordinal))
-                ?? addRoomOptions.FirstOrDefault();
-            AddRoomButton.IsEnabled = addRoomOptions.Count > 0 && manual.HasInspectorSelection;
-
-            var selectedCoteachOptions = manual.SelectedCoteachProfessorOptions.ToList();
-            SelectedCoteachProfessorComboBox.ItemsSource = selectedCoteachOptions;
-            SelectedCoteachProfessorComboBox.SelectedItem = selectedCoteachOptions.FirstOrDefault();
-            RemoveCoteachProfessorButton.IsEnabled = selectedCoteachOptions.Count > 0 && manual.HasInspectorSelection;
-            DeleteEntireSelectedCourseCheckBox.IsChecked = manual.DeleteEntireSelectedCourse;
-            DeleteEntireSelectedCourseCheckBox.IsEnabled = manual.HasInspectorSelection;
-        }
-        finally
-        {
-            _isUpdatingControls = false;
-        }
+        ManualUndoButton.IsEnabled = _context.Manual.UndoCommand.CanExecute(null);
+        ManualRedoButton.IsEnabled = _context.Manual.RedoCommand.CanExecute(null);
     }
 
     private void UpdateStagingOptions()
@@ -406,7 +344,9 @@ public sealed partial class ManualEditPage : Page
 
             SetTextIfDifferent(NewBlockCourseNameTextBox, manual.NewBlockCourseName);
             SetTextIfDifferent(NewBlockProfessorNameTextBox, manual.NewBlockProfessorName);
+            SetTextIfDifferent(NewBlockCoteachProfessorNamesTextBox, manual.NewBlockCoteachProfessorNames);
             SetTextIfDifferent(NewBlockRoomNameTextBox, manual.NewBlockRoomName);
+            SetTextIfDifferent(NewBlockSharedRoomNamesTextBox, manual.NewBlockSharedRoomNames);
             SetTextIfDifferent(NewBlockSectionCountTextBox, manual.NewBlockSectionCount.ToString());
 
             NewBlockGradeComboBox.ItemsSource = manual.ManualBlockGradeOptions.ToList();
@@ -420,12 +360,23 @@ public sealed partial class ManualEditPage : Page
             NewBlockStructureComboBox.SelectedItem = structureOptions.FirstOrDefault(option =>
                 string.Equals(option, manual.NewBlockStructureText, StringComparison.Ordinal))
                 ?? structureOptions.FirstOrDefault();
-            NewBlockStructureComboBox.IsEnabled = manual.IsNewBlockStructureEnabled;
+            var isTimetableBlockSelected = manual.SelectedAssignment != null;
+            ManualBlockKindComboBox.IsEnabled = !isTimetableBlockSelected;
+            NewBlockGradeComboBox.IsEnabled = !isTimetableBlockSelected;
+            NewBlockRowSpanComboBox.IsEnabled = !isTimetableBlockSelected;
+            NewBlockStructureEnabledCheckBox.IsEnabled = !isTimetableBlockSelected;
+            NewBlockStructureComboBox.IsEnabled = !isTimetableBlockSelected && manual.IsNewBlockStructureEnabled;
+            NewBlockSectionCountTextBox.IsEnabled = !isTimetableBlockSelected;
             ManualBlockStatusText.Text = manual.ManualBlockStatusMessage;
+            BlockEditorTargetText.Text = manual.SelectedStagedBlock is { } staged
+                ? $"보관함 블럭: {staged.Title}"
+                : manual.SelectedAssignment is { } assignment
+                    ? $"선택 블럭: {assignment.TitleLabel}"
+                    : "";
 
-            ClearStagedSelectionButton.IsEnabled = manual.ClearStagedBlockSelectionCommand.CanExecute(null);
-            UpdateStagedBlockButton.IsEnabled = manual.UpdateSelectedStagedBlockCommand.CanExecute(null);
+            StageSelectedBlockButton.IsEnabled = manual.StageSelectedBlockCommand.CanExecute(null);
             DeleteStagedBlockButton.IsEnabled = manual.DeleteSelectedStagedBlockCommand.CanExecute(null);
+            ApplyBlockEditorToSelectionButton.IsEnabled = manual.ApplyBlockEditorToSelectionCommand.CanExecute(null);
             AddManualBlockButton.IsEnabled = manual.AddManualBlockToStagingCommand.CanExecute(null);
             ResetManualBlockButton.IsEnabled = manual.ResetManualBlockEditorCommand.CanExecute(null);
         }
@@ -433,6 +384,16 @@ public sealed partial class ManualEditPage : Page
         {
             _isUpdatingControls = false;
         }
+    }
+
+    private void UpdateBlockEditorAdvancedVisibility()
+    {
+        BlockEditorAdvancedFields.Visibility = _isBlockEditorAdvancedVisible
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        ToggleBlockEditorAdvancedButton.Content = _isBlockEditorAdvancedVisible
+            ? "고급 기능 숨기기"
+            : "고급 기능 표시 (팀티칭 / 공동 강의실)";
     }
 
     private void RebuildStagedBlockCards()
@@ -466,7 +427,7 @@ public sealed partial class ManualEditPage : Page
                 card.CanDrag = true;
                 var isSelected = string.Equals(manual.SelectedStagedBlock?.Id, item.Id, StringComparison.Ordinal);
                 card.BorderBrush = isSelected
-                    ? new SolidColorBrush(Color.FromArgb(255, 0x00, 0x5F, 0xB8))
+                    ? ThemeBrushes.Get(this, "AccentLimeBrush")
                     : new SolidColorBrush(Color.FromArgb(0, 255, 255, 255));
                 card.BorderThickness = isSelected
                     ? new Thickness(2)
@@ -507,6 +468,7 @@ public sealed partial class ManualEditPage : Page
         {
             ManualConflictGroupsHost.Children.Clear();
             var groups = _context.Manual.ConflictGroups.ToList();
+            ManualValidationSummaryText.Text = groups.Count == 0 ? "위반사항이 없습니다." : $"위반사항 {groups.Count}건";
             if (groups.Count == 0)
             {
                 AddInlineStatusText(ManualConflictGroupsHost, "현재 제약조건 위반이 없습니다.");
@@ -519,20 +481,49 @@ public sealed partial class ManualEditPage : Page
         catch (Exception ex)
         {
             ManualConflictGroupsHost.Children.Clear();
+            ManualValidationSummaryText.Text = "검증 상태를 표시하지 못했습니다.";
             AddInlineStatusText(ManualConflictGroupsHost, "검증 상태를 표시하지 못했습니다.");
             App.ReportUnhandledException(ex, "수동편집 검증 상태 표시 오류");
         }
     }
 
-    private static void AddInlineStatusText(Panel host, string text)
+    private void AddInlineStatusText(Panel host, string text)
     {
         host.Children.Add(new TextBlock
         {
             Text = text,
             FontSize = 12,
-            Foreground = new SolidColorBrush(Color.FromArgb(255, 102, 102, 102)),
+            Foreground = ThemeBrushes.Get(this, "InkMutedBrush"),
             TextWrapping = TextWrapping.Wrap,
         });
+    }
+
+    private void UpdateValidationStatusButton()
+    {
+        var manual = _context.Manual;
+        var violationCount = manual.ConflictGroups.Count;
+        var hasViolations = violationCount > 0;
+        OpenValidationStatusIcon.Glyph = hasViolations ? "\uE814" : "\uE73E";
+        ToolTipService.SetToolTip(
+            OpenValidationStatusButton,
+            hasViolations
+                ? "위반사항이 있습니다. 클릭하여 확인하세요."
+                : "위반사항이 없습니다.");
+    }
+
+    private void UpdateViolationStatusText()
+    {
+        var statusMessage = _context.Manual.StatusMessage;
+        if (!string.IsNullOrWhiteSpace(statusMessage))
+        {
+            ManualStatusText.Text = statusMessage;
+            return;
+        }
+
+        var violationCount = _context.Manual.ConflictGroups.Count;
+        ManualStatusText.Text = violationCount == 0
+            ? "위반사항이 없습니다."
+            : $"위반사항 {violationCount}건을 확인하세요.";
     }
 
     private UIElement CreateConflictGroupExpander(ConflictDisplayItem group)
@@ -542,7 +533,7 @@ public sealed partial class ManualEditPage : Page
             Text = group.DisplayTitle,
             FontSize = 11,
             FontWeight = FontWeights.Bold,
-            Foreground = new SolidColorBrush(Color.FromArgb(255, 0xBA, 0x1A, 0x1A)),
+            Foreground = ThemeBrushes.Get(this, "ErrorBrush"),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 2, 0, 2),
         };
@@ -553,10 +544,10 @@ public sealed partial class ManualEditPage : Page
 
         var content = new Border
         {
-            Background = new SolidColorBrush(Color.FromArgb(255, 0xFF, 0xF8, 0xF8)),
-            BorderBrush = new SolidColorBrush(Color.FromArgb(255, 0xBA, 0x1A, 0x1A)),
+            Background = ThemeBrushes.Get(this, "ErrorSurfaceBrush"),
+            BorderBrush = ThemeBrushes.Get(this, "ErrorBrush"),
             BorderThickness = new Thickness(4, 1, 1, 1),
-            CornerRadius = new CornerRadius(2),
+            CornerRadius = AppRadii.Chip,
             Padding = new Thickness(12, 8, 12, 8),
             Child = body,
         };
@@ -571,15 +562,15 @@ public sealed partial class ManualEditPage : Page
         };
     }
 
-    private static UIElement CreateConflictLine(ConflictDisplayLine line)
+    private UIElement CreateConflictLine(ConflictDisplayLine line)
     {
         var row = new Grid();
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-        var accentBrush = new SolidColorBrush(Color.FromArgb(255, 0xBA, 0x1A, 0x1A));
+        var accentBrush = ThemeBrushes.Get(this, "ErrorBrush");
         var valueBrush = line.IsCourse
-            ? new SolidColorBrush(Color.FromArgb(255, 0x11, 0x18, 0x27))
+            ? ThemeBrushes.Get(this, "InkBrush")
             : accentBrush;
 
         row.Children.Add(new TextBlock
@@ -620,7 +611,6 @@ public sealed partial class ManualEditPage : Page
         {
             ManualViewMode.Grade => _context.Manual.GradeViews.ToList(),
             ManualViewMode.Professor => _context.Manual.ProfessorViews.ToList(),
-            ManualViewMode.Room => _context.Manual.RoomViews.ToList(),
             _ => Array.Empty<NamedGridViewModel>(),
         };
         if (ManualScopeComboBox.Items.Count > 0 && ManualScopeComboBox.SelectedIndex < 0)
@@ -678,6 +668,7 @@ public sealed partial class ManualEditPage : Page
     {
         try
         {
+            ManualEditPreviewGrid.MinimumTimetableColumns = 0;
             ManualEditPreviewGrid.SetGrid(grid, "");
         }
         catch (Exception ex)
@@ -699,34 +690,36 @@ public sealed partial class ManualEditPage : Page
         ManualUnifiedViewButton.Style = ViewStyle(_viewMode == ManualViewMode.Unified);
         ManualGradeViewButton.Style = ViewStyle(_viewMode == ManualViewMode.Grade);
         ManualProfessorViewButton.Style = ViewStyle(_viewMode == ManualViewMode.Professor);
-        ManualRoomViewButton.Style = ViewStyle(_viewMode == ManualViewMode.Room);
+        ManualScopeComboBox.Visibility = _viewMode == ManualViewMode.Unified
+            ? Visibility.Collapsed
+            : Visibility.Visible;
     }
 
-    private void OpenBlockStorage(bool focusEditor)
+    private void OpenBlockEditor(bool focusEditor)
     {
-        ShowManualToolOverlay(ManualToolOverlayKind.BlockStorage, focusEditor);
+        ShowManualToolOverlay(ManualToolOverlayKind.BlockEditor, focusEditor);
     }
 
     private void ShowManualToolOverlay(ManualToolOverlayKind kind, bool focusEditor = false)
     {
         ManualToolOverlay.Visibility = Visibility.Visible;
-        InspectorOverlayContent.Visibility = kind == ManualToolOverlayKind.Inspector
+        StagingDropHost.Visibility = kind == ManualToolOverlayKind.BlockEditor
             ? Visibility.Visible
             : Visibility.Collapsed;
-        StagingDropHost.Visibility = kind == ManualToolOverlayKind.BlockStorage
+        StagingDropHost.AllowDrop = kind == ManualToolOverlayKind.BlockEditor;
+        BlockEditorOverlayContent.Visibility = kind == ManualToolOverlayKind.BlockEditor
             ? Visibility.Visible
             : Visibility.Collapsed;
         ValidationOverlayContent.Visibility = kind == ManualToolOverlayKind.Validation
             ? Visibility.Visible
             : Visibility.Collapsed;
-        ManualToolOverlayTitle.Text = kind switch
-        {
-            ManualToolOverlayKind.BlockStorage => "블럭 보관함",
-            ManualToolOverlayKind.Validation => "검증 상태",
-            _ => "선택 정보",
-        };
+        if (kind == ManualToolOverlayKind.Validation)
+            UpdateViolationStatusText();
+        ManualToolOverlayTitle.Text = kind == ManualToolOverlayKind.BlockEditor
+            ? "블럭 편집기"
+            : "위반사항";
 
-        if (kind != ManualToolOverlayKind.BlockStorage || !focusEditor)
+        if (kind != ManualToolOverlayKind.BlockEditor || !focusEditor)
             return;
 
         DispatcherQueue.TryEnqueue(() =>
@@ -743,25 +736,63 @@ public sealed partial class ManualEditPage : Page
 
     private void ExecuteStorageCommand(
         System.Windows.Input.ICommand command,
-        bool openStorage,
         bool focusEditor = false)
     {
         try
         {
             if (command.CanExecute(null))
                 command.Execute(null);
-            if (openStorage)
-                OpenBlockStorage(focusEditor);
+            if (focusEditor)
+                OpenBlockEditor(focusEditor: true);
             QueueUpdatePage();
         }
         catch (Exception ex)
         {
-            if (openStorage)
-                OpenBlockStorage(focusEditor);
-            ManualBlockStatusText.Text = "블럭 보관함 기능을 실행하지 못했습니다.";
-            App.ReportUnhandledException(ex, "블럭 보관함 기능 오류");
+            if (focusEditor)
+                OpenBlockEditor(focusEditor: true);
+            ManualBlockStatusText.Text = "블럭 편집 작업을 실행하지 못했습니다.";
+            App.ReportUnhandledException(ex, "블럭 편집 작업 오류");
         }
     }
+
+    private void AddManualBlockToStaging()
+    {
+        var manual = _context.Manual;
+        var stagedCount = manual.StagedBlockCount;
+        var knownProfessorNames = manual.ProfessorOptions
+            .Select(option => option.DisplayName)
+            .ToHashSet(StringComparer.CurrentCultureIgnoreCase);
+        var courseName = manual.NewBlockCourseName.Trim();
+        var requestedProfessorNames = new[]
+            {
+                manual.NewBlockProfessorName,
+                manual.NewBlockCoteachProfessorNames,
+            }
+            .SelectMany(value => value.Split(new[] { ',', ';', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            .Select(value => value.Trim())
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .Distinct(StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+        ExecuteStorageCommand(manual.AddManualBlockToStagingCommand);
+        if (manual.StagedBlockCount <= stagedCount)
+            return;
+
+        RecordManualEditActivity(
+            string.IsNullOrWhiteSpace(courseName)
+                ? "블럭 편집기에서 새 블럭을 보관했습니다."
+                : $"블럭 편집기에서 '{courseName}' 블럭을 보관했습니다.");
+        foreach (var professorName in requestedProfessorNames.Where(name => !knownProfessorNames.Contains(name)))
+        {
+            RecordManualEditActivity($"블럭 편집기에서 '{professorName}' 교수를 추가했습니다.");
+        }
+    }
+
+    private void RecordManualEditActivity(string description) =>
+        _context.RecordActivityForSelectedTimetable("수동 편집", description, AppRoute.ManualEdit);
+
+    private static string FormatTimetableSlot(int day, int period) =>
+        $"{day + 1}일차 {period}교시";
 
     private void RunManualEditAction(Action action, string errorMessage)
     {
@@ -788,7 +819,7 @@ public sealed partial class ManualEditPage : Page
 
     private static Style? ViewStyle(bool active)
     {
-        var key = active ? "AccentButtonStyle" : "GhostButtonStyle";
+        var key = active ? "SegmentedButtonSelectedStyle" : "SegmentedButtonStyle";
         return Application.Current.Resources.TryGetValue(key, out var value) ? value as Style : null;
     }
 
@@ -863,32 +894,44 @@ public sealed partial class ManualEditPage : Page
 
     private void ManualEditPreviewGrid_DropMoveRequested(object? sender, TimetableGridCellDropEventArgs args)
     {
-        RunManualEditAction(
-            () =>
+        var manual = _context.Manual;
+        if (manual.SelectedStagedBlock is { } staged)
+        {
+            var placed = false;
+            RunManualEditAction(
+                () => placed = manual.HandleStagedBlockDrop(
+                    args.Target.Day,
+                    args.Target.Period,
+                    args.Target.Grade,
+                    args.Target.SubColumnIdx),
+                "블럭 배치 중 오류가 발생했습니다.");
+            if (placed)
             {
-                if (_context.Manual.SelectedStagedBlock != null)
-                {
-                    _context.Manual.HandleStagedBlockDrop(
-                        args.Target.Day,
-                        args.Target.Period,
-                        args.Target.Grade,
-                        args.Target.SubColumnIdx);
-                }
-                else
-                {
-                    _context.Manual.HandleDropMove(
-                        args.Source.Day,
-                        args.Source.Period,
-                        args.Source.Grade,
-                        args.Source.SubColumnIdx,
-                        args.Source.Assignment,
-                        args.Target.Day,
-                        args.Target.Period,
-                        args.Target.Grade,
-                        args.Target.SubColumnIdx);
-                }
-            },
-            "드래그 이동 중 오류가 발생했습니다.");
+                RecordManualEditActivity(
+                    $"'{staged.Title}' 블럭을 {FormatTimetableSlot(args.Target.Day, args.Target.Period)}에 배치했습니다.");
+            }
+            return;
+        }
+
+        var moved = false;
+        RunManualEditAction(
+            () => moved = manual.HandleDropMove(
+                args.Source.Day,
+                args.Source.Period,
+                args.Source.Grade,
+                args.Source.SubColumnIdx,
+                args.Source.Assignment,
+                args.Target.Day,
+                args.Target.Period,
+                args.Target.Grade,
+                args.Target.SubColumnIdx),
+            "수업 이동 중 오류가 발생했습니다.");
+        if (moved && args.Source.Assignment is { } assignment)
+        {
+            RecordManualEditActivity(
+                $"'{assignment.TitleLabel}' 수업을 {FormatTimetableSlot(args.Source.Day, args.Source.Period)}에서 " +
+                $"{FormatTimetableSlot(args.Target.Day, args.Target.Period)}로 옮겼습니다.");
+        }
     }
 
     private void ManualEditPreviewGrid_CrossDropRequested(object? sender, TimetableGridCellDropEventArgs args)
@@ -967,65 +1010,6 @@ public sealed partial class ManualEditPage : Page
         RunManualEditAction(
             _context.Manual.EndDragMovePreview,
             "드래그 미리보기 종료 중 오류가 발생했습니다.");
-    }
-
-    private void RoomReplacementComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_isUpdatingControls || RoomReplacementComboBox.SelectedItem is not ManualEditViewModel.RoomOption option)
-            return;
-
-        _context.Manual.NewRoomId = option.RoomId;
-        _context.Manual.SelectedReplacementRoomId = option.RoomId;
-    }
-
-    private void AssignedRoomComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_isUpdatingControls || AssignedRoomComboBox.SelectedItem is not ManualEditViewModel.RoomOption option)
-            return;
-
-        _context.Manual.SelectedOldRoomId = option.RoomId;
-    }
-
-    private void AddRoomComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_isUpdatingControls || AddRoomComboBox.SelectedItem is not ManualEditViewModel.RoomOption option)
-            return;
-
-        _context.Manual.SelectedRoomToAddId = option.RoomId;
-    }
-
-    private void RemoveAssignedRoomButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (AssignedRoomComboBox.SelectedItem is ManualEditViewModel.RoomOption option)
-            ExecuteCommand(_context.Manual.RemoveAssignedRoomCommand, option.RoomId);
-    }
-
-    private void ProfessorChangeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_isUpdatingControls || ProfessorChangeComboBox.SelectedItem is not ManualEditViewModel.ProfessorOption option)
-            return;
-
-        _context.Manual.SelectedPrimaryProfessorId = option.ProfessorId;
-    }
-
-    private void CoteachProfessorComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_isUpdatingControls || CoteachProfessorComboBox.SelectedItem is not ManualEditViewModel.ProfessorOption option)
-            return;
-
-        _context.Manual.SelectedCoteachProfessorId = option.ProfessorId;
-    }
-
-    private void RemoveCoteachProfessorButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (SelectedCoteachProfessorComboBox.SelectedItem is ManualEditViewModel.ProfessorOption option)
-            ExecuteCommand(_context.Manual.RemoveCoteachProfessorCommand, option.ProfessorId);
-    }
-
-    private void DeleteEntireSelectedCourseCheckBox_Changed(object sender, RoutedEventArgs e)
-    {
-        if (!_isUpdatingControls)
-            _context.Manual.DeleteEntireSelectedCourse = DeleteEntireSelectedCourseCheckBox.IsChecked == true;
     }
 
     private void StagedCard_PointerPressed(object sender, PointerRoutedEventArgs e)
@@ -1154,7 +1138,7 @@ public sealed partial class ManualEditPage : Page
                     source.Grade,
                     source.SubColumnIdx,
                     source.Assignment);
-                ExecuteStorageCommand(_context.Manual.StageSelectedBlockCommand, openStorage: true);
+                ExecuteStorageCommand(_context.Manual.StageSelectedBlockCommand, focusEditor: true);
                 e.Handled = true;
             },
             "시간표 블럭을 보관함으로 옮기지 못했습니다.");
@@ -1180,10 +1164,22 @@ public sealed partial class ManualEditPage : Page
             _context.Manual.NewBlockProfessorName = NewBlockProfessorNameTextBox.Text;
     }
 
+    private void NewBlockCoteachProfessorNamesTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!_isUpdatingControls)
+            _context.Manual.NewBlockCoteachProfessorNames = NewBlockCoteachProfessorNamesTextBox.Text;
+    }
+
     private void NewBlockRoomNameTextBox_TextChanged(object sender, TextChangedEventArgs e)
     {
         if (!_isUpdatingControls)
             _context.Manual.NewBlockRoomName = NewBlockRoomNameTextBox.Text;
+    }
+
+    private void NewBlockSharedRoomNamesTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!_isUpdatingControls)
+            _context.Manual.NewBlockSharedRoomNames = NewBlockSharedRoomNamesTextBox.Text;
     }
 
     private void NewBlockGradeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -1219,74 +1215,115 @@ public sealed partial class ManualEditPage : Page
             _context.Manual.NewBlockSectionCount = count;
     }
 
-    private void ManualSaveNameTextBox_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        if (!_isUpdatingControls)
-            _context.Manual.SaveName = ManualSaveNameTextBox.Text;
-    }
-
     private void ShowAdditionalRoomInfoToggle_Toggled(object sender, RoutedEventArgs e)
     {
         if (!_isUpdatingControls)
+        {
             _context.Manual.ShowRoomAdditionalInfo = ShowAdditionalRoomInfoToggle.IsOn;
+            ManualEditPreviewGrid.ShowAssignmentDetails = ShowAdditionalRoomInfoToggle.IsOn;
+        }
     }
 
     private async void SaveManualTimetableButton_Click(object sender, RoutedEventArgs e)
     {
         if (!_context.Manual.SaveTimetableCommand.CanExecute(null))
         {
-            ManualStatusText.Text = "시간표 이름과 저장할 배정이 필요합니다.";
+            ManualStatusText.Text = "저장할 배정이 필요합니다.";
             return;
         }
 
-        _context.Manual.SaveTimetableCommand.Execute(null);
+        if (!_context.Manual.TrySaveTimetable())
+        {
+            QueueUpdatePage();
+            return;
+        }
         _context.RefreshWorkspace(force: true);
         _context.InvalidateReadinessIssues();
+        _context.EndTimetableCreationWorkflow();
         await Task.Yield();
         NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
     }
 
-    private void SaveManualTimetableAsButton_Click(object sender, RoutedEventArgs e)
+    private async void SaveManualTimetableAsButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_context.Manual.SaveCopyCommand.CanExecute(null))
+        var nameTextBox = new TextBox
         {
-            _savingCopyRequested = true;
-            try
-            {
-                _context.Manual.SaveCopyCommand.Execute(null);
-            }
-            finally
-            {
-                _savingCopyRequested = false;
-            }
+            Text = _context.Manual.SaveName,
+            PlaceholderText = "새 시간표 이름",
+        };
+        nameTextBox.BeforeTextChanging += (_, args) =>
+        {
+            if (TimetableScheduler.ViewModel.TimetableNameValidator.ContainsEmoji(args.NewText))
+                args.Cancel = true;
+        };
+        var dialog = new ContentDialog
+        {
+            Title = "다른 이름으로 저장",
+            Content = nameTextBox,
+            PrimaryButtonText = "저장",
+            CloseButtonText = "취소",
+            DefaultButton = ContentDialogButton.Primary,
+            XamlRoot = XamlRoot,
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+            return;
+
+        var requestedName = nameTextBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(requestedName))
+        {
+            ManualStatusText.Text = "시간표 이름을 입력하세요.";
+            return;
         }
+
+        _context.Manual.SaveName = requestedName;
+        if (!_context.Manual.SaveCopyCommand.CanExecute(null))
+        {
+            ManualStatusText.Text = "저장할 배정이 필요합니다.";
+            return;
+        }
+
+        _savingCopyRequested = true;
+        var saved = false;
+        try
+        {
+            saved = _context.Manual.TrySaveCopy();
+        }
+        finally
+        {
+            _savingCopyRequested = false;
+        }
+        if (saved)
+        {
+            _context.RefreshWorkspace(force: true);
+            _context.EndTimetableCreationWorkflow();
+            await Task.Yield();
+            NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
+            return;
+        }
+
         QueueUpdatePage();
     }
 
-    private async void ExportManualExcelButton_Click(object sender, RoutedEventArgs e)
+
+    private void ExportManualExcelButton_Click(object sender, RoutedEventArgs e)
     {
-        if (!_context.Manual.ExportXlsxCommand.CanExecute(null))
+        if (!_context.Manual.SaveTimetableCommand.CanExecute(null))
         {
-            ManualStatusText.Text = "내보낼 시간표가 없습니다.";
+            ManualStatusText.Text = "시간표 이름을 입력한 뒤 저장하고 내보낼 수 있습니다.";
             return;
         }
 
-        var picker = new FileSavePicker();
-        picker.FileTypeChoices.Add("Excel 통합 문서", new List<string> { ".xlsx" });
-        picker.SuggestedFileName = _context.Manual.ExportFileNameBase;
-        InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(App.MainWindow));
-        var file = await picker.PickSaveFileAsync();
-        if (file is null)
+        if (!_context.Manual.SaveCurrentForExport())
             return;
 
-        _context.Manual.ExportXlsxCommand.Execute(file.Path);
-        ManualStatusText.Text = $"Excel 파일을 저장했습니다: {Path.GetFileName(file.Path)}";
-        _context.RecordActivity(
-            "내보내기",
-            _context.Manual.SaveName,
-            $"Excel 파일을 저장했습니다: {Path.GetFileName(file.Path)}",
-            AppRoute.Export,
-            _context.Manual.EditingSavedTimetableId);
+        var record = _context.SelectSavedTimetable(_context.Manual.EditingSavedTimetableId);
+        if (record is null)
+        {
+            ManualStatusText.Text = "내보낼 저장 시간표를 찾을 수 없습니다.";
+            return;
+        }
+
+        NavigationService.Instance.Navigate(AppRoute.Export);
     }
 
     private static void SetTextIfDifferent(TextBox textBox, string text)

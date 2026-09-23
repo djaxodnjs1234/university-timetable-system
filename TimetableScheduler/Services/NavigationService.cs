@@ -13,6 +13,9 @@ public sealed class NavigationService
 {
     private Frame? _frame;
     private string? _currentRouteKey;
+    private string? _currentParentRoute;
+    private readonly Dictionary<string, string?> _taskParents = new();
+    private bool _isParentNavigation;
 
     public static NavigationService Instance { get; } = new();
 
@@ -21,6 +24,7 @@ public sealed class NavigationService
 
     public bool CanGoBack => _frame?.CanGoBack == true;
     public string? CurrentRouteKey => _currentRouteKey;
+    public string? CurrentParentRoute => _currentParentRoute;
 
     public void Initialize(Frame frame)
     {
@@ -54,11 +58,16 @@ public sealed class NavigationService
             return false;
         }
 
-        if (_currentRouteKey == routeKey)
+        var resetProjectListSelection = routeKey == AppRoute.ProjectList && parameter is null;
+        if (resetProjectListSelection)
+            parameter = new ProjectListRequest();
+
+        if (_currentRouteKey == routeKey && !resetProjectListSelection && parameter is null)
             return true;
 
         try
         {
+            RememberTaskParent(routeKey);
             if (parameter is null && NavigateToExistingBackStackRoute(route))
                 return true;
 
@@ -93,7 +102,75 @@ public sealed class NavigationService
         }
     }
 
-    public bool NavigateHome() => Navigate(AppRoute.Home);
+    public bool NavigateExitingTimetableCreationWorkflow(string routeKey, object? parameter = null) =>
+        ExitTimetableCreationWorkflowForNavigation(() => Navigate(routeKey, parameter));
+
+    public bool NavigateReplacingCurrentExitingTimetableCreationWorkflow(string routeKey) =>
+        ExitTimetableCreationWorkflowForNavigation(() => NavigateReplacingCurrent(routeKey));
+
+    public bool GoBackExitingTimetableCreationWorkflow() =>
+        ExitTimetableCreationWorkflowForNavigation(GoBack);
+
+    /// <summary>
+    /// Moves to the hierarchical parent screen. Uses the frame back stack only when its previous
+    /// entry already is that parent, so the parent keeps its scroll and selection state; otherwise
+    /// it navigates there directly. The 시간표 생성 workflow survives unless the caller says the
+    /// destination leaves it.
+    /// </summary>
+    public bool NavigateToParent(string parentRouteKey, bool preserveCreationWorkflow)
+    {
+        bool MoveToParent() => IsPreviousBackStackRoute(parentRouteKey)
+            ? GoBack()
+            : Navigate(parentRouteKey);
+
+        var previousParent = _currentParentRoute;
+        _isParentNavigation = true;
+        bool navigated;
+        try
+        {
+            navigated = preserveCreationWorkflow
+                ? MoveToParent()
+                : ExitTimetableCreationWorkflowForNavigation(MoveToParent);
+        }
+        finally
+        {
+            _isParentNavigation = false;
+        }
+        if (navigated)
+            _currentParentRoute = _taskParents.TryGetValue(parentRouteKey, out var parent) ? parent : null;
+        else
+            _currentParentRoute = previousParent;
+        return navigated;
+    }
+
+    private void RememberTaskParent(string targetRoute)
+    {
+        if (_isParentNavigation)
+            return;
+
+        var parent = AppBackPolicy.GetContextParent(_currentRouteKey, targetRoute);
+        _currentParentRoute = parent;
+        _taskParents[targetRoute] = parent;
+    }
+
+    private bool IsPreviousBackStackRoute(string routeKey) =>
+        _frame?.BackStack.Count > 0 &&
+        AppRouteRegistry.TryGetByPageType(_frame.BackStack[^1].SourcePageType, out AppRouteDefinition route) &&
+        route.Key == routeKey;
+
+    private static bool ExitTimetableCreationWorkflowForNavigation(Func<bool> navigate)
+    {
+        var context = App.GetRequiredService<SchedulerAppContext>();
+        var wasActive = context.IsTimetableCreationWorkflowActive;
+        if (wasActive)
+            context.EndTimetableCreationWorkflow();
+
+        var navigated = navigate();
+        if (!navigated && wasActive)
+            context.BeginTimetableCreationWorkflow();
+
+        return navigated;
+    }
 
     public bool NavigateReplacingCurrent(string routeKey, object? parameter = null)
     {
@@ -108,6 +185,7 @@ public sealed class NavigationService
 
         try
         {
+            RememberTaskParent(routeKey);
             if (parameter is null && NavigateToExistingBackStackRoute(route))
                 return true;
 
@@ -144,7 +222,9 @@ public sealed class NavigationService
         if (_frame is null)
             return false;
 
-        var targetIndex = LastBackStackIndexOf(route.Key);
+        var targetIndex = LastBackStackIndexOf(
+            route.Key,
+            includeFinalizedTimetableCollection: route.Key != AppRoute.SavedTimetable);
         if (targetIndex < 0)
             return false;
 
@@ -158,7 +238,7 @@ public sealed class NavigationService
         return true;
     }
 
-    private int LastBackStackIndexOf(string routeKey)
+    private int LastBackStackIndexOf(string routeKey, bool includeFinalizedTimetableCollection = true)
     {
         if (_frame is null)
             return -1;
@@ -167,7 +247,8 @@ public sealed class NavigationService
         {
             var entry = _frame.BackStack[index];
             if (AppRouteRegistry.TryGetByPageType(entry.SourcePageType, out AppRouteDefinition route) &&
-                route.Key == routeKey)
+                route.Key == routeKey &&
+                (includeFinalizedTimetableCollection || entry.Parameter is not FinalizedTimetableCollectionRequest))
             {
                 return index;
             }
@@ -188,6 +269,8 @@ public sealed class NavigationService
             if (e.Content is not null && AppRouteRegistry.TryGetByPageType(e.Content.GetType(), out AppRouteDefinition route))
             {
                 _currentRouteKey = route.Key;
+                if (_taskParents.TryGetValue(route.Key, out var parent))
+                    _currentParentRoute = parent;
                 RaiseNavigated(route);
             }
         }

@@ -1,91 +1,162 @@
-﻿<Page
+<Page
     x:Class="TimetableScheduler.Views.Pages.ProfessorManagementPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:c="using:TimetableScheduler.Controls">
-    <ScrollViewer Padding="{StaticResource CardPadding}">
-        <StackPanel
-            HorizontalAlignment="Stretch"
-            Spacing="{StaticResource Space24}">
-            <c:AppBreadcrumb />
-            <c:PageHeader
-                Eyebrow="정보 입력"
-                Title="교수 정보 관리"
-                Description="WPF 입력 화면과 동일하게 교수 불가시간을 직접 수정합니다." />
+    <Grid Padding="{StaticResource CardPadding}" RowSpacing="{StaticResource Space24}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid ColumnSpacing="{StaticResource Space16}">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <c:PageHeader Title="교수 관리" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space8}" VerticalAlignment="Center">
+                <Button Content="＋  교수 추가" Style="{StaticResource AccentButtonStyle}" Click="AddProfessorFloatingButton_Click" />
+            </StackPanel>
+        </Grid>
 
-            <Grid ColumnSpacing="{StaticResource Space16}">
+            <Grid x:Name="ProfessorWorkspaceGrid" Grid.Row="1" ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition x:Name="ProfessorListColumn" Width="3*" />
+                    <ColumnDefinition x:Name="ProfessorDetailColumn" Width="2*" />
                 </Grid.ColumnDefinitions>
-                <c:MetricCard x:Name="ProfessorTotalMetric" Label="교수" Detail="전체 교수" />
-                <c:MetricCard x:Name="ProfessorUnavailableMetric" Grid.Column="1" Label="불가시간" Detail="입력된 교수" Variant="Warning" />
-                <c:MetricCard x:Name="ProfessorAssignedMetric" Grid.Column="2" Label="담당" Detail="주담당 교수" Variant="Info" />
-                <c:MetricCard x:Name="ProfessorCoteachMetric" Grid.Column="3" Label="공동강의" Detail="공동 담당" Variant="Success" />
-            </Grid>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup>
+                        <VisualState x:Name="CompactProfessorWorkspace">
+                            <VisualState.Setters>
+                                <Setter Target="ProfessorListColumn.Width" Value="*" />
+                                <Setter Target="ProfessorDetailColumn.Width" Value="0" />
+                                <Setter Target="ProfessorDetailPanel.(Grid.Column)" Value="0" />
+                                <Setter Target="ProfessorDetailPanel.(Grid.Row)" Value="1" />
+                                <Setter Target="ProfessorDetailPanel.Margin" Value="0,16,0,0" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="WideProfessorWorkspace">
+                            <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="1100" /></VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Target="ProfessorListColumn.Width" Value="3*" />
+                                <Setter Target="ProfessorDetailColumn.Width" Value="2*" />
+                                <Setter Target="ProfessorDetailPanel.(Grid.Column)" Value="1" />
+                                <Setter Target="ProfessorDetailPanel.(Grid.Row)" Value="0" />
+                                <Setter Target="ProfessorDetailPanel.Margin" Value="0" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
 
-            <Border Style="{StaticResource SearchFilterBarBorderStyle}">
-                <Grid ColumnSpacing="{StaticResource Space8}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="2*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <AutoSuggestBox
-                        x:Name="ProfessorSearchBox"
-                        PlaceholderText="교수명, ID, 담당 과목 검색"
-                        TextChanged="ProfessorSearchBox_TextChanged" />
-                    <TextBox
-                        x:Name="NewProfessorNameTextBox"
-                        Grid.Column="1"
-                        PlaceholderText="새 교수명" />
-                    <Button
-                        Grid.Column="2"
-                        Content="추가"
-                        Style="{StaticResource AccentButtonStyle}"
-                        Click="AddProfessorButton_Click" />
-                </Grid>
-            </Border>
-
-            <Grid ColumnSpacing="{StaticResource Space24}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="2*" />
-                    <ColumnDefinition Width="3*" />
-                </Grid.ColumnDefinitions>
-
-                <c:DataPanel
-                    Title="교수 목록"
-                    Description="Excel 가져오기 항목은 WPF처럼 흐린 배경으로 표시됩니다.">
+                <!-- Table card: no padding so the selected row fills to the card edges. -->
+                <Border Style="{StaticResource TableSurfaceStyle}">
                     <Grid>
-                        <ListView x:Name="ProfessorListView" MaxHeight="680" SelectionChanged="ProfessorListView_SelectionChanged">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Margin="16,16,16,12" ColumnSpacing="{StaticResource Space12}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <AutoSuggestBox
+                                x:Name="ProfessorSearchBox"
+                                PlaceholderText="성함 또는 코드 검색..."
+                                QueryIcon="Find"
+                                TextChanged="ProfessorSearchBox_TextChanged"
+                                AutomationProperties.Name="교수 검색" />
+                            <TextBlock x:Name="ProfessorResultCountText" Grid.Column="1" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
+                        </Grid>
+
+                        <Border Grid.Row="1" Style="{StaticResource TableHeaderStyle}">
+                            <Grid ColumnSpacing="{StaticResource Space12}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="44" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="96" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="코드" Style="{StaticResource TableHeaderTextStyle}" />
+                                <TextBlock Grid.Column="1" Text="성함" Style="{StaticResource TableHeaderTextStyle}" />
+                                <TextBlock Grid.Column="2" Text="불가 시간" Style="{StaticResource TableHeaderTextStyle}" />
+                                <TextBlock Grid.Column="3" Text="상태" Style="{StaticResource TableHeaderTextStyle}" />
+                            </Grid>
+                        </Border>
+
+                        <ListView
+                            x:Name="ProfessorListView"
+                            Grid.Row="2"
+                            SelectionChanged="ProfessorListView_SelectionChanged">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Padding="{StaticResource InputPadding}" ColumnSpacing="{StaticResource Space12}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel Spacing="{StaticResource Space4}">
-                                            <TextBlock Text="{Binding HeaderId}" Style="{StaticResource CaptionTextStyle}" />
-                                            <TextBlock Text="{Binding HeaderName}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                        <TextBlock Grid.Column="1" Text="{Binding HeaderUnavailableSlots}" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
-                                    </Grid>
+                                    <Border Style="{StaticResource TableRowStyle}">
+                                        <Grid ColumnSpacing="{StaticResource Space12}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="44" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="96" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding HeaderId}" Style="{StaticResource TableCellTextStyle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            <StackPanel Grid.Column="1" Spacing="{StaticResource Space4}" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding HeaderName}" Style="{StaticResource TablePrimaryTextStyle}" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding HeaderUnavailableSlots}" Style="{StaticResource TableCellTextStyle}" />
+                                            <c:StatusBadge Grid.Column="3" Value="{Binding SourceLabel}" Variant="Neutral" HorizontalAlignment="Left" />
+                                        </Grid>
+                                    </Border>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
-                        <c:EmptyState x:Name="ProfessorEmptyState" Visibility="Collapsed" />
-                    </Grid>
-                </c:DataPanel>
 
-                <Border Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}">
-                    <ScrollViewer MaxHeight="820">
-                        <StackPanel x:Name="ProfessorDetailEditorPanel" Spacing="{StaticResource Space12}" />
+                        <c:EmptyState x:Name="ProfessorEmptyState" Grid.Row="2" Glyph="&#xE77B;" Visibility="Collapsed" />
+                    </Grid>
+                </Border>
+
+                <Border x:Name="ProfessorDetailPanel" Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}">
+                    <ScrollViewer MaxHeight="820" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Spacing="{StaticResource Space16}">
+                            <TextBlock Text="상세 정보" Style="{StaticResource CardTitleTextStyle}" />
+                            <StackPanel Spacing="{StaticResource Space4}">
+                                <TextBlock x:Name="ProfessorDetailTitleText" Text="목록에서 교수를 선택하세요." Style="{StaticResource BodyStrongTextStyle}" />
+                                <TextBlock x:Name="ProfessorDetailSummaryText" Style="{StaticResource BodyTextStyle}" Foreground="{ThemeResource InkSecondaryBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <Grid ColumnSpacing="{StaticResource Space12}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <c:FormField Label="교수 코드">
+                                    <c:FormField.FieldContent>
+                                        <Border Style="{StaticResource InsetSurfaceStyle}">
+                                            <TextBlock x:Name="ProfessorCodeText" Style="{StaticResource BodyTextStyle}" TextTrimming="CharacterEllipsis" />
+                                        </Border>
+                                    </c:FormField.FieldContent>
+                                </c:FormField>
+                                <c:FormField Grid.Column="1" Label="교수명">
+                                    <c:FormField.FieldContent>
+                                        <Border Style="{StaticResource InsetSurfaceStyle}">
+                                            <TextBlock x:Name="ProfessorNameText" Style="{StaticResource BodyTextStyle}" TextTrimming="CharacterEllipsis" />
+                                        </Border>
+                                    </c:FormField.FieldContent>
+                                </c:FormField>
+                            </Grid>
+
+                            <StackPanel Spacing="{StaticResource Space8}">
+                                <TextBlock Text="요일 · 교시별 불가능 시간" Style="{StaticResource SectionTitleTextStyle}" />
+                                <c:ProfessorPreferenceMatrix x:Name="ProfessorPreferenceMatrixControl" />
+                            </StackPanel>
+
+                            <!-- Reference footer here is right-aligned buttons, not a full-width
+                                 primary: the save stays disabled until the matrix changes, and a
+                                 stretched disabled bar reads as broken. -->
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space8}">
+                                <Button x:Name="DeleteProfessorButton" Content="삭제" Style="{StaticResource DangerButtonStyle}" Click="DeleteProfessorButton_Click" />
+                                <Button x:Name="SaveProfessorPreferencesButton" Content="불가능 시간 저장" Style="{StaticResource PrimaryButtonStyle}" Click="SaveProfessorPreferencesButton_Click" AutomationProperties.Name="교수 불가능 시간 저장" />
+                            </StackPanel>
+                            <TextBlock x:Name="ProfessorMatrixStatusText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
                     </ScrollViewer>
                 </Border>
             </Grid>
+        <StackPanel Grid.Row="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Orientation="Horizontal" Spacing="{StaticResource Space8}" Canvas.ZIndex="1">
+            <Button x:Name="CompleteInputButton" Content="완료" Style="{StaticResource PrimaryButtonStyle}" Click="CompleteInputButton_Click" Visibility="Collapsed" />
         </StackPanel>
-    </ScrollViewer>
+    </Grid>
 </Page>

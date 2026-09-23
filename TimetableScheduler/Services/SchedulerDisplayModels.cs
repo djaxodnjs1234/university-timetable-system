@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using Microsoft.UI.Xaml;
 using TimetableScheduler.Data;
 using TimetableScheduler.Domain;
+using TimetableScheduler.Navigation;
 using TimetableScheduler.Scoring;
 using TimetableScheduler.Solver;
 using TimetableScheduler.ViewModel;
@@ -96,20 +98,40 @@ public sealed class RuleDisplayRow
     public string Name { get; set; } = "";
     public string Description { get; set; } = "";
     public string Category { get; set; } = "";
-    public string Severity { get; set; } = "";
     public bool IsEnabled { get; set; } = true;
-    public bool IsRequired { get; set; }
-    public double Weight { get; set; } = 1;
+    public double? Weight { get; set; }
+    // A hard rule has no weight because it cannot be traded off, which a bare dash does not say.
+    public string WeightDisplay => Weight?.ToString("0.###") ?? "해당 없음";
+    public string Source { get; set; } = "";
     public string Status { get; set; } = "적용";
-    public string SearchText => $"{Code} {Name} {Description} {Category} {Severity} {Status}";
+    // Badge tints for the rule table: Hard reads as a blocking constraint, Soft as a preference.
+    public string CategoryVariant => Category switch
+    {
+        "Hard" => "Error",
+        "Soft" => "Success",
+        _ => "Info",
+    };
+    // The solver and the scoring tables read Hard/Soft/Policy, so the raw value stays on the
+    // model and only what the badge and the filter show is translated.
+    public string CategoryLabel => Category switch
+    {
+        "Hard" => "필수",
+        "Soft" => "선호",
+        "Policy" => "정책",
+        _ => Category,
+    };
+    public string EnabledLabel => IsEnabled ? "활성" : "비활성";
+    public string SearchText => $"{Code} {Name} {Description} {Category} {CategoryLabel} {Status}";
 }
 
 public sealed class ReadinessIssueDisplayRow
 {
     public string Id { get; set; } = "";
+    public string? TimetableId { get; set; }
     public string Title { get; set; } = "";
     public string RuleCode { get; set; } = "";
     public string TargetType { get; set; } = "데이터";
+    public string TargetTypeLabel => string.IsNullOrWhiteSpace(TargetType) ? "데이터" : TargetType;
     public string TargetDisplay { get; set; } = "";
     public string LocationDisplay { get; set; } = "";
     public string Description { get; set; } = "";
@@ -117,6 +139,9 @@ public sealed class ReadinessIssueDisplayRow
     public string Severity { get; set; } = "오류";
     public string Status { get; set; } = "미해결";
     public bool BlocksSave { get; set; } = true;
+    public string? RouteKey { get; set; }
+    public string? EntityId { get; set; }
+    public bool CanNavigate => !string.IsNullOrWhiteSpace(RouteKey) && !string.IsNullOrWhiteSpace(EntityId);
     public string SearchText => $"{Title} {RuleCode} {TargetType} {TargetDisplay} {Description} {Status}";
 }
 
@@ -131,6 +156,7 @@ public sealed class SolutionDisplayRow
     public int WarningCount { get; }
     public int AssignmentCount => Card.Solution.Assignment.Count;
     public bool IsRecommended => Card.Rank == 1;
+    public string RecommendationStatus => IsRecommended ? "추천" : "일반";
     public bool IsKept => Card.IsKept;
     public bool IsSelected => Card.IsSelected;
     public IReadOnlyList<SolutionAssignment> Assignments => Card.Solution.Assignment;
@@ -161,8 +187,13 @@ public sealed class SavedTimetableDisplayRow
 {
     public SavedTimetableRecord Record { get; }
     public string Id => Record.Id;
-    public string Name => Record.Name;
-    public string Status => "저장됨";
+    public string ProjectId { get; }
+    private string? DisplayName { get; }
+    public string Name => DisplayName ?? Record.Name;
+    public bool CanModify => DisplayName is null;
+    public bool IsFinalized { get; }
+    public string FinalizedStatus => "✓";
+    public Visibility FinalizedStatusVisibility => IsFinalized ? Visibility.Visible : Visibility.Collapsed;
     public string Department => "-";
     public int AcademicYear => Record.CreatedAt.Year;
     public string Year => Record.CreatedAt.Year.ToString();
@@ -173,10 +204,11 @@ public sealed class SavedTimetableDisplayRow
     public int WarningCount { get; }
     public int AssignmentCount => Record.Assignments.Count;
     public int CrossLinkCount => Record.ManualCrossLinks?.Count ?? 0;
-    public DateTime UpdatedAt => Record.CreatedAt;
-    public string UpdatedAtDisplay => Record.CreatedAt.ToString("yyyy-MM-dd HH:mm");
-    public string CreatedAtDisplayText => $"만든 날짜 {UpdatedAtDisplay}";
-    public string SearchText => $"{Id} {Name} {Status} {Year} {Semester} {Department}";
+    public DateTime UpdatedAt => Record.UpdatedAt == default ? Record.CreatedAt : Record.UpdatedAt;
+    public string UpdatedAtDisplay => UpdatedAt.ToString("yyyy-MM-dd HH:mm");
+    public string LastEditedAtDisplayText => $"최근 작업 {UpdatedAtDisplay}";
+    public string CreatedAtDisplay => Record.CreatedAt.ToString("yyyy-MM-dd HH:mm");
+    public string SearchText => $"{Id} {Name} {FinalizedStatus} {Year} {Semester} {Department}";
 
     public SavedTimetableDisplayRow(SavedTimetableRecord record, WorkspaceService workspace)
         : this(record, workspace, workspace.SchedulingSnapshot)
@@ -186,9 +218,15 @@ public sealed class SavedTimetableDisplayRow
     public SavedTimetableDisplayRow(
         SavedTimetableRecord record,
         WorkspaceService workspace,
-        Func<AppData> fallbackSnapshotFactory)
+        Func<AppData> fallbackSnapshotFactory,
+        string? projectId = null,
+        string? displayName = null,
+        bool? isFinalized = null)
     {
         Record = record;
+        ProjectId = projectId ?? workspace.ActiveProjectId;
+        DisplayName = displayName;
+        IsFinalized = isFinalized ?? string.Equals(workspace.FinalizedTimetableId, record.Id, StringComparison.Ordinal);
         var snapshot = SchedulerDisplayText.ResolveSavedSnapshot(record.SnapshotJson);
         if (snapshot.Courses.Count == 0)
             snapshot = fallbackSnapshotFactory();
@@ -207,12 +245,12 @@ public sealed class SavedTimetableDisplayRow
 
 public sealed class ProjectDisplayRow
 {
-    public string Id => "local-workspace";
+    public string Id { get; }
     public string Name { get; }
     public string University => "로컬 DB";
-    public string Department => "-";
-    public int AcademicYear => DateTime.Now.Year;
-    public string Semester => "-";
+    public string Department { get; }
+    public int AcademicYear { get; }
+    public string Semester { get; }
     public string AcademicTermDisplay => $"{AcademicYear} / {Semester}";
     public string Status { get; }
     public int ErrorCount { get; }
@@ -222,26 +260,25 @@ public sealed class ProjectDisplayRow
     public string Description { get; }
     public string SearchText => $"{Name} {University} {Department} {AcademicTermDisplay} {Status} {Description}";
 
-    public ProjectDisplayRow(SchedulerAppContext context)
+    public ProjectDisplayRow(ProjectRecord project, bool isActive, AppData data)
     {
-        var workspace = context.Workspace;
-        Name = "DB 시간표 작업공간";
-        ErrorCount = context.GetReadinessIssues().Count(row => row.BlocksSave);
-        WarningCount = context.GetReadinessIssues()
-            .Count(row => !row.BlocksSave && row.RuleCode != "READY");
+        Id = project.Id;
+        Name = project.Name;
+        Department = project.DepartmentName;
+        AcademicYear = project.AcademicYear;
+        Semester = project.SemesterName;
         var completedInputGroups = new[]
         {
-            workspace.Courses.Count > 0,
-            workspace.Professors.Count > 0,
-            workspace.Rooms.Count > 0,
+            data.Courses.Count > 0,
+            data.Professors.Count > 0,
+            data.Rooms.Count > 0,
         }.Count(value => value);
         ProgressPercent = completedInputGroups / 3 * 100;
-        Status = ErrorCount > 0 ? "확인 필요" : "준비됨";
-        UpdatedAtDisplay = workspace.SavedTimetables
-            .OrderByDescending(record => record.CreatedAt)
-            .Select(record => record.CreatedAt.ToString("yyyy-MM-dd HH:mm"))
-            .FirstOrDefault() ?? "-";
-        Description = $"교과목 {workspace.Courses.Count}개, 교수 {workspace.Professors.Count}명, 강의실 {workspace.Rooms.Count}개를 DB에서 읽었습니다.";
+        ErrorCount = 0;
+        WarningCount = completedInputGroups == 3 ? 0 : 1;
+        Status = isActive ? "현재 작업 중" : completedInputGroups == 3 ? "준비됨" : "확인 필요";
+        UpdatedAtDisplay = project.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
+        Description = $"교과목 {data.Courses.Count}개, 교수 {data.Professors.Count}명, 강의실 {data.Rooms.Count}개를 저장했습니다.";
     }
 }
 
@@ -316,94 +353,6 @@ public static class SchedulerDisplayText
     public static string DayName(int day) =>
         day >= 0 && day < DayNames.Length ? DayNames[day] : day.ToString();
 
-    public static IReadOnlyList<RuleDisplayRow> BuildRules(SchedulerAppContext context)
-    {
-        var workspace = context.Workspace;
-        return new[]
-        {
-            new RuleDisplayRow
-            {
-                Id = "IE",
-                Code = "IE",
-                Name = "입력 데이터 무결성",
-                Description = $"교과목 {workspace.Courses.Count}개, 교수 {workspace.Professors.Count}명, 강의실 {workspace.Rooms.Count}개의 필수 입력과 참조 관계를 검사합니다.",
-                Category = "필수",
-                Severity = "오류",
-                IsRequired = true
-            },
-            new RuleDisplayRow
-            {
-                Id = "GE",
-                Code = "GE",
-                Name = "생성 가능 조건",
-                Description = "자동 편성 전에 고정 시간, 강의실, Cross, 재수강 조건을 동시에 만족할 수 있는지 검사합니다.",
-                Category = "필수",
-                Severity = "오류",
-                IsRequired = true
-            },
-            new RuleDisplayRow
-            {
-                Id = "SC01",
-                Code = "SC01",
-                Name = "특정 시간대 회피",
-                Description = "선호 점수 계산에서 불리한 시간대 배정을 줄입니다.",
-                Category = "선호",
-                Severity = "정보",
-                IsEnabled = context.Input.UseSc01
-            },
-            new RuleDisplayRow
-            {
-                Id = "SC02",
-                Code = "SC02",
-                Name = "교수 수업 요일 집중",
-                Description = "교수별 수업 요일이 과도하게 흩어지지 않도록 점수화합니다.",
-                Category = "선호",
-                Severity = "정보",
-                IsEnabled = context.Input.UseSc02
-            },
-            new RuleDisplayRow
-            {
-                Id = "SC03",
-                Code = "SC03",
-                Name = "분할 수업 간격",
-                Description = "여러 블록으로 나뉜 수업의 요일 간격을 점수화합니다.",
-                Category = "선호",
-                Severity = "정보",
-                IsEnabled = context.Input.UseSc03
-            },
-            new RuleDisplayRow
-            {
-                Id = "SC04",
-                Code = "SC04",
-                Name = "1교시 배정 제한",
-                Description = "교수별 1교시 배정이 과도하지 않도록 점수화합니다.",
-                Category = "선호",
-                Severity = "정보",
-                IsEnabled = context.Input.UseSc04
-            },
-            new RuleDisplayRow
-            {
-                Id = "CROSS",
-                Code = "CROSS",
-                Name = "Cross 구성",
-                Description = $"{workspace.CrossGroups.Count}개 Cross 그룹을 같은 시간 배정 조건으로 적용합니다.",
-                Category = "연동",
-                Severity = "정보",
-                IsEnabled = workspace.CrossGroups.Count > 0
-            },
-            new RuleDisplayRow
-            {
-                Id = "RETAKE",
-                Code = "RETAKE",
-                Name = "재수강 고려",
-                Description = $"{workspace.RetakeScenarios.Count}개 재수강 시나리오를 자동 편성 조건에 반영합니다.",
-                Category = "연동",
-                Severity = "정보",
-                IsEnabled = context.Input.ConsiderRetakeStudents
-            }
-        };
-    }
-
     public static IReadOnlyList<ReadinessIssueDisplayRow> BuildReadinessIssues(SchedulerAppContext context)
     {
         var snapshot = context.Workspace.SchedulingSnapshot();
@@ -423,20 +372,35 @@ public static class SchedulerDisplayText
                 context.Input.ConsiderRetakeStudents,
                 snapshot.SchedulePolicy))
             .Distinct()
-            .Select((diagnostic, index) => new ReadinessIssueDisplayRow
-            {
-                Id = $"{diagnostic.Id}-{index}",
-                Title = diagnostic.Id.StartsWith("GE", StringComparison.Ordinal) ? "생성 조건 확인 필요" : "입력 데이터 확인 필요",
-                RuleCode = diagnostic.Id,
-                TargetDisplay = ExtractTargetDisplay(diagnostic.Message),
-                Description = diagnostic.Message,
-                LocationDisplay = ExtractTargetDisplay(diagnostic.Message),
-                ResolutionHint = "관련 교과목, 교수, 강의실, Cross 조건을 수정한 뒤 다시 검증하세요.",
-                Severity = "오류",
-                Status = "미해결",
-                BlocksSave = true
-            })
+            .Select((diagnostic, index) => BuildDiagnosticReadinessIssue(
+                diagnostic, index, snapshot.Courses, snapshot.Professors, snapshot.Rooms))
             .ToList();
+
+        var existingDescriptions = rows.Select(row => row.Description).ToHashSet(StringComparer.Ordinal);
+        foreach (var issue in ProjectInputReadinessValidator.Validate(context.Workspace))
+        {
+            if (existingDescriptions.Add(issue.Description))
+                rows.Add(new ReadinessIssueDisplayRow
+                {
+                    Id = $"{issue.RuleCode}-{issue.EntityId}",
+                    Title = issue.RuleCode switch
+                    {
+                        "INPUT-PROF-TIME-MISSING" => "교수 시간 정보 누락",
+                        _ => "사용할 수 없는 고정 강의실",
+                    },
+                    RuleCode = issue.RuleCode,
+                    TargetType = issue.EntityType,
+                    TargetDisplay = issue.EntityName,
+                    LocationDisplay = issue.EntityType == "교수" ? "교수 · 희망/불가시간 관리" : "강의실 관리",
+                    Description = issue.Description,
+                    ResolutionHint = issue.ResolutionHint,
+                    Severity = issue.IsError ? "오류" : "경고",
+                    Status = "미해결",
+                    BlocksSave = issue.IsError,
+                    RouteKey = issue.EntityType == "교수" ? AppRoute.ProfessorManagement : AppRoute.RoomManagement,
+                    EntityId = issue.EntityId,
+                });
+        }
 
         if (rows.Count > 0)
             return rows;
@@ -459,6 +423,62 @@ public static class SchedulerDisplayText
         };
     }
 
+    private static ReadinessIssueDisplayRow BuildDiagnosticReadinessIssue(
+        TimetableDiagnostic diagnostic,
+        int index,
+        IReadOnlyList<Course> courses,
+        IReadOnlyList<Professor> professors,
+        IReadOnlyList<Room> rooms)
+    {
+        var target = ResolveDiagnosticTarget(diagnostic.Message, courses, professors, rooms);
+        return new ReadinessIssueDisplayRow
+        {
+            Id = $"{diagnostic.Id}-{index}",
+            Title = diagnostic.Id.StartsWith("GE", StringComparison.Ordinal) ? "생성 조건 확인 필요" : "입력 데이터 확인 필요",
+            RuleCode = diagnostic.Id,
+            TargetType = target.Type,
+            TargetDisplay = target.Display,
+            Description = diagnostic.Message,
+            LocationDisplay = target.Location,
+            ResolutionHint = "관련 입력 데이터를 수정한 뒤 준비 상태를 다시 확인하세요.",
+            Severity = "오류",
+            Status = "미해결",
+            BlocksSave = true,
+            RouteKey = target.RouteKey,
+            EntityId = target.EntityId,
+        };
+    }
+
+    private static DiagnosticTarget ResolveDiagnosticTarget(
+        string message,
+        IReadOnlyList<Course> courses,
+        IReadOnlyList<Professor> professors,
+        IReadOnlyList<Room> rooms)
+    {
+        var course = courses.FirstOrDefault(item => MessageMentions(message, item.Id, item.Name));
+        if (course is not null)
+            return new("교과목", course.Id, $"교과목 관리 · {course.Name}", AppRoute.CourseManagement);
+
+        var professor = professors.FirstOrDefault(item => MessageMentions(message, item.Id, item.Name));
+        if (professor is not null || message.Contains("교수 관리", StringComparison.Ordinal))
+            return new("교수", professor?.Id, professor is null ? "교수 관리" : $"교수 관리 · {professor.Name}", AppRoute.ProfessorManagement);
+
+        var room = rooms.FirstOrDefault(item => MessageMentions(message, item.Id, item.Name));
+        if (room is not null || message.Contains("강의실 관리", StringComparison.Ordinal))
+            return new("강의실", room?.Id, room is null ? "강의실 관리" : $"강의실 관리 · {room.Name}", AppRoute.RoomManagement);
+
+        return new("입력 데이터", null, ExtractTargetDisplay(message), null);
+    }
+
+    private static bool MessageMentions(string message, string id, string name) =>
+        (!string.IsNullOrWhiteSpace(id) && message.Contains(id, StringComparison.Ordinal)) ||
+        (!string.IsNullOrWhiteSpace(name) && message.Contains(name, StringComparison.Ordinal));
+
+    private sealed record DiagnosticTarget(string Type, string? EntityId, string Display, string? RouteKey)
+    {
+        public string Location => RouteKey is null ? "현재 입력 데이터" : $"{Type} 관리";
+    }
+
     public static string SolutionSummary(RankedSolution solution, WorkspaceService workspace)
     {
         var courseCount = solution.Assignment.Select(a => a.CourseId).Distinct(StringComparer.Ordinal).Count();
@@ -475,9 +495,24 @@ public static class SchedulerDisplayText
         try
         {
             var snapshot = JsonSerializer.Deserialize(snapshotJson, SchedulerJsonContext.Default.AppData);
-            if (snapshot == null || !snapshot.Courses.All(IsValidSavedCourse))
+            if (snapshot == null
+                || snapshot.Courses is null
+                || snapshot.Professors is null
+                || snapshot.Rooms is null
+                || snapshot.CrossGroups is null
+                || snapshot.RetakeScenarios is null
+                || snapshot.SchedulePolicy is null
+                || !snapshot.Courses.All(IsValidSavedCourse))
                 return AppData.Empty();
 
+            foreach (var course in snapshot.Courses)
+            {
+                course.FixedRooms ??= new List<string>();
+                course.UnavailableRooms ??= new List<string>();
+                course.BlockStructure ??= new List<int>();
+                course.FixedSlots ??= new List<TimeSlot>();
+                course.CoteachProfs ??= new List<string>();
+            }
             RepairLegacyManualBlockCourses(snapshot);
             return snapshot;
         }

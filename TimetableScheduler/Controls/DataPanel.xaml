@@ -3,31 +3,43 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Border Style="{StaticResource DataPanelBorderStyle}">
-        <StackPanel Spacing="{StaticResource Space16}">
-            <Grid ColumnSpacing="{StaticResource Space16}">
+        <Grid RowSpacing="{StaticResource Space16}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Grid ColumnSpacing="{StaticResource Space16}" MinWidth="0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <StackPanel Spacing="{StaticResource Space4}">
+                <StackPanel Spacing="{StaticResource Space4}" VerticalAlignment="{x:Bind HeaderTextVerticalAlignment, Mode=OneWay}">
                     <TextBlock
                         Text="{x:Bind Title}"
                         Style="{StaticResource SectionTitleTextStyle}"
                         TextTrimming="CharacterEllipsis" />
                     <TextBlock
                         Text="{x:Bind Description}"
-                        Style="{StaticResource BodyTextStyle}"
-                        Foreground="{StaticResource InkSecondaryBrush}"
+                        Style="{StaticResource ExplanatoryTextStyle}"
                         TextTrimming="CharacterEllipsis"
                         TextWrapping="WrapWholeWords"
                         MaxLines="2" />
                 </StackPanel>
-                <StackPanel Grid.Column="1" HorizontalAlignment="Right" Spacing="{StaticResource Space4}">
-                    <TextBlock Text="{x:Bind Label}" Style="{StaticResource CaptionTextStyle}" />
-                    <TextBlock Text="{x:Bind Value}" Style="{StaticResource BodyStrongTextStyle}" />
-                </StackPanel>
+                <Grid Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top">
+                    <StackPanel x:Name="HeaderValuePanel" Spacing="{StaticResource Space4}">
+                        <TextBlock Text="{x:Bind Label}" Style="{StaticResource CaptionTextStyle}" />
+                        <TextBlock Text="{x:Bind Value}" Style="{StaticResource BodyStrongTextStyle}" />
+                    </StackPanel>
+                    <ContentPresenter
+                        x:Name="HeaderContentPresenter"
+                        Content="{x:Bind HeaderContent, Mode=OneWay}"
+                        Visibility="Collapsed" />
+                </Grid>
             </Grid>
-            <ContentPresenter Content="{x:Bind PanelContent, Mode=OneWay}" />
-        </StackPanel>
+            <ContentPresenter Grid.Row="1"
+                              HorizontalContentAlignment="Stretch"
+                              VerticalContentAlignment="Stretch"
+                              Content="{x:Bind PanelContent, Mode=OneWay}" />
+        </Grid>
     </Border>
 </UserControl>

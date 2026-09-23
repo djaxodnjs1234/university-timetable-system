@@ -47,16 +47,29 @@ public static class BasicHcs
 
     public static void AddHc03_ProfUnavailable(
         CpModel model, XDict x, IReadOnlyList<Course> courses,
-        IReadOnlyList<Room> rooms, Dictionary<string, Professor> profMap)
+        IReadOnlyList<Room> rooms, Dictionary<string, Professor> profMap,
+        IReadOnlyList<SolverProfessorTimePreference>? preferences = null)
     {
+        var unavailableByProfessor = preferences?
+            .Where(row => row.State == "UNAVAILABLE")
+            .GroupBy(row => row.ProfessorId)
+            .ToDictionary(
+                group => group.Key,
+                group => group.Select(row => (row.Day, row.Period)).ToHashSet())
+            ?? new Dictionary<string, HashSet<(int Day, int Period)>>();
+
         foreach (var c in courses)
             foreach (var pid in DomainHelpers.CourseProfIds(c))
             {
-                if (!profMap.TryGetValue(pid, out var prof)) continue;
-                foreach (var slot in prof.UnavailableSlots)
+                var slots = new HashSet<(int Day, int Period)>();
+                if (profMap.TryGetValue(pid, out var prof))
+                    slots.UnionWith(prof.UnavailableSlots.Select(slot => (slot.Day, slot.Period)));
+                if (unavailableByProfessor.TryGetValue(pid, out var persistedSlots))
+                    slots.UnionWith(persistedSlots);
+
+                foreach (var slot in slots)
                 {
-                    if (slot.Day < 0 || slot.Day >= Constants.Days
-                        || !Constants.Periods.Contains(slot.Period))
+                    if (slot.Day < 0 || slot.Day >= Constants.Days || !Constants.Periods.Contains(slot.Period))
                         continue;
                     foreach (var r in rooms)
                         model.Add(x[(c.Id, slot.Day, slot.Period, r.Id)] == 0);

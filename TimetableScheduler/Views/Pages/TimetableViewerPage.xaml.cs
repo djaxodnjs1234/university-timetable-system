@@ -1,8 +1,11 @@
 using System;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using TimetableScheduler.Data;
 using TimetableScheduler.Domain;
+using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
 using TimetableScheduler.Solver;
 using TimetableScheduler.ViewModel.Grid;
@@ -11,10 +14,10 @@ namespace TimetableScheduler.Views.Pages;
 
 public sealed partial class TimetableViewerPage : Page
 {
-    private const double MinZoomScale = 0.7;
-    private const double MaxZoomScale = 2.8;
+    private const double MinZoomScale = 0.5;
+    private const double MaxZoomScale = 2.0;
     private const double ZoomStep = 0.1;
-    private const double BaseVisualZoomScale = 0.7;
+    private const double BaseVisualZoomScale = 1.0;
     private const double OverviewZoomScale = 1.0;
 
     private enum TimetableViewerMode
@@ -39,6 +42,7 @@ public sealed partial class TimetableViewerPage : Page
     private double _zoomScale = OverviewZoomScale;
     private bool _isPageReady;
     private bool _isUpdatingFilters;
+    private bool _isOpeningManualEdit;
 
     public TimetableViewerPage()
     {
@@ -49,6 +53,7 @@ public sealed partial class TimetableViewerPage : Page
             if (_isPageReady && !_isUpdatingFilters)
                 RenderCurrentView();
         };
+        ViewerTimetableGrid.FitRowsToAvailableHeight = false;
         ApplyZoomScale(_zoomScale);
         _isPageReady = true;
         RenderTimetable();
@@ -57,11 +62,40 @@ public sealed partial class TimetableViewerPage : Page
     protected override void OnNavigatedTo(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
-        _context.RefreshWorkspace();
+        if (e.Parameter is TimetableViewerRequest request)
+        {
+            _context.RefreshWorkspace(force: true);
+            _context.Selection.SelectedTimetable = _context.Workspace.SavedTimetables
+                .FirstOrDefault(item => string.Equals(item.Id, request.TimetableId, StringComparison.Ordinal));
+        }
+        else
+        {
+            _context.RefreshWorkspace();
+        }
         RenderTimetable();
     }
 
     private void RenderTimetable()
+    {
+        try
+        {
+            RenderTimetableCore();
+        }
+        catch (Exception ex)
+        {
+            App.ReportUnhandledException(ex, "저장 시간표 조회 오류");
+            _currentTimetable = null;
+            ViewerTimetableGrid.SetGrid((UnifiedTimetableViewModel?)null, "");
+            ViewerChangeHistoryButton.IsEnabled = false;
+            OpenValidationReportButton.IsEnabled = false;
+            ExportViewerExcelButton.IsEnabled = false;
+            ViewerEditButton.IsEnabled = false;
+            ViewerPageHeader.Title = "시간표 조회";
+            ViewerSummaryText.Text = "저장 시간표를 표시하지 못했습니다. 목록에서 다시 선택해 주세요.";
+        }
+    }
+
+    private void RenderTimetableCore()
     {
         var record = _context.SelectSavedTimetable(
             _context.Selection.SelectedTimetable?.Id
@@ -77,12 +111,21 @@ public sealed partial class TimetableViewerPage : Page
             _rooms = Array.Empty<Room>();
             ViewerTimetableGrid.MinimumTimetableColumns = 0;
             ViewerTimetableGrid.SetGrid((UnifiedTimetableViewModel?)null, "");
+            ViewerChangeHistoryButton.IsEnabled = false;
+            OpenValidationReportButton.IsEnabled = false;
+            ExportViewerExcelButton.IsEnabled = false;
+            ViewerEditButton.IsEnabled = false;
             ViewerPageHeader.Title = "시간표 조회";
-            ViewerPageHeader.Description = "표시할 저장 시간표가 없습니다.";
+            ViewerSummaryText.Text = "표시할 저장 시간표가 없습니다.";
             return;
         }
 
         _currentTimetable = record;
+        var isFinalizedCollection = _context.IsFinalizedTimetableCollectionActive;
+        ViewerChangeHistoryButton.IsEnabled = !isFinalizedCollection;
+        OpenValidationReportButton.IsEnabled = !isFinalizedCollection;
+        ExportViewerExcelButton.IsEnabled = true;
+        ViewerEditButton.IsEnabled = !isFinalizedCollection;
         _snapshot = SchedulerDisplayText.ResolveSavedSnapshot(record.SnapshotJson);
         if (_snapshot.Courses.Count == 0)
             _snapshot = _context.Workspace.SchedulingSnapshot();
@@ -93,11 +136,10 @@ public sealed partial class TimetableViewerPage : Page
         _rooms = _snapshot.Rooms;
         UpdateMinimumTimetableColumns();
 
-        var savedRow = new SavedTimetableDisplayRow(record, _context.Workspace);
         ViewerPageHeader.Title = record.Name;
-        ViewerPageHeader.Description =
-            $"만든 날짜 {record.CreatedAt:yyyy-MM-dd HH:mm} · 수업 {savedRow.AssignmentCount}개 · " +
-            $"오류 {savedRow.ErrorCount}건 · 경고 {savedRow.WarningCount}건";
+        var savedRow = new SavedTimetableDisplayRow(record, _context.Workspace);
+        ViewerSummaryText.Text =
+            $"최근 편집 일시 {savedRow.UpdatedAtDisplay} · 수업 {savedRow.AssignmentCount}개";
 
         PopulateFilterOptions();
         RenderCurrentView();
@@ -111,21 +153,17 @@ public sealed partial class TimetableViewerPage : Page
         if (_currentTimetable is null)
         {
             ViewerTimetableGrid.SetGrid((UnifiedTimetableViewModel?)null, "");
-            ViewerPageHeader.Description = "표시할 저장 시간표가 없습니다.";
+            ViewerSummaryText.Text = "표시할 저장 시간표가 없습니다.";
             return;
         }
 
         var visibleCourses = BuildVisibleCourses().ToList();
         var visibleAssignments = BuildVisibleAssignments(visibleCourses).ToList();
-        var keptUnifiedFallback = _viewerMode != TimetableViewerMode.Unified
-            && visibleAssignments.Count == 0
-            && _assignments.Count > 0;
-
-        if (_viewerMode == TimetableViewerMode.Unified || keptUnifiedFallback)
+        if (_viewerMode == TimetableViewerMode.Unified)
         {
             _unifiedGrid.Render(
-                keptUnifiedFallback ? _assignments : visibleAssignments,
-                keptUnifiedFallback ? _courses : visibleCourses,
+                visibleAssignments,
+                visibleCourses,
                 _professors,
                 _rooms,
                 _snapshot.SchedulePolicy,
@@ -135,9 +173,9 @@ public sealed partial class TimetableViewerPage : Page
         else
         {
             _filteredGrid.Render(
-                visibleAssignments,
-                visibleCourses,
-                BuildModeAcceptPredicate(),
+                _assignments,
+                _courses,
+                BuildActiveFilterPredicate(),
                 _professors,
                 _rooms,
                 _snapshot.SchedulePolicy,
@@ -179,20 +217,26 @@ public sealed partial class TimetableViewerPage : Page
                 || string.Equals(assignment.RoomId, roomId, StringComparison.Ordinal)));
     }
 
-    private Func<Course, string, bool>? BuildModeAcceptPredicate()
+    private Func<Course, string, bool> BuildActiveFilterPredicate()
     {
-        return _viewerMode switch
-        {
-            TimetableViewerMode.Grade when SelectedGradeFilter() is int grade =>
-                (course, _) => course.Grade == grade,
-            TimetableViewerMode.Professor when !string.IsNullOrWhiteSpace(SelectedTag(ViewerProfessorFilterComboBox)) =>
-                (course, _) =>
-                    string.Equals(course.ProfessorId, SelectedTag(ViewerProfessorFilterComboBox), StringComparison.Ordinal)
-                    || course.CoteachProfs.Any(id => string.Equals(id, SelectedTag(ViewerProfessorFilterComboBox), StringComparison.Ordinal)),
-            TimetableViewerMode.Room when !string.IsNullOrWhiteSpace(SelectedTag(ViewerRoomFilterComboBox)) =>
-                (_, roomId) => string.Equals(roomId, SelectedTag(ViewerRoomFilterComboBox), StringComparison.Ordinal),
-            _ => null,
-        };
+        var grade = SelectedGradeFilter();
+        var professorId = SelectedTag(ViewerProfessorFilterComboBox);
+        var roomId = SelectedTag(ViewerRoomFilterComboBox);
+        var section = SelectedSectionFilter();
+        var searchText = ViewerCourseSearchBox.Text?.Trim() ?? "";
+
+        return (course, assignmentRoomId) =>
+            (grade is null || course.Grade == grade.Value)
+            && (string.IsNullOrWhiteSpace(professorId)
+                || string.Equals(course.ProfessorId, professorId, StringComparison.Ordinal)
+                || course.CoteachProfs.Any(id => string.Equals(id, professorId, StringComparison.Ordinal)))
+            && (section is null || course.Section == section.Value)
+            && (string.IsNullOrWhiteSpace(roomId)
+                || string.Equals(assignmentRoomId, roomId, StringComparison.Ordinal))
+            && (string.IsNullOrWhiteSpace(searchText)
+                || course.Id.Contains(searchText, StringComparison.CurrentCultureIgnoreCase)
+                || course.Name.Contains(searchText, StringComparison.CurrentCultureIgnoreCase)
+                || course.CourseType.Contains(searchText, StringComparison.CurrentCultureIgnoreCase));
     }
 
     private void PopulateFilterOptions()
@@ -232,7 +276,13 @@ public sealed partial class TimetableViewerPage : Page
         string? selectedTag)
     {
         comboBox.Items.Clear();
-        comboBox.Items.Add(CreateComboItem("전체", ""));
+        comboBox.Items.Add(CreateComboItem(comboBox.Name switch
+        {
+            "ViewerProfessorFilterComboBox" => "전체 교수",
+            "ViewerRoomFilterComboBox" => "전체 강의실",
+            "ViewerSectionFilterComboBox" => "전체 분반",
+            _ => "전체 항목",
+        }, ""));
         foreach (var option in options)
             comboBox.Items.Add(CreateComboItem(option.Label, option.Tag));
 
@@ -314,11 +364,14 @@ public sealed partial class TimetableViewerPage : Page
         ApplyViewButtonStyle(ViewerGradeViewButton, _viewerMode == TimetableViewerMode.Grade);
         ApplyViewButtonStyle(ViewerProfessorViewButton, _viewerMode == TimetableViewerMode.Professor);
         ApplyViewButtonStyle(ViewerRoomViewButton, _viewerMode == TimetableViewerMode.Room);
+        ViewerGradeFilterPanel.Visibility = _viewerMode == TimetableViewerMode.Grade ? Visibility.Visible : Visibility.Collapsed;
+        ViewerProfessorFilterPanel.Visibility = _viewerMode == TimetableViewerMode.Professor ? Visibility.Visible : Visibility.Collapsed;
+        ViewerRoomFilterPanel.Visibility = _viewerMode == TimetableViewerMode.Room ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private static void ApplyViewButtonStyle(Button button, bool isActive)
     {
-        var resourceKey = isActive ? "AccentButtonStyle" : "GhostButtonStyle";
+        var resourceKey = isActive ? "SegmentedButtonSelectedStyle" : "SegmentedButtonStyle";
         if (Application.Current.Resources.TryGetValue(resourceKey, out var value)
             && value is Style style)
             button.Style = style;
@@ -364,7 +417,10 @@ public sealed partial class TimetableViewerPage : Page
 
     private void ViewerFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_isPageReady && !_isUpdatingFilters)
+        if (!_isPageReady)
+            return;
+
+        if (!_isUpdatingFilters)
             RenderCurrentView();
     }
 
@@ -384,6 +440,92 @@ public sealed partial class TimetableViewerPage : Page
     {
         ApplyZoomScale(OverviewZoomScale);
         RenderCurrentView();
+    }
+
+    private void ViewerChangeHistoryButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_context.IsFinalizedTimetableCollectionActive || _currentTimetable is null)
+            return;
+
+        _context.SelectSavedTimetable(_currentTimetable.Id);
+        NavigationService.Instance.Navigate(AppRoute.ChangeHistory);
+    }
+
+
+    private async void ViewerEditButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isOpeningManualEdit || _context.IsFinalizedTimetableCollectionActive || _currentTimetable is null)
+            return;
+
+        _isOpeningManualEdit = true;
+        ViewerEditButton.IsEnabled = false;
+        try
+        {
+            _context.RefreshWorkspace(force: true);
+            var timetable = _context.Workspace.SavedTimetables
+                .FirstOrDefault(item => string.Equals(item.Id, _currentTimetable.Id, StringComparison.Ordinal));
+            if (timetable is null)
+            {
+                ViewerSummaryText.Text = "선택한 시간표가 삭제되었거나 더 이상 존재하지 않습니다. 목록에서 다시 선택하세요.";
+                return;
+            }
+
+            if (!_context.StartManualEditFromSavedTimetable(timetable))
+            {
+                await ShowViewerMessageAsync("편집을 열 수 없음", "선택한 시간표를 수동 편집으로 준비하지 못했습니다. 목록에서 다시 선택해 주세요.");
+                return;
+            }
+
+            NavigationService.Instance.Navigate(AppRoute.ManualEdit);
+        }
+        catch (Exception ex)
+        {
+            ViewerSummaryText.Text = "시간표 편집을 준비하지 못했습니다.";
+            await ShowViewerMessageAsync("편집을 열 수 없음", $"시간표 편집을 준비하는 중 문제가 발생했습니다.\n상세: {ex.Message}");
+        }
+        finally
+        {
+            _isOpeningManualEdit = false;
+            ViewerEditButton.IsEnabled = !_context.IsFinalizedTimetableCollectionActive && _currentTimetable is not null;
+        }
+    }
+
+    private async System.Threading.Tasks.Task ShowViewerMessageAsync(string title, string message)
+    {
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = title,
+            Content = new TextBlock { Text = message, TextWrapping = TextWrapping.WrapWholeWords },
+            CloseButtonText = "확인",
+            DefaultButton = ContentDialogButton.Close,
+        };
+        await dialog.ShowAsync();
+    }
+
+    private void OpenValidationReportButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_context.IsFinalizedTimetableCollectionActive || _currentTimetable is null)
+            return;
+
+        _context.SelectSavedTimetable(_currentTimetable.Id);
+        NavigationService.Instance.Navigate(AppRoute.ValidationReport);
+    }
+
+    private void ViewerListButton_Click(object sender, RoutedEventArgs e) =>
+        NavigationService.Instance.Navigate(
+            AppRoute.SavedTimetable,
+            _context.IsFinalizedTimetableCollectionActive ? new FinalizedTimetableCollectionRequest() : null);
+
+    private async void RenameViewerTimetableButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_currentTimetable is null) return;
+        var input = new TextBox { Text = _currentTimetable.Name, PlaceholderText = "시간표 이름" };
+        var dialog = new ContentDialog { XamlRoot = XamlRoot, Title = "시간표 이름 변경", Content = input, PrimaryButtonText = "적용", CloseButtonText = "취소" };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary || string.IsNullOrWhiteSpace(input.Text)) return;
+        var renamed = _context.Workspace.SaveTimetable(input.Text.Trim(), _assignments, _currentTimetable.ManualCrossLinks, _snapshot, _currentTimetable.Id, _currentTimetable.LunchPeriodsByDay);
+        _context.SelectSavedTimetable(renamed.Id);
+        RenderTimetable();
     }
 
     private static string? SelectedTag(ComboBox comboBox)

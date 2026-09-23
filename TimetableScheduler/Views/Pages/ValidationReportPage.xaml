@@ -5,108 +5,117 @@
     <Grid Padding="{StaticResource CardPadding}" RowSpacing="{StaticResource Space16}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <c:AppBreadcrumb />
-        <c:PageHeader
-            Grid.Row="1"
-            Eyebrow="검증"
-            Title="전체 검증 보고서"
-            Description="저장 또는 내보내기 전에 현재 시간표의 제약조건을 확인합니다." />
-
-        <Border Grid.Row="2" Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
-            <StackPanel Spacing="{StaticResource Space12}">
-                <Grid ColumnSpacing="{StaticResource Space8}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="2*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <AutoSuggestBox x:Name="ValidationSearchBox" TextChanged="Search_TextChanged" PlaceholderText="제목, 규칙 코드, 대상 검색" AutomationProperties.Name="검증 검색" />
-                    <ComboBox x:Name="ValidationSeverityFilterComboBox" Grid.Column="1" SelectionChanged="Filter_SelectionChanged" AutomationProperties.Name="심각도" />
-                    <ComboBox x:Name="ValidationRuleFilterComboBox" Grid.Column="2" SelectionChanged="Filter_SelectionChanged" AutomationProperties.Name="규칙 코드" />
-                    <ComboBox x:Name="ValidationTargetTypeFilterComboBox" Grid.Column="3" SelectionChanged="Filter_SelectionChanged" AutomationProperties.Name="대상 유형" />
-                    <ComboBox x:Name="ValidationStatusFilterComboBox" Grid.Column="4" SelectionChanged="Filter_SelectionChanged" AutomationProperties.Name="상태" />
-                    <ComboBox x:Name="ValidationBlocksSaveFilterComboBox" Grid.Column="5" SelectionChanged="Filter_SelectionChanged" AutomationProperties.Name="저장 차단">
-                        <ComboBoxItem Content="전체" IsSelected="True" />
-                        <ComboBoxItem Content="저장 차단" />
-                        <ComboBoxItem Content="저장 가능" />
-                    </ComboBox>
-                </Grid>
-                <Grid>
-                    <TextBlock x:Name="ValidationResultCountText" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
-                    <Button x:Name="ResetValidationFiltersButton" HorizontalAlignment="Right" Content="필터 초기화" Click="Reset_Click" Style="{StaticResource OutlineButtonStyle}" />
-                    <TextBlock x:Name="ValidationErrorCountText" Visibility="Collapsed" />
-                    <TextBlock x:Name="ValidationWarningCountText" Visibility="Collapsed" />
-                    <TextBlock x:Name="ValidationInfoCountText" Visibility="Collapsed" />
-                    <TextBlock x:Name="ValidationBlocksSaveCountText" Visibility="Collapsed" />
-                </Grid>
+        <Grid ColumnSpacing="{StaticResource Space16}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <c:PageHeader
+                x:Name="ValidationReportHeader"
+                Eyebrow="검증"
+                Title="최종 검증 보고서" />
+            <StackPanel Grid.Column="1" Spacing="{StaticResource Space4}" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space8}">
+                    <Button
+                        x:Name="ReturnToViewerButton"
+                        Content="돌아가기"
+                        Style="{StaticResource OutlineButtonStyle}"
+                        Click="ReturnToViewerButton_Click"
+                        AutomationProperties.Name="시간표 조회로 돌아가기" />
+                    <Button
+                        x:Name="FinalizeTimetableButton"
+                        Content="확정"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Click="FinalizeTimetableButton_Click"
+                        AutomationProperties.Name="시간표 확정" />
+                </StackPanel>
+                <TextBlock x:Name="FinalizationStatusText" Style="{StaticResource CaptionTextStyle}" TextAlignment="Right" />
             </StackPanel>
-        </Border>
+        </Grid>
 
-        <Grid Grid.Row="3" ColumnSpacing="{StaticResource Space24}">
+        <Grid Grid.Row="1" ColumnSpacing="{StaticResource Space24}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="3*" />
                 <ColumnDefinition Width="2*" />
             </Grid.ColumnDefinitions>
-            <c:DataPanel Title="검증 결과" Description="현재 시간표 범위와 프로젝트 공통 검증 문제입니다.">
+            <!-- Table card: no padding so the selected row fills to the card edges. -->
+            <Border Style="{StaticResource TableSurfaceStyle}">
                 <Grid>
-                    <ListView x:Name="ValidationIssueListView" ItemsSource="{x:Bind FilteredValidationIssues,Mode=OneWay}" SelectionChanged="List_SelectionChanged" AutomationProperties.Name="검증 문제 목록">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Style="{StaticResource TableHeaderStyle}">
+                        <Grid ColumnSpacing="{StaticResource Space12}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="88" />
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="심각도" Style="{StaticResource TableHeaderTextStyle}" />
+                            <TextBlock Grid.Column="1" Text="문제" Style="{StaticResource TableHeaderTextStyle}" />
+                            <TextBlock Grid.Column="2" Text="대상 · 위치" Style="{StaticResource TableHeaderTextStyle}" />
+                        </Grid>
+                    </Border>
+
+                    <ListView x:Name="ValidationIssueListView" Grid.Row="1" ItemsSource="{x:Bind FilteredValidationIssues,Mode=OneWay}" SelectionChanged="List_SelectionChanged" AutomationProperties.Name="검증 문제 목록">
                         <ListView.ItemTemplate>
                             <DataTemplate>
-                                <Grid Padding="{StaticResource InsetPadding12}" ColumnSpacing="{StaticResource Space12}">
+                                <Border Style="{StaticResource TableRowStyle}">
+                                <Grid ColumnSpacing="{StaticResource Space12}">
                                     <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="88" />
                                         <ColumnDefinition Width="2*" />
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Spacing="{StaticResource Space4}">
-                                        <TextBlock Text="{Binding Title}" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" MaxLines="2" />
-                                        <TextBlock Text="{Binding RuleCode}" Style="{StaticResource CaptionTextStyle}" />
+                                    <c:StatusBadge Value="{Binding Severity}" VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Spacing="{StaticResource Space4}" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Title}" Style="{StaticResource TablePrimaryTextStyle}" TextWrapping="Wrap" MaxLines="2" />
                                     </StackPanel>
-                                    <StackPanel Grid.Column="1" Spacing="{StaticResource Space4}">
-                                        <TextBlock Text="{Binding TargetDisplay}" Style="{StaticResource BodyTextStyle}" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{Binding LocationDisplay}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" />
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="2" Spacing="{StaticResource Space4}" HorizontalAlignment="Right">
-                                        <c:StatusBadge Value="{Binding Severity}" />
-                                        <TextBlock Text="{Binding Status}" Style="{StaticResource CaptionTextStyle}" HorizontalAlignment="Right" />
+                                    <StackPanel Grid.Column="2" Spacing="{StaticResource Space4}" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding TargetDisplay}" Style="{StaticResource TableCellTextStyle}" />
+                                        <TextBlock Text="{Binding LocationDisplay}" Style="{StaticResource TableSecondaryTextStyle}" />
                                     </StackPanel>
                                 </Grid>
+                                </Border>
                             </DataTemplate>
                         </ListView.ItemTemplate>
                     </ListView>
-                    <c:EmptyState x:Name="ValidationIssueEmptyState" Visibility="Collapsed" />
+                    <c:EmptyState x:Name="ValidationIssueEmptyState" Grid.Row="1" Glyph="&#xE7BA;" Visibility="Collapsed" />
                 </Grid>
-            </c:DataPanel>
+            </Border>
 
             <Border x:Name="ValidationIssueDetailPanel" Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}">
                 <Grid>
                     <c:EmptyState x:Name="ValidationIssueDetailSelectionEmptyState" />
                     <StackPanel x:Name="ValidationIssueDetailContentPanel" Visibility="Collapsed" Spacing="{StaticResource Space16}">
-                        <StackPanel Spacing="{StaticResource Space4}">
-                            <TextBlock Text="검증 결과 개요" Style="{StaticResource SectionTitleTextStyle}" />
-                            <TextBlock x:Name="ValidationIssueDetailName" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
-                        </StackPanel>
-                        <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
-                            <StackPanel Spacing="{StaticResource Space8}">
-                                <TextBlock Text="관련 시간표 · 대상 · 위치" Style="{StaticResource CaptionTextStyle}" />
-                                <TextBlock x:Name="ValidationIssueDetailInfo" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                            </StackPanel>
-                        </Border>
+                        <c:StatusBadge x:Name="ValidationIssueDetailSeverityBadge" />
+                        <TextBlock x:Name="ValidationIssueDetailName" Style="{StaticResource CardTitleTextStyle}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="ValidationIssueDetailDescription" Style="{StaticResource BodyTextStyle}" Foreground="{ThemeResource InkSecondaryBrush}" TextWrapping="Wrap" />
+
                         <StackPanel Spacing="{StaticResource Space8}">
-                            <TextBlock Text="상세 설명 · 해결 방법" Style="{StaticResource CaptionTextStyle}" />
-                            <TextBlock Text="선택한 검증 결과의 설명, 해결 방법, 프로젝트 공통 여부를 확인합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                            <TextBlock Text="영향을 받는 항목" Style="{StaticResource CaptionTextStyle}" />
+                            <Border Style="{StaticResource InsetSurfaceStyle}">
+                                <StackPanel Spacing="{StaticResource Space6}">
+                                    <TextBlock x:Name="ValidationIssueDetailTargetText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="ValidationIssueDetailLocationText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
                         </StackPanel>
-                        <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
-                            <TextBlock Text="저장 차단 · 상태" Style="{StaticResource BodyTextStyle}" />
-                        </Border>
+
+                        <StackPanel Spacing="{StaticResource Space8}">
+                            <TextBlock Text="해결 방법" Style="{StaticResource CaptionTextStyle}" />
+                            <TextBlock x:Name="ValidationIssueDetailResolutionText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="{StaticResource Space8}">
+                            <TextBlock Text="저장 영향 · 상태" Style="{StaticResource CaptionTextStyle}" />
+                            <TextBlock x:Name="ValidationIssueDetailStateText" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
                     </StackPanel>
                 </Grid>
             </Border>

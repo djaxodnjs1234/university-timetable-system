@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using TimetableScheduler.Data;
@@ -17,6 +18,9 @@ public sealed partial class SavedTimetablePage : Page
     private readonly UnifiedTimetableViewModel _previewGrid = new() { ExpandAllGrades = true };
     private bool _isApplyingFilters;
     private bool _isRestoringSelection;
+    private bool _isDeletingTimetable;
+    private bool _isTimetableListCollapsed;
+    private bool _isFinalizedCollection;
     private readonly Dictionary<string, SavedTimetableDisplayRow> _rowCache = new(StringComparer.Ordinal);
     private long _rowCacheRevision = -1;
 
@@ -26,18 +30,52 @@ public sealed partial class SavedTimetablePage : Page
     public SavedTimetablePage()
     {
         InitializeComponent();
+        NavigationIntent.Attach(this);
         Apply();
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
+        if (e.Parameter is FinalizedTimetableCollectionRequest)
+            _context.BeginFinalizedTimetableCollection();
+        else
+            _context.EndFinalizedTimetableCollection();
+
+        _isFinalizedCollection = _context.IsFinalizedTimetableCollectionActive;
+        ConfigureFinalizedCollectionMode();
         _context.RefreshWorkspace();
         Apply();
     }
 
     private List<SavedTimetableDisplayRow> Rows()
     {
+        if (_isFinalizedCollection)
+        {
+            return _context.Workspace.LoadProjects()
+                .Select(project => new
+                {
+                    Project = project,
+                    FinalizedTimetableId = _context.Workspace.LoadFinalizedTimetableId(project.Id),
+                })
+                .Where(item => !string.IsNullOrWhiteSpace(item.FinalizedTimetableId))
+                .Select(item => new
+                {
+                    item.Project,
+                    Record = _context.Workspace.LoadProjectTimetables(item.Project.Id)
+                        .FirstOrDefault(record => string.Equals(record.Id, item.FinalizedTimetableId, StringComparison.Ordinal)),
+                })
+                .Where(item => item.Record is not null)
+                .Select(item => new SavedTimetableDisplayRow(
+                    item.Record!,
+                    _context.Workspace,
+                    () => _context.Workspace.LoadProjectSnapshot(item.Project.Id),
+                    item.Project.Id,
+                    item.Project.Name,
+                    isFinalized: true))
+                .ToList();
+        }
+
         if (_rowCacheRevision != _context.Workspace.Revision)
         {
             _rowCache.Clear();
@@ -108,7 +146,7 @@ public sealed partial class SavedTimetablePage : Page
             SavedTimetableListView.Visibility = FilteredTimetables.Count == 0
                 ? Visibility.Collapsed
                 : Visibility.Visible;
-            SavedTimetableEmptyState.Visibility = FilteredTimetables.Count == 0
+            SavedTimetableEmptyPanel.Visibility = FilteredTimetables.Count == 0
                 ? Visibility.Visible
                 : Visibility.Collapsed;
         }
@@ -121,14 +159,12 @@ public sealed partial class SavedTimetablePage : Page
     private void UpdateSelectionActions()
     {
         var row = SelectedTimetable;
-        OpenSavedTimetableButton.IsEnabled = row is not null;
-        ToolTipService.SetToolTip(
-            OpenSavedTimetableButton,
-            row is null ? "시간표를 선택하면 열 수 있습니다." : "선택한 시간표를 조회합니다.");
 
         if (row is not null)
             _context.Selection.SelectedTimetable = row.Record;
 
+        ViewSavedTimetableButton.IsEnabled = row is not null;
+        OpenSavedTimetableButton.IsEnabled = row is { CanModify: true } && !_isFinalizedCollection;
         RenderSelectedPreview(row);
     }
 
@@ -161,9 +197,10 @@ public sealed partial class SavedTimetablePage : Page
         SavedTimetablePreviewGrid.SetGrid(_previewGrid, "");
         SavedTimetablePreviewGrid.Visibility = Visibility.Visible;
         SavedTimetablePreviewEmptyText.Visibility = Visibility.Collapsed;
-        SavedTimetablePreviewTitleText.Text = record.Name;
+        SavedTimetablePreviewTitleText.Text = row.Name;
         SavedTimetablePreviewDetailText.Text =
-            $"{row.CreatedAtDisplayText} · 수업 {row.AssignmentCount}개 · 오류 {row.ErrorCount}건 · 경고 {row.WarningCount}건";
+            $"생성 {row.CreatedAtDisplay} · {row.LastEditedAtDisplayText} · "
+            + $"수업 {row.AssignmentCount}개 · 오류 {row.ErrorCount}건 · 경고 {row.WarningCount}건";
     }
 
     private AppData ResolveSnapshot(SavedTimetableRecord record)
@@ -181,12 +218,6 @@ public sealed partial class SavedTimetablePage : Page
     private void Search_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) =>
         Apply();
 
-    private void Reset_Click(object sender, RoutedEventArgs args)
-    {
-        SavedTimetableSearchBox.Text = "";
-        Apply();
-    }
-
     private void List_SelectionChanged(object sender, SelectionChangedEventArgs args)
     {
         if (_isApplyingFilters || _isRestoringSelection)
@@ -198,10 +229,194 @@ public sealed partial class SavedTimetablePage : Page
 
     private void OpenSavedTimetableButton_Click(object sender, RoutedEventArgs e)
     {
-        if (SelectedTimetable is null)
+        if (SelectedTimetable is not { CanModify: true } row || _isFinalizedCollection)
             return;
 
-        _context.SelectSavedTimetable(SelectedTimetable.Id);
-        NavigationService.Instance.Navigate(AppRoute.TimetableViewer);
+        try
+        {
+            var timetable = OpenSelectedTimetable(row);
+            if (timetable is null)
+            {
+                ShowSelectedTimetableUnavailable();
+                return;
+            }
+
+            if (!_context.StartManualEditFromSavedTimetable(timetable))
+            {
+                SavedTimetablePreviewDetailText.Text = "선택한 시간표를 편집할 준비를 하지 못했습니다. 목록에서 다시 선택해 주세요.";
+                return;
+            }
+
+            NavigationService.Instance.Navigate(AppRoute.ManualEdit);
+        }
+        catch (Exception)
+        {
+            SavedTimetablePreviewDetailText.Text = "시간표 편집을 열지 못했습니다. 목록에서 다시 선택해 주세요.";
+        }
+    }
+
+    private void ViewSavedTimetableButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (SelectedTimetable is not { } row)
+            return;
+
+        try
+        {
+            var timetable = OpenSelectedTimetable(row);
+            if (timetable is null)
+            {
+                ShowSelectedTimetableUnavailable();
+                return;
+            }
+
+            if (!NavigationService.Instance.Navigate(AppRoute.TimetableViewer, new TimetableViewerRequest(timetable.Id)))
+                SavedTimetablePreviewDetailText.Text = "시간표 조회 화면을 열지 못했습니다. 잠시 후 다시 시도해 주세요.";
+        }
+        catch (Exception ex)
+        {
+            App.ReportUnhandledException(ex, "저장 시간표 조회 준비 오류");
+            SavedTimetablePreviewDetailText.Text = "시간표 조회를 준비하는 중 오류가 발생했습니다. 목록에서 다시 선택해 주세요.";
+        }
+    }
+
+    private void CreateTimetableButton_Click(object sender, RoutedEventArgs e)
+    {
+        _context.RefreshWorkspace();
+        _context.BeginTimetableCreationWorkflow();
+        NavigationService.Instance.Navigate(AppRoute.ProjectReadiness);
+    }
+
+    private void ConfigureFinalizedCollectionMode()
+    {
+        SavedTimetablePageHeader.Title = _isFinalizedCollection ? "확정 시간표 모아보기" : "전체 시간표";
+        CreateTimetableButton.Visibility = _isFinalizedCollection ? Visibility.Collapsed : Visibility.Visible;
+        CreateFirstTimetableButton.Visibility = _isFinalizedCollection ? Visibility.Collapsed : Visibility.Visible;
+        EditProjectInfoButton.Visibility = _isFinalizedCollection ? Visibility.Collapsed : Visibility.Visible;
+        ToggleSavedTimetableListButton.Visibility = _isFinalizedCollection ? Visibility.Collapsed : Visibility.Visible;
+        SavedTimetableSearchBox.PlaceholderText = _isFinalizedCollection ? "프로젝트 이름 검색" : "시간표 이름 검색";
+    }
+
+    private void ToggleSavedTimetableListButton_Click(object sender, RoutedEventArgs e)
+    {
+        _isTimetableListCollapsed = !_isTimetableListCollapsed;
+        SavedTimetableListPanel.Visibility = _isTimetableListCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        SavedTimetableListColumn.Width = _isTimetableListCollapsed ? new GridLength(0) : new GridLength(540);
+        SavedTimetableContentGrid.ColumnSpacing = _isTimetableListCollapsed ? 0 : (double)Application.Current.Resources["Space16"];
+        Grid.SetColumn(SavedTimetablePreviewPanel, _isTimetableListCollapsed ? 0 : 1);
+        Grid.SetColumnSpan(SavedTimetablePreviewPanel, _isTimetableListCollapsed ? 2 : 1);
+        SavedTimetablePreviewGrid.FitToAvailableWidth = _isTimetableListCollapsed;
+        var label = _isTimetableListCollapsed ? "목록 펼치기" : "목록 접기";
+        ToggleSavedTimetableListButton.Content = new FontIcon
+        {
+            Glyph = _isTimetableListCollapsed ? "\uE76C" : "\uE76B",
+            FontSize = (double)Application.Current.Resources["IconSizeToolbar"],
+        };
+        ToolTipService.SetToolTip(ToggleSavedTimetableListButton, label);
+        AutomationProperties.SetName(ToggleSavedTimetableListButton, label);
+    }
+
+    private void List_DoubleTapped(object sender, Microsoft.UI.Xaml.Input.DoubleTappedRoutedEventArgs e)
+    {
+        if (sender is not ListView { SelectedItem: SavedTimetableDisplayRow row })
+            return;
+
+        try
+        {
+            var timetable = OpenSelectedTimetable(row);
+            if (timetable is null)
+                ShowSelectedTimetableUnavailable();
+            else if (!NavigationService.Instance.Navigate(AppRoute.TimetableViewer, new TimetableViewerRequest(timetable.Id)))
+                SavedTimetablePreviewDetailText.Text = "시간표 조회 화면을 열지 못했습니다. 잠시 후 다시 시도해 주세요.";
+        }
+        catch (Exception ex)
+        {
+            App.ReportUnhandledException(ex, "저장 시간표 조회 준비 오류");
+            SavedTimetablePreviewDetailText.Text = "시간표 조회를 준비하는 중 오류가 발생했습니다. 목록에서 다시 선택해 주세요.";
+        }
+    }
+
+    private SavedTimetableRecord? OpenSelectedTimetable(SavedTimetableDisplayRow row)
+    {
+        if (!string.Equals(_context.Workspace.ActiveProjectId, row.ProjectId, StringComparison.Ordinal))
+            _context.SelectProject(row.ProjectId);
+        _context.RefreshWorkspace(force: true);
+        return _context.SelectSavedTimetable(row.Id);
+    }
+
+    private void ShowSelectedTimetableUnavailable() =>
+        SavedTimetablePreviewDetailText.Text = "선택한 시간표가 삭제되었거나 더 이상 존재하지 않습니다. 목록에서 다시 선택해 주세요.";
+
+    private async void DeleteSavedTimetableButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: SavedTimetableDisplayRow row })
+            return;
+
+        if (_isFinalizedCollection)
+            return;
+
+        if (_isDeletingTimetable)
+            return;
+
+        _isDeletingTimetable = true;
+        try
+        {
+            var dialog = new ContentDialog
+            {
+                XamlRoot = XamlRoot,
+                Title = "시간표 삭제",
+                Content = new TextBlock
+                {
+                    Text = $"‘{row.Name}’ 시간표를 삭제할까요? 이 작업은 되돌릴 수 없습니다.",
+                    TextWrapping = TextWrapping.WrapWholeWords,
+                },
+                PrimaryButtonText = "삭제",
+                CloseButtonText = "취소",
+                DefaultButton = ContentDialogButton.Close,
+            };
+
+            if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+                return;
+
+            _context.Workspace.DeleteSavedTimetable(row.Id);
+            if (_context.Selection.SelectedTimetable?.Id == row.Id)
+                _context.Selection.SelectedTimetable = null;
+            Apply();
+        }
+        catch (Exception ex)
+        {
+            await ShowMessageAsync("삭제 실패", $"시간표를 삭제할 수 없습니다.\n상세: {ex.Message}");
+        }
+        finally
+        {
+            _isDeletingTimetable = false;
+        }
+    }
+
+    private void CloneSavedTimetableButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: SavedTimetableDisplayRow row })
+            return;
+
+        if (_isFinalizedCollection)
+            return;
+
+        var copy = _context.Workspace.CloneSavedTimetable(row.Id);
+        _context.Selection.SelectedTimetable = copy;
+        Apply();
+    }
+
+    private async Task ShowMessageAsync(string title, string message)
+    {
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = title,
+            Content = new TextBlock { Text = message, TextWrapping = TextWrapping.WrapWholeWords },
+            CloseButtonText = "확인",
+            DefaultButton = ContentDialogButton.Close,
+        };
+        await dialog.ShowAsync();
     }
 }
+
+public sealed record TimetableViewerRequest(string TimetableId);

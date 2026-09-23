@@ -2,6 +2,7 @@ using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using TimetableScheduler.ViewModel.Editors;
+using TimetableScheduler.Services;
 
 namespace TimetableScheduler.Controls;
 
@@ -13,6 +14,7 @@ public sealed partial class FixedSlotEditorControl : UserControl
     {
         InitializeComponent();
         DataContextChanged += OnDataContextChanged;
+        ActualThemeChanged += (_, _) => Build();
     }
 
     public void SetEditor(FixedSlotEditorViewModel? editor)
@@ -39,7 +41,7 @@ public sealed partial class FixedSlotEditorControl : UserControl
             Text = editor.BlockSummary,
             FontSize = 11,
             FontWeight = FontWeights.SemiBold,
-            Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["InkSecondaryBrush"],
+            Foreground = ThemeBrushes.Get(this, "InkSecondaryBrush"),
         });
 
         foreach (var section in editor.SectionEditors)

@@ -14,9 +14,23 @@ public sealed partial class DataPanel : UserControl
             typeof(DataPanel),
             new PropertyMetadata(null));
 
+    public static readonly DependencyProperty HeaderContentProperty =
+        DependencyProperty.Register(
+            nameof(HeaderContent),
+            typeof(object),
+            typeof(DataPanel),
+            new PropertyMetadata(null, OnHeaderContentChanged));
+
+    public static readonly DependencyProperty HeaderTextVerticalAlignmentProperty =
+        DependencyProperty.Register(
+            nameof(HeaderTextVerticalAlignment),
+            typeof(VerticalAlignment),
+            typeof(DataPanel),
+            new PropertyMetadata(VerticalAlignment.Top));
+
     public string Eyebrow { get; set; } = string.Empty;
     public string Title { get; set; } = "데이터 패널";
-    public string Description { get; set; } = "업무 데이터를 확인하는 공통 패널입니다.";
+    public string Description { get; set; } = string.Empty;
     public string Label { get; set; } = string.Empty;
     public string Value { get; set; } = string.Empty;
     public string Detail { get; set; } = string.Empty;
@@ -27,8 +41,31 @@ public sealed partial class DataPanel : UserControl
         set => SetValue(PanelContentProperty, value);
     }
 
+    public object? HeaderContent
+    {
+        get => GetValue(HeaderContentProperty);
+        set => SetValue(HeaderContentProperty, value);
+    }
+
+    public VerticalAlignment HeaderTextVerticalAlignment
+    {
+        get => (VerticalAlignment)GetValue(HeaderTextVerticalAlignmentProperty);
+        set => SetValue(HeaderTextVerticalAlignmentProperty, value);
+    }
+
     public DataPanel()
     {
         InitializeComponent();
+        UpdateHeaderContentVisibility();
+    }
+
+    private static void OnHeaderContentChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs args) =>
+        ((DataPanel)dependencyObject).UpdateHeaderContentVisibility();
+
+    private void UpdateHeaderContentVisibility()
+    {
+        var hasCustomHeaderContent = HeaderContent is not null;
+        HeaderValuePanel.Visibility = hasCustomHeaderContent ? Visibility.Collapsed : Visibility.Visible;
+        HeaderContentPresenter.Visibility = hasCustomHeaderContent ? Visibility.Visible : Visibility.Collapsed;
     }
 }

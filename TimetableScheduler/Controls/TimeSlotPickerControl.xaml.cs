@@ -5,25 +5,45 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using TimetableScheduler.ViewModel.Editors;
 using Windows.UI;
+using TimetableScheduler.Services;
 
 namespace TimetableScheduler.Controls;
 
 public sealed partial class TimeSlotPickerControl : UserControl
 {
-    private static readonly SolidColorBrush HeaderBg = new(Color.FromArgb(255, 0, 95, 184));
-    private static readonly SolidColorBrush LunchBg = new(Color.FromArgb(255, 215, 230, 247));
-    private static readonly SolidColorBrush EmptyBg = new(Color.FromArgb(255, 255, 255, 255));
-    private static readonly SolidColorBrush SelectedBg = new(Color.FromArgb(255, 226, 229, 234));
-    private static readonly SolidColorBrush SlotBorderBrush = new(Color.FromArgb(255, 194, 198, 212));
-    private static readonly SolidColorBrush HeaderForeground = new(Color.FromArgb(255, 255, 255, 255));
-    private static readonly SolidColorBrush SelectedStroke = new(Color.FromArgb(255, 107, 114, 125));
+    // Resolved from the palette so the picker follows a theme switch; see ApplyThemeBrushes.
+    private Brush HeaderBg = new SolidColorBrush();
+    private Brush LunchBg = new SolidColorBrush();
+    private Brush EmptyBg = new SolidColorBrush();
+    private Brush SelectedBg = new SolidColorBrush();
+    private Brush SlotBorderBrush = new SolidColorBrush();
+    private Brush HeaderForeground = new SolidColorBrush();
+    private Brush SelectedStroke = new SolidColorBrush();
 
     private TimeSlotPickerViewModel? _viewModel;
 
     public TimeSlotPickerControl()
     {
         InitializeComponent();
+        ApplyThemeBrushes();
         DataContextChanged += OnDataContextChanged;
+        ActualThemeChanged += (_, _) =>
+        {
+            ApplyThemeBrushes();
+            if (_viewModel is { } model)
+                Build(model);
+        };
+    }
+
+    private void ApplyThemeBrushes()
+    {
+        HeaderBg = ThemeBrushes.Get(this, "TimetableHeaderBrush");
+        LunchBg = ThemeBrushes.Get(this, "SurfaceSubtleBrush");
+        EmptyBg = ThemeBrushes.Get(this, "TimetableEmptyBrush");
+        SelectedBg = ThemeBrushes.Get(this, "SelectionBrush");
+        SlotBorderBrush = ThemeBrushes.Get(this, "TimetableBoundaryBrush");
+        HeaderForeground = ThemeBrushes.Get(this, "InkBrush");
+        SelectedStroke = ThemeBrushes.Get(this, "InkSecondaryBrush");
     }
 
     private void OnDataContextChanged(FrameworkElement sender, DataContextChangedEventArgs args)
@@ -131,7 +151,7 @@ public sealed partial class TimeSlotPickerControl : UserControl
         }
     }
 
-    private static Border CreateHeaderCell(string text, double fontSize, Windows.UI.Text.FontWeight fontWeight) =>
+    private Border CreateHeaderCell(string text, double fontSize, Windows.UI.Text.FontWeight fontWeight) =>
         new()
         {
             Background = HeaderBg,
@@ -158,7 +178,7 @@ public sealed partial class TimeSlotPickerControl : UserControl
         e.Handled = true;
     }
 
-    private static UIElement BuildSlotContent(TimeSlotPickerCell cell)
+    private UIElement BuildSlotContent(TimeSlotPickerCell cell)
     {
         if (cell.IsLunch)
         {

@@ -4,41 +4,99 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using TimetableScheduler.Navigation;
+using TimetableScheduler.Services;
 
 namespace TimetableScheduler.Controls;
 
 public sealed partial class AppSidebar : UserControl
 {
-    private readonly Dictionary<Button, string> _expandedContent = new();
+    private readonly Dictionary<Button, TextBlock> _navigationLabels = new();
+    private readonly Dictionary<Button, Grid> _navigationRows = new();
     private readonly List<Button> _navigationButtons = new();
+    private string? _selectedRouteKey;
 
     public AppSidebar()
     {
         InitializeComponent();
+        var schoolName = SchoolOnboardingSettings.SchoolName;
+        ProjectContextText.Text = string.IsNullOrWhiteSpace(schoolName) ? "" : $"학교: {schoolName}";
+        ProjectContextText.Visibility = string.IsNullOrWhiteSpace(schoolName)
+            ? Visibility.Collapsed
+            : Visibility.Visible;
         RegisterNavigationButtons();
         VisualStateManager.GoToState(this, "Expanded", false);
-        SetSelectedRoute(AppRoute.Home);
+        ActualThemeChanged += (_, _) => SetSelectedRoute(_selectedRouteKey);
+        SetSelectedRoute(AppRoute.ProjectList);
     }
 
     public event EventHandler<string>? NavigationRequested;
-    public event EventHandler? PaneToggleRequested;
     public bool IsCompact { get; private set; }
+
+    public void SetProjectNavigationVisible(bool isVisible, bool showDataNavigation)
+    {
+        TimetableNavigationSection.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
+        DataNavigationSection.Visibility = isVisible && showDataNavigation
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+
+        FrameworkElement[] projectNavigationElements =
+        [
+            TimetableListNavigationButton,
+            ChangeHistoryNavigationButton,
+            SemesterSettingsNavigationButton,
+            BackupRestoreNavigationButton,
+        ];
+
+        foreach (FrameworkElement element in projectNavigationElements)
+            element.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
+
+        UpdateCompactPresentation();
+    }
 
     public void TogglePane()
     {
-        IsCompact = !IsCompact;
-        SidebarPaneToggleButton.Content = IsCompact ? "»" : "«";
-        ToolTipService.SetToolTip(SidebarPaneToggleButton, IsCompact ? "사이드바 확장" : "사이드바 축소");
+        SetCompact(!IsCompact);
+    }
+
+    public void SetCompact(bool compact)
+    {
+        if (IsCompact == compact)
+            return;
+
+        IsCompact = compact;
         VisualStateManager.GoToState(this, IsCompact ? "Compact" : "Expanded", true);
 
-        foreach ((Button button, string text) in _expandedContent)
-            button.Content = IsCompact && text.Length > 0 ? text[..1] : text;
+        foreach ((Button button, TextBlock label) in _navigationLabels)
+        {
+            // Compact hides the label. The row grid also has to stop stretching, or its second
+            // column keeps the width and the icon stays pinned to the left edge.
+            label.Visibility = IsCompact ? Visibility.Collapsed : Visibility.Visible;
+            button.HorizontalContentAlignment = IsCompact
+                ? HorizontalAlignment.Center
+                : HorizontalAlignment.Stretch;
+            button.Padding = IsCompact ? new Thickness(0, 9, 0, 9) : new Thickness(12, 8, 12, 8);
+
+            if (!_navigationRows.TryGetValue(button, out var row))
+                continue;
+
+            row.HorizontalAlignment = IsCompact ? HorizontalAlignment.Center : HorizontalAlignment.Stretch;
+            row.ColumnSpacing = IsCompact ? 0 : 12;
+        }
+
+        BrandRow.HorizontalAlignment = IsCompact ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        BrandRow.Spacing = IsCompact ? 0 : 12;
+        BrandPanel.Padding = IsCompact
+            ? new Thickness(0, 20, 0, 14)
+            : new Thickness(20, 20, 16, 14);
+
+        UpdateCompactPresentation();
     }
 
     public void SetSelectedRoute(string? routeKey)
     {
+        _selectedRouteKey = routeKey;
         string? selectedKey = routeKey == AppRoute.NewProjectSetup ? AppRoute.NewProjectMethod : routeKey;
-        Brush selectedBackground = (Brush)Application.Current.Resources["AccentLimeSoftBrush"];
+        Brush selectedBackground = ThemeBrushes.Get(this, "SelectionBrush");
         foreach (Button button in _navigationButtons)
         {
             bool isSelected = button.Tag as string == selectedKey;
@@ -65,32 +123,40 @@ public sealed partial class AppSidebar : UserControl
         }
     }
 
-    private void SidebarPaneToggleButton_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            PaneToggleRequested?.Invoke(this, EventArgs.Empty);
-        }
-        catch (Exception ex)
-        {
-            App.ReportUnhandledException(ex, "사이드바 접기/펼치기 실패");
-        }
-    }
-
     private void RegisterNavigationButtons()
     {
         Button[] buttons =
         [
-            HomeNavigationButton, ProjectListNavigationButton, NewProjectNavigationButton, ProjectReadinessNavigationButton, ProjectInfoNavigationButton,
-            CourseManagementNavigationButton, ProfessorManagementNavigationButton, RoomManagementNavigationButton, SchedulingRulesNavigationButton, ExcelImportNavigationButton, ReadinessIssuesNavigationButton,
-            AutoScheduleSettingsNavigationButton, AutoScheduleProgressNavigationButton, AutoScheduleFailureNavigationButton, SolutionComparisonNavigationButton, SolutionPreviewNavigationButton,
-            SavedTimetableNavigationButton, TimetableViewerNavigationButton, ManualEditNavigationButton, ValidationReportNavigationButton, ApprovalNavigationButton, ExportNavigationButton,
-            SemesterSettingsNavigationButton, UserManagementNavigationButton, ChangeHistoryNavigationButton, BackupRestoreNavigationButton, AppSettingsNavigationButton, HelpNavigationButton,
-            NoticeNavigationButton
+            ProjectListNavigationButton, TimetableListNavigationButton, CourseManagementNavigationButton, ProfessorManagementNavigationButton,
+            RoomManagementNavigationButton, SchedulingRulesNavigationButton, ChangeHistoryNavigationButton,
+            SemesterSettingsNavigationButton, BackupRestoreNavigationButton, AppSettingsNavigationButton, HelpNavigationButton
         ];
 
         _navigationButtons.AddRange(buttons);
         foreach (Button button in buttons)
-            _expandedContent.Add(button, button.Content?.ToString() ?? string.Empty);
+        {
+            // Each row is a Grid of [FontIcon, TextBlock]; keep both for compact mode.
+            if (button.Content is Grid { Children: [_, TextBlock label] } row)
+            {
+                _navigationLabels.Add(button, label);
+                _navigationRows.Add(button, row);
+            }
+        }
+    }
+
+    private void UpdateCompactPresentation()
+    {
+        Visibility descriptionVisibility = IsCompact ? Visibility.Collapsed : Visibility.Visible;
+        BrandPanel.Visibility = Visibility.Visible;
+        BrandText.Visibility = descriptionVisibility;
+        ProjectContextText.Visibility = descriptionVisibility == Visibility.Visible
+            && !string.IsNullOrWhiteSpace(ProjectContextText.Text)
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+        ProjectSectionText.Visibility = descriptionVisibility;
+        TimetableSectionText.Visibility = !IsCompact && TimetableNavigationSection.Visibility == Visibility.Visible
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        SettingsSectionText.Visibility = descriptionVisibility;
     }
 }

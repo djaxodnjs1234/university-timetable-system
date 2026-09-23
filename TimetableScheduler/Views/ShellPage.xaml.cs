@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using TimetableScheduler.Navigation;
@@ -7,38 +9,63 @@ namespace TimetableScheduler.Views;
 
 public sealed partial class ShellPage : Page
 {
+    private const double CompactSidebarWidth = 72;
+
+    private bool _hasProjectNavigationContext;
     public ShellPage()
     {
         InitializeComponent();
-        DataContext = App.GetRequiredService<SchedulerAppContext>();
+        var context = App.GetRequiredService<SchedulerAppContext>();
+        DataContext = context;
+        context.Workspace.Changed += Workspace_Changed;
+        context.Input.PropertyChanged += Input_PropertyChanged;
 
         AppRouteRegistry.Validate();
         NavigationService.Instance.Initialize(ShellContentFrame);
         ShellSidebar.NavigationRequested += ShellSidebar_NavigationRequested;
-        ShellSidebar.PaneToggleRequested += ShellSidebar_PaneToggleRequested;
         ShellTitleBar.BackRequested += ShellTitleBar_BackRequested;
-        ShellTitleBar.HomeRequested += ShellTitleBar_HomeRequested;
         ShellTitleBar.PaneToggleRequested += ShellTitleBar_PaneToggleRequested;
         ShellTitleBar.RecentActivityRequested += ShellTitleBar_RecentActivityRequested;
         ShellTitleBar.HelpRequested += ShellTitleBar_HelpRequested;
-        ShellTitleBar.NoticeRequested += ShellTitleBar_NoticeRequested;
-        ShellTitleBar.ProfileNavigationRequested += ShellTitleBar_ProfileNavigationRequested;
-        ShellTitleBar.LogoutRequested += ShellTitleBar_LogoutRequested;
         NavigationService.Instance.Navigated += NavigationService_Navigated;
         NavigationService.Instance.NavigationFailed += NavigationService_NavigationFailed;
         App.UnhandledErrorOccurred += App_UnhandledErrorOccurred;
 
         if (ShellContentFrame.Content is null)
-            NavigationService.Instance.Navigate(AppRoute.Home);
+            NavigationService.Instance.Navigate(AppRoute.ProjectList);
     }
 
-    public event System.EventHandler? LogoutRequested;
+    private void Workspace_Changed(object? sender, System.EventArgs e)
+    {
+        if (!DispatcherQueue.HasThreadAccess)
+        {
+            DispatcherQueue.TryEnqueue(() => Workspace_Changed(sender, e));
+            return;
+        }
 
-    private void ShellSidebar_NavigationRequested(object? sender, string routeKey)
+        var context = App.GetRequiredService<SchedulerAppContext>();
+        var project = context.Workspace.LoadProjects().FirstOrDefault(row => row.Id == context.Workspace.ActiveProjectId);
+        var isFinalizedCollection = context.IsFinalizedTimetableCollectionActive;
+        ShellTitleBar.UpdateNavigationContext(
+            isFinalizedCollection ? "확정 시간표 모아보기" : project?.Name ?? "프로젝트 선택",
+            isFinalizedCollection ? "" : project?.AcademicTermDisplay ?? "",
+            CanNavigateBack(NavigationService.Instance.CurrentRouteKey));
+    }
+
+    private async void ShellSidebar_NavigationRequested(object? sender, string routeKey)
     {
         try
         {
-            NavigationService.Instance.Navigate(routeKey);
+            if (!await ConfirmManualEditDiscardAsync())
+                return;
+            if (AppBackPolicy.IsSidebarSiblingNavigation(NavigationService.Instance.CurrentRouteKey, routeKey))
+                NavigationService.Instance.NavigateReplacingCurrentExitingTimetableCreationWorkflow(routeKey);
+            else
+                NavigationService.Instance.NavigateExitingTimetableCreationWorkflow(routeKey);
+
+            // Navigating to the route already on screen is a no-op, so no Navigated event fires even
+            // though the sidebar click just ended the 시간표 생성 workflow. Refresh the chrome directly.
+            ApplyShellChrome(NavigationService.Instance.CurrentRouteKey);
         }
         catch (System.Exception ex)
         {
@@ -47,11 +74,25 @@ public sealed partial class ShellPage : Page
         }
     }
 
-    private void ShellTitleBar_BackRequested(object? sender, System.EventArgs e)
+    private async void ShellTitleBar_BackRequested(object? sender, System.EventArgs e)
     {
         try
         {
-            NavigationService.Instance.GoBack();
+            if (!await ConfirmManualEditDiscardAsync())
+                return;
+            var routeKey = NavigationService.Instance.CurrentRouteKey;
+            var parentRoute = ResolveParentRoute(routeKey);
+            if (parentRoute is null)
+            {
+                // Overlay routes (앱 설정, 도움말) have no place in the hierarchy: return to the caller.
+                NavigationService.Instance.GoBackExitingTimetableCreationWorkflow();
+                return;
+            }
+
+            var context = App.GetRequiredService<SchedulerAppContext>();
+            var preserveCreationWorkflow = context.IsTimetableCreationWorkflowActive
+                && AppBackPolicy.IsCreationFlowRoute(parentRoute);
+            NavigationService.Instance.NavigateToParent(parentRoute, preserveCreationWorkflow);
         }
         catch (System.Exception ex)
         {
@@ -60,20 +101,33 @@ public sealed partial class ShellPage : Page
         }
     }
 
-    private void ShellTitleBar_HomeRequested(object? sender, System.EventArgs e) =>
-        NavigateSafely(AppRoute.Home, "홈 이동 오류");
-
     private void ShellTitleBar_PaneToggleRequested(object? sender, System.EventArgs e) =>
-        ToggleSidebarPaneSafely();
-
-    private void ShellSidebar_PaneToggleRequested(object? sender, System.EventArgs e) =>
         ToggleSidebarPaneSafely();
 
     private void ToggleSidebarPane()
     {
         ShellSidebar.TogglePane();
-        SidebarColumn.Width = new GridLength(ShellSidebar.IsCompact ? 72 : 248);
+        SidebarColumn.Width = new GridLength(ShellSidebar.IsCompact ? 72 : 280);
     }
+
+    private void ShellBody_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        var shouldCompact = e.NewSize.Width < 1120;
+        if (ShellSidebar.IsCompact != shouldCompact)
+            ShellSidebar.SetCompact(shouldCompact);
+
+        SidebarColumn.Width = new GridLength(SidebarWidthFor(e.NewSize.Width, shouldCompact));
+
+        // The title bar no longer spans the window; it only gets the content column.
+        ShellTitleBar.SetAvailableWidth(e.NewSize.Width - SidebarColumn.Width.Value);
+    }
+
+    /// <summary>
+    /// The reference gives the sidebar about a seventh of the window. A flat width reads far too
+    /// wide on a small window and too narrow on a large one, so it scales between two bounds.
+    /// </summary>
+    private static double SidebarWidthFor(double windowWidth, bool compact) =>
+        compact ? CompactSidebarWidth : Math.Clamp(windowWidth * 0.15, 232, 300);
 
     private void ToggleSidebarPaneSafely()
     {
@@ -94,15 +148,6 @@ public sealed partial class ShellPage : Page
     private void ShellTitleBar_HelpRequested(object? sender, System.EventArgs e) =>
         NavigateSafely(AppRoute.Help, "도움말 이동 오류");
 
-    private void ShellTitleBar_NoticeRequested(object? sender, System.EventArgs e) =>
-        NavigateSafely(AppRoute.Notices, "공지사항 이동 오류");
-
-    private void ShellTitleBar_ProfileNavigationRequested(object? sender, string routeKey) =>
-        NavigateSafely(routeKey, "프로필 메뉴 이동 오류");
-
-    private void ShellTitleBar_LogoutRequested(object? sender, System.EventArgs e) =>
-        LogoutRequested?.Invoke(this, System.EventArgs.Empty);
-
     private void NavigateSafely(string routeKey, string context)
     {
         try
@@ -116,18 +161,119 @@ public sealed partial class ShellPage : Page
         }
     }
 
-    private void NavigationService_Navigated(object? sender, NavigationChangedEventArgs e)
+    private void NavigationService_Navigated(object? sender, NavigationChangedEventArgs e) =>
+        ApplyShellChrome(e.RouteKey);
+
+    private void ApplyShellChrome(string? routeKey)
     {
         try
         {
-            ShellTitleBar.UpdateNavigationContext(e.Title, e.Breadcrumb, e.CanGoBack);
-            ShellSidebar.SetSelectedRoute(e.RouteKey);
+            if (string.IsNullOrWhiteSpace(routeKey))
+                return;
+
+            UpdateProjectNavigationContext(routeKey);
+            var context = App.GetRequiredService<SchedulerAppContext>();
+            var activeProject = context.Workspace.LoadProjects()
+                .FirstOrDefault(project => project.Id == context.Workspace.ActiveProjectId);
+            var isFinalizedCollection = context.IsFinalizedTimetableCollectionActive;
+            ShellTitleBar.UpdateNavigationContext(
+                isFinalizedCollection ? "확정 시간표 모아보기" : activeProject?.Name ?? "프로젝트 선택",
+                isFinalizedCollection ? "" : activeProject?.AcademicTermDisplay ?? "",
+                CanNavigateBack(routeKey));
+            ShellTitleBar.SetProjectNavigationContext(_hasProjectNavigationContext);
+            // 편성 데이터 follows the entry mode, not a single route: hidden while 시간표 생성 owns the
+            // screen (the flow has its own 완료 button), visible when the data was opened from the sidebar.
+            var showDataNavigation = !isFinalizedCollection
+                && !context.IsTimetableCreationWorkflowActive
+                && (routeKey == AppRoute.SavedTimetable || AppBackPolicy.IsSchedulingDataRoute(routeKey));
+            ShellSidebar.SetProjectNavigationVisible(
+                _hasProjectNavigationContext,
+                showDataNavigation);
+            ShellSidebar.SetSelectedRoute(routeKey);
             NavigationErrorInfoBar.IsOpen = false;
         }
         catch (System.Exception ex)
         {
             ShowNavigationError($"페이지 상태 표시 중 오류가 발생했습니다. {ex.Message}");
             App.ReportUnhandledException(ex, "페이지 상태 표시 오류");
+        }
+    }
+
+    private static string? ResolveParentRoute(string? routeKey)
+    {
+        var context = App.GetRequiredService<SchedulerAppContext>();
+        return NavigationService.Instance.CurrentParentRoute
+            ?? AppBackPolicy.GetParentRoute(
+            routeKey,
+            context.IsTimetableCreationWorkflowActive,
+            context.IsFinalizedTimetableCollectionActive);
+    }
+
+    private void Input_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(SchedulerAppContext.Input.IsSolving))
+            return;
+
+        if (!DispatcherQueue.HasThreadAccess)
+        {
+            DispatcherQueue.TryEnqueue(() => Input_PropertyChanged(sender, e));
+            return;
+        }
+
+        ApplyShellChrome(NavigationService.Instance.CurrentRouteKey);
+    }
+
+    private async System.Threading.Tasks.Task<bool> ConfirmManualEditDiscardAsync()
+    {
+        var context = App.GetRequiredService<SchedulerAppContext>();
+        if (NavigationService.Instance.CurrentRouteKey != AppRoute.ManualEdit || !context.Manual.HasUnsavedChanges)
+            return true;
+
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = "저장하지 않은 변경사항이 있습니다",
+            Content = "변경사항을 버리고 돌아갈까요? 저장된 시간표와 편집 전 후보는 유지됩니다.",
+            PrimaryButtonText = "변경사항 버리고 돌아가기",
+            CloseButtonText = "계속 편집",
+            DefaultButton = ContentDialogButton.Close,
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+            return false;
+
+        context.Manual.ResetSession();
+        return true;
+    }
+
+    // 뒤로가기 is disabled only at the root. Overlay routes stay enabled while a caller exists.
+    private static bool CanNavigateBack(string? routeKey) =>
+        !App.GetRequiredService<SchedulerAppContext>().Input.IsSolving
+        && (ResolveParentRoute(routeKey) is not null
+        || (AppBackPolicy.IsOverlayRoute(routeKey) && NavigationService.Instance.CanGoBack));
+
+    private void UpdateProjectNavigationContext(string routeKey)
+    {
+        if ((routeKey is AppRoute.SavedTimetable or AppRoute.TimetableViewer or AppRoute.Export)
+            && App.GetRequiredService<SchedulerAppContext>().IsFinalizedTimetableCollectionActive)
+        {
+            _hasProjectNavigationContext = false;
+            return;
+        }
+
+        if (routeKey is AppRoute.ProjectList or AppRoute.NewProjectMethod or AppRoute.NewProjectSetup)
+        {
+            _hasProjectNavigationContext = false;
+            return;
+        }
+
+        if (routeKey is AppRoute.ProjectReadiness or AppRoute.ProjectInfo or
+            AppRoute.CourseManagement or AppRoute.ProfessorManagement or AppRoute.RoomManagement or
+            AppRoute.SchedulingRules or AppRoute.ExcelImport or AppRoute.ReadinessIssues or
+            AppRoute.AutoScheduleSettings or AppRoute.AutoScheduleProgress or AppRoute.AutoScheduleFailure or
+            AppRoute.SolutionPreview or AppRoute.SavedTimetable or AppRoute.TimetableViewer or
+            AppRoute.ManualEdit or AppRoute.ValidationReport or AppRoute.Export or AppRoute.ChangeHistory)
+        {
+            _hasProjectNavigationContext = true;
         }
     }
 

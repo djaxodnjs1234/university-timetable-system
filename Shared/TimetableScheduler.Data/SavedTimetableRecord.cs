@@ -7,7 +7,16 @@ public sealed record SavedTimetableRecord(
     IReadOnlyList<TimetableAssignmentRow> Assignments,
     IReadOnlyList<SavedManualCrossLinkRow>? ManualCrossLinks = null,
     string? SnapshotJson = null,
-    IReadOnlyDictionary<int, int>? LunchPeriodsByDay = null);
+    IReadOnlyDictionary<int, int>? LunchPeriodsByDay = null,
+    DateTime UpdatedAt = default);
+
+public sealed record SavedTimetableActivityRecord(
+    string Id,
+    string SavedTimetableId,
+    DateTime CreatedAt,
+    string Category,
+    string Description,
+    string? RouteKey = null);
 
 public sealed record SavedManualCrossLinkRow(
     string SourceCourseId,

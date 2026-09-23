@@ -147,8 +147,5 @@ public sealed partial class BackupRestorePage : Page
 
     private void RenderWorkspaceScope()
     {
-        BackupCourseMetric.Value = _context.Workspace.Courses.Count.ToString();
-        BackupProfessorMetric.Value = _context.Workspace.Professors.Count.ToString();
-        BackupSavedMetric.Value = _context.Workspace.SavedTimetables.Count.ToString();
     }
 }

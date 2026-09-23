@@ -1,94 +1,154 @@
-﻿<Page
+<Page
     x:Class="TimetableScheduler.Views.Pages.RoomManagementPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:c="using:TimetableScheduler.Controls">
-    <ScrollViewer Padding="{StaticResource CardPadding}">
-        <StackPanel
-            HorizontalAlignment="Stretch"
-            Spacing="{StaticResource Space24}">
-            <c:AppBreadcrumb />
-            <c:PageHeader
-                Eyebrow="정보 입력"
-                Title="강의실 정보 관리"
-                Description="WPF 입력 화면과 동일하게 강의실 유형과 수용 인원을 수정합니다." />
+    <Grid Padding="{StaticResource CardPadding}" RowSpacing="{StaticResource Space24}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid ColumnSpacing="{StaticResource Space16}">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <c:PageHeader Title="강의실 관리" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space8}" VerticalAlignment="Center">
+                <Button Content="＋  새 강의실 추가" Style="{StaticResource AccentButtonStyle}" Click="AddRoomFloatingButton_Click" />
+            </StackPanel>
+        </Grid>
 
-            <Grid ColumnSpacing="{StaticResource Space16}">
+            <Grid x:Name="RoomWorkspaceGrid" Grid.Row="1" ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition x:Name="RoomListColumn" Width="3*" />
+                    <ColumnDefinition x:Name="RoomDetailColumn" Width="2*" />
                 </Grid.ColumnDefinitions>
-                <c:MetricCard x:Name="RoomTotalMetric" Label="강의실" Detail="전체 강의실" />
-                <c:MetricCard x:Name="RoomLabMetric" Grid.Column="1" Label="실습실" Detail="실습실 표시" Variant="Info" />
-                <c:MetricCard x:Name="RoomNormalMetric" Grid.Column="2" Label="일반" Detail="비실습실" Variant="Success" />
-                <c:MetricCard x:Name="RoomCapacityMetric" Grid.Column="3" Label="수용 인원" Detail="입력값 합계" Variant="Accent" />
-            </Grid>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup>
+                        <VisualState x:Name="CompactRoomWorkspace">
+                            <VisualState.Setters>
+                                <Setter Target="RoomListColumn.Width" Value="*" />
+                                <Setter Target="RoomDetailColumn.Width" Value="0" />
+                                <Setter Target="RoomDetailPanel.(Grid.Column)" Value="0" />
+                                <Setter Target="RoomDetailPanel.(Grid.Row)" Value="1" />
+                                <Setter Target="RoomDetailPanel.Margin" Value="0,16,0,0" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="WideRoomWorkspace">
+                            <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="1100" /></VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Target="RoomListColumn.Width" Value="3*" />
+                                <Setter Target="RoomDetailColumn.Width" Value="2*" />
+                                <Setter Target="RoomDetailPanel.(Grid.Column)" Value="1" />
+                                <Setter Target="RoomDetailPanel.(Grid.Row)" Value="0" />
+                                <Setter Target="RoomDetailPanel.Margin" Value="0" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
 
-            <Border Style="{StaticResource SearchFilterBarBorderStyle}">
-                <Grid ColumnSpacing="{StaticResource Space8}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="2*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <AutoSuggestBox
-                        x:Name="RoomSearchBox"
-                        PlaceholderText="강의실명, ID, 유형 검색"
-                        TextChanged="RoomSearchBox_TextChanged" />
-                    <TextBox
-                        x:Name="NewRoomNameTextBox"
-                        Grid.Column="1"
-                        PlaceholderText="새 강의실명" />
-                    <Button
-                        Grid.Column="2"
-                        Content="추가"
-                        Style="{StaticResource AccentButtonStyle}"
-                        Click="AddRoomButton_Click" />
-                </Grid>
-            </Border>
-
-            <Grid ColumnSpacing="{StaticResource Space24}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="2*" />
-                    <ColumnDefinition Width="3*" />
-                </Grid.ColumnDefinitions>
-
-                <c:DataPanel
-                    Title="강의실 목록"
-                    Description="Excel 가져오기 항목은 WPF와 같은 데이터로 편집됩니다.">
+                <!-- Table card: no padding so the selected row fills to the card edges. -->
+                <Border Style="{StaticResource TableSurfaceStyle}">
                     <Grid>
-                        <ListView x:Name="RoomListView" MaxHeight="680" SelectionChanged="RoomListView_SelectionChanged">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Margin="16,16,16,12" ColumnSpacing="{StaticResource Space12}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <AutoSuggestBox
+                                x:Name="RoomSearchBox"
+                                PlaceholderText="강의실 번호 검색..."
+                                QueryIcon="Find"
+                                TextChanged="RoomSearchBox_TextChanged"
+                                AutomationProperties.Name="강의실 검색" />
+                            <TextBlock x:Name="RoomResultCountText" Grid.Column="1" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
+                        </Grid>
+
+                        <Border Grid.Row="1" Style="{StaticResource TableHeaderStyle}">
+                            <Grid ColumnSpacing="{StaticResource Space12}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="44" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="80" />
+                                    <ColumnDefinition Width="88" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="코드" Style="{StaticResource TableHeaderTextStyle}" />
+                                <TextBlock Grid.Column="1" Text="강의실" Style="{StaticResource TableHeaderTextStyle}" />
+                                <TextBlock Grid.Column="2" Text="정원" Style="{StaticResource TableHeaderTextStyle}" />
+                                <TextBlock Grid.Column="3" Text="유형" Style="{StaticResource TableHeaderTextStyle}" />
+                            </Grid>
+                        </Border>
+
+                        <ListView
+                            x:Name="RoomListView"
+                            Grid.Row="2"
+                            SelectionChanged="RoomListView_SelectionChanged">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Padding="{StaticResource InputPadding}" ColumnSpacing="{StaticResource Space12}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel Spacing="{StaticResource Space4}">
-                                            <TextBlock Text="{Binding HeaderId}" Style="{StaticResource CaptionTextStyle}" />
-                                            <TextBlock Text="{Binding HeaderName}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="1" Spacing="{StaticResource Space4}">
-                                            <TextBlock Text="{Binding HeaderLab}" Style="{StaticResource BodyTextStyle}" />
-                                            <TextBlock Text="{Binding HeaderCapacity}" Style="{StaticResource CaptionTextStyle}" />
-                                        </StackPanel>
-                                    </Grid>
+                                    <Border Style="{StaticResource TableRowStyle}">
+                                        <Grid ColumnSpacing="{StaticResource Space12}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="44" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="80" />
+                                                <ColumnDefinition Width="88" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding HeaderId}" Style="{StaticResource TableCellTextStyle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            <StackPanel Grid.Column="1" Spacing="{StaticResource Space4}" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding HeaderName}" Style="{StaticResource TablePrimaryTextStyle}" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding HeaderCapacity}" Style="{StaticResource TableCellTextStyle}" />
+                                            <c:StatusBadge Grid.Column="3" Value="{Binding HeaderLab}" Variant="Neutral" HorizontalAlignment="Left" />
+                                        </Grid>
+                                    </Border>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
-                        <c:EmptyState x:Name="RoomEmptyState" Visibility="Collapsed" />
-                    </Grid>
-                </c:DataPanel>
 
-                <Border Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}">
-                    <ScrollViewer MaxHeight="760">
-                        <StackPanel x:Name="RoomDetailEditorPanel" Spacing="{StaticResource Space12}" />
+                        <c:EmptyState x:Name="RoomEmptyState" Grid.Row="2" Glyph="&#xE80F;" Visibility="Collapsed" />
+                    </Grid>
+                </Border>
+
+                <Border x:Name="RoomDetailPanel" Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}">
+                    <ScrollViewer MaxHeight="820" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Spacing="{StaticResource Space16}">
+                            <TextBlock Text="강의실 상세 정보" Style="{StaticResource CardTitleTextStyle}" />
+                            <TextBlock x:Name="RoomDetailTitleText" Text="목록에서 강의실을 선택하세요." Style="{StaticResource BodyStrongTextStyle}" />
+
+                            <Grid ColumnSpacing="{StaticResource Space12}" RowSpacing="{StaticResource Space16}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                <c:FormField Label="강의실 코드">
+                                    <c:FormField.FieldContent>
+                                        <Border Style="{StaticResource InsetSurfaceStyle}">
+                                            <TextBlock x:Name="RoomCodeText" Style="{StaticResource BodyTextStyle}" TextTrimming="CharacterEllipsis" />
+                                        </Border>
+                                    </c:FormField.FieldContent>
+                                </c:FormField>
+                                <c:FormField Grid.Column="1" Label="수용 인원">
+                                    <c:FormField.FieldContent>
+                                        <NumberBox x:Name="RoomCapacityNumberBox" Minimum="0" SpinButtonPlacementMode="Compact" AutomationProperties.Name="강의실 수용 인원" />
+                                    </c:FormField.FieldContent>
+                                </c:FormField>
+                                <c:FormField Grid.Row="1" Label="강의실 유형">
+                                    <c:FormField.FieldContent>
+                                        <ToggleSwitch x:Name="RoomIsLabToggle" OnContent="실습실" OffContent="일반 강의실" AutomationProperties.Name="실습실 여부" />
+                                    </c:FormField.FieldContent>
+                                </c:FormField>
+                            </Grid>
+
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space8}">
+                                <Button x:Name="DeleteRoomButton" Content="삭제" Style="{StaticResource DangerButtonStyle}" Click="DeleteRoomButton_Click" />
+                                <Button x:Name="SaveRoomInfoButton" Content="기본 정보 저장" Style="{StaticResource PrimaryButtonStyle}" Click="SaveRoomInfoButton_Click" AutomationProperties.Name="강의실 기본 정보 저장" />
+                            </StackPanel>
+                        </StackPanel>
                     </ScrollViewer>
                 </Border>
             </Grid>
+        <StackPanel Grid.Row="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Orientation="Horizontal" Spacing="{StaticResource Space8}" Canvas.ZIndex="1">
+            <Button x:Name="CompleteInputButton" Content="완료" Style="{StaticResource PrimaryButtonStyle}" Click="CompleteInputButton_Click" Visibility="Collapsed" />
         </StackPanel>
-    </ScrollViewer>
+    </Grid>
 </Page>

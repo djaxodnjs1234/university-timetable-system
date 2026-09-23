@@ -10,6 +10,7 @@ using TimetableScheduler.Domain;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
 using TimetableScheduler.ViewModel.Grid;
+using Windows.System;
 using Windows.Storage.Pickers;
 using WinRT.Interop;
 
@@ -50,6 +51,7 @@ public sealed partial class ExportPage : Page
             ExportStatusBadge.Value = "대기";
             ExportStatusBadge.Variant = "Warning";
             ExportStatusText.Text = "내보낼 저장 시간표가 없습니다.";
+            ExportAssignmentCountBadge.Value = "수업 -";
             ExportTimetablePreviewGrid.MinimumTimetableColumns = 0;
             ExportTimetablePreviewGrid.SetGrid((UnifiedTimetableViewModel?)null, "");
             ExecuteExportButton.IsEnabled = false;
@@ -75,9 +77,11 @@ public sealed partial class ExportPage : Page
         ExportFileNameTextBox.Text = SafeFileBaseName(_record.Name);
         ExportStatusBadge.Value = "Excel";
         ExportStatusBadge.Variant = "Success";
-        ExportStatusText.Text = $"{_record.Name} · 수업 {_record.Assignments.Count}개를 Excel 통합 문서로 내보낼 수 있습니다.";
+        ExportAssignmentCountBadge.Value = $"수업 {_record.Assignments.Count}개";
+        // The class count leads as a tile, so the sentence no longer repeats it.
+        ExportStatusText.Text = $"{_record.Name}를 Excel 통합 문서로 내보낼 수 있습니다.";
         ExecuteExportButton.IsEnabled = true;
-        PreviewExportButton.IsEnabled = true;
+        PreviewExportButton.IsEnabled = !_context.IsFinalizedTimetableCollectionActive;
         ExportInfoBar.IsOpen = false;
     }
 
@@ -136,7 +140,16 @@ public sealed partial class ExportPage : Page
                 $"Excel 파일을 저장했습니다: {fileName}",
                 AppRoute.Export,
                 record.Id);
-            ShowInfo("내보내기를 완료했습니다.", InfoBarSeverity.Success);
+            try
+            {
+                await Launcher.LaunchFileAsync(file);
+            }
+            catch { }
+            NavigationService.Instance.Navigate(
+                AppRoute.SavedTimetable,
+                _context.IsFinalizedTimetableCollectionActive
+                    ? new FinalizedTimetableCollectionRequest()
+                    : null);
         }
         catch (Exception ex)
         {
@@ -147,7 +160,7 @@ public sealed partial class ExportPage : Page
 
     private void PreviewExportButton_Click(object sender, RoutedEventArgs e)
     {
-        if (!HasRecord(out var record))
+        if (_context.IsFinalizedTimetableCollectionActive || !HasRecord(out var record))
             return;
 
         _context.StartManualEditFromSavedTimetable(record);
@@ -156,6 +169,12 @@ public sealed partial class ExportPage : Page
 
     private void CancelExportButton_Click(object sender, RoutedEventArgs e)
     {
+        if (_context.IsFinalizedTimetableCollectionActive)
+        {
+            NavigationService.Instance.Navigate(AppRoute.SavedTimetable, new FinalizedTimetableCollectionRequest());
+            return;
+        }
+
         if (!NavigationService.Instance.GoBack())
             NavigationService.Instance.Navigate(AppRoute.TimetableViewer);
     }

@@ -5,15 +5,28 @@
     xmlns:c="using:TimetableScheduler.Controls">
     <ScrollViewer Padding="{StaticResource CardPadding}">
         <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
-            <c:AppBreadcrumb />
             <c:PageHeader
                 Eyebrow="프로젝트 정보"
-                Title="프로젝트 기본 정보"
-                Description="현재 앱은 단일 로컬 작업공간으로 동작합니다." />
+                Title="프로젝트 기본 정보" />
+            <InfoBar x:Name="ProjectInfoBar" IsOpen="False" />
             <Border Style="{StaticResource SurfaceCardStyle}">
-                <StackPanel Spacing="8">
-                    <TextBlock Text="프로젝트 메타데이터 저장 기능은 아직 연결되어 있지 않습니다." FontSize="{StaticResource CardTitleSize}" FontWeight="SemiBold" />
-                    <TextBlock Text="현재 작업 데이터는 로컬 DB와 백업/복원 기능으로 관리됩니다." TextWrapping="Wrap" Foreground="{StaticResource InkSecondaryBrush}" />
+                <StackPanel Spacing="{StaticResource Space12}">
+                    <TextBox x:Name="ProjectNameTextBox" Header="프로젝트명" />
+                    <Grid ColumnSpacing="{StaticResource Space12}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <NumberBox x:Name="AcademicYearNumberBox" Header="학년도" Minimum="2000" Maximum="2100" SpinButtonPlacementMode="Compact" />
+                        <ComboBox x:Name="SemesterComboBox" Grid.Column="1" Header="학기">
+                            <ComboBoxItem Content="1학기" /><ComboBoxItem Content="여름학기" /><ComboBoxItem Content="2학기" /><ComboBoxItem Content="겨울학기" />
+                        </ComboBox>
+                    </Grid>
+                    <TextBox x:Name="DepartmentTextBox" Header="학과" IsEnabled="False" />
+                    <TextBox x:Name="ProjectIdTextBox" Header="Project ID" IsEnabled="False" />
+                    <TextBox x:Name="CreatedAtTextBox" Header="생성일" IsEnabled="False" />
+                    <TextBlock Text="학과·생성일은 현재 프로젝트 저장 정책상 읽기 전용입니다." Style="{StaticResource CaptionTextStyle}" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space8}">
+                        <Button x:Name="CancelProjectInfoButton" Content="취소" Style="{StaticResource OutlineButtonStyle}" Click="CancelProjectInfoButton_Click" />
+                        <Button x:Name="SaveProjectInfoButton" Content="저장" Style="{StaticResource AccentButtonStyle}" Click="SaveProjectInfoButton_Click" />
+                    </StackPanel>
                 </StackPanel>
             </Border>
         </StackPanel>

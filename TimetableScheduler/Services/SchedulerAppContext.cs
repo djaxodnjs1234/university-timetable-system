@@ -3,6 +3,9 @@ using System.Collections.ObjectModel;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
+using TimetableScheduler.Scoring;
+using TimetableScheduler.Solver;
 using Microsoft.Extensions.DependencyInjection;
 using TimetableScheduler.Data;
 using TimetableScheduler.Navigation;
@@ -15,7 +18,6 @@ namespace TimetableScheduler.Services;
 public sealed class SchedulerAppContext
 {
     private static readonly TimeSpan WorkspaceReloadCooldown = TimeSpan.FromSeconds(5);
-    private readonly SqliteRepository _repo;
     private DateTime _lastWorkspaceReloadAt = DateTime.MinValue;
     private IReadOnlyList<ReadinessIssueDisplayRow>? _readinessIssuesCache;
 
@@ -25,19 +27,23 @@ public sealed class SchedulerAppContext
     public TimetableSelectionViewModel Selection { get; }
     public ManualEditViewModel Manual { get; }
     public ObservableCollection<SchedulerActivityRecord> ActivityRecords { get; } = new();
-    public SchedulerCurrentUser CurrentUser { get; private set; } = SchedulerCurrentUser.Development;
     public SavedTimetableRecord? LastGeneratedTimetable { get; private set; }
-    private readonly Dictionary<string, TimetableApprovalState> _approvalStates = new(StringComparer.Ordinal);
+    public SchedulingRunBundle? CurrentSchedulingRun { get; private set; }
+    public string CurrentProjectId => Workspace.ActiveProjectId;
+    public string? CurrentRunId => CurrentSchedulingRun?.Run.Id;
+    public string? SelectedCandidateId => CurrentSchedulingRun?.Run.SelectedCandidateId;
+    public string? CurrentTimetableId => Selection.SelectedTimetable?.Id;
+    public bool IsTimetableCreationWorkflowActive { get; private set; }
+    public bool IsFinalizedTimetableCollectionActive { get; private set; }
+    private int _runLogSequence;
 
     public SchedulerAppContext(
-        SqliteRepository repo,
         WorkspaceService workspace,
         DataInputViewModel input,
         ResultsViewModel results,
         TimetableSelectionViewModel selection,
         ManualEditViewModel manual)
     {
-        _repo = repo;
         Workspace = workspace;
         Input = input;
         Results = results;
@@ -47,88 +53,90 @@ public sealed class SchedulerAppContext
         Input.SolveCompleted += (_, ranked) =>
         {
             Results.SetSolutions(ranked, Input.CurrentSnapshot());
+            PersistCompletedSchedulingRun(ranked);
         };
-    }
-
-    public void SignIn(string accountId, bool isDevelopmentSkip)
-    {
-        var normalizedAccountId = string.IsNullOrWhiteSpace(accountId)
-            ? "dev@local"
-            : accountId.Trim();
-        var name = isDevelopmentSkip
-            ? "개발 사용자"
-            : DisplayNameFromAccount(normalizedAccountId);
-
-        CurrentUser = new SchedulerCurrentUser(
-            name,
-            isDevelopmentSkip ? "개발 단계" : "학교 계정",
-            normalizedAccountId);
-    }
-
-    public void SignOut()
-    {
-        CurrentUser = SchedulerCurrentUser.Development;
-    }
-
-    public IReadOnlyList<AppUserRecord> GetRegisteredUsers() => _repo.LoadUsers();
-
-    public bool TrySignIn(string accountId, string password, out string message)
-    {
-        message = "";
-        var normalizedAccountId = NormalizeAccountId(accountId);
-        if (string.IsNullOrWhiteSpace(normalizedAccountId) || string.IsNullOrWhiteSpace(password))
-        {
-            message = "아이디와 비밀번호를 입력해 주세요.";
-            return false;
-        }
-
-        var user = _repo.FindUserByCredentials(normalizedAccountId, password);
-        if (user == null)
-        {
-            message = "아이디 또는 비밀번호가 일치하지 않습니다.";
-            return false;
-        }
-
-        CurrentUser = new SchedulerCurrentUser(
-            user.DisplayName,
-            "가입 사용자",
-            user.Id);
-        return true;
-    }
-
-    public bool TryRegister(string accountId, string password, out string message)
-    {
-        message = "";
-        var normalizedAccountId = NormalizeAccountId(accountId);
-        if (string.IsNullOrWhiteSpace(normalizedAccountId) || string.IsNullOrWhiteSpace(password))
-        {
-            message = "아이디와 비밀번호를 입력해 주세요.";
-            return false;
-        }
-
-        var displayName = DisplayNameFromAccount(normalizedAccountId);
-        if (!_repo.TryCreateUser(normalizedAccountId, password, displayName))
-        {
-            message = "이미 가입된 아이디입니다.";
-            return false;
-        }
-
-        CurrentUser = new SchedulerCurrentUser(displayName, "가입 사용자", normalizedAccountId);
-        return true;
-    }
-
-    private static string NormalizeAccountId(string accountId) => accountId.Trim();
-
-    private static string DisplayNameFromAccount(string accountId)
-    {
-        var atIndex = accountId.IndexOf('@');
-        var displayName = atIndex > 0 ? accountId[..atIndex] : accountId;
-        return string.IsNullOrWhiteSpace(displayName) ? "사용자" : displayName;
+        RestoreLatestSchedulingRun();
     }
 
     public void RefreshInput() => Input.OnNavigatedTo();
 
     public void RefreshSelection() => Selection.OnNavigatedTo();
+
+    public void BeginTimetableCreationWorkflow() => IsTimetableCreationWorkflowActive = true;
+
+    public void EndTimetableCreationWorkflow() => IsTimetableCreationWorkflowActive = false;
+
+    public void BeginFinalizedTimetableCollection()
+    {
+        EndTimetableCreationWorkflow();
+        IsFinalizedTimetableCollectionActive = true;
+        Selection.SelectedTimetable = null;
+    }
+
+    public void EndFinalizedTimetableCollection() => IsFinalizedTimetableCollectionActive = false;
+
+    public ProjectRecord StartBlankProject(string name) =>
+        StartBlankProject(name, DateTime.Now.Year, "미지정 학기");
+
+    public ProjectRecord StartBlankProject(string name, int academicYear, string semesterName)
+    {
+        EndFinalizedTimetableCollection();
+        var project = Workspace.CreateEmptyProject(name, academicYear, semesterName);
+        ResetForProjectChange();
+        return project;
+    }
+
+    public ProjectRecord StartProjectFromExcel(string name) => StartBlankProject(name);
+
+    public ProjectRecord StartProjectFromExcel(string name, int academicYear, string semesterName) =>
+        StartBlankProject(name, academicYear, semesterName);
+
+    public ProjectRecord CloneProject(string sourceProjectId, string name)
+    {
+        var project = Workspace.CloneProject(sourceProjectId, name);
+        ResetForProjectChange();
+        return project;
+    }
+
+    public ProjectRecord CloneProject(
+        string sourceProjectId,
+        string name,
+        int academicYear,
+        string semesterName)
+    {
+        EndFinalizedTimetableCollection();
+        var project = Workspace.CloneProject(sourceProjectId, name, academicYear, semesterName);
+        ResetForProjectChange();
+        return project;
+    }
+
+    public void SelectProject(string projectId)
+    {
+        Workspace.SelectProject(projectId);
+        Manual.ResetSession();
+        ResetForProjectChange();
+    }
+
+    public void DeleteProject(string projectId)
+    {
+        Workspace.DeleteProject(projectId);
+        ResetForProjectChange();
+    }
+
+    private void ResetForProjectChange()
+    {
+        EndTimetableCreationWorkflow();
+        _lastWorkspaceReloadAt = DateTime.UtcNow;
+        LastGeneratedTimetable = null;
+        CurrentSchedulingRun = null;
+        _runLogSequence = 0;
+        Results.SetSolutions(Array.Empty<RankedSolution>(), Workspace.SchedulingSnapshot());
+        Selection.SelectedTimetable = null;
+        RefreshInput();
+        RefreshSelection();
+        InvalidateReadinessIssues();
+        RestoreLatestSchedulingRun();
+    }
 
     public void RefreshWorkspace(bool force = false)
     {
@@ -136,7 +144,13 @@ public sealed class SchedulerAppContext
         if (!force && now - _lastWorkspaceReloadAt < WorkspaceReloadCooldown)
             return;
 
+        var selectedTimetableId = CurrentTimetableId;
         Workspace.Reload();
+        if (!string.IsNullOrWhiteSpace(selectedTimetableId))
+        {
+            Selection.SelectedTimetable = Workspace.SavedTimetables.FirstOrDefault(
+                timetable => string.Equals(timetable.Id, selectedTimetableId, StringComparison.Ordinal));
+        }
         _lastWorkspaceReloadAt = now;
         InvalidateReadinessIssues();
     }
@@ -151,16 +165,141 @@ public sealed class SchedulerAppContext
 
     public void InvalidateReadinessIssues() => _readinessIssuesCache = null;
 
+    public SchedulingRunRecord BeginSchedulingRun()
+    {
+        var run = new SchedulingRunRecord(
+            Guid.NewGuid().ToString(), Workspace.ActiveProjectId, DateTime.UtcNow, null, "RUNNING",
+            Math.Max(1, Input.TotalSolutions), Math.Max(1, Input.TimeLimitSec),
+            Math.Clamp(Input.DiversityLevel, 1, 3), Input.RandomSeed,
+            Math.Clamp(Input.ExistingTimetableRetentionRate, 0, 100),
+            Math.Max(0, Input.PreferenceWeight),
+            JsonSerializer.Serialize(Input.CurrentSnapshot()));
+        Workspace.CreateSchedulingRun(run);
+        CurrentSchedulingRun = new SchedulingRunBundle(run, Array.Empty<SchedulingRunLogRecord>(),
+            Array.Empty<SchedulingCandidateRecord>(), Array.Empty<SchedulingCandidateAssignmentRecord>());
+        _runLogSequence = 0;
+        AddSchedulingRunLog("INFO", "자동 편성 실행을 시작했습니다.");
+        return run;
+    }
+
+    public void AddSchedulingRunLog(string level, string message)
+    {
+        if (CurrentSchedulingRun is null || string.IsNullOrWhiteSpace(message)) return;
+        var log = new SchedulingRunLogRecord(Guid.NewGuid().ToString(), CurrentSchedulingRun.Run.Id,
+            DateTime.UtcNow, level, message.Trim(), ++_runLogSequence);
+        Workspace.AddSchedulingRunLog(log);
+        CurrentSchedulingRun = CurrentSchedulingRun with { Logs = CurrentSchedulingRun.Logs.Append(log).ToList() };
+    }
+
+    public void FinishSchedulingRun(string status, string message)
+    {
+        if (CurrentSchedulingRun is null) return;
+        AddSchedulingRunLog(status == "FAILED" ? "ERROR" : "INFO", message);
+        Workspace.CompleteSchedulingRun(CurrentSchedulingRun.Run.Id, status,
+            Array.Empty<SchedulingCandidateRecord>(), Array.Empty<SchedulingCandidateAssignmentRecord>());
+        CurrentSchedulingRun = Workspace.GetLatestSchedulingRun();
+    }
+
+    private void PersistCompletedSchedulingRun(IReadOnlyList<RankedSolution> ranked)
+    {
+        if (CurrentSchedulingRun is null) return;
+        var candidates = new List<SchedulingCandidateRecord>();
+        var assignments = new List<SchedulingCandidateAssignmentRecord>();
+        for (var rank = 0; rank < ranked.Count; rank++)
+        {
+            var solution = ranked[rank];
+            var candidateId = $"{CurrentSchedulingRun.Run.Id}:candidate:{rank + 1}";
+            candidates.Add(new SchedulingCandidateRecord(candidateId, CurrentSchedulingRun.Run.Id, rank + 1,
+                solution.Score.Total, solution.Score.Sc01, solution.Score.Sc02, solution.Score.Sc03, solution.Score.Sc04,
+                JsonSerializer.Serialize(solution.LunchPeriodsByDay ?? new Dictionary<int, int>())));
+            for (var index = 0; index < solution.Assignment.Count; index++)
+            {
+                var row = solution.Assignment[index];
+                assignments.Add(new SchedulingCandidateAssignmentRecord(candidateId, index, row.CourseId,
+                    row.Day, row.Period, row.RoomId, row.AssignmentId));
+            }
+        }
+        Workspace.CompleteSchedulingRun(CurrentSchedulingRun.Run.Id, "COMPLETED", candidates, assignments);
+        CurrentSchedulingRun = Workspace.GetLatestSchedulingRun();
+        _runLogSequence = CurrentSchedulingRun?.Logs.Count ?? 0;
+        AddSchedulingRunLog("INFO", $"후보 {ranked.Count}개 생성을 완료했습니다.");
+    }
+
+    public bool RestoreLatestSchedulingRun()
+    {
+        var bundle = Workspace.GetLatestSchedulingRun();
+        CurrentSchedulingRun = bundle;
+        _runLogSequence = bundle?.Logs.Count ?? 0;
+        if (bundle is null || bundle.Candidates.Count == 0) return false;
+        var snapshot = JsonSerializer.Deserialize<AppData>(bundle.Run.SnapshotJson) ?? Workspace.SchedulingSnapshot();
+        var ranked = bundle.Candidates.OrderBy(row => row.Rank).Select(candidate =>
+        {
+            var assignment = bundle.Assignments.Where(row => row.CandidateId == candidate.Id)
+                .OrderBy(row => row.Sequence)
+                .Select(row => new SolutionAssignment(row.CourseId, row.Day, row.Period, row.RoomId, row.AssignmentId)).ToList();
+            var lunch = JsonSerializer.Deserialize<Dictionary<int, int>>(candidate.LunchPeriodsJson);
+            return new RankedSolution(assignment,
+                new SolutionScore(candidate.Sc01, candidate.Sc02, candidate.Sc03, candidate.Sc04, candidate.TotalScore), lunch);
+        }).ToList();
+        Results.SetSolutions(ranked, snapshot);
+        if (!string.IsNullOrWhiteSpace(bundle.Run.SelectedCandidateId))
+        {
+            var selectedIndex = bundle.Candidates.OrderBy(row => row.Rank)
+                .ToList().FindIndex(candidate => candidate.Id == bundle.Run.SelectedCandidateId);
+            if (selectedIndex >= 0 && selectedIndex < Results.Solutions.Count)
+                Results.SelectedSolution = Results.Solutions[selectedIndex];
+        }
+        var savedId = bundle.Run.SavedTimetableId;
+        Selection.SelectedTimetable = !string.IsNullOrWhiteSpace(savedId)
+            ? Workspace.SavedTimetables.FirstOrDefault(row => row.Id == savedId)
+            : Workspace.SavedTimetables.FirstOrDefault();
+        LastGeneratedTimetable = Selection.SelectedTimetable;
+        return true;
+    }
+
+    public SavedTimetableRecord? PromoteSelectedCandidate(string? name = null)
+    {
+        var bundle = CurrentSchedulingRun;
+        var selected = Results.SelectedSolution;
+        if (bundle is null || selected is null) return null;
+        var index = Results.Solutions.IndexOf(selected);
+        if (index < 0 || index >= bundle.Candidates.Count) return null;
+        if (TimetableValidator.Validate(Workspace, selected.Assignment, selected.LunchPeriodsByDay)
+            .Any(issue => issue.IsError))
+            return null;
+        var candidate = bundle.Candidates.OrderBy(row => row.Rank).ElementAt(index);
+        var record = Workspace.PromoteSchedulingCandidate(bundle.Run.Id, candidate.Id,
+            string.IsNullOrWhiteSpace(name) ? Workspace.SuggestNextTimetableName() : name.Trim());
+        CurrentSchedulingRun = Workspace.GetLatestSchedulingRun();
+        Selection.SelectedTimetable = record;
+        LastGeneratedTimetable = record;
+        return record;
+    }
+
     public bool StartManualEditFromSelectedSolution(string saveName = "")
     {
         if (Results.SelectedSolution == null)
             return false;
 
+        var resolvedSaveName = string.IsNullOrWhiteSpace(saveName)
+            ? $"수동 편집 시간표 {DateTime.Now:yyyy-MM-dd HH:mm}"
+            : saveName;
         Manual.LoadFromSnapshot(
             Results.CurrentSnapshot,
             Results.SelectedSolution,
-            saveName);
+            resolvedSaveName);
         return true;
+    }
+
+    public void StartNewManualTimetable()
+    {
+        Selection.SelectedTimetable = null;
+        Manual.LoadFromSnapshot(
+            Workspace.SchedulingSnapshot(),
+            new RankedSolution(
+                Array.Empty<SolutionAssignment>(),
+                new SolutionScore(0, 0, 0, 0, 0)),
+            $"새 시간표 {DateTime.Now:yyyy-MM-dd HH:mm}");
     }
 
     public bool StartManualEditFromSavedTimetable(SavedTimetableRecord? record)
@@ -171,6 +310,12 @@ public sealed class SchedulerAppContext
         Selection.SelectedTimetable = record;
         Input.LoadForExistingTimetable(record);
         Manual.LoadFromSavedTimetable(record);
+        RecordActivity(
+            "시간표 불러오기",
+            record.Name,
+            "수동 편집에서 저장된 시간표를 불러왔습니다.",
+            AppRoute.ManualEdit,
+            record.Id);
         return true;
     }
 
@@ -206,16 +351,53 @@ public sealed class SchedulerAppContext
 
         var record = string.IsNullOrWhiteSpace(id)
             ? Selection.SelectedTimetable ?? Workspace.SavedTimetables.FirstOrDefault()
-            : Workspace.SavedTimetables.FirstOrDefault(item => item.Id == id)
-                ?? Workspace.SavedTimetables.FirstOrDefault();
+            : Workspace.SavedTimetables.FirstOrDefault(item => item.Id == id);
 
         Selection.SelectedTimetable = record;
         return record;
     }
 
+    public bool FinalizeSelectedSavedTimetable()
+    {
+        var timetable = SelectSavedTimetable(CurrentTimetableId);
+        if (timetable is null)
+            return false;
+
+        Workspace.FinalizeSavedTimetable(timetable.Id);
+        var refreshed = Workspace.SavedTimetables.FirstOrDefault(item => item.Id == timetable.Id);
+        Selection.SelectedTimetable = refreshed;
+        LastGeneratedTimetable = refreshed;
+        RecordActivity(
+            "시간표 확정",
+            timetable.Name,
+            "최종 검증을 통과한 시간표를 프로젝트의 확정 시간표로 지정했습니다.",
+            AppRoute.ValidationReport,
+            timetable.Id);
+        return true;
+    }
+
+    public bool UnfinalizeSelectedSavedTimetable()
+    {
+        var timetable = SelectSavedTimetable(CurrentTimetableId);
+        if (timetable is null || !string.Equals(Workspace.FinalizedTimetableId, timetable.Id, StringComparison.Ordinal))
+            return false;
+
+        Workspace.UnfinalizeSavedTimetable(timetable.Id);
+        var refreshed = Workspace.SavedTimetables.FirstOrDefault(item => item.Id == timetable.Id);
+        Selection.SelectedTimetable = refreshed;
+        LastGeneratedTimetable = refreshed;
+        RecordActivity(
+            "시간표 확정 취소",
+            timetable.Name,
+            "프로젝트의 확정 시간표 지정을 취소했습니다.",
+            AppRoute.ValidationReport,
+            timetable.Id);
+        return true;
+    }
+
     public bool EnsureManualEditLoaded()
     {
-        if (Manual.Grid.Cells.Count > 0)
+        if (Manual.BaseSolution != null)
             return true;
 
         if (StartManualEditFromSelectedSolution())
@@ -242,7 +424,61 @@ public sealed class SchedulerAppContext
             routeKey,
             timetableId);
         ActivityRecords.Insert(0, record);
+        if (!string.IsNullOrWhiteSpace(timetableId)
+            && Workspace.SavedTimetables.Any(item => string.Equals(item.Id, timetableId, StringComparison.Ordinal)))
+        {
+            Workspace.AddSavedTimetableActivity(new SavedTimetableActivityRecord(
+                Guid.NewGuid().ToString(),
+                timetableId,
+                record.CreatedAt,
+                category,
+                description,
+                routeKey));
+        }
         return record;
+    }
+
+    public void RecordActivityForSelectedTimetable(
+        string category,
+        string description,
+        string? routeKey = null)
+    {
+        var timetable = Selection.SelectedTimetable;
+        if (timetable is null)
+            return;
+
+        RecordActivity(category, timetable.Name, description, routeKey, timetable.Id);
+    }
+
+    public IReadOnlyList<SchedulerActivityRecord> BuildTimetableActivityHistory(string timetableId)
+    {
+        var timetable = Workspace.SavedTimetables
+            .FirstOrDefault(item => string.Equals(item.Id, timetableId, StringComparison.Ordinal));
+        if (timetable is null)
+            return Array.Empty<SchedulerActivityRecord>();
+
+        var history = Workspace.GetSavedTimetableActivities(timetableId)
+            .Select(activity => new SchedulerActivityRecord(
+                activity.CreatedAt,
+                activity.Category,
+                timetable.Name,
+                activity.Description,
+                activity.RouteKey,
+                timetableId))
+            .ToList();
+        if (history.Count > 0)
+            return history;
+
+        return new[]
+        {
+            new SchedulerActivityRecord(
+                timetable.CreatedAt,
+                "시간표 저장",
+                timetable.Name,
+                "저장된 시간표입니다.",
+                AppRoute.TimetableViewer,
+                timetable.Id),
+        };
     }
 
     public IReadOnlyList<SchedulerActivityRecord> BuildActivityHistory()
@@ -269,92 +505,6 @@ public sealed class SchedulerAppContext
             .ToList();
     }
 
-    public TimetableApprovalState? GetApprovalState(string? timetableId) =>
-        string.IsNullOrWhiteSpace(timetableId)
-            ? null
-            : _approvalStates.GetValueOrDefault(timetableId);
-
-    public TimetableApprovalState ApproveTimetable(
-        SavedTimetableRecord record,
-        string reviewer,
-        string comment)
-    {
-        var state = new TimetableApprovalState(
-            record.Id,
-            record.Name,
-            "승인됨",
-            reviewer,
-            comment,
-            DateTime.Now,
-            IsConfirmed: false);
-        _approvalStates[record.Id] = state;
-        RecordActivity(
-            "승인",
-            record.Name,
-            string.IsNullOrWhiteSpace(comment)
-                ? $"{reviewer} 사용자가 시간표를 승인했습니다."
-                : $"{reviewer} 사용자가 시간표를 승인했습니다. 의견: {comment}",
-            AppRoute.Approval,
-            record.Id);
-        return state;
-    }
-
-    public TimetableApprovalState RejectTimetable(
-        SavedTimetableRecord record,
-        string reviewer,
-        string comment)
-    {
-        var state = new TimetableApprovalState(
-            record.Id,
-            record.Name,
-            "반려",
-            reviewer,
-            comment,
-            DateTime.Now,
-            IsConfirmed: false);
-        _approvalStates[record.Id] = state;
-        RecordActivity(
-            "반려",
-            record.Name,
-            string.IsNullOrWhiteSpace(comment)
-                ? $"{reviewer} 사용자가 시간표를 반려했습니다."
-                : $"{reviewer} 사용자가 시간표를 반려했습니다. 의견: {comment}",
-            AppRoute.Approval,
-            record.Id);
-        return state;
-    }
-
-    public TimetableApprovalState ConfirmTimetable(
-        SavedTimetableRecord record,
-        string reviewer,
-        string comment)
-    {
-        var state = new TimetableApprovalState(
-            record.Id,
-            record.Name,
-            "최종 확정",
-            reviewer,
-            comment,
-            DateTime.Now,
-            IsConfirmed: true);
-        _approvalStates[record.Id] = state;
-        Selection.SelectedTimetable = record;
-        RecordActivity(
-            "확정",
-            record.Name,
-            string.IsNullOrWhiteSpace(comment)
-                ? $"{reviewer} 사용자가 시간표를 최종 확정했습니다."
-                : $"{reviewer} 사용자가 시간표를 최종 확정했습니다. 의견: {comment}",
-            AppRoute.Export,
-            record.Id);
-        return state;
-    }
-}
-
-public sealed record SchedulerCurrentUser(string Name, string Role, string Email)
-{
-    public static SchedulerCurrentUser Development { get; } =
-        new("개발 사용자", "개발 단계", "dev@local");
 }
 
 public sealed record SchedulerActivityRecord(
@@ -364,15 +514,6 @@ public sealed record SchedulerActivityRecord(
     string Description,
     string? RouteKey = null,
     string? TimetableId = null);
-
-public sealed record TimetableApprovalState(
-    string TimetableId,
-    string TimetableName,
-    string Status,
-    string Reviewer,
-    string Comment,
-    DateTime UpdatedAt,
-    bool IsConfirmed);
 
 public static class SchedulerAppServices
 {
@@ -389,25 +530,8 @@ public static class SchedulerAppServices
         services.AddSingleton<SchedulerAppContext>();
 
         var provider = services.BuildServiceProvider();
-        AutoImportIfEmpty(provider, dataDir);
         provider.GetRequiredService<SchedulerAppContext>().RefreshInput();
         return provider;
-    }
-
-    private static void AutoImportIfEmpty(IServiceProvider provider, string dataDir)
-    {
-        var workspace = provider.GetRequiredService<WorkspaceService>();
-        if (workspace.Courses.Count > 0)
-            return;
-
-        var xlsxPath = Directory
-            .EnumerateFiles(dataDir, "*.xlsx")
-            .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
-            .FirstOrDefault();
-        if (xlsxPath == null)
-            return;
-
-        workspace.ImportFromXlsx(xlsxPath);
     }
 
     private static string FindDataDir()

@@ -2,70 +2,239 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:c="using:TimetableScheduler.Controls">
-    <ScrollViewer Padding="{StaticResource CardPadding}">
-        <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
-            <c:AppBreadcrumb />
-            <c:PageHeader Eyebrow="자동 편성" Title="자동 편성 설정" Description="DB 입력 데이터를 확인하고 지원되는 생성 설정을 선택합니다." />
-            <c:StepIndicator />
-
-            <Grid ColumnSpacing="{StaticResource Space16}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <c:MetricCard x:Name="CourseCountMetric" Label="교과목" Detail="DB 입력" Variant="Info" />
-                <c:MetricCard x:Name="ProfessorCountMetric" Grid.Column="1" Label="교수" Detail="DB 입력" Variant="Info" />
-                <c:MetricCard x:Name="RoomCountMetric" Grid.Column="2" Label="강의실" Detail="DB 입력" Variant="Info" />
-                <c:MetricCard x:Name="IssueCountMetric" Grid.Column="3" Label="차단 문제" Detail="준비 상태 검증" Variant="Error" />
-            </Grid>
+    <ScrollViewer Padding="{StaticResource CardPadding}" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
+        <StackPanel x:Name="SettingsRoot" HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="SettingsWidthStates">
+                    <VisualState x:Name="NarrowSettings">
+                        <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="0" /></VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Target="SettingsInspectorColumn.Width" Value="0" />
+                            <Setter Target="SettingsRightColumn.(Grid.Row)" Value="1" />
+                            <Setter Target="SettingsRightColumn.(Grid.Column)" Value="0" />
+                            <Setter Target="SettingsRightColumn.Margin" Value="0,16,0,0" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="RegularSettings"><VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="1100" /></VisualState.StateTriggers></VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <c:PageHeader Eyebrow="자동 편성" Title="자동 편성 설정" />
 
             <Grid ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="3*" />
-                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition x:Name="SettingsInspectorColumn" Width="2*" />
                 </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <StackPanel Spacing="{StaticResource Space16}">
-                    <c:DataPanel Title="생성 설정" Description="자동 편성에서 지원하는 입력값과 연결된 설정입니다.">
-                        <StackPanel Spacing="{StaticResource Space12}">
-                            <Grid ColumnSpacing="{StaticResource Space12}">
+                    <c:DataPanel Title="기본 정보 설정" Description="자동 편성에서 지원하는 입력값과 연결된 설정입니다.">
+                        <StackPanel Spacing="{StaticResource Space16}">
+                            <StackPanel Spacing="{StaticResource Space16}">
+                            <Grid ColumnSpacing="{StaticResource Space12}" RowSpacing="{StaticResource Space16}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <NumberBox x:Name="CandidateCountNumberBox" Header="생성 후보 수" Minimum="1" SpinButtonPlacementMode="Compact" />
-                                <NumberBox x:Name="TimeLimitSecondsNumberBox" Grid.Column="1" Header="제한 시간(초)" Minimum="1" SpinButtonPlacementMode="Compact" />
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <c:FormField Label="생성 후보 수">
+                                    <c:FormField.FieldContent>
+                                        <NumberBox x:Name="CandidateCountNumberBox" Minimum="1" SpinButtonPlacementMode="Compact" />
+                                    </c:FormField.FieldContent>
+                                </c:FormField>
+                                <c:FormField Grid.Column="1" Label="제한 시간(초)">
+                                    <c:FormField.FieldContent>
+                                        <NumberBox x:Name="TimeLimitSecondsNumberBox" Minimum="1" SpinButtonPlacementMode="Compact" />
+                                    </c:FormField.FieldContent>
+                                </c:FormField>
+                                <c:FormField Grid.Column="2" Label="다양성 수준 (1~3)">
+                                    <c:FormField.FieldContent>
+                                        <NumberBox x:Name="DiversityLevelNumberBox" Minimum="1" Maximum="3" SpinButtonPlacementMode="Compact" />
+                                    </c:FormField.FieldContent>
+                                </c:FormField>
+                                <c:FormField Grid.Row="1" Label="랜덤 시드">
+                                    <c:FormField.FieldContent>
+                                        <NumberBox x:Name="RandomSeedNumberBox" SpinButtonPlacementMode="Compact" />
+                                    </c:FormField.FieldContent>
+                                </c:FormField>
+                                <c:FormField Grid.Row="1" Grid.Column="1" Label="기존 시간표 유지율 (%)">
+                                    <c:FormField.FieldContent>
+                                        <NumberBox x:Name="RetentionRateNumberBox" Minimum="0" Maximum="100" SpinButtonPlacementMode="Compact" />
+                                    </c:FormField.FieldContent>
+                                </c:FormField>
+                                <c:FormField Grid.Row="1" Grid.Column="2" Label="선호 가중치">
+                                    <c:FormField.FieldContent>
+                                        <NumberBox x:Name="PreferenceWeightNumberBox" Minimum="0" SmallChange="0.1" SpinButtonPlacementMode="Compact" />
+                                    </c:FormField.FieldContent>
+                                </c:FormField>
                             </Grid>
-                            <ComboBox x:Name="LunchPolicyComboBox" Header="점심시간 정책" DisplayMemberPath="Display" />
+                                <c:FormField Label="점심시간 정책">
+                                    <c:FormField.FieldContent>
+                                        <ComboBox x:Name="LunchPolicyComboBox" HorizontalAlignment="Stretch" DisplayMemberPath="Display" />
+                                    </c:FormField.FieldContent>
+                                </c:FormField>
+                            </StackPanel>
                             <CheckBox x:Name="ConsiderRetakeStudentsCheckBox" Content="재수강 학생 고려" />
                         </StackPanel>
                     </c:DataPanel>
 
-                    <c:DataPanel Title="선호 조건" Description="생성된 시간표 품질을 높이기 위한 선택 조건입니다.">
-                        <StackPanel Spacing="{StaticResource Space8}">
-                            <CheckBox x:Name="UseSc01CheckBox" Content="SC01 선호 조건 우선 반영" />
-                            <CheckBox x:Name="UseSc02CheckBox" Content="SC02 선호 조건 우선 반영" />
-                            <CheckBox x:Name="UseSc03CheckBox" Content="SC03 선호 조건 우선 반영" />
-                            <CheckBox x:Name="UseSc04CheckBox" Content="SC04 선호 조건 우선 반영" />
+                    <!-- Reference "최적화 목표": a titled toggle row per goal. The SC codes have real
+                         names in SchedulingRuleCatalog, so show those instead of the bare codes. -->
+                    <c:DataPanel Title="최적화 목표" Description="생성된 시간표의 품질을 높이기 위해 반영할 선호 조건입니다.">
+                        <StackPanel Spacing="{StaticResource Space16}">
+                            <Grid ColumnSpacing="{StaticResource Space16}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel Spacing="{StaticResource Space4}">
+                                    <TextBlock Text="교수 선호·회피 시간 반영" Style="{StaticResource BodyStrongTextStyle}" />
+                                    <TextBlock Text="선호 시간 배치를 우선하고 회피 시간 배치에 패널티를 적용합니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleSwitch x:Name="UseSc01Toggle" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" AutomationProperties.Name="교수 선호·회피 시간 반영" />
+                            </Grid>
+                            <Grid ColumnSpacing="{StaticResource Space16}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel Spacing="{StaticResource Space4}">
+                                    <TextBlock Text="교수 요일 집중" Style="{StaticResource BodyStrongTextStyle}" />
+                                    <TextBlock Text="교수 수업이 특정 요일에 몰리지 않도록 분산을 점수화합니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleSwitch x:Name="UseSc02Toggle" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" AutomationProperties.Name="교수 요일 집중" />
+                            </Grid>
+                            <Grid ColumnSpacing="{StaticResource Space16}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel Spacing="{StaticResource Space4}">
+                                    <TextBlock Text="분할 수업 간격" Style="{StaticResource BodyStrongTextStyle}" />
+                                    <TextBlock Text="분할된 수업이 요일 간격을 두고 배치되도록 점수화합니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleSwitch x:Name="UseSc03Toggle" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" AutomationProperties.Name="분할 수업 간격" />
+                            </Grid>
+                            <Grid ColumnSpacing="{StaticResource Space16}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel Spacing="{StaticResource Space4}">
+                                    <TextBlock Text="1교시 제한" Style="{StaticResource BodyStrongTextStyle}" />
+                                    <TextBlock Text="교수별 1교시 수업이 과도하게 많아지지 않도록 점수화합니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleSwitch x:Name="UseSc04Toggle" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" AutomationProperties.Name="1교시 제한" />
+                            </Grid>
                         </StackPanel>
                     </c:DataPanel>
+
                 </StackPanel>
 
-                <Border Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}">
-                    <StackPanel Spacing="{StaticResource Space12}">
-                        <TextBlock Text="현재 입력 요약" Style="{StaticResource SectionTitleTextStyle}" />
-                        <TextBlock x:Name="InputSummaryText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                        <c:StatusBadge x:Name="InputStatusBadge" Variant="Info" />
-                        <TextBlock x:Name="InputIssueSummaryText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                        <TextBlock Text="고정 시간, 교수 가능 시간, 강의실 제약, Cross 규칙은 DB에서 읽습니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                    </StackPanel>
-                </Border>
+                <StackPanel x:Name="SettingsRightColumn" Grid.Column="1" Spacing="{StaticResource Space16}" VerticalAlignment="Top">
+                    <c:DataPanel x:Name="SettingsInspector" Title="현재 입력 요약" Description="자동 편성에 반영되는 입력 상태입니다.">
+                        <StackPanel Spacing="{StaticResource Space8}">
+                            <TextBlock x:Name="InputSummaryText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                            <c:StatusBadge x:Name="InputStatusBadge" Variant="Info" />
+                            <TextBlock x:Name="InputIssueSummaryText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </c:DataPanel>
+                    <c:DataPanel x:Name="ManualCrossPanel" Title="수동 크로스" Description="자동 편성 전에 두 과목의 대응 분반을 같은 시간으로 묶습니다.">
+                        <Grid RowSpacing="{StaticResource Space16}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Spacing="{StaticResource Space8}">
+                                <ComboBox
+                                    x:Name="ManualCrossGradeComboBox"
+                                    Header="학년"
+                                    DisplayMemberPath="DisplayName"
+                                    HorizontalAlignment="Left"
+                                    MinWidth="180"
+                                    AutomationProperties.Name="수동 크로스 학년" />
+                                <!-- One-sided: this header sits flush with the list below it and
+                                     only needs the gap above its own hairline. -->
+                                <Border Style="{StaticResource TableHeaderStyle}" Padding="16,0,16,8">
+                                    <Grid ColumnSpacing="{StaticResource Space8}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="20" />
+                                            <ColumnDefinition Width="3*" />
+                                            <ColumnDefinition Width="2*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="1" Text="교과목 선택" Style="{StaticResource TableHeaderTextStyle}" />
+                                        <TextBlock Grid.Column="2" Text="블록" Style="{StaticResource TableHeaderTextStyle}" />
+                                    </Grid>
+                                </Border>
+                                <ListView
+                                    x:Name="ManualCrossCourseListView"
+                                    MaxHeight="340"
+                                    SelectionMode="Multiple"
+                                    IsMultiSelectCheckBoxEnabled="False"
+                                    ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                    AutomationProperties.Name="수동 크로스 교과목 목록">
+                                    <ListView.ItemContainerStyle>
+                                        <Style TargetType="ListViewItem">
+                                            <Setter Property="IsEnabled" Value="{Binding IsEnabled}" />
+                                            <Setter Property="Opacity" Value="{Binding Opacity}" />
+                                            <Setter Property="FontWeight" Value="{Binding FontWeight}" />
+                                            <Setter Property="ToolTipService.ToolTip" Value="{Binding DisabledReason}" />
+                                            <Setter Property="Padding" Value="0" />
+                                        </Style>
+                                    </ListView.ItemContainerStyle>
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border
+                                                Background="Transparent"
+                                                BorderBrush="{ThemeResource BorderSubtleBrush}"
+                                                BorderThickness="0,0,0,1">
+                                            <Grid Padding="{StaticResource StripPadding}" ColumnSpacing="{StaticResource Space8}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="20" />
+                                                    <ColumnDefinition Width="3*" />
+                                                    <ColumnDefinition Width="2*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border
+                                                    Width="20"
+                                                    Height="20"
+                                                    Background="{Binding CheckboxBackgroundBrush}"
+                                                    BorderBrush="{Binding CheckboxBorderBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="10"
+                                                    VerticalAlignment="Center">
+                                                    <FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="{Binding ForegroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding CheckmarkVisibility}" />
+                                                </Border>
+                                                <TextBlock Grid.Column="1" Text="{Binding CourseName}" TextTrimming="CharacterEllipsis" Foreground="{Binding ForegroundBrush}" Style="{StaticResource BodyTextStyle}" />
+                                                <TextBlock Grid.Column="2" Text="{Binding BlockDisplay}" TextTrimming="CharacterEllipsis" Foreground="{Binding ForegroundBrush}" Style="{StaticResource BodyTextStyle}" />
+                                            </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                                <Button x:Name="AddManualCrossButton" Content="수동 크로스 추가" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Left" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1" Spacing="{StaticResource Space8}">
+                                <TextBlock Text="등록된 Cross" Style="{StaticResource CaptionTextStyle}" />
+                                <ListView
+                                    x:Name="ManualCrossGroupListView"
+                                    MaxHeight="420"
+                                    ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                    AutomationProperties.Name="등록된 수동 크로스 목록">
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock
+                                                Text="{Binding Display}"
+                                                TextWrapping="Wrap"
+                                                Style="{StaticResource BodyTextStyle}"
+                                                Padding="{StaticResource StripPadding}" />
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                                <Button x:Name="DeleteManualCrossButton" Content="선택 삭제" Style="{StaticResource DangerButtonStyle}" HorizontalAlignment="Left" />
+                            </StackPanel>
+
+                            <TextBlock x:Name="ManualCrossStatusText" Grid.Row="2" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                        </Grid>
+                    </c:DataPanel>
+                </StackPanel>
             </Grid>
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space12}">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space12}" Margin="0,0,0,12">
                 <Button x:Name="CancelAutoScheduleSettingsButton" Content="취소" Style="{StaticResource GhostButtonStyle}" />
-                <Button x:Name="RecheckSchedulingDataButton" Content="데이터 다시 확인" Style="{StaticResource OutlineButtonStyle}" />
                 <Button x:Name="StartAutoScheduleButton" Content="자동 편성 시작" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
         </StackPanel>

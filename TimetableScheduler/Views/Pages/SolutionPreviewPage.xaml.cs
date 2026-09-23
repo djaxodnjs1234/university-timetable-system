@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Navigation;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
@@ -8,13 +9,14 @@ namespace TimetableScheduler.Views.Pages;
 public sealed partial class SolutionPreviewPage : Page
 {
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
-    private string? _savedRecordId;
+    private readonly Dictionary<int, string> _savedRecordIdsByCandidate = new();
     private bool _isSaving;
 
     public SolutionPreviewPage()
     {
         InitializeComponent();
         NavigationIntent.Attach(this);
+        SolutionPreviewGrid.FitRowsToAvailableHeight = true;
         KeepCurrentSolutionButton.Click += KeepCurrentSolutionButton_Click;
         SelectCurrentSolutionButton.Click += SelectCurrentSolutionButton_Click;
         PreviousSolutionButton.Click += (_, _) => MoveSelection(-1);
@@ -36,12 +38,7 @@ public sealed partial class SolutionPreviewPage : Page
         if (selected is null)
         {
             SolutionPreviewGrid.SetGrid((TimetableScheduler.ViewModel.Grid.UnifiedTimetableViewModel?)null, "");
-            SolutionPreviewCandidateText.Text = "생성된 후보가 없습니다.";
             SolutionPreviewContextText.Text = "현재 DB 입력으로 생성된 후보가 없습니다.";
-            PreviewScoreMetric.Value = "-";
-            PreviewErrorMetric.Value = "-";
-            PreviewWarningMetric.Value = "-";
-            PreviewRoomUsageMetric.Value = "-";
             SetActionState(false);
             return;
         }
@@ -57,18 +54,15 @@ public sealed partial class SolutionPreviewPage : Page
             .Distinct(StringComparer.Ordinal)
             .Count();
 
-        SolutionPreviewStatusBadge.Value = row?.IsRecommended == true ? "추천 후보" : "후보";
-        SolutionPreviewStatusBadge.Variant = row?.IsRecommended == true ? "Accent" : "Info";
-        SolutionPreviewCandidateText.Text = $"후보 {row?.Rank ?? 0} · 현재 선택";
-        PreviewScoreMetric.Value = row?.TotalScore.ToString("0.###") ?? selected.Score.Total.ToString("0.###");
-        PreviewErrorMetric.Value = (row?.HardErrorCount ?? 0).ToString();
-        PreviewWarningMetric.Value = (row?.WarningCount ?? 0).ToString();
-        PreviewRoomUsageMetric.Value = totalRooms == 0 ? "-" : $"{usedRooms}/{totalRooms}";
         SolutionPreviewErrorBadge.Value = (row?.HardErrorCount ?? 0) == 0 ? "오류 없음" : $"오류 {(row?.HardErrorCount ?? 0)}건";
         SolutionPreviewErrorBadge.Variant = (row?.HardErrorCount ?? 0) == 0 ? "Success" : "Error";
         SolutionPreviewWarningBadge.Value = (row?.WarningCount ?? 0) == 0 ? "경고 없음" : $"경고 {(row?.WarningCount ?? 0)}건";
         SolutionPreviewWarningBadge.Variant = (row?.WarningCount ?? 0) == 0 ? "Success" : "Warning";
+        SolutionTotalScoreBadge.Value = $"총점 {selected.Score.Total:0.###}";
+        // 총점 now leads the screen as a tile, so the quality block starts at the breakdown.
         SolutionPreviewQualityText.Text =
+            $"SC01 {selected.Score.Sc01:0.###} · SC02 {selected.Score.Sc02:0.###} · " +
+            $"SC03 {selected.Score.Sc03:0.###} · SC04 {selected.Score.Sc04:0.###}\n" +
             $"배정 수업 {selected.Assignment.Select(assignment => assignment.CourseId).Distinct().Count()}개 · " +
             $"사용 강의실 {usedRooms}개 · " +
             $"Cross {selected.Assignment.GroupBy(assignment => assignment.CourseId).Count(group => group.Count() > 1)}개";
@@ -76,20 +70,26 @@ public sealed partial class SolutionPreviewPage : Page
             $"입력 교과목 {_context.Results.CurrentSnapshot.Courses.Count}개 · " +
             $"교수 {_context.Results.CurrentSnapshot.Professors.Count}명 · " +
             $"강의실 {totalRooms}개";
-        SolutionPreviewPositionText.Text = $"후보 {row?.Rank ?? 0} / {_context.Results.Solutions.Count}";
+        SolutionPreviewPositionText.Text =
+            $"후보 {row?.Rank ?? 0} / {_context.Results.Solutions.Count}";
         SetActionState(true);
     }
 
     private void SetActionState(bool hasSolution)
     {
-        KeepCurrentSolutionButton.IsEnabled = hasSolution && !_isSaving && _savedRecordId is null;
-        KeepCurrentSolutionButton.Visibility = _savedRecordId is null
+        var savedRecordId = SavedRecordIdForSelectedCandidate();
+        KeepCurrentSolutionButton.IsEnabled = hasSolution && !_isSaving && savedRecordId is null;
+        KeepCurrentSolutionButton.Visibility = savedRecordId is null
             ? Microsoft.UI.Xaml.Visibility.Visible
             : Microsoft.UI.Xaml.Visibility.Collapsed;
         SelectCurrentSolutionButton.IsEnabled = hasSolution && !_isSaving;
-        SelectCurrentSolutionButton.Content = _savedRecordId is null
-            ? "이 후보 선택하고 보기"
-            : "저장한 시간표 보기";
+        SelectCurrentSolutionButton.Content = savedRecordId is null
+            ? "저장 후 수정"
+            : "수정";
+        CompleteSavedTimetableButton.Visibility = savedRecordId is null
+            ? Microsoft.UI.Xaml.Visibility.Collapsed
+            : Microsoft.UI.Xaml.Visibility.Visible;
+        CompleteSavedTimetableButton.IsEnabled = hasSolution && !_isSaving && savedRecordId is not null;
         PreviousSolutionButton.IsEnabled = hasSolution && _context.Results.Solutions.Count > 1;
         NextSolutionButton.IsEnabled = PreviousSolutionButton.IsEnabled;
     }
@@ -102,39 +102,83 @@ public sealed partial class SolutionPreviewPage : Page
             return;
 
         _context.Results.SelectedSolution = solutions[(index + offset + solutions.Count) % solutions.Count];
-        _savedRecordId = null;
         SaveStatusText.Text = "";
         Render();
     }
 
-    private void KeepCurrentSolutionButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    private async void KeepCurrentSolutionButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
-        SaveSelectedCandidate();
+        if (await EnsureSavedCandidateAsync() is not null)
+            Render();
     }
 
-    private void SelectCurrentSolutionButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    private async void SelectCurrentSolutionButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
-        var record = EnsureSavedCandidate();
+        var record = await EnsureSavedCandidateAsync();
         if (record is null)
             return;
 
         _context.SelectSavedTimetable(record.Id);
-        NavigationService.Instance.Navigate(AppRoute.TimetableViewer);
+        if (!_context.StartManualEditFromSavedTimetable(record))
+        {
+            SaveStatusText.Text = "저장한 시간표를 수동 편집으로 열 수 없습니다.";
+            return;
+        }
+
+        NavigationService.Instance.Navigate(AppRoute.ManualEdit);
     }
 
-    private void SaveSelectedCandidate()
+    private void CompleteSavedTimetableButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
-        if (EnsureSavedCandidate() is not null)
-            Render();
+        var savedRecordId = SavedRecordIdForSelectedCandidate();
+        var record = string.IsNullOrWhiteSpace(savedRecordId)
+            ? null
+            : _context.SelectSavedTimetable(savedRecordId);
+        if (record is null)
+            return;
+
+        _context.SelectSavedTimetable(record.Id);
+        _context.EndTimetableCreationWorkflow();
+        NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
     }
 
-    private TimetableScheduler.Data.SavedTimetableRecord? EnsureSavedCandidate()
+    private async System.Threading.Tasks.Task<TimetableScheduler.Data.SavedTimetableRecord?> EnsureSavedCandidateAsync()
     {
         if (_isSaving || _context.Results.SelectedSolution is null)
             return null;
 
-        if (!string.IsNullOrWhiteSpace(_savedRecordId))
-            return _context.SelectSavedTimetable(_savedRecordId);
+        var savedRecordId = SavedRecordIdForSelectedCandidate();
+        if (!string.IsNullOrWhiteSpace(savedRecordId))
+            return _context.SelectSavedTimetable(savedRecordId);
+
+        var nameTextBox = new TextBox
+        {
+            Text = _context.Workspace.SuggestNextTimetableName(),
+            PlaceholderText = "시간표 이름",
+        };
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = "시간표 저장",
+            Content = nameTextBox,
+            PrimaryButtonText = "저장",
+            CloseButtonText = "취소",
+            DefaultButton = ContentDialogButton.Primary,
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+            return null;
+
+        var name = nameTextBox.Text?.Trim() ?? "";
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            SaveStatusText.Text = "시간표 이름을 입력하세요.";
+            return null;
+        }
+        return SaveSelectedCandidate(name);
+    }
+
+    private TimetableScheduler.Data.SavedTimetableRecord? SaveSelectedCandidate(string name)
+    {
 
         _isSaving = true;
         SaveProgressRing.IsActive = true;
@@ -142,14 +186,14 @@ public sealed partial class SolutionPreviewPage : Page
         SetActionState(true);
         try
         {
-            var record = _context.SaveSelectedGeneratedTimetable();
+            var record = _context.PromoteSelectedCandidate(name);
             if (record is null)
             {
-                SaveStatusText.Text = "저장할 후보를 찾지 못했습니다. 후보 비교에서 다시 선택하세요.";
+                SaveStatusText.Text = "저장할 후보를 찾지 못했습니다. 자동 편성 설정을 확인한 뒤 다시 생성하세요.";
                 return null;
             }
 
-            _savedRecordId = record.Id;
+            _savedRecordIdsByCandidate[SelectedCandidateIndex()] = record.Id;
             _context.SelectSavedTimetable(record.Id);
             SaveStatusText.Text = "로컬 DB에 저장했습니다. 저장한 시간표를 바로 확인할 수 있습니다.";
             return record;
@@ -167,4 +211,9 @@ public sealed partial class SolutionPreviewPage : Page
             SetActionState(_context.Results.SelectedSolution is not null);
         }
     }
+
+    private int SelectedCandidateIndex() => _context.Results.Solutions.IndexOf(_context.Results.SelectedSolution!);
+
+    private string? SavedRecordIdForSelectedCandidate() =>
+        _savedRecordIdsByCandidate.TryGetValue(SelectedCandidateIndex(), out var recordId) ? recordId : null;
 }
