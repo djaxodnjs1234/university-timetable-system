@@ -195,13 +195,7 @@
                                                     BorderThickness="1"
                                                     CornerRadius="10"
                                                     VerticalAlignment="Center">
-                                                    <Image
-                                                        Source="ms-appx:///Assets/Icons/check.svg"
-                                                        Width="14"
-                                                        Height="14"
-                                                        HorizontalAlignment="Center"
-                                                        VerticalAlignment="Center"
-                                                        Visibility="{Binding CheckmarkVisibility}" />
+                                                    <FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="{Binding ForegroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding CheckmarkVisibility}" />
                                                 </Border>
                                                 <TextBlock Grid.Column="1" Text="{Binding CourseName}" TextTrimming="CharacterEllipsis" Foreground="{Binding ForegroundBrush}" Style="{StaticResource BodyTextStyle}" />
                                                 <TextBlock Grid.Column="2" Text="{Binding BlockDisplay}" TextTrimming="CharacterEllipsis" Foreground="{Binding ForegroundBrush}" Style="{StaticResource BodyTextStyle}" />

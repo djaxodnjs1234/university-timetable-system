@@ -23,8 +23,8 @@ namespace TimetableScheduler.Views.Pages;
 
 public sealed partial class ManualEditPage : Page
 {
-    private const double MinZoomScale = 0.7;
-    private const double MaxZoomScale = 2.8;
+    private const double MinZoomScale = 0.5;
+    private const double MaxZoomScale = 2.0;
     private const double ZoomStep = 0.1;
     private const double BaseVisualZoomScale = 1.0;
     private const int StagedBlocksPerRow = 2;
@@ -1303,6 +1303,7 @@ public sealed partial class ManualEditPage : Page
 
         QueueUpdatePage();
     }
+
 
     private void ExportManualExcelButton_Click(object sender, RoutedEventArgs e)
     {

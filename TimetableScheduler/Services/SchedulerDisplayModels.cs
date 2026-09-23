@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using Microsoft.UI.Xaml;
 using TimetableScheduler.Data;
 using TimetableScheduler.Domain;
 using TimetableScheduler.Navigation;
@@ -191,8 +192,8 @@ public sealed class SavedTimetableDisplayRow
     public string Name => DisplayName ?? Record.Name;
     public bool CanModify => DisplayName is null;
     public bool IsFinalized { get; }
-    public string Status => IsFinalized ? "확정됨" : "저장됨";
-    public string StatusVariant => IsFinalized ? "Success" : "Neutral";
+    public string FinalizedStatus => "✓";
+    public Visibility FinalizedStatusVisibility => IsFinalized ? Visibility.Visible : Visibility.Collapsed;
     public string Department => "-";
     public int AcademicYear => Record.CreatedAt.Year;
     public string Year => Record.CreatedAt.Year.ToString();
@@ -207,7 +208,7 @@ public sealed class SavedTimetableDisplayRow
     public string UpdatedAtDisplay => UpdatedAt.ToString("yyyy-MM-dd HH:mm");
     public string LastEditedAtDisplayText => $"최근 작업 {UpdatedAtDisplay}";
     public string CreatedAtDisplay => Record.CreatedAt.ToString("yyyy-MM-dd HH:mm");
-    public string SearchText => $"{Id} {Name} {Status} {Year} {Semester} {Department}";
+    public string SearchText => $"{Id} {Name} {FinalizedStatus} {Year} {Semester} {Department}";
 
     public SavedTimetableDisplayRow(SavedTimetableRecord record, WorkspaceService workspace)
         : this(record, workspace, workspace.SchedulingSnapshot)

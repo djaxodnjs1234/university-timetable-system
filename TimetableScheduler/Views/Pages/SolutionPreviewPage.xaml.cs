@@ -9,7 +9,7 @@ namespace TimetableScheduler.Views.Pages;
 public sealed partial class SolutionPreviewPage : Page
 {
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
-    private string? _savedRecordId;
+    private readonly Dictionary<int, string> _savedRecordIdsByCandidate = new();
     private bool _isSaving;
 
     public SolutionPreviewPage()
@@ -77,18 +77,19 @@ public sealed partial class SolutionPreviewPage : Page
 
     private void SetActionState(bool hasSolution)
     {
-        KeepCurrentSolutionButton.IsEnabled = hasSolution && !_isSaving && _savedRecordId is null;
-        KeepCurrentSolutionButton.Visibility = _savedRecordId is null
+        var savedRecordId = SavedRecordIdForSelectedCandidate();
+        KeepCurrentSolutionButton.IsEnabled = hasSolution && !_isSaving && savedRecordId is null;
+        KeepCurrentSolutionButton.Visibility = savedRecordId is null
             ? Microsoft.UI.Xaml.Visibility.Visible
             : Microsoft.UI.Xaml.Visibility.Collapsed;
         SelectCurrentSolutionButton.IsEnabled = hasSolution && !_isSaving;
-        SelectCurrentSolutionButton.Content = _savedRecordId is null
+        SelectCurrentSolutionButton.Content = savedRecordId is null
             ? "저장 후 수정"
             : "수정";
-        CompleteSavedTimetableButton.Visibility = _savedRecordId is null
+        CompleteSavedTimetableButton.Visibility = savedRecordId is null
             ? Microsoft.UI.Xaml.Visibility.Collapsed
             : Microsoft.UI.Xaml.Visibility.Visible;
-        CompleteSavedTimetableButton.IsEnabled = hasSolution && !_isSaving && _savedRecordId is not null;
+        CompleteSavedTimetableButton.IsEnabled = hasSolution && !_isSaving && savedRecordId is not null;
         PreviousSolutionButton.IsEnabled = hasSolution && _context.Results.Solutions.Count > 1;
         NextSolutionButton.IsEnabled = PreviousSolutionButton.IsEnabled;
     }
@@ -101,7 +102,6 @@ public sealed partial class SolutionPreviewPage : Page
             return;
 
         _context.Results.SelectedSolution = solutions[(index + offset + solutions.Count) % solutions.Count];
-        _savedRecordId = null;
         SaveStatusText.Text = "";
         Render();
     }
@@ -130,9 +130,10 @@ public sealed partial class SolutionPreviewPage : Page
 
     private void CompleteSavedTimetableButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
-        var record = string.IsNullOrWhiteSpace(_savedRecordId)
+        var savedRecordId = SavedRecordIdForSelectedCandidate();
+        var record = string.IsNullOrWhiteSpace(savedRecordId)
             ? null
-            : _context.SelectSavedTimetable(_savedRecordId);
+            : _context.SelectSavedTimetable(savedRecordId);
         if (record is null)
             return;
 
@@ -146,8 +147,9 @@ public sealed partial class SolutionPreviewPage : Page
         if (_isSaving || _context.Results.SelectedSolution is null)
             return null;
 
-        if (!string.IsNullOrWhiteSpace(_savedRecordId))
-            return _context.SelectSavedTimetable(_savedRecordId);
+        var savedRecordId = SavedRecordIdForSelectedCandidate();
+        if (!string.IsNullOrWhiteSpace(savedRecordId))
+            return _context.SelectSavedTimetable(savedRecordId);
 
         var nameTextBox = new TextBox
         {
@@ -191,7 +193,7 @@ public sealed partial class SolutionPreviewPage : Page
                 return null;
             }
 
-            _savedRecordId = record.Id;
+            _savedRecordIdsByCandidate[SelectedCandidateIndex()] = record.Id;
             _context.SelectSavedTimetable(record.Id);
             SaveStatusText.Text = "로컬 DB에 저장했습니다. 저장한 시간표를 바로 확인할 수 있습니다.";
             return record;
@@ -209,4 +211,9 @@ public sealed partial class SolutionPreviewPage : Page
             SetActionState(_context.Results.SelectedSolution is not null);
         }
     }
+
+    private int SelectedCandidateIndex() => _context.Results.Solutions.IndexOf(_context.Results.SelectedSolution!);
+
+    private string? SavedRecordIdForSelectedCandidate() =>
+        _savedRecordIdsByCandidate.TryGetValue(SelectedCandidateIndex(), out var recordId) ? recordId : null;
 }

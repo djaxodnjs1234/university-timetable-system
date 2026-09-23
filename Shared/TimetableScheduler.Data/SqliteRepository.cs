@@ -2243,11 +2243,6 @@ public sealed class SqliteRepository
         using var tx = conn.BeginTransaction();
         var run = conn.QueryFirstOrDefault<dynamic>("SELECT * FROM SchedulingRuns WHERE Id = @RunId AND ProjectId = @ProjectId", new { RunId = runId, ProjectId = projectId }, tx)
             ?? throw new InvalidOperationException("자동 편성 실행 기록을 찾을 수 없습니다.");
-        if (!string.IsNullOrWhiteSpace((string?)run.SavedTimetableId))
-        {
-            tx.Rollback();
-            return LoadSavedTimetables(projectId).First(t => t.Id == (string)run.SavedTimetableId);
-        }
         var candidate = conn.QueryFirstOrDefault<dynamic>("SELECT * FROM SchedulingCandidates WHERE Id = @CandidateId AND RunId = @RunId", new { CandidateId = candidateId, RunId = runId }, tx)
             ?? throw new InvalidOperationException("선택한 후보를 찾을 수 없습니다.");
         var rows = conn.Query<dynamic>(@"SELECT a.*,pc.CourseCode AS CourseId FROM SchedulingCandidateAssignments a
@@ -2269,8 +2264,8 @@ public sealed class SqliteRepository
         conn.Execute(@"INSERT INTO TimetableVersionAssignmentSlots(TimetableVersionId,AssignmentId,SlotSequence,ProjectId,Day,Period,RoomId)
             SELECT @VersionId,AssignmentId,Sequence,ProjectId,Day,Period,RoomId
             FROM SchedulingCandidateAssignments WHERE CandidateId=@CandidateId",new { VersionId=versionId,CandidateId=candidateId },tx);
-        conn.Execute("UPDATE SchedulingRuns SET SelectedCandidateId = @CandidateId, SavedTimetableId = @TimetableId WHERE Id = @RunId",
-            new { CandidateId = candidateId, TimetableId = timetableId, RunId = runId }, tx);
+        conn.Execute("UPDATE SchedulingRuns SET SelectedCandidateId = @CandidateId WHERE Id = @RunId",
+            new { CandidateId = candidateId, RunId = runId }, tx);
         tx.Commit();
         return new SavedTimetableRecord(timetableId, name.Trim(), createdAt, rows, new List<SavedManualCrossLinkRow>(), ReadSnapshot((string)run.SnapshotJson,(long)run.SnapshotSchemaVersion),
             JsonSerializer.Deserialize<Dictionary<int, int>>((string)candidate.LunchPeriodsJson), createdAt);

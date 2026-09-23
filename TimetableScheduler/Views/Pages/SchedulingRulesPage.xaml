@@ -54,7 +54,7 @@
                             </Grid>
                         </Border>
 
-                        <ListView x:Name="RuleListView" Grid.Row="2" Style="{StaticResource TableListViewStyle}" ItemsSource="{x:Bind FilteredRules,Mode=OneWay}" SelectionChanged="RuleListView_SelectionChanged" ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="편성 규칙 목록">
+                        <ListView x:Name="RuleListView" Grid.Row="2" ItemsSource="{x:Bind FilteredRules,Mode=OneWay}" SelectionChanged="RuleListView_SelectionChanged" ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="편성 규칙 목록">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <Border Style="{StaticResource TableRowStyle}">

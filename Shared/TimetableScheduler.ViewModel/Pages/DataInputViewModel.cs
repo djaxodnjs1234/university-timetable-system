@@ -182,6 +182,13 @@ public sealed partial class DataInputViewModel : PageViewModelBase
 
     public bool IsSessionMode => _workspace.IsSession;
 
+    /// <summary>Returns data-management pages to the active project's persistent workspace.</summary>
+    public void UseProjectWorkspace()
+    {
+        SwitchWorkspace(_globalWorkspace);
+        IsExistingMode = false;
+    }
+
     /// <summary>True when editing an existing timetable's snapshot (session workspace).</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(GoToManualCommand))]

@@ -46,11 +46,6 @@ public sealed class NavigationService
 
     public bool Navigate(string routeKey, object? parameter = null)
     {
-        if (_currentRouteKey != routeKey && App.GetRequiredService<SchedulerAppContext>().Input.IsSolving)
-        {
-            RaiseNavigationFailed("자동 편성을 중지하거나 완료한 뒤 이동할 수 있습니다.");
-            return false;
-        }
         if (_frame is null)
         {
             RaiseNavigationFailed("Shell Navigation Frame이 초기화되지 않았습니다.");
@@ -190,6 +185,7 @@ public sealed class NavigationService
 
         try
         {
+            RememberTaskParent(routeKey);
             if (parameter is null && NavigateToExistingBackStackRoute(route))
                 return true;
 

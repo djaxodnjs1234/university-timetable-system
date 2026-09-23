@@ -56,11 +56,6 @@ public sealed partial class ShellPage : Page
     {
         try
         {
-            if (App.GetRequiredService<SchedulerAppContext>().Input.IsSolving)
-            {
-                ShowNavigationError("자동 편성을 중지하거나 완료한 뒤 이동할 수 있습니다.");
-                return;
-            }
             if (!await ConfirmManualEditDiscardAsync())
                 return;
             if (AppBackPolicy.IsSidebarSiblingNavigation(NavigationService.Instance.CurrentRouteKey, routeKey))
@@ -83,11 +78,6 @@ public sealed partial class ShellPage : Page
     {
         try
         {
-            if (App.GetRequiredService<SchedulerAppContext>().Input.IsSolving)
-            {
-                ShowNavigationError("자동 편성을 중지하거나 완료한 뒤 돌아갈 수 있습니다.");
-                return;
-            }
             if (!await ConfirmManualEditDiscardAsync())
                 return;
             var routeKey = NavigationService.Instance.CurrentRouteKey;

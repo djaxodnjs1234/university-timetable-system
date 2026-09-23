@@ -158,9 +158,6 @@ public sealed partial class NewProjectSetupPage : Page
                 return;
             }
 
-            var suggestedName = _context.Workspace.SuggestAvailableProjectName($"{sourceProject.Name} 복사본");
-            ApplySuggestedProjectName(suggestedName);
-
             var unavailableSlots = source.Professors.Sum(professor => professor.UnavailableSlots.Count);
             SelectedStartMethodText.Text = $"‘{sourceProject.Name}’의 입력 데이터, 저장된 시간표와 관련 이력을 복제합니다.";
             SetupDataScopeText.Text =

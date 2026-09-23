@@ -200,6 +200,13 @@ public sealed partial class ProjectListPage : Page
         ProjectTimetableCountText.Text = $"저장된 시간표 {item.TimetableCount}개";
         ProjectTermText.Text = item.AcademicTermDisplay;
         ProjectPreviewModifiedText.Text = item.LastModifiedText;
+        var names = _context.Workspace.LoadProjectTimetables(item.ProjectId)
+            .OrderByDescending(GetLastModifiedAt)
+            .Select(timetable => timetable.Name)
+            .ToList();
+        ProjectPreviewTimetableNamesText.Text = names.Count == 0
+            ? "저장된 시간표 없음"
+            : string.Join(" · ", names.Take(3)) + (names.Count > 3 ? $" 외 {names.Count - 3}개" : "");
         ProjectLastActiveBadge.Visibility = item.IsLastActive ? Visibility.Visible : Visibility.Collapsed;
     }
 

@@ -61,7 +61,7 @@
                     <Grid RowSpacing="{StaticResource Space8}">
                         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                         <TextBlock x:Name="SolverStatusText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                        <ListView x:Name="RunLogListView" Grid.Row="1" MaxHeight="128" AutomationProperties.Name="자동 편성 실행 로그" />
+                        <ListView x:Name="RunLogListView" Grid.Row="1" VerticalAlignment="Stretch" AutomationProperties.Name="자동 편성 실행 로그" />
                     </Grid>
                 </c:DataPanel>
             </Grid>

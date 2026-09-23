@@ -66,15 +66,13 @@
                         <Grid Grid.Row="1">
                             <ListView
                                 x:Name="SavedTimetableListView"
-                                Style="{StaticResource TableListViewStyle}"
                                 ItemsSource="{x:Bind FilteredTimetables,Mode=OneWay}"
                                 SelectionChanged="List_SelectionChanged"
                                 DoubleTapped="List_DoubleTapped"
                                 AutomationProperties.Name="시간표 목록">
                                 <ListView.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Style="{StaticResource TableRowStyle}">
-                                            <Grid ColumnSpacing="{StaticResource Space8}">
+                                        <Grid Padding="{StaticResource StripPadding}" ColumnSpacing="{StaticResource Space8}">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
@@ -82,15 +80,14 @@
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Text="{Binding Name}" Style="{StaticResource TablePrimaryTextStyle}" VerticalAlignment="Center" />
-                                                <c:StatusBadge Grid.Column="1" Value="{Binding Status}" Variant="{Binding StatusVariant}" VerticalAlignment="Center" />
+                                                <c:StatusBadge Grid.Column="1" Value="{Binding FinalizedStatus}" Variant="Success" Visibility="{Binding FinalizedStatusVisibility}" VerticalAlignment="Center" />
                                                 <Button
                                                     Grid.Column="2"
-                                                    Content="⧉"
                                                     Style="{StaticResource OutlineButtonStyle}"
                                                     IsEnabled="{Binding CanModify}"
                                                     Click="CloneSavedTimetableButton_Click"
                                                     AutomationProperties.Name="시간표 복제"
-                                                    ToolTipService.ToolTip="시간표 복제" />
+                                                    ToolTipService.ToolTip="시간표 복제"><FontIcon Glyph="&#xE8C8;" FontSize="16" /></Button>
                                                 <Button
                                                     Grid.Column="3"
                                                     Style="{StaticResource OutlineButtonStyle}"
@@ -98,9 +95,8 @@
                                                     IsEnabled="{Binding CanModify}"
                                                     Click="DeleteSavedTimetableButton_Click"
                                                     AutomationProperties.Name="시간표 삭제"
-                                                    ToolTipService.ToolTip="시간표 삭제"><Image Source="ms-appx:///Assets/Icons/trash.svg" Width="16" Height="16" /></Button>
-                                            </Grid>
-                                        </Border>
+                                                    ToolTipService.ToolTip="시간표 삭제"><FontIcon Glyph="&#xE74D;" FontSize="16" /></Button>
+                                        </Grid>
                                     </DataTemplate>
                                 </ListView.ItemTemplate>
                             </ListView>

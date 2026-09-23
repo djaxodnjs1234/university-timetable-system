@@ -13,7 +13,7 @@
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
             <c:PageHeader Eyebrow="전체 프로젝트" Title="전체 프로젝트" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space8}" VerticalAlignment="Center">
-                <Button x:Name="FinalizedTimetableCollectionButton" Style="{StaticResource FinalizedCollectionButtonStyle}" Click="FinalizedTimetableCollectionButton_Click"><StackPanel Orientation="Horizontal" Spacing="{StaticResource Space6}"><Image Source="ms-appx:///Assets/Icons/check.svg" Width="16" Height="16" /><TextBlock Text="확정 시간표" /></StackPanel></Button>
+                <Button x:Name="FinalizedTimetableCollectionButton" Style="{StaticResource FinalizedCollectionButtonStyle}" Click="FinalizedTimetableCollectionButton_Click"><StackPanel Orientation="Horizontal" Spacing="{StaticResource Space6}"><FontIcon Glyph="&#xE73E;" FontSize="16" /><TextBlock Text="확정 시간표" /></StackPanel></Button>
                 <Button x:Name="CreateProjectButton" Content="＋  새 프로젝트" Style="{StaticResource AccentButtonStyle}" Click="CreateProjectButton_Click" />
                 <Button x:Name="SelectDuplicateSourcePreviousButton" Content="이전" Style="{StaticResource HeaderActionButtonStyle}" Visibility="Collapsed" Click="SelectDuplicateSourcePreviousButton_Click" />
                 <Button x:Name="SelectDuplicateSourceNextButton" Content="다음" Style="{StaticResource AccentButtonStyle}" IsEnabled="False" Visibility="Collapsed" Click="SelectDuplicateSourceNextButton_Click" />
@@ -89,6 +89,10 @@
                         <StackPanel Spacing="{StaticResource Space4}">
                             <TextBlock Text="최근 작업" Style="{StaticResource CaptionTextStyle}" />
                             <TextBlock x:Name="ProjectPreviewModifiedText" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Spacing="{StaticResource Space4}">
+                            <TextBlock Text="시간표" Style="{StaticResource CaptionTextStyle}" />
+                            <TextBlock x:Name="ProjectPreviewTimetableNamesText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space12}" Margin="0,8,0,0">
                             <Button x:Name="OpenSelectedProjectButton" Content="프로젝트 열기" Style="{StaticResource PrimaryButtonStyle}" Click="OpenSelectedProjectButton_Click" />

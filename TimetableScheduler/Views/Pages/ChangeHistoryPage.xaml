@@ -78,7 +78,6 @@
                 <ListView
                     x:Name="HistoryListView"
                     Grid.Row="2"
-                    Style="{StaticResource TableListViewStyle}"
                     ItemsSource="{x:Bind FilteredHistoryRows, Mode=OneWay}"
                     SelectionMode="None"
                     AutomationProperties.Name="변경 이력 목록">

@@ -62,7 +62,7 @@
                         </Grid>
                     </Border>
 
-                    <ListView x:Name="ValidationIssueListView" Grid.Row="1" Style="{StaticResource TableListViewStyle}" ItemsSource="{x:Bind FilteredValidationIssues,Mode=OneWay}" SelectionChanged="List_SelectionChanged" AutomationProperties.Name="검증 문제 목록">
+                    <ListView x:Name="ValidationIssueListView" Grid.Row="1" ItemsSource="{x:Bind FilteredValidationIssues,Mode=OneWay}" SelectionChanged="List_SelectionChanged" AutomationProperties.Name="검증 문제 목록">
                         <ListView.ItemTemplate>
                             <DataTemplate>
                                 <Border Style="{StaticResource TableRowStyle}">

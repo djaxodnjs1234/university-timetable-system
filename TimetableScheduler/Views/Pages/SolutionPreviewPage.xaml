@@ -22,8 +22,10 @@
                 <StackPanel Spacing="{StaticResource Space12}">
                     <TextBlock Text="후보 품질 요약" Style="{StaticResource SectionTitleTextStyle}" />
                     <TextBlock x:Name="SolutionPreviewQualityText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                    <c:StatusBadge x:Name="SolutionPreviewErrorBadge" Variant="Success" />
-                    <c:StatusBadge x:Name="SolutionPreviewWarningBadge" Variant="Info" />
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
+                        <c:StatusBadge x:Name="SolutionPreviewErrorBadge" Variant="Success" />
+                        <c:StatusBadge x:Name="SolutionPreviewWarningBadge" Variant="Info" />
+                    </StackPanel>
                     <Border Style="{StaticResource InsetSurfaceStyle}">
                         <TextBlock x:Name="SolutionPreviewContextText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                     </Border>

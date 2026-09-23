@@ -46,6 +46,8 @@ public sealed partial class ProfessorManagementPage : Page
         base.OnNavigatedTo(e);
         _returnToReadiness = e.Parameter is InputManagementRequest { ReturnToReadiness: true };
         CompleteInputButton.Visibility = _context.IsTimetableCreationWorkflowActive ? Visibility.Visible : Visibility.Collapsed;
+        if (Input.IsSessionMode)
+            Input.UseProjectWorkspace();
         _context.RefreshInput();
         Input.SelectProfessorCommand.Execute(null);
         RefreshList((e.Parameter as InputManagementRequest)?.EntityId

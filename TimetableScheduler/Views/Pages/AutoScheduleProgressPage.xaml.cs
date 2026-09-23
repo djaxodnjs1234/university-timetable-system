@@ -54,6 +54,8 @@ public sealed partial class AutoScheduleProgressPage : Page
     protected override void OnNavigatedFrom(NavigationEventArgs e)
     {
         base.OnNavigatedFrom(e);
+        if (_context.Input.CancelCommand.CanExecute(null))
+            _context.Input.CancelCommand.Execute(null);
         _elapsedTimer.Stop();
         _context.Input.PropertyChanged -= Input_PropertyChanged;
     }
@@ -84,7 +86,8 @@ public sealed partial class AutoScheduleProgressPage : Page
             }
 
             _context.FinishSchedulingRun(_context.Input.StatusMessage == "취소됨" ? "CANCELLED" : "FAILED", _context.Input.StatusMessage);
-            NavigationService.Instance.Navigate(AppRoute.AutoScheduleFailure);
+            if (NavigationService.Instance.CurrentRouteKey == AppRoute.AutoScheduleProgress)
+                NavigationService.Instance.Navigate(AppRoute.AutoScheduleFailure);
         }
         catch (Exception ex)
         {

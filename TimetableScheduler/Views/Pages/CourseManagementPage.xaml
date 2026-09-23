@@ -71,7 +71,6 @@
                         <ListView
                             x:Name="CourseListView"
                             Grid.Row="2"
-                            Style="{StaticResource TableListViewStyle}"
                             SelectionChanged="CourseListView_SelectionChanged">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
