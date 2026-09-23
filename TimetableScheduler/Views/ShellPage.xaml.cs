@@ -35,6 +35,8 @@ public sealed partial class ShellPage : Page
             NavigationService.Instance.Navigate(AppRoute.ProjectList);
     }
 
+    public void RefreshSchoolIdentity() => ShellSidebar.RefreshSchoolIdentity();
+
     private void Workspace_Changed(object? sender, System.EventArgs e)
     {
         if (!DispatcherQueue.HasThreadAccess)

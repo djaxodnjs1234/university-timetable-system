@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Navigation;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
@@ -45,6 +46,12 @@ public sealed partial class AppSettingsPage : Page
             ThemeComboBox.SelectedItem = _themeOptions.First(option => option.Theme == theme);
             LanguageComboBox.SelectedIndex = 0;
             ThemeStatusText.Text = ThemeDescription(theme);
+            var identity = SchoolOnboardingSettings.Current;
+            SchoolIdentityStatusText.Text = identity.IsCompleted
+                ? $"{identity.SchoolName} · {identity.ContactPersonName}"
+                : "학교와 담당자가 입력되지 않았습니다.";
+            ResetSchoolIdentityButton.IsEnabled = !string.IsNullOrWhiteSpace(identity.SchoolName)
+                || !string.IsNullOrWhiteSpace(identity.ContactPersonName);
         }
         finally
         {
@@ -60,6 +67,26 @@ public sealed partial class AppSettingsPage : Page
         AppAppearanceSettings.SaveTheme(option.Theme);
         AppAppearanceSettings.ApplyTheme(App.MainWindow, option.Theme);
         ThemeStatusText.Text = ThemeDescription(option.Theme);
+    }
+
+    private async void ResetSchoolIdentityButton_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = "운영 정보 초기화",
+            Content = "학교와 담당자 정보를 초기화하시겠습니까? 프로젝트와 시간표는 유지됩니다. 다음 실행 시 다시 입력할 수 있습니다.",
+            PrimaryButtonText = "초기화",
+            CloseButtonText = "취소",
+            DefaultButton = ContentDialogButton.Close,
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+            return;
+
+        SchoolOnboardingSettings.Reset();
+        Render();
+        if (App.MainWindow is MainWindow mainWindow)
+            mainWindow.RefreshSchoolIdentity();
     }
 
     private static string ThemeDescription(AppThemePreference theme) =>

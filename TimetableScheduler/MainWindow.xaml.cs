@@ -2,11 +2,10 @@ using System.IO;
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Navigation;
 using WinRT.Interop;
 using TimetableScheduler.Services;
 using TimetableScheduler.Views;
-using TimetableScheduler.Views.Pages;
+using TimetableScheduler.Dialogs;
 
 namespace TimetableScheduler;
 
@@ -18,10 +17,8 @@ public sealed partial class MainWindow : Window
         Title = "TIMETABLE AI";
         ApplyWindowIcon();
         AppAppearanceSettings.ApplyTheme(this, AppAppearanceSettings.LoadTheme());
-        RootFrame.Navigated += RootFrame_Navigated;
-        RootFrame.Navigate(SchoolOnboardingSettings.IsCompleted
-            ? typeof(ShellPage)
-            : typeof(SchoolOnboardingPage));
+        RootFrame.Loaded += RootFrame_Loaded;
+        RootFrame.Navigate(typeof(ShellPage));
     }
 
     private void ApplyWindowIcon()
@@ -32,14 +29,27 @@ public sealed partial class MainWindow : Window
         AppWindow.GetFromWindowId(windowId).SetIcon(iconPath);
     }
 
-    private void RootFrame_Navigated(object sender, NavigationEventArgs e)
+    private async void RootFrame_Loaded(object sender, RoutedEventArgs e)
     {
-        if (e.Content is SchoolOnboardingPage onboardingPage)
-            onboardingPage.Completed += SchoolOnboardingPage_Completed;
+        RootFrame.Loaded -= RootFrame_Loaded;
+        try
+        {
+            if (SchoolOnboardingSettings.IsCompleted)
+                return;
+
+            var dialog = new SchoolOnboardingDialog { XamlRoot = RootFrame.XamlRoot };
+            await dialog.ShowAsync();
+            RefreshSchoolIdentity();
+        }
+        catch (Exception ex)
+        {
+            App.ReportUnhandledException(ex, "운영 정보 입력 화면 오류");
+        }
     }
 
-    private void SchoolOnboardingPage_Completed(object? sender, System.EventArgs e)
+    public void RefreshSchoolIdentity()
     {
-        RootFrame.Navigate(typeof(ShellPage));
+        if (RootFrame.Content is ShellPage shellPage)
+            shellPage.RefreshSchoolIdentity();
     }
 }

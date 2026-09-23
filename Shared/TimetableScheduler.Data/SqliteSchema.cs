@@ -374,6 +374,10 @@ ALTER TABLE AppSettings ADD COLUMN SchoolOnboardingCompleted INTEGER NOT NULL DE
 ALTER TABLE AppSettings ADD COLUMN SchoolName TEXT NULL;
 ";
 
+    public const string SchoolContactSettingsV15 = @"
+ALTER TABLE AppSettings ADD COLUMN ContactPersonName TEXT NULL;
+";
+
     public const string ProjectScopedStorage = @"
 CREATE TABLE IF NOT EXISTS ProjectCrossGroups (
     ProjectId   TEXT NOT NULL,

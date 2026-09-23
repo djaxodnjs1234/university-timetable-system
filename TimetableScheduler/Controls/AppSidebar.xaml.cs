@@ -18,11 +18,7 @@ public sealed partial class AppSidebar : UserControl
     public AppSidebar()
     {
         InitializeComponent();
-        var schoolName = SchoolOnboardingSettings.SchoolName;
-        ProjectContextText.Text = string.IsNullOrWhiteSpace(schoolName) ? "" : $"학교: {schoolName}";
-        ProjectContextText.Visibility = string.IsNullOrWhiteSpace(schoolName)
-            ? Visibility.Collapsed
-            : Visibility.Visible;
+        RefreshSchoolIdentity();
         RegisterNavigationButtons();
         VisualStateManager.GoToState(this, "Expanded", false);
         ActualThemeChanged += (_, _) => SetSelectedRoute(_selectedRouteKey);
@@ -31,6 +27,18 @@ public sealed partial class AppSidebar : UserControl
 
     public event EventHandler<string>? NavigationRequested;
     public bool IsCompact { get; private set; }
+
+    public void RefreshSchoolIdentity()
+    {
+        var schoolName = SchoolOnboardingSettings.SchoolName;
+        var contactPersonName = SchoolOnboardingSettings.ContactPersonName;
+        ProjectContextText.Text = string.IsNullOrWhiteSpace(schoolName)
+            ? ""
+            : $"학교: {schoolName}{Environment.NewLine}담당: {contactPersonName}";
+        ProjectContextText.Visibility = string.IsNullOrWhiteSpace(schoolName)
+            ? Visibility.Collapsed
+            : Visibility.Visible;
+    }
 
     public void SetProjectNavigationVisible(bool isVisible, bool showDataNavigation)
     {

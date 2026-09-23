@@ -134,6 +134,7 @@ Table AppSettings {
   LastActiveProjectId text
   SchoolOnboardingCompleted integer
   SchoolName text
+  ContactPersonName text
 }
 Table SchedulingRuns {
   Id text

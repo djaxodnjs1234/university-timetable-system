@@ -76,6 +76,38 @@
                             TextWrapping="Wrap" />
                     </StackPanel>
 
+                    <StackPanel Spacing="{StaticResource Space16}">
+                        <StackPanel Spacing="{StaticResource Space8}">
+                            <TextBlock Text="운영 정보" Style="{StaticResource SectionTitleTextStyle}" />
+                            <Border Height="1" Background="{ThemeResource BorderBrush}" />
+                        </StackPanel>
+                        <Grid ColumnSpacing="{StaticResource Space24}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="{StaticResource Space4}" VerticalAlignment="Center">
+                                <TextBlock Text="학교 · 담당자" Style="{StaticResource BodyStrongTextStyle}" />
+                                <TextBlock
+                                    x:Name="SchoolIdentityStatusText"
+                                    Style="{StaticResource CaptionTextStyle}"
+                                    Foreground="{ThemeResource InkSecondaryBrush}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button
+                                x:Name="ResetSchoolIdentityButton"
+                                Grid.Column="1"
+                                Content="초기화"
+                                VerticalAlignment="Center"
+                                Click="ResetSchoolIdentityButton_Click"
+                                AutomationProperties.Name="학교 및 담당자 정보 초기화" />
+                        </Grid>
+                        <TextBlock
+                            Text="초기화하면 다음 실행 시 학교와 담당자를 다시 입력합니다. 프로젝트와 시간표는 유지됩니다."
+                            Style="{StaticResource CaptionTextStyle}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+
                     <!-- No save button: the theme is written and applied the moment it is chosen. -->
                     <TextBlock
                         Text="설정을 바꾸면 바로 저장되고 앱 전체에 즉시 적용됩니다."

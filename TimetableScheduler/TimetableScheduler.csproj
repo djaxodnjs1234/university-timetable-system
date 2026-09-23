@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <Content Include="Assets\app.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\korean-higher-education-schools.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\Fonts\Pretendard-Bold.otf" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\Fonts\Pretendard-ExtraLight.otf" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\Fonts\Pretendard-Light.otf" CopyToOutputDirectory="PreserveNewest" />

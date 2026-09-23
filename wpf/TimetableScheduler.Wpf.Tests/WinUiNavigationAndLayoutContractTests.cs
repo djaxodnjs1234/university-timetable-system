@@ -68,15 +68,36 @@ public class WinUiNavigationAndLayoutContractTests
     }
 
     [Fact]
-    public void FirstEntry_RoutesThroughOnboardingOrShellProjectList()
+    public void FirstEntry_OpensSchoolAndContactDialogOverShell()
     {
         var mainWindow = ReadWinUiFile("MainWindow.xaml.cs");
-        var shell = ReadWinUiFile("Views", "ShellPage.xaml.cs");
+        var dialog = ReadWinUiFile("Dialogs", "SchoolOnboardingDialog.xaml");
 
         Assert.Contains("SchoolOnboardingSettings.IsCompleted", mainWindow);
-        Assert.Contains("? typeof(ShellPage)", mainWindow);
-        Assert.Contains(": typeof(SchoolOnboardingPage)", mainWindow);
-        Assert.Contains("NavigationService.Instance.Navigate(AppRoute.ProjectList);", shell);
+        Assert.Contains("RootFrame.Navigate(typeof(ShellPage));", mainWindow);
+        Assert.Contains("RootFrame.Loaded += RootFrame_Loaded;", mainWindow);
+        Assert.DoesNotContain("RootFrame.Navigated += RootFrame_Navigated;", mainWindow);
+        Assert.Contains("new SchoolOnboardingDialog", mainWindow);
+        Assert.Contains("PrimaryButtonText=\"입력 완료\"", dialog);
+        Assert.Contains("SecondaryButtonText=\"다음에 입력\"", dialog);
+        Assert.Contains("담당자명", dialog);
+    }
+
+    [Fact]
+    public void SchoolOnboarding_OpensBundledListAndRequiresSelection()
+    {
+        var dialog = ReadWinUiFile("Dialogs", "SchoolOnboardingDialog.xaml");
+        var codeBehind = ReadWinUiFile("Dialogs", "SchoolOnboardingDialog.xaml.cs");
+
+        Assert.Contains("GotFocus=\"OnSchoolNameGotFocus\"", dialog);
+        Assert.Contains("MaxSuggestionListHeight=\"320\"", dialog);
+        Assert.Contains("UpdateSchoolSuggestions(SchoolNameInput.Text);", codeBehind);
+        Assert.Contains("? KoreanSchoolNames", codeBehind);
+        Assert.Contains("SchoolNameInput.IsSuggestionListOpen = true;", codeBehind);
+        Assert.Contains("_selectedSchoolName = null;", codeBehind);
+        Assert.Contains("_selectedSchoolName = schoolName;", codeBehind);
+        Assert.Contains("!string.Equals(schoolName, _selectedSchoolName, StringComparison.Ordinal)", codeBehind);
+        Assert.Contains("학교 목록에서 학교를 선택하세요.", codeBehind);
     }
 
     [Fact]
@@ -110,6 +131,8 @@ public class WinUiNavigationAndLayoutContractTests
         var titleBar = ReadWinUiFile("Controls", "AppTitleBar.xaml");
         var sidebar = ReadWinUiFile("Controls", "AppSidebar.xaml");
         var sidebarCode = ReadWinUiFile("Controls", "AppSidebar.xaml.cs");
+
+        Assert.Contains("담당: {contactPersonName}", sidebarCode);
 
         Assert.Contains("x:Key=\"HeaderIconButtonStyle\"", buttons);
         Assert.Contains("<Setter Property=\"BorderThickness\" Value=\"0\" />", buttons);

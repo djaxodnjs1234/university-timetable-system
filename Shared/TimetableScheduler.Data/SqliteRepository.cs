@@ -7,7 +7,7 @@ using TimetableScheduler.Domain;
 
 namespace TimetableScheduler.Data;
 
-public sealed record SchoolOnboardingRecord(bool IsCompleted, string SchoolName);
+public sealed record SchoolOnboardingRecord(bool IsCompleted, string SchoolName, string ContactPersonName = "");
 
 public sealed class SqliteRepository
 {
@@ -30,6 +30,7 @@ public sealed class SqliteRepository
     private static readonly string TimetableAssignmentSlotsChecksum = Convert.ToHexString(
         SHA256.HashData(Encoding.UTF8.GetBytes(SqliteSchema.TimetableAssignmentSlotsV13)));
     private const int SchoolOnboardingSettingsVersion = 14;
+    private const int SchoolContactSettingsVersion = 15;
     private const int SnapshotSchemaVersion = 1;
     private const string LegacyProjectId = ProjectScope.LegacyProjectId;
     private const string LegacyDepartmentId = "legacy-department";
@@ -73,7 +74,8 @@ public sealed class SqliteRepository
             var requiresActivityCategoryMigration = NeedsMigration(SavedTimetableActivityCategoriesVersion);
             var requiresAssignmentSlotsMigration = NeedsMigration(TimetableAssignmentSlotsVersion);
             var requiresSchoolOnboardingSettingsMigration = NeedsMigration(SchoolOnboardingSettingsVersion);
-            if (requiresActivityCategoryMigration || requiresAssignmentSlotsMigration || requiresSchoolOnboardingSettingsMigration)
+            var requiresSchoolContactSettingsMigration = NeedsMigration(SchoolContactSettingsVersion);
+            if (requiresActivityCategoryMigration || requiresAssignmentSlotsMigration || requiresSchoolOnboardingSettingsMigration || requiresSchoolContactSettingsMigration)
                 LastMigrationBackupPath = CreatePreMigrationBackup();
             using var current = Open();
             current.Execute("PRAGMA journal_mode = WAL");
@@ -84,6 +86,8 @@ public sealed class SqliteRepository
                 MigrateTimetableAssignmentSlots(current);
             if (requiresSchoolOnboardingSettingsMigration)
                 MigrateSchoolOnboardingSettings(current);
+            if (requiresSchoolContactSettingsMigration)
+                MigrateSchoolContactSettings(current);
             ValidateUnifiedSchema(current);
             return;
         }
@@ -143,6 +147,7 @@ public sealed class SqliteRepository
         MigrateSavedTimetableActivityCategories(unified);
         MigrateTimetableAssignmentSlots(unified);
         MigrateSchoolOnboardingSettings(unified);
+        MigrateSchoolContactSettings(unified);
         ValidateUnifiedSchema(unified);
     }
 
@@ -181,20 +186,67 @@ public sealed class SqliteRepository
     {
         using var conn = Open();
         var row = conn.QueryFirstOrDefault<dynamic>(
-            "SELECT SchoolOnboardingCompleted, SchoolName FROM AppSettings WHERE Id = 1");
+            "SELECT SchoolOnboardingCompleted, SchoolName, ContactPersonName FROM AppSettings WHERE Id = 1");
         return row is null
             ? new SchoolOnboardingRecord(false, "")
-            : new SchoolOnboardingRecord((long)row.SchoolOnboardingCompleted != 0, (string?)row.SchoolName ?? "");
+            : new SchoolOnboardingRecord(
+                (long)row.SchoolOnboardingCompleted != 0
+                && !string.IsNullOrWhiteSpace((string?)row.SchoolName)
+                && !string.IsNullOrWhiteSpace((string?)row.ContactPersonName),
+                (string?)row.SchoolName ?? "",
+                (string?)row.ContactPersonName ?? "");
     }
 
-    public void SaveSchoolOnboarding(string schoolName)
+    public SchoolOnboardingRecord SaveSchoolOnboarding(string schoolName, string contactPersonName)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(schoolName);
+        ArgumentException.ThrowIfNullOrWhiteSpace(contactPersonName);
+
         using var conn = Open();
-        conn.Execute(@"INSERT INTO AppSettings (Id, SchoolOnboardingCompleted, SchoolName)
-                       VALUES (1, 1, @SchoolName)
+        var existing = LoadSchoolOnboarding();
+        if (existing.IsCompleted)
+            return existing;
+
+        var savedSchoolName = string.IsNullOrWhiteSpace(existing.SchoolName)
+            ? schoolName.Trim()
+            : existing.SchoolName;
+        var savedContactPersonName = contactPersonName.Trim();
+        conn.Execute(@"INSERT INTO AppSettings (Id, SchoolOnboardingCompleted, SchoolName, ContactPersonName)
+                       VALUES (1, 1, @SchoolName, @ContactPersonName)
                        ON CONFLICT(Id) DO UPDATE SET
                            SchoolOnboardingCompleted = 1,
-                           SchoolName = excluded.SchoolName",
+                           SchoolName = excluded.SchoolName,
+                           ContactPersonName = excluded.ContactPersonName",
+            new { SchoolName = savedSchoolName, ContactPersonName = savedContactPersonName });
+        return new SchoolOnboardingRecord(true, savedSchoolName, savedContactPersonName);
+    }
+
+    public bool ShouldImportLegacySchoolName()
+    {
+        using var conn = Open();
+        return conn.QueryFirstOrDefault<string?>("SELECT SchoolName FROM AppSettings WHERE Id = 1") is null;
+    }
+
+    public void ResetSchoolOnboarding()
+    {
+        using var conn = Open();
+        conn.Execute(@"INSERT INTO AppSettings (Id, SchoolOnboardingCompleted, SchoolName, ContactPersonName)
+                       VALUES (1, 0, '', NULL)
+                       ON CONFLICT(Id) DO UPDATE SET
+                           SchoolOnboardingCompleted = 0,
+                           SchoolName = '',
+                           ContactPersonName = NULL");
+    }
+
+    public void ImportLegacySchoolName(string schoolName)
+    {
+        if (string.IsNullOrWhiteSpace(schoolName) || !ShouldImportLegacySchoolName())
+            return;
+
+        using var conn = Open();
+        conn.Execute(@"INSERT INTO AppSettings (Id, SchoolOnboardingCompleted, SchoolName)
+                       VALUES (1, 0, @SchoolName)
+                       ON CONFLICT(Id) DO UPDATE SET SchoolName = excluded.SchoolName",
             new { SchoolName = schoolName.Trim() });
     }
 
@@ -907,6 +959,27 @@ public sealed class SqliteRepository
             conn.Execute(@"INSERT INTO SchemaMigrations(Version,Name,Checksum,AppliedAt,AppVersion)
                            VALUES(@Version,'school-onboarding-settings','v14-school-onboarding-settings',@AppliedAt,NULL)",
                 new { Version = SchoolOnboardingSettingsVersion, AppliedAt = DateTime.UtcNow.ToString("O") }, tx);
+            tx.Commit();
+        }
+        catch
+        {
+            tx.Rollback();
+            throw;
+        }
+    }
+
+    private static void MigrateSchoolContactSettings(SqliteConnection conn)
+    {
+        if (IsMigrationApplied(conn, SchoolContactSettingsVersion))
+            return;
+
+        using var tx = conn.BeginTransaction();
+        try
+        {
+            conn.Execute(SqliteSchema.SchoolContactSettingsV15, transaction: tx);
+            conn.Execute(@"INSERT INTO SchemaMigrations(Version,Name,Checksum,AppliedAt,AppVersion)
+                           VALUES(@Version,'school-contact-settings','v15-school-contact-settings',@AppliedAt,NULL)",
+                new { Version = SchoolContactSettingsVersion, AppliedAt = DateTime.UtcNow.ToString("O") }, tx);
             tx.Commit();
         }
         catch

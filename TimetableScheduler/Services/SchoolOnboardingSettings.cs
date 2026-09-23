@@ -16,23 +16,29 @@ public static class SchoolOnboardingSettings
 
     public static string SchoolName => Load().SchoolName;
 
-    public static void Complete(string schoolName)
+    public static string ContactPersonName => Load().ContactPersonName;
+
+    public static SchoolOnboardingRecord Current => Load();
+
+    public static void Complete(string schoolName, string contactPersonName)
     {
-        App.GetRequiredService<SqliteRepository>().SaveSchoolOnboarding(schoolName);
+        App.GetRequiredService<SqliteRepository>().SaveSchoolOnboarding(schoolName, contactPersonName);
     }
+
+    public static void Reset() => App.GetRequiredService<SqliteRepository>().ResetSchoolOnboarding();
 
     private static SchoolOnboardingRecord Load()
     {
         var repository = App.GetRequiredService<SqliteRepository>();
         var stored = repository.LoadSchoolOnboarding();
-        if (stored.IsCompleted)
+        if (stored.IsCompleted || !repository.ShouldImportLegacySchoolName())
             return stored;
 
         var legacy = LoadLegacy();
         if (legacy.Completed)
         {
-            repository.SaveSchoolOnboarding(legacy.SchoolName);
-            return new SchoolOnboardingRecord(true, legacy.SchoolName);
+            repository.ImportLegacySchoolName(legacy.SchoolName);
+            return repository.LoadSchoolOnboarding();
         }
 
         return stored;
