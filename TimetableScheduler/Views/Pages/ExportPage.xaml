@@ -15,8 +15,7 @@
             <c:PageHeader
                 Eyebrow="내보내기"
                 Title="Excel 내보내기" />
-            <!-- How many classes are in the file tells the user this is the right timetable. -->
-            <c:MetricTile x:Name="ExportAssignmentCountTile" Grid.Column="1" MinWidth="168" Label="수업" VerticalAlignment="Center" />
+            <c:StatusBadge x:Name="ExportAssignmentCountBadge" Grid.Column="1" Value="수업 -" Variant="Info" VerticalAlignment="Center" />
         </Grid>
 
         <InfoBar

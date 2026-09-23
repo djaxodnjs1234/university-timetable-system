@@ -192,6 +192,7 @@ public sealed class SavedTimetableDisplayRow
     public bool CanModify => DisplayName is null;
     public bool IsFinalized { get; }
     public string Status => IsFinalized ? "확정됨" : "저장됨";
+    public string StatusVariant => IsFinalized ? "Success" : "Neutral";
     public string Department => "-";
     public int AcademicYear => Record.CreatedAt.Year;
     public string Year => Record.CreatedAt.Year.ToString();
@@ -493,9 +494,24 @@ public static class SchedulerDisplayText
         try
         {
             var snapshot = JsonSerializer.Deserialize(snapshotJson, SchedulerJsonContext.Default.AppData);
-            if (snapshot == null || !snapshot.Courses.All(IsValidSavedCourse))
+            if (snapshot == null
+                || snapshot.Courses is null
+                || snapshot.Professors is null
+                || snapshot.Rooms is null
+                || snapshot.CrossGroups is null
+                || snapshot.RetakeScenarios is null
+                || snapshot.SchedulePolicy is null
+                || !snapshot.Courses.All(IsValidSavedCourse))
                 return AppData.Empty();
 
+            foreach (var course in snapshot.Courses)
+            {
+                course.FixedRooms ??= new List<string>();
+                course.UnavailableRooms ??= new List<string>();
+                course.BlockStructure ??= new List<int>();
+                course.FixedSlots ??= new List<TimeSlot>();
+                course.CoteachProfs ??= new List<string>();
+            }
             RepairLegacyManualBlockCourses(snapshot);
             return snapshot;
         }

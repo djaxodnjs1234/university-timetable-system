@@ -6,13 +6,13 @@
     <Border x:Name="StepContainer" Style="{StaticResource SurfaceCardStyle}" Padding="{StaticResource StripPadding}">
         <Grid x:Name="StepRoot">
             <StackPanel x:Name="StepLabels" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12">
-                <Border x:Name="Step1Badge" CornerRadius="{StaticResource RadiusSmall}" Padding="{StaticResource InputPadding}"><TextBlock x:Name="Step1Text" Text="1  정보 입력" /></Border>
+                <StackPanel Orientation="Horizontal" Spacing="6"><Border x:Name="Step1Badge" Width="28" Height="28" CornerRadius="14"><TextBlock x:Name="Step1Text" Text="1" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border><TextBlock x:Name="Step1Label" Text="정보 입력" VerticalAlignment="Center" Visibility="Collapsed" /></StackPanel>
                 <TextBlock Text="—" VerticalAlignment="Center" Foreground="{ThemeResource InkMutedBrush}" />
-                <Border x:Name="Step2Badge" CornerRadius="{StaticResource RadiusSmall}" Padding="{StaticResource InputPadding}"><TextBlock x:Name="Step2Text" Text="2  자동 편성" /></Border>
+                <StackPanel Orientation="Horizontal" Spacing="6"><Border x:Name="Step2Badge" Width="28" Height="28" CornerRadius="14"><TextBlock x:Name="Step2Text" Text="2" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border><TextBlock x:Name="Step2Label" Text="자동 편성" VerticalAlignment="Center" Visibility="Collapsed" /></StackPanel>
                 <TextBlock Text="—" VerticalAlignment="Center" Foreground="{ThemeResource InkMutedBrush}" />
-                <Border x:Name="Step3Badge" CornerRadius="{StaticResource RadiusSmall}" Padding="{StaticResource InputPadding}"><TextBlock x:Name="Step3Text" Text="3  검토·수정" /></Border>
+                <StackPanel Orientation="Horizontal" Spacing="6"><Border x:Name="Step3Badge" Width="28" Height="28" CornerRadius="14"><TextBlock x:Name="Step3Text" Text="3" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border><TextBlock x:Name="Step3Label" Text="검토·수정" VerticalAlignment="Center" Visibility="Collapsed" /></StackPanel>
                 <TextBlock Text="—" VerticalAlignment="Center" Foreground="{ThemeResource InkMutedBrush}" />
-                <Border x:Name="Step4Badge" CornerRadius="{StaticResource RadiusSmall}" Padding="{StaticResource InputPadding}"><TextBlock x:Name="Step4Text" Text="4  저장·내보내기" /></Border>
+                <StackPanel Orientation="Horizontal" Spacing="6"><Border x:Name="Step4Badge" Width="28" Height="28" CornerRadius="14"><TextBlock x:Name="Step4Text" Text="4" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border><TextBlock x:Name="Step4Label" Text="저장·내보내기" VerticalAlignment="Center" Visibility="Collapsed" /></StackPanel>
             </StackPanel>
             <TextBlock x:Name="CompactStepText" Visibility="Collapsed" HorizontalAlignment="Center" Style="{StaticResource BodyStrongTextStyle}" />
         </Grid>

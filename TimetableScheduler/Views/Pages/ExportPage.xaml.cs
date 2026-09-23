@@ -51,7 +51,7 @@ public sealed partial class ExportPage : Page
             ExportStatusBadge.Value = "대기";
             ExportStatusBadge.Variant = "Warning";
             ExportStatusText.Text = "내보낼 저장 시간표가 없습니다.";
-            ExportAssignmentCountTile.Value = "-";
+            ExportAssignmentCountBadge.Value = "수업 -";
             ExportTimetablePreviewGrid.MinimumTimetableColumns = 0;
             ExportTimetablePreviewGrid.SetGrid((UnifiedTimetableViewModel?)null, "");
             ExecuteExportButton.IsEnabled = false;
@@ -77,7 +77,7 @@ public sealed partial class ExportPage : Page
         ExportFileNameTextBox.Text = SafeFileBaseName(_record.Name);
         ExportStatusBadge.Value = "Excel";
         ExportStatusBadge.Variant = "Success";
-        ExportAssignmentCountTile.Value = $"{_record.Assignments.Count}개";
+        ExportAssignmentCountBadge.Value = $"수업 {_record.Assignments.Count}개";
         // The class count leads as a tile, so the sentence no longer repeats it.
         ExportStatusText.Text = $"{_record.Name}를 Excel 통합 문서로 내보낼 수 있습니다.";
         ExecuteExportButton.IsEnabled = true;

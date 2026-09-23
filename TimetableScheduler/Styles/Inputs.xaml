@@ -60,9 +60,23 @@
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="MinHeight" Value="40" />
     </Style>
+    <!-- AutoSuggestBox renders its editable area through an internal TextBox. Apply the
+         search geometry to that template part as well so the visible field, placeholder,
+         and entered text always use the same inset and alignment. -->
+    <Style x:Key="SearchAutoSuggestTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource AutoSuggestBoxTextBoxStyle}">
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusInput}" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
     <Style x:Key="SearchBoxStyle" TargetType="AutoSuggestBox">
         <Setter Property="CornerRadius" Value="{StaticResource RadiusInput}" />
         <Setter Property="MinWidth" Value="280" />
-        <Setter Property="Padding" Value="{StaticResource InputPadding}" />
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="TextBoxStyle" Value="{StaticResource SearchAutoSuggestTextBoxStyle}" />
     </Style>
+    <Style TargetType="AutoSuggestBox" BasedOn="{StaticResource SearchBoxStyle}" />
 </ResourceDictionary>

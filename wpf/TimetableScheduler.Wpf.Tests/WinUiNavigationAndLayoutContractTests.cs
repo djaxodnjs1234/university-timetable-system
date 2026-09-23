@@ -6,6 +6,30 @@ namespace TimetableScheduler.Wpf.Tests;
 public class WinUiNavigationAndLayoutContractTests
 {
     [Fact]
+    public void TimetableViewer_IgnoresFilterEventsUntilPageInitializationCompletes()
+    {
+        var source = ReadWinUiFile("Views", "Pages", "TimetableViewerPage.xaml.cs");
+        var handlerStart = source.IndexOf(
+            "private void ViewerFilterComboBox_SelectionChanged",
+            StringComparison.Ordinal);
+        Assert.True(handlerStart >= 0);
+
+        var nextMethodStart = source.IndexOf(
+            "private void ViewerZoomInButton_Click",
+            handlerStart,
+            StringComparison.Ordinal);
+        Assert.True(nextMethodStart > handlerStart);
+
+        var handler = source[handlerStart..nextMethodStart];
+
+        var readinessGuard = handler.IndexOf("if (!_isPageReady)", StringComparison.Ordinal);
+        var filterButtonUpdate = handler.IndexOf("UpdateViewerFilterButton();", StringComparison.Ordinal);
+
+        Assert.True(readinessGuard >= 0 && readinessGuard < filterButtonUpdate);
+        Assert.Contains("return;", handler[readinessGuard..filterButtonUpdate]);
+    }
+
+    [Fact]
     public void ValidationReport_OnlyLoadsCurrentTimetableRows()
     {
         var source = ReadWinUiFile("Views", "Pages", "ValidationReportPage.xaml.cs");

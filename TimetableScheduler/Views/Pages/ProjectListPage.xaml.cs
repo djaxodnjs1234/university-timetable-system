@@ -77,7 +77,10 @@ public sealed partial class ProjectListPage : Page
     {
         var selected = (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
         comboBox.Items.Clear();
-        comboBox.Items.Add(new ComboBoxItem { Content = "전체" });
+        comboBox.Items.Add(new ComboBoxItem
+        {
+            Content = comboBox.Name == "ProjectYearFilterComboBox" ? "전체 학년도" : "전체 학기"
+        });
         foreach (var value in values)
             comboBox.Items.Add(new ComboBoxItem { Content = value });
         comboBox.SelectedIndex = 0;
@@ -155,9 +158,10 @@ public sealed partial class ProjectListPage : Page
     };
 
     private static string FilterValue(ComboBox comboBox) =>
-        (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "전체";
+        (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString()
+        ?? (comboBox.Name == "ProjectYearFilterComboBox" ? "전체 학년도" : "전체 학기");
 
-    private static bool IsAll(string value) => string.Equals(value, "전체", StringComparison.Ordinal);
+    private static bool IsAll(string value) => value.Contains("전체", StringComparison.Ordinal);
 
     private void ProjectSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) => ApplyFilters();
     private void ProjectFilter_SelectionChanged(object sender, SelectionChangedEventArgs e) => ApplyFilters();
@@ -193,8 +197,8 @@ public sealed partial class ProjectListPage : Page
         ProjectPreviewContent.Visibility = item is null ? Visibility.Collapsed : Visibility.Visible;
         if (item is null) return;
         ProjectPreviewNameText.Text = item.Name;
-        ProjectTimetableCountTile.Value = $"{item.TimetableCount}개";
-        ProjectTermTile.Value = item.AcademicTermDisplay;
+        ProjectTimetableCountText.Text = $"저장된 시간표 {item.TimetableCount}개";
+        ProjectTermText.Text = item.AcademicTermDisplay;
         ProjectPreviewModifiedText.Text = item.LastModifiedText;
         ProjectLastActiveBadge.Visibility = item.IsLastActive ? Visibility.Visible : Visibility.Collapsed;
     }

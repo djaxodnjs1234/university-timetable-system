@@ -45,8 +45,9 @@ public sealed partial class AppBreadcrumb : UserControl
             .FirstOrDefault(item => item.Id == context.Workspace.ActiveProjectId);
 
         // The title bar shows one or the other, never both stacked on top of each other.
-        if (context.IsTimetableCreationWorkflowActive
-            && WorkflowStepResolver.Resolve(routeKey).HasValue)
+        if (routeKey == AppRoute.AutoScheduleProgress
+            || (context.IsTimetableCreationWorkflowActive
+                && WorkflowStepResolver.Resolve(routeKey).HasValue))
         {
             Visibility = Visibility.Collapsed;
             return;

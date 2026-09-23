@@ -73,7 +73,7 @@
                                 <Button x:Name="OpenValidationStatusButton" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="위반사항" AutomationProperties.Name="위반사항 열기"><FontIcon x:Name="OpenValidationStatusIcon" Glyph="&#xE73E;" FontSize="{StaticResource IconSizeToolbar}" /></Button>
                                 <Button x:Name="OpenBlockEditorButton" Content="블럭 편집기" MinWidth="0" Style="{StaticResource OutlineButtonStyle}" />
                                 <Button x:Name="RunFullValidationButton" Content="검증 실행" MinWidth="0" Style="{StaticResource OutlineButtonStyle}" />
-                                <Button x:Name="SaveManualTimetableButton" Content="완료" MinWidth="0" Style="{StaticResource AccentButtonStyle}" />
+                                <Button x:Name="SaveManualTimetableButton" Content="저장" MinWidth="0" Style="{StaticResource AccentButtonStyle}" />
                                 <Button x:Name="ManualMoreOptionsButton" Margin="0,0,12,0" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="추가 작업" AutomationProperties.Name="추가 작업">
                                     <FontIcon Glyph="&#xE712;" FontSize="{StaticResource IconSizeToolbar}" />
                                     <Button.Flyout>

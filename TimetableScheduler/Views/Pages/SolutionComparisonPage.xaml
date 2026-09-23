@@ -57,7 +57,7 @@
                                                 <ToggleSwitch x:Name="SelectedOnlyToggle" Header="선택됨" Toggled="Toggle_Toggled" />
                                             </StackPanel>
                                             <ComboBox x:Name="SolutionWarningFilterComboBox" SelectionChanged="Filter_SelectionChanged" AutomationProperties.Name="경고 수 필터">
-                                                <ComboBoxItem Content="전체" IsSelected="True" />
+                                                <ComboBoxItem Content="전체 경고 수" IsSelected="True" />
                                                 <ComboBoxItem Content="0개" />
                                                 <ComboBoxItem Content="1~2개" />
                                                 <ComboBoxItem Content="3~5개" />

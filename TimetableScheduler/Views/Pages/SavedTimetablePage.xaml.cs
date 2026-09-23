@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using TimetableScheduler.Data;
@@ -304,7 +305,14 @@ public sealed partial class SavedTimetablePage : Page
         Grid.SetColumn(SavedTimetablePreviewPanel, _isTimetableListCollapsed ? 0 : 1);
         Grid.SetColumnSpan(SavedTimetablePreviewPanel, _isTimetableListCollapsed ? 2 : 1);
         SavedTimetablePreviewGrid.FitToAvailableWidth = _isTimetableListCollapsed;
-        ToggleSavedTimetableListButton.Content = _isTimetableListCollapsed ? "목록 펼치기" : "목록 접기";
+        var label = _isTimetableListCollapsed ? "목록 펼치기" : "목록 접기";
+        ToggleSavedTimetableListButton.Content = new FontIcon
+        {
+            Glyph = _isTimetableListCollapsed ? "\uE76C" : "\uE76B",
+            FontSize = (double)Application.Current.Resources["IconSizeToolbar"],
+        };
+        ToolTipService.SetToolTip(ToggleSavedTimetableListButton, label);
+        AutomationProperties.SetName(ToggleSavedTimetableListButton, label);
     }
 
     private void List_DoubleTapped(object sender, Microsoft.UI.Xaml.Input.DoubleTappedRoutedEventArgs e)

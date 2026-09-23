@@ -33,7 +33,7 @@
             <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
 
             <Grid RowSpacing="{StaticResource Space16}">
-                <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                 <c:DataPanel Title="현재 진행 상황" Description="편성 서비스의 실시간 상태입니다.">
                     <StackPanel Spacing="{StaticResource Space12}">
                         <Border Style="{StaticResource InsetSurfaceStyle}">
@@ -42,7 +42,7 @@
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                     <TextBlock Text="최적화 진행률" Style="{StaticResource BodyStrongTextStyle}" VerticalAlignment="Center" />
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space8}" VerticalAlignment="Center">
-                                        <ProgressRing x:Name="AutoScheduleProgressRing" IsActive="False" Width="18" Height="18" />
+                                        <ProgressRing x:Name="AutoScheduleProgressRing" IsActive="False" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         <TextBlock x:Name="ProgressPercentText" Style="{StaticResource CardTitleTextStyle}" />
                                     </StackPanel>
                                 </Grid>
@@ -51,11 +51,10 @@
                             </StackPanel>
                         </Border>
                         <TextBlock x:Name="CurrentSchedulePhaseText" Style="{StaticResource SectionTitleTextStyle}" TextWrapping="Wrap" />
-                        <Grid ColumnSpacing="{StaticResource Space12}">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                            <c:MetricTile x:Name="RemainingTimeTile" Label="남은 시간" />
-                            <c:MetricTile x:Name="GeneratedSolutionTile" Grid.Column="1" Label="생성 후보 수" />
-                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
+                            <c:StatusBadge x:Name="RemainingTimeBadge" Value="남은 시간 -" Variant="Info" />
+                            <c:StatusBadge x:Name="GeneratedSolutionBadge" Value="생성 후보 -" Variant="Info" />
+                        </StackPanel>
                     </StackPanel>
                 </c:DataPanel>
                 <c:DataPanel Grid.Row="1" Title="처리 상태" Description="최근 상태 메시지입니다.">

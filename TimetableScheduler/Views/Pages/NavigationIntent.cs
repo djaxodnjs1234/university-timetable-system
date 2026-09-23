@@ -41,7 +41,6 @@ public static class NavigationIntent
         ["PreviousExcelStepButton"] = AppRoute.NewProjectSetup,
         ["CancelAutoScheduleSettingsButton"] = AppRoute.ProjectReadiness,
         ["BackToAutoScheduleSettingsButton"] = AppRoute.AutoScheduleSettings,
-        ["CancelProjectInfoButton"] = AppRoute.ProjectReadiness,
         ["CancelSemesterSettingsButton"] = AppRoute.ProjectList,
         ["CancelAppSettingsButton"] = AppRoute.ProjectList
     };

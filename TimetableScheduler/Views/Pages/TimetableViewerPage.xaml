@@ -6,7 +6,6 @@
     <Grid Padding="{StaticResource CardPadding}" RowSpacing="{StaticResource Space16}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
             <Grid Grid.Row="0" ColumnSpacing="{StaticResource Space16}">
@@ -42,13 +41,7 @@
                 </StackPanel>
             </Grid>
 
-            <!-- The counts that gate 확정 lead the screen; the toolbar caption keeps the rest. -->
-            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="{StaticResource Space12}">
-                <c:MetricTile x:Name="ViewerErrorTile" MinWidth="152" Label="오류" />
-                <c:MetricTile x:Name="ViewerWarningTile" MinWidth="152" Label="경고" />
-            </StackPanel>
-
-            <Border Grid.Row="2" Style="{StaticResource DataPanelBorderStyle}">
+            <Border Grid.Row="1" Style="{StaticResource DataPanelBorderStyle}">
                 <Grid RowSpacing="{StaticResource Space12}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -139,7 +132,7 @@
                                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space6}" VerticalAlignment="Center">
                                     <TextBlock Text="학년" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
                                     <ComboBox x:Name="ViewerGradeFilterComboBox" Width="120" SelectionChanged="ViewerFilterComboBox_SelectionChanged">
-                                        <ComboBoxItem Content="전체" IsSelected="True" />
+                                        <ComboBoxItem Content="전체 학년" IsSelected="True" />
                                         <ComboBoxItem Content="1학년" />
                                         <ComboBoxItem Content="2학년" />
                                         <ComboBoxItem Content="3학년" />
@@ -150,19 +143,19 @@
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space6}" VerticalAlignment="Center">
                                     <TextBlock Text="교수" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
                                     <ComboBox x:Name="ViewerProfessorFilterComboBox" Width="150" SelectionChanged="ViewerFilterComboBox_SelectionChanged">
-                                        <ComboBoxItem Content="전체" IsSelected="True" />
+                                        <ComboBoxItem Content="전체 교수" IsSelected="True" />
                                     </ComboBox>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="{StaticResource Space6}" VerticalAlignment="Center">
                                     <TextBlock Text="강의실" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
                                     <ComboBox x:Name="ViewerRoomFilterComboBox" Width="150" SelectionChanged="ViewerFilterComboBox_SelectionChanged">
-                                        <ComboBoxItem Content="전체" IsSelected="True" />
+                                        <ComboBoxItem Content="전체 강의실" IsSelected="True" />
                                     </ComboBox>
                                 </StackPanel>
                                 <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="{StaticResource Space6}" VerticalAlignment="Center">
                                     <TextBlock Text="분반" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
                                     <ComboBox x:Name="ViewerSectionFilterComboBox" Width="120" SelectionChanged="ViewerFilterComboBox_SelectionChanged">
-                                        <ComboBoxItem Content="전체" IsSelected="True" />
+                                        <ComboBoxItem Content="전체 분반" IsSelected="True" />
                                     </ComboBox>
                                 </StackPanel>
                             </Grid>

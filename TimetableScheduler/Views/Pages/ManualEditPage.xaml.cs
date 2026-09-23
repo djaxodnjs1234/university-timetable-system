@@ -217,7 +217,7 @@ public sealed partial class ManualEditPage : Page
             _context.Manual.StagedBlocks.CollectionChanged += StagedBlocks_CollectionChanged;
             _context.Manual.ShowRoomAdditionalInfo = true;
             ShowAdditionalRoomInfoToggle.IsOn = true;
-            ManualEditPreviewGrid.FitRowsToAvailableHeight = true;
+            ManualEditPreviewGrid.FitRowsToAvailableHeight = false;
             ManualEditPreviewGrid.ShowAssignmentDetails = ShowAdditionalRoomInfoToggle.IsOn;
             _viewMode = ManualViewMode.Unified;
             ManualScopeComboBox.ItemsSource = Array.Empty<NamedGridViewModel>();

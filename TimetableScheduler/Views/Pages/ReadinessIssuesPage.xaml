@@ -27,44 +27,16 @@
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
 
-                        <!-- The filters belong to this list, so they sit inside its card,
-                             separated from the rows by a hairline. -->
                         <Border Style="{StaticResource CardControlStripStyle}">
-                            <Grid RowSpacing="{StaticResource Space12}">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-                                <Grid ColumnSpacing="{StaticResource Space8}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <AutoSuggestBox x:Name="ReadinessIssueSearchBox" TextChanged="Search_TextChanged" PlaceholderText="제목, 규칙 코드, 대상 검색" AutomationProperties.Name="준비 문제 검색" />
-                                        <TextBlock x:Name="ReadinessIssueResultCountText" Grid.Column="1" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
-                                        <c:MetricTile x:Name="BlockingIssueTile" Grid.Column="2" MinWidth="128" Label="저장 차단" VerticalAlignment="Center" />
-                                        <Button x:Name="ResetReadinessIssueFiltersButton" Grid.Column="3" Content="필터 초기화" Click="Reset_Click" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.Name="준비 문제 필터 초기화" />
-                                </Grid>
-                                <Grid Grid.Row="1" ColumnSpacing="{StaticResource Space8}">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <ComboBox x:Name="ReadinessSeverityFilterComboBox" MinWidth="0" HorizontalAlignment="Stretch" SelectionChanged="Filter_SelectionChanged" AutomationProperties.Name="심각도" />
-                                    <ComboBox x:Name="ReadinessRuleFilterComboBox" Grid.Column="1" MinWidth="0" HorizontalAlignment="Stretch" SelectionChanged="Filter_SelectionChanged" AutomationProperties.Name="규칙 코드" />
-                                    <ComboBox x:Name="ReadinessTargetTypeFilterComboBox" Grid.Column="2" MinWidth="0" HorizontalAlignment="Stretch" SelectionChanged="Filter_SelectionChanged" AutomationProperties.Name="대상 유형" />
-                                    <ComboBox x:Name="ReadinessStatusFilterComboBox" Grid.Column="3" MinWidth="0" HorizontalAlignment="Stretch" SelectionChanged="Filter_SelectionChanged" AutomationProperties.Name="상태" />
-                                    <ComboBox x:Name="ReadinessBlocksSaveFilterComboBox" Grid.Column="4" MinWidth="0" HorizontalAlignment="Stretch" SelectionChanged="Filter_SelectionChanged" AutomationProperties.Name="저장 차단">
-                                        <ComboBoxItem Content="전체" IsSelected="True" />
-                                        <ComboBoxItem Content="저장 차단" />
-                                        <ComboBoxItem Content="저장 가능" />
-                                    </ComboBox>
-                                </Grid>
+                            <Grid ColumnSpacing="{StaticResource Space8}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <AutoSuggestBox x:Name="ReadinessIssueSearchBox" TextChanged="Search_TextChanged" PlaceholderText="제목, 규칙 코드, 대상 검색" AutomationProperties.Name="준비 문제 검색" />
+                                <TextBlock x:Name="ReadinessIssueResultCountText" Grid.Column="1" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
+                                <c:StatusBadge x:Name="BlockingIssueBadge" Grid.Column="2" Value="저장 차단 -" Variant="Error" VerticalAlignment="Center" />
                             </Grid>
                         </Border>
 

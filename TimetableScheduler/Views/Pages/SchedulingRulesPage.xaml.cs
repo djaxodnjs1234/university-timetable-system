@@ -20,7 +20,6 @@ public sealed partial class SchedulingRulesPage : Page
     {
         InitializeComponent();
         NavigationIntent.Attach(this);
-        InitializeFilterOptions();
         _isInitialized = true;
         ApplyFilters();
     }
@@ -32,40 +31,8 @@ public sealed partial class SchedulingRulesPage : Page
             ? Microsoft.UI.Xaml.Visibility.Visible
             : Microsoft.UI.Xaml.Visibility.Collapsed;
         _context.RefreshWorkspace();
-        InitializeFilterOptions();
         ApplyFilters();
     }
-
-    private void InitializeFilterOptions()
-    {
-        var rows = BuildCatalogRules();
-        SetOptions(RuleCategoryFilterComboBox, rows.Select(row => row.CategoryLabel).Distinct().OrderBy(text => text));
-    }
-
-    private static void SetOptions(ComboBox comboBox, IEnumerable<string> values)
-    {
-        var selected = (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
-        comboBox.Items.Clear();
-        comboBox.Items.Add(new ComboBoxItem { Content = "전체" });
-        foreach (var value in values.Where(value => !string.IsNullOrWhiteSpace(value)))
-            comboBox.Items.Add(new ComboBoxItem { Content = value });
-        comboBox.SelectedIndex = 0;
-
-        if (string.IsNullOrWhiteSpace(selected))
-            return;
-
-        foreach (var item in comboBox.Items.OfType<ComboBoxItem>())
-        {
-            if (string.Equals(item.Content?.ToString(), selected, StringComparison.Ordinal))
-            {
-                comboBox.SelectedItem = item;
-                return;
-            }
-        }
-    }
-
-    private string V(ComboBox comboBox) =>
-        (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "전체";
 
     private void ApplyFilters()
     {
@@ -77,10 +44,7 @@ public sealed partial class SchedulingRulesPage : Page
             _isApplyingFilters = true;
             var previous = SelectedRule?.Id;
             var rows = BuildCatalogRules();
-            var query = rows.Where(row =>
-                Contains(row.SearchText, RuleSearchBox.Text)
-                && (IsAll(V(RuleCategoryFilterComboBox)) || row.CategoryLabel == V(RuleCategoryFilterComboBox))
-                && MatchesBoolean(row.IsEnabled, V(RuleEnabledFilterComboBox)));
+            var query = rows.Where(row => Contains(row.SearchText, RuleSearchBox.Text));
 
             FilteredRules.Clear();
             foreach (var row in query.OrderBy(row => row.Code))
@@ -148,51 +112,12 @@ public sealed partial class SchedulingRulesPage : Page
         RuleDetailSourceText.Text = string.IsNullOrWhiteSpace(row.Source) ? "-" : row.Source;
     }
 
-    private void ResetFilters()
-    {
-        RuleSearchBox.Text = "";
-        foreach (var comboBox in new[] { RuleCategoryFilterComboBox, RuleEnabledFilterComboBox })
-        {
-            comboBox.SelectedIndex = 0;
-        }
-        ApplyFilters();
-    }
-
     private static bool Contains(string? source, string? query) =>
         string.IsNullOrWhiteSpace(query)
         || source?.Contains(query.Trim(), StringComparison.CurrentCultureIgnoreCase) == true;
 
-    private static bool IsAll(string? value) =>
-        string.IsNullOrWhiteSpace(value)
-        || value.Contains("전체", StringComparison.CurrentCultureIgnoreCase)
-        || value.Contains("모든", StringComparison.CurrentCultureIgnoreCase)
-        || value.Equals("all", StringComparison.CurrentCultureIgnoreCase);
-
-    private static bool MatchesBoolean(bool actual, string? option)
-    {
-        if (IsAll(option))
-            return true;
-
-        return option switch
-        {
-            not null when option.Contains("예", StringComparison.CurrentCultureIgnoreCase)
-                || option.Contains("있음", StringComparison.CurrentCultureIgnoreCase)
-                || option.Contains("활성", StringComparison.CurrentCultureIgnoreCase) => actual,
-            not null when option.Contains("아니오", StringComparison.CurrentCultureIgnoreCase)
-                || option.Contains("없음", StringComparison.CurrentCultureIgnoreCase)
-                || option.Contains("비활성", StringComparison.CurrentCultureIgnoreCase) => !actual,
-            _ => true,
-        };
-    }
-
     private void RuleSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) =>
         ApplyFilters();
-
-    private void RuleFilter_SelectionChanged(object sender, SelectionChangedEventArgs args) =>
-        ApplyFilters();
-
-    private void ResetRuleFiltersButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) =>
-        ResetFilters();
 
     private void RuleListView_SelectionChanged(object sender, SelectionChangedEventArgs args)
     {

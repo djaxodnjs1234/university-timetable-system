@@ -18,7 +18,6 @@ public sealed partial class ValidationReportPage : Page
     public ValidationReportPage()
     {
         InitializeComponent();
-        InitializeFilterOptions();
         _isInitialized = true;
         Apply();
     }
@@ -27,17 +26,7 @@ public sealed partial class ValidationReportPage : Page
     {
         base.OnNavigatedTo(e);
         _context.RefreshWorkspace();
-        InitializeFilterOptions();
         Apply();
-    }
-
-    private void InitializeFilterOptions()
-    {
-        var rows = SourceRows();
-        SetOptions(ValidationSeverityFilterComboBox, rows.Select(row => row.Severity).Distinct().OrderBy(text => text));
-        SetOptions(ValidationRuleFilterComboBox, rows.Select(row => row.RuleCode).Distinct().OrderBy(text => text));
-        SetOptions(ValidationTargetTypeFilterComboBox, rows.Select(row => row.TargetType).Distinct().OrderBy(text => text));
-        SetOptions(ValidationStatusFilterComboBox, rows.Select(row => row.Status).Distinct().OrderBy(text => text));
     }
 
     private IReadOnlyList<ReadinessIssueDisplayRow> SourceRows()
@@ -93,30 +82,6 @@ public sealed partial class ValidationReportPage : Page
         };
     }
 
-    private static void SetOptions(ComboBox comboBox, IEnumerable<string> values)
-    {
-        var selected = (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
-        comboBox.Items.Clear();
-        comboBox.Items.Add(new ComboBoxItem { Content = "전체" });
-        foreach (var value in values.Where(value => !string.IsNullOrWhiteSpace(value)))
-            comboBox.Items.Add(new ComboBoxItem { Content = value });
-        comboBox.SelectedIndex = 0;
-
-        if (string.IsNullOrWhiteSpace(selected))
-            return;
-
-        foreach (var item in comboBox.Items.OfType<ComboBoxItem>())
-        {
-            if (string.Equals(item.Content?.ToString(), selected, StringComparison.Ordinal))
-            {
-                comboBox.SelectedItem = item;
-                return;
-            }
-        }
-    }
-
-    private string V(ComboBox comboBox) =>
-        (comboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "전체";
 
     private void Apply()
     {
@@ -132,28 +97,14 @@ public sealed partial class ValidationReportPage : Page
             var previous = SelectedValidationIssue?.Id;
             var rows = SourceRows();
 
-            ValidationErrorCountText.Text = rows.Count(row => row.BlocksSave).ToString();
-            ValidationWarningCountText.Text = rows.Count(row => !row.BlocksSave && row.RuleCode is not ("READY" or "VALID")).ToString();
-            ValidationInfoCountText.Text = rows.Count(row => row.RuleCode is "READY" or "VALID").ToString();
-            ValidationBlocksSaveCountText.Text = rows.Count(row => row.BlocksSave).ToString();
-            ErrorSummaryTile.Value = $"{ValidationErrorCountText.Text}건";
-            WarningSummaryTile.Value = $"{ValidationWarningCountText.Text}건";
-            InfoSummaryTile.Text = $"검증 통과 {ValidationInfoCountText.Text}건";
             UpdateFinalizationState(rows);
 
-            var query = rows.Where(row =>
-                Contains(row.SearchText, ValidationSearchBox.Text)
-                && (IsAll(V(ValidationSeverityFilterComboBox)) || row.Severity == V(ValidationSeverityFilterComboBox))
-                && (IsAll(V(ValidationRuleFilterComboBox)) || row.RuleCode == V(ValidationRuleFilterComboBox))
-                && (IsAll(V(ValidationTargetTypeFilterComboBox)) || row.TargetType == V(ValidationTargetTypeFilterComboBox))
-                && (IsAll(V(ValidationStatusFilterComboBox)) || row.Status == V(ValidationStatusFilterComboBox))
-                && MatchesBlocked(row.BlocksSave, V(ValidationBlocksSaveFilterComboBox)));
+            var query = rows;
 
             FilteredValidationIssues.Clear();
             foreach (var row in query)
                 FilteredValidationIssues.Add(row);
 
-            ValidationResultCountText.Text = $"전체 {rows.Count}개 중 {FilteredValidationIssues.Count}개 표시";
             var selected = FilteredValidationIssues.FirstOrDefault(row => row.TimetableId == activeTimetableId)
                 ?? FilteredValidationIssues.FirstOrDefault(row => row.Id == previous)
                 ?? FilteredValidationIssues.FirstOrDefault();
@@ -205,50 +156,6 @@ public sealed partial class ValidationReportPage : Page
             $"{(row.BlocksSave ? "저장 차단" : "저장 가능")} · {row.Status}";
     }
 
-    private static bool Contains(string? source, string? query) =>
-        string.IsNullOrWhiteSpace(query)
-        || source?.Contains(query.Trim(), StringComparison.CurrentCultureIgnoreCase) == true;
-
-    private static bool IsAll(string? value) =>
-        string.IsNullOrWhiteSpace(value)
-        || value.Contains("전체", StringComparison.CurrentCultureIgnoreCase)
-        || value.Contains("모든", StringComparison.CurrentCultureIgnoreCase);
-
-    private static bool MatchesBlocked(bool actual, string? option)
-    {
-        if (IsAll(option))
-            return true;
-
-        return option switch
-        {
-            not null when option.Contains("차단", StringComparison.CurrentCultureIgnoreCase) => actual,
-            not null when option.Contains("가능", StringComparison.CurrentCultureIgnoreCase) => !actual,
-            _ => true,
-        };
-    }
-
-    private void Search_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) =>
-        Apply();
-
-    private void Filter_SelectionChanged(object sender, SelectionChangedEventArgs args) =>
-        Apply();
-
-    private void Reset_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs args)
-    {
-        ValidationSearchBox.Text = "";
-        foreach (var comboBox in new[]
-                 {
-                     ValidationSeverityFilterComboBox,
-                     ValidationRuleFilterComboBox,
-                     ValidationTargetTypeFilterComboBox,
-                     ValidationStatusFilterComboBox,
-                     ValidationBlocksSaveFilterComboBox
-                 })
-        {
-            comboBox.SelectedIndex = 0;
-        }
-        Apply();
-    }
 
     private void List_SelectionChanged(object sender, SelectionChangedEventArgs args)
     {

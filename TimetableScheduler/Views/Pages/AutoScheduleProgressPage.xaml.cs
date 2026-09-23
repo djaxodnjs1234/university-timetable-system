@@ -115,10 +115,10 @@ public sealed partial class AutoScheduleProgressPage : Page
             ? "자동 편성 대기"
             : input.StatusMessage;
         ProgressPercentText.Text = $"{percent:0}%";
-        RemainingTimeTile.Value = input.IsSolving
-            ? $"{TimeSpan.FromSeconds(remainingSeconds):mm\\:ss}"
+        RemainingTimeBadge.Value = input.IsSolving
+            ? $"남은 시간 {TimeSpan.FromSeconds(remainingSeconds):mm\\:ss}"
             : input.IsSolveComplete ? "생성 완료" : "대기";
-        GeneratedSolutionTile.Value = $"{input.RankedResults.Count} / {input.TotalSolutions}";
+        GeneratedSolutionBadge.Value = $"생성 후보 {input.RankedResults.Count} / {input.TotalSolutions}";
         CurrentStatusText.Text = $"진행 단계 {current} / {total} · {input.RankedResults.Count}개 후보가 생성되었습니다.";
         SolverStatusText.Text = string.IsNullOrWhiteSpace(input.StatusMessage)
             ? "계산 엔진 상태를 기다리는 중입니다."

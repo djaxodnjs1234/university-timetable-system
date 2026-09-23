@@ -46,10 +46,10 @@
                         x:Name="BrandMark"
                         Width="36"
                         Height="36"
-                        CornerRadius="{StaticResource RadiusInput}"
+                        CornerRadius="18"
                         Background="{ThemeResource AccentLimeBrush}"
                         VerticalAlignment="Top">
-                        <FontIcon Glyph="&#xE787;" FontSize="{StaticResource IconSizeInline}" Foreground="{ThemeResource InkOnAccentBrush}" />
+                        <FontIcon Glyph="&#xE787;" FontSize="{StaticResource IconSizeInline}" Foreground="{ThemeResource InkOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <StackPanel Spacing="{StaticResource Space4}" VerticalAlignment="Center">
                         <TextBlock x:Name="BrandText" Text="TIMETABLE AI" Style="{StaticResource BodyStrongTextStyle}" />

@@ -16,6 +16,9 @@
                 <c:PageHeader x:Name="SavedTimetablePageHeader" Eyebrow="시간표" Title="전체 시간표" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space8}" VerticalAlignment="Center">
                     <Button x:Name="EditProjectInfoButton" Content="프로젝트 기본 정보" Style="{StaticResource HeaderActionButtonStyle}" />
+                    <Button x:Name="ToggleSavedTimetableListButton" Style="{StaticResource HeaderIconButtonStyle}" Click="ToggleSavedTimetableListButton_Click" ToolTipService.ToolTip="목록 접기" AutomationProperties.Name="목록 접기">
+                        <FontIcon Glyph="&#xE76B;" FontSize="{StaticResource IconSizeToolbar}" />
+                    </Button>
                 </StackPanel>
             </Grid>
 
@@ -35,16 +38,13 @@
 
                         <StackPanel Margin="16,16,16,12" Spacing="{StaticResource Space12}">
                             <Grid ColumnSpacing="{StaticResource Space8}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                 <Button
                                     x:Name="CreateTimetableButton"
                                     Content="＋  새 시간표 생성"
                                     Style="{StaticResource AccentButtonStyle}"
                                     HorizontalAlignment="Stretch"
                                     Click="CreateTimetableButton_Click" />
-                                <Button x:Name="ToggleSavedTimetableListButton" Grid.Column="1" Style="{StaticResource IconButtonStyle}" Click="ToggleSavedTimetableListButton_Click" ToolTipService.ToolTip="목록 접기" AutomationProperties.Name="목록 접기">
-                                    <FontIcon Glyph="&#xE71B;" FontSize="{StaticResource IconSizeToolbar}" />
-                                </Button>
                             </Grid>
                             <Grid ColumnSpacing="{StaticResource Space12}">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
@@ -79,10 +79,12 @@
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Text="{Binding Name}" Style="{StaticResource TablePrimaryTextStyle}" VerticalAlignment="Center" />
+                                                <c:StatusBadge Grid.Column="1" Value="{Binding Status}" Variant="{Binding StatusVariant}" VerticalAlignment="Center" />
                                                 <Button
-                                                    Grid.Column="1"
+                                                    Grid.Column="2"
                                                     Content="⧉"
                                                     Style="{StaticResource OutlineButtonStyle}"
                                                     IsEnabled="{Binding CanModify}"
@@ -90,7 +92,7 @@
                                                     AutomationProperties.Name="시간표 복제"
                                                     ToolTipService.ToolTip="시간표 복제" />
                                                 <Button
-                                                    Grid.Column="2"
+                                                    Grid.Column="3"
                                                     Style="{StaticResource OutlineButtonStyle}"
                                                     Foreground="{ThemeResource ErrorBrush}"
                                                     IsEnabled="{Binding CanModify}"

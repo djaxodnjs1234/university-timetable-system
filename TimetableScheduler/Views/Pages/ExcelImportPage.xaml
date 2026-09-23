@@ -15,18 +15,11 @@
             Eyebrow="데이터 가져오기"
             Title="Excel 데이터 가져오기" />
 
-        <!-- What the file actually contains decides whether to apply the import, so the
-             three counts lead the screen instead of trailing the preview header. -->
-        <Grid x:Name="ExcelPreviewCountTiles" Grid.Row="1" Visibility="Collapsed" ColumnSpacing="{StaticResource Space12}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <c:MetricTile x:Name="ExcelCourseCountTile" Label="교과목" />
-            <c:MetricTile x:Name="ExcelProfessorCountTile" Grid.Column="1" Label="교수" />
-            <c:MetricTile x:Name="ExcelRoomCountTile" Grid.Column="2" Label="강의실" />
-        </Grid>
+        <StackPanel x:Name="ExcelPreviewCountBadges" Grid.Row="1" Visibility="Collapsed" Orientation="Horizontal" Spacing="{StaticResource Space8}">
+            <c:StatusBadge x:Name="ExcelCourseCountBadge" Value="교과목 -" Variant="Info" />
+            <c:StatusBadge x:Name="ExcelProfessorCountBadge" Value="교수 -" Variant="Info" />
+            <c:StatusBadge x:Name="ExcelRoomCountBadge" Value="강의실 -" Variant="Info" />
+        </StackPanel>
 
         <InfoBar
             x:Name="ExcelImportInfoBar"
@@ -56,8 +49,8 @@
                 CornerRadius="{StaticResource RadiusCard}"
                 AutomationProperties.Name="Excel 파일 선택">
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="{StaticResource Space12}">
-                    <Border Width="64" Height="64" CornerRadius="{StaticResource RadiusInput}" Background="{ThemeResource SurfaceSubtleBrush}" HorizontalAlignment="Center">
-                        <FontIcon Glyph="&#xE898;" FontSize="{StaticResource IconSizeFeature}" Foreground="{ThemeResource InkBrush}" />
+                    <Border Width="64" Height="64" CornerRadius="32" Background="{ThemeResource SurfaceSubtleBrush}" HorizontalAlignment="Center">
+                        <FontIcon Glyph="&#xE898;" FontSize="{StaticResource IconSizeFeature}" Foreground="{ThemeResource InkBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <TextBlock Text="클릭해서 Excel 파일을 선택하세요" Style="{StaticResource SectionTitleTextStyle}" TextAlignment="Center" />
                     <TextBlock Text="지원 형식: .xlsx · 첫 번째 시트를 읽습니다." Style="{StaticResource CaptionTextStyle}" TextAlignment="Center" TextWrapping="Wrap" />

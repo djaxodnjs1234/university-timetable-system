@@ -120,6 +120,7 @@ public sealed partial class StepIndicator : UserControl
         if (Step1Badge is null) return;
         var badges = new[] { Step1Badge, Step2Badge, Step3Badge, Step4Badge };
         var texts = new[] { Step1Text, Step2Text, Step3Text, Step4Text };
+        var labelTexts = new[] { Step1Label, Step2Label, Step3Label, Step4Label };
         var labels = new[] { "정보 입력", "자동 편성", "검토·수정", "저장·내보내기" };
         var current = Math.Clamp(CurrentStep, 1, 4);
         var activeBackground = ThemeBrushes.Get(this, "AccentLimeSoftBrush");
@@ -131,9 +132,18 @@ public sealed partial class StepIndicator : UserControl
         {
             var isCurrent = index + 1 == current;
             badges[index].Background = isCurrent ? activeBackground : inactiveBackground;
-            texts[index].Text = isCurrent ? $"{index + 1}  {labels[index]}" : (index + 1).ToString();
+            texts[index].Text = (index + 1).ToString();
             texts[index].Foreground = isCurrent ? ink : muted;
             texts[index].FontWeight = isCurrent ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal;
+            badges[index].Padding = new Thickness(0);
+            badges[index].Width = IsHeaderMode ? 24 : 28;
+            badges[index].Height = IsHeaderMode ? 24 : 28;
+            badges[index].CornerRadius = new CornerRadius(IsHeaderMode ? 12 : 14);
+            texts[index].HorizontalAlignment = HorizontalAlignment.Center;
+            texts[index].VerticalAlignment = VerticalAlignment.Center;
+            labelTexts[index].Visibility = isCurrent ? Visibility.Visible : Visibility.Collapsed;
+            labelTexts[index].Foreground = isCurrent ? ink : muted;
+            labelTexts[index].FontWeight = isCurrent ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal;
         }
 
         CompactStepText.Text = $"{current}/4  {labels[current - 1]}";
@@ -151,9 +161,7 @@ public sealed partial class StepIndicator : UserControl
         StepLabels.Spacing = 6;
         foreach (var badge in new[] { Step1Badge, Step2Badge, Step3Badge, Step4Badge })
         {
-            badge.Padding = new Thickness(6, 3, 6, 3);
-            badge.MinWidth = 24;
-            badge.MinHeight = 24;
+            badge.Padding = new Thickness(0);
         }
         foreach (var text in new[] { Step1Text, Step2Text, Step3Text, Step4Text })
             text.FontSize = 12;

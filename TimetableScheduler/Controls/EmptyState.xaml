@@ -8,13 +8,15 @@
             <Border
                 Width="72"
                 Height="72"
-                CornerRadius="{StaticResource RadiusCard}"
+                CornerRadius="36"
                 HorizontalAlignment="Center"
                 Background="{ThemeResource SurfaceSubtleBrush}">
                 <FontIcon
                     Glyph="{x:Bind Glyph}"
                     FontSize="{StaticResource IconSizeFeature}"
-                    Foreground="{ThemeResource InkMutedBrush}" />
+                    Foreground="{ThemeResource InkMutedBrush}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center" />
             </Border>
             <TextBlock
                 Text="{x:Bind Title}"

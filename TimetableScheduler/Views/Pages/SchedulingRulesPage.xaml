@@ -31,45 +31,13 @@
                         <!-- The filters belong to this table, so they sit inside its card and are
                              separated from the rows by the same hairline the header uses. -->
                         <Border Style="{StaticResource CardControlStripStyle}">
-                            <Grid RowSpacing="{StaticResource Space12}">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-                                <Grid ColumnSpacing="{StaticResource Space8}">
+                            <Grid ColumnSpacing="{StaticResource Space8}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <AutoSuggestBox x:Name="RuleSearchBox" TextChanged="RuleSearchBox_TextChanged" PlaceholderText="규칙 코드, 이름, 설명 검색" AutomationProperties.Name="규칙 검색" />
                                     <TextBlock x:Name="RuleResultCountText" Grid.Column="1" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
-                                    <Button x:Name="ResetRuleFiltersButton" Grid.Column="2" Content="필터 초기화" Click="ResetRuleFiltersButton_Click" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.Name="규칙 필터 초기화" />
-                                </Grid>
-                                <!-- Two filters, not four: 유형 already separates 필수 from 선호, and 활성
-                                     already separates 적용 from 비활성. The other two asked the same
-                                     questions a second time. -->
-                                <Grid Grid.Row="1" ColumnSpacing="{StaticResource Space8}">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="2*" />
-                                    </Grid.ColumnDefinitions>
-                                    <Grid ColumnSpacing="{StaticResource Space8}">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                        <TextBlock Text="유형" VerticalAlignment="Center" Style="{StaticResource CaptionTextStyle}" />
-                                        <ComboBox x:Name="RuleCategoryFilterComboBox" Grid.Column="1" HorizontalAlignment="Stretch" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="규칙 카테고리" />
-                                    </Grid>
-                                    <Grid Grid.Column="1" ColumnSpacing="{StaticResource Space8}">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                        <TextBlock Text="활성" VerticalAlignment="Center" Style="{StaticResource CaptionTextStyle}" />
-                                        <ComboBox x:Name="RuleEnabledFilterComboBox" Grid.Column="1" HorizontalAlignment="Stretch" SelectionChanged="RuleFilter_SelectionChanged" AutomationProperties.Name="활성 여부">
-                                            <ComboBoxItem Content="전체" IsSelected="True" />
-                                            <ComboBoxItem Content="활성" />
-                                            <ComboBoxItem Content="비활성" />
-                                        </ComboBox>
-                                    </Grid>
-                                </Grid>
                             </Grid>
                         </Border>
 

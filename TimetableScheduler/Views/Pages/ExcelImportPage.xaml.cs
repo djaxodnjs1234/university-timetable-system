@@ -62,10 +62,10 @@ public sealed partial class ExcelImportPage : Page
         ExcelDropZone.Visibility = Visibility.Collapsed;
         ExcelPreviewPanel.Visibility = Visibility.Visible;
         _preview = _context.Workspace.PrepareExcelImport(path);
-        ExcelPreviewCountTiles.Visibility = Visibility.Visible;
-        ExcelCourseCountTile.Value = $"{_preview.CourseCount}개";
-        ExcelProfessorCountTile.Value = $"{_preview.ProfessorCount}명";
-        ExcelRoomCountTile.Value = $"{_preview.RoomCount}개";
+        ExcelPreviewCountBadges.Visibility = Visibility.Visible;
+        ExcelCourseCountBadge.Value = $"교과목 {_preview.CourseCount}개";
+        ExcelProfessorCountBadge.Value = $"교수 {_preview.ProfessorCount}명";
+        ExcelRoomCountBadge.Value = $"강의실 {_preview.RoomCount}개";
         BuildPreviewRows(_preview);
 
         ExcelPreviewIssuesText.Text = string.Join(

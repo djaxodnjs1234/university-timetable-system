@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Navigation;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
@@ -57,7 +58,7 @@ public sealed partial class SolutionPreviewPage : Page
         SolutionPreviewErrorBadge.Variant = (row?.HardErrorCount ?? 0) == 0 ? "Success" : "Error";
         SolutionPreviewWarningBadge.Value = (row?.WarningCount ?? 0) == 0 ? "경고 없음" : $"경고 {(row?.WarningCount ?? 0)}건";
         SolutionPreviewWarningBadge.Variant = (row?.WarningCount ?? 0) == 0 ? "Success" : "Warning";
-        SolutionTotalScoreTile.Value = $"{selected.Score.Total:0.###}";
+        SolutionTotalScoreBadge.Value = $"총점 {selected.Score.Total:0.###}";
         // 총점 now leads the screen as a tile, so the quality block starts at the breakdown.
         SolutionPreviewQualityText.Text =
             $"SC01 {selected.Score.Sc01:0.###} · SC02 {selected.Score.Sc02:0.###} · " +
@@ -105,15 +106,15 @@ public sealed partial class SolutionPreviewPage : Page
         Render();
     }
 
-    private void KeepCurrentSolutionButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    private async void KeepCurrentSolutionButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
-        if (EnsureSavedCandidate() is not null)
+        if (await EnsureSavedCandidateAsync() is not null)
             Render();
     }
 
-    private void SelectCurrentSolutionButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    private async void SelectCurrentSolutionButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
-        var record = EnsureSavedCandidate();
+        var record = await EnsureSavedCandidateAsync();
         if (record is null)
             return;
 
@@ -129,7 +130,9 @@ public sealed partial class SolutionPreviewPage : Page
 
     private void CompleteSavedTimetableButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
-        var record = EnsureSavedCandidate();
+        var record = string.IsNullOrWhiteSpace(_savedRecordId)
+            ? null
+            : _context.SelectSavedTimetable(_savedRecordId);
         if (record is null)
             return;
 
@@ -138,7 +141,7 @@ public sealed partial class SolutionPreviewPage : Page
         NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
     }
 
-    private TimetableScheduler.Data.SavedTimetableRecord? EnsureSavedCandidate()
+    private async System.Threading.Tasks.Task<TimetableScheduler.Data.SavedTimetableRecord?> EnsureSavedCandidateAsync()
     {
         if (_isSaving || _context.Results.SelectedSolution is null)
             return null;
@@ -146,7 +149,30 @@ public sealed partial class SolutionPreviewPage : Page
         if (!string.IsNullOrWhiteSpace(_savedRecordId))
             return _context.SelectSavedTimetable(_savedRecordId);
 
-        return SaveSelectedCandidate(_context.Workspace.SuggestNextTimetableName());
+        var nameTextBox = new TextBox
+        {
+            Text = _context.Workspace.SuggestNextTimetableName(),
+            PlaceholderText = "시간표 이름",
+        };
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = "시간표 저장",
+            Content = nameTextBox,
+            PrimaryButtonText = "저장",
+            CloseButtonText = "취소",
+            DefaultButton = ContentDialogButton.Primary,
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+            return null;
+
+        var name = nameTextBox.Text?.Trim() ?? "";
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            SaveStatusText.Text = "시간표 이름을 입력하세요.";
+            return null;
+        }
+        return SaveSelectedCandidate(name);
     }
 
     private TimetableScheduler.Data.SavedTimetableRecord? SaveSelectedCandidate(string name)

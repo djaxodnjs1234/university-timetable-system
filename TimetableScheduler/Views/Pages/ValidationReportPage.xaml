@@ -5,7 +5,6 @@
     <Grid Padding="{StaticResource CardPadding}" RowSpacing="{StaticResource Space16}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -37,18 +36,7 @@
             </StackPanel>
         </Grid>
 
-        <Grid Grid.Row="1" ColumnSpacing="{StaticResource Space12}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <c:MetricTile x:Name="ErrorSummaryTile" Label="미결 오류 사항" />
-            <c:MetricTile x:Name="WarningSummaryTile" Grid.Column="1" Label="주의 및 경고 사항" />
-            <TextBlock x:Name="InfoSummaryTile" Grid.Column="2" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
-        </Grid>
-
-        <Grid Grid.Row="2" ColumnSpacing="{StaticResource Space24}">
+        <Grid Grid.Row="1" ColumnSpacing="{StaticResource Space24}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="3*" />
                 <ColumnDefinition Width="2*" />
@@ -58,53 +46,10 @@
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <!-- The filters belong to this table, so they sit inside its card and
-                         are separated from the rows by the same hairline the header uses. -->
-                    <Border Style="{StaticResource CardControlStripStyle}">
-                        <StackPanel Spacing="{StaticResource Space8}">
-                            <Grid ColumnSpacing="{StaticResource Space8}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <AutoSuggestBox x:Name="ValidationSearchBox" TextChanged="Search_TextChanged" PlaceholderText="제목, 규칙 코드, 대상 검색" AutomationProperties.Name="검증 검색" />
-                                <TextBlock x:Name="ValidationResultCountText" Grid.Column="1" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
-                                <Button x:Name="ResetValidationFiltersButton" Grid.Column="2" Content="필터 초기화" Click="Reset_Click" Style="{StaticResource OutlineButtonStyle}" />
-                            </Grid>
-                            <Grid ColumnSpacing="{StaticResource Space8}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <ComboBox x:Name="ValidationSeverityFilterComboBox" MinWidth="0" HorizontalAlignment="Stretch" SelectionChanged="Filter_SelectionChanged" AutomationProperties.Name="심각도" />
-                                <ComboBox x:Name="ValidationBlocksSaveFilterComboBox" Grid.Column="1" MinWidth="0" HorizontalAlignment="Stretch" SelectionChanged="Filter_SelectionChanged" AutomationProperties.Name="저장 차단">
-                                    <ComboBoxItem Content="전체" IsSelected="True" />
-                                    <ComboBoxItem Content="저장 차단" />
-                                    <ComboBoxItem Content="저장 가능" />
-                                </ComboBox>
-                            </Grid>
-                            <Expander Header="추가 필터">
-                                <Grid ColumnSpacing="{StaticResource Space8}" Margin="0,8,0,0">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                    <ComboBox x:Name="ValidationRuleFilterComboBox" MinWidth="0" HorizontalAlignment="Stretch" SelectionChanged="Filter_SelectionChanged" AutomationProperties.Name="규칙 코드" />
-                                    <ComboBox x:Name="ValidationTargetTypeFilterComboBox" Grid.Column="1" MinWidth="0" HorizontalAlignment="Stretch" SelectionChanged="Filter_SelectionChanged" AutomationProperties.Name="대상 유형" />
-                                    <ComboBox x:Name="ValidationStatusFilterComboBox" Grid.Column="2" MinWidth="0" HorizontalAlignment="Stretch" SelectionChanged="Filter_SelectionChanged" AutomationProperties.Name="상태" />
-                                </Grid>
-                            </Expander>
-                            <!-- These counts feed the summary tiles above; code-behind still writes them. -->
-                            <TextBlock x:Name="ValidationErrorCountText" Visibility="Collapsed" />
-                            <TextBlock x:Name="ValidationWarningCountText" Visibility="Collapsed" />
-                            <TextBlock x:Name="ValidationInfoCountText" Visibility="Collapsed" />
-                            <TextBlock x:Name="ValidationBlocksSaveCountText" Visibility="Collapsed" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Grid.Row="1" Style="{StaticResource TableHeaderStyle}">
+                    <Border Style="{StaticResource TableHeaderStyle}">
                         <Grid ColumnSpacing="{StaticResource Space12}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="88" />
@@ -117,7 +62,7 @@
                         </Grid>
                     </Border>
 
-                    <ListView x:Name="ValidationIssueListView" Grid.Row="2" Style="{StaticResource TableListViewStyle}" ItemsSource="{x:Bind FilteredValidationIssues,Mode=OneWay}" SelectionChanged="List_SelectionChanged" AutomationProperties.Name="검증 문제 목록">
+                    <ListView x:Name="ValidationIssueListView" Grid.Row="1" Style="{StaticResource TableListViewStyle}" ItemsSource="{x:Bind FilteredValidationIssues,Mode=OneWay}" SelectionChanged="List_SelectionChanged" AutomationProperties.Name="검증 문제 목록">
                         <ListView.ItemTemplate>
                             <DataTemplate>
                                 <Border Style="{StaticResource TableRowStyle}">
@@ -140,7 +85,7 @@
                             </DataTemplate>
                         </ListView.ItemTemplate>
                     </ListView>
-                    <c:EmptyState x:Name="ValidationIssueEmptyState" Grid.Row="2" Glyph="&#xE7BA;" Visibility="Collapsed" />
+                    <c:EmptyState x:Name="ValidationIssueEmptyState" Grid.Row="1" Glyph="&#xE7BA;" Visibility="Collapsed" />
                 </Grid>
             </Border>
 

@@ -54,7 +54,7 @@ public sealed partial class TimetableViewerPage : Page
             if (_isPageReady && !_isUpdatingFilters)
                 RenderCurrentView();
         };
-        ViewerTimetableGrid.FitRowsToAvailableHeight = true;
+        ViewerTimetableGrid.FitRowsToAvailableHeight = false;
         ApplyZoomScale(_zoomScale);
         _isPageReady = true;
         RenderTimetable();
@@ -63,11 +63,40 @@ public sealed partial class TimetableViewerPage : Page
     protected override void OnNavigatedTo(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
-        _context.RefreshWorkspace();
+        if (e.Parameter is TimetableViewerRequest request)
+        {
+            _context.RefreshWorkspace(force: true);
+            _context.Selection.SelectedTimetable = _context.Workspace.SavedTimetables
+                .FirstOrDefault(item => string.Equals(item.Id, request.TimetableId, StringComparison.Ordinal));
+        }
+        else
+        {
+            _context.RefreshWorkspace();
+        }
         RenderTimetable();
     }
 
     private void RenderTimetable()
+    {
+        try
+        {
+            RenderTimetableCore();
+        }
+        catch (Exception ex)
+        {
+            App.ReportUnhandledException(ex, "저장 시간표 조회 오류");
+            _currentTimetable = null;
+            ViewerTimetableGrid.SetGrid((UnifiedTimetableViewModel?)null, "");
+            ViewerChangeHistoryButton.IsEnabled = false;
+            OpenValidationReportButton.IsEnabled = false;
+            ExportViewerExcelButton.IsEnabled = false;
+            ViewerEditButton.IsEnabled = false;
+            ViewerPageHeader.Title = "시간표 조회";
+            ViewerSummaryText.Text = "저장 시간표를 표시하지 못했습니다. 목록에서 다시 선택해 주세요.";
+        }
+    }
+
+    private void RenderTimetableCore()
     {
         var record = _context.SelectSavedTimetable(
             _context.Selection.SelectedTimetable?.Id
@@ -89,8 +118,6 @@ public sealed partial class TimetableViewerPage : Page
             ViewerEditButton.IsEnabled = false;
             ViewerPageHeader.Title = "시간표 조회";
             ViewerSummaryText.Text = "표시할 저장 시간표가 없습니다.";
-            ViewerErrorTile.Value = "-";
-            ViewerWarningTile.Value = "-";
             return;
         }
 
@@ -112,9 +139,6 @@ public sealed partial class TimetableViewerPage : Page
 
         ViewerPageHeader.Title = record.Name;
         var savedRow = new SavedTimetableDisplayRow(record, _context.Workspace);
-        ViewerErrorTile.Value = $"{savedRow.ErrorCount}건";
-        ViewerWarningTile.Value = $"{savedRow.WarningCount}건";
-        // The two counts moved up into the tiles, so the caption no longer repeats them.
         ViewerSummaryText.Text =
             $"최근 편집 일시 {savedRow.UpdatedAtDisplay} · 수업 {savedRow.AssignmentCount}개";
 
@@ -131,22 +155,16 @@ public sealed partial class TimetableViewerPage : Page
         {
             ViewerTimetableGrid.SetGrid((UnifiedTimetableViewModel?)null, "");
             ViewerSummaryText.Text = "표시할 저장 시간표가 없습니다.";
-            ViewerErrorTile.Value = "-";
-            ViewerWarningTile.Value = "-";
             return;
         }
 
         var visibleCourses = BuildVisibleCourses().ToList();
         var visibleAssignments = BuildVisibleAssignments(visibleCourses).ToList();
-        var keptUnifiedFallback = _viewerMode != TimetableViewerMode.Unified
-            && visibleAssignments.Count == 0
-            && _assignments.Count > 0;
-
-        if (_viewerMode == TimetableViewerMode.Unified || keptUnifiedFallback)
+        if (_viewerMode == TimetableViewerMode.Unified)
         {
             _unifiedGrid.Render(
-                keptUnifiedFallback ? _assignments : visibleAssignments,
-                keptUnifiedFallback ? _courses : visibleCourses,
+                visibleAssignments,
+                visibleCourses,
                 _professors,
                 _rooms,
                 _snapshot.SchedulePolicy,
@@ -253,7 +271,13 @@ public sealed partial class TimetableViewerPage : Page
         string? selectedTag)
     {
         comboBox.Items.Clear();
-        comboBox.Items.Add(CreateComboItem("전체", ""));
+        comboBox.Items.Add(CreateComboItem(comboBox.Name switch
+        {
+            "ViewerProfessorFilterComboBox" => "전체 교수",
+            "ViewerRoomFilterComboBox" => "전체 강의실",
+            "ViewerSectionFilterComboBox" => "전체 분반",
+            _ => "전체 항목",
+        }, ""));
         foreach (var option in options)
             comboBox.Items.Add(CreateComboItem(option.Label, option.Tag));
 
@@ -385,8 +409,11 @@ public sealed partial class TimetableViewerPage : Page
 
     private void ViewerFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        if (!_isPageReady)
+            return;
+
         UpdateViewerFilterButton();
-        if (_isPageReady && !_isUpdatingFilters)
+        if (!_isUpdatingFilters)
             RenderCurrentView();
     }
 

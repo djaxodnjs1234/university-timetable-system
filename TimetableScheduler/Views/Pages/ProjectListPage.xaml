@@ -82,11 +82,10 @@
                             <TextBlock x:Name="ProjectPreviewNameText" Style="{StaticResource CardTitleTextStyle}" TextWrapping="Wrap" />
                             <c:StatusBadge x:Name="ProjectLastActiveBadge" Value="마지막 작업 프로젝트" Variant="Success" Visibility="Collapsed" HorizontalAlignment="Left" />
                         </StackPanel>
-                        <Grid ColumnSpacing="{StaticResource Space12}">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                            <c:MetricTile x:Name="ProjectTimetableCountTile" Label="저장된 시간표" />
-                            <c:MetricTile x:Name="ProjectTermTile" Grid.Column="1" Label="학년도 · 학기" />
-                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space12}">
+                            <TextBlock x:Name="ProjectTimetableCountText" Style="{StaticResource CaptionTextStyle}" />
+                            <TextBlock x:Name="ProjectTermText" Style="{StaticResource CaptionTextStyle}" />
+                        </StackPanel>
                         <StackPanel Spacing="{StaticResource Space4}">
                             <TextBlock Text="최근 작업" Style="{StaticResource CaptionTextStyle}" />
                             <TextBlock x:Name="ProjectPreviewModifiedText" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
