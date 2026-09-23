@@ -131,14 +131,15 @@ public sealed partial class StepIndicator : UserControl
         for (var index = 0; index < badges.Length; index++)
         {
             var isCurrent = index + 1 == current;
-            badges[index].Background = isCurrent ? activeBackground : inactiveBackground;
+            badges[index].Fill = isCurrent ? activeBackground : inactiveBackground;
             texts[index].Text = (index + 1).ToString();
+            // The badge contains only its numeric step. The descriptive label remains
+            // outside the fixed-size circle so it can never stretch the badge into an oval.
+            texts[index].Visibility = Visibility.Visible;
             texts[index].Foreground = isCurrent ? ink : muted;
             texts[index].FontWeight = isCurrent ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal;
-            badges[index].Padding = new Thickness(0);
             badges[index].Width = IsHeaderMode ? 24 : 28;
             badges[index].Height = IsHeaderMode ? 24 : 28;
-            badges[index].CornerRadius = new CornerRadius(IsHeaderMode ? 12 : 14);
             texts[index].HorizontalAlignment = HorizontalAlignment.Center;
             texts[index].VerticalAlignment = VerticalAlignment.Center;
             labelTexts[index].Visibility = isCurrent ? Visibility.Visible : Visibility.Collapsed;
@@ -159,10 +160,6 @@ public sealed partial class StepIndicator : UserControl
         StepContainer.BorderThickness = new Thickness(0);
         StepContainer.Padding = new Thickness(0);
         StepLabels.Spacing = 6;
-        foreach (var badge in new[] { Step1Badge, Step2Badge, Step3Badge, Step4Badge })
-        {
-            badge.Padding = new Thickness(0);
-        }
         foreach (var text in new[] { Step1Text, Step2Text, Step3Text, Step4Text })
             text.FontSize = 12;
     }
