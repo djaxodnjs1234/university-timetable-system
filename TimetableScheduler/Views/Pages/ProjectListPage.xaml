@@ -11,10 +11,11 @@
 
         <Grid ColumnSpacing="{StaticResource Space16}">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-            <c:PageHeader Eyebrow="전체 프로젝트" Title="전체 프로젝트" Description="모든 프로젝트를 검색하고 연도·학기로 필터링한 뒤 세부 정보를 확인합니다." />
+            <c:PageHeader Eyebrow="전체 프로젝트" Title="전체 프로젝트" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space8}" VerticalAlignment="Center">
-                <Button x:Name="FinalizedTimetableCollectionButton" Content="✅  확정 시간표" Style="{StaticResource OutlineButtonStyle}" Click="FinalizedTimetableCollectionButton_Click" />
+                <Button x:Name="FinalizedTimetableCollectionButton" Style="{StaticResource FinalizedCollectionButtonStyle}" Click="FinalizedTimetableCollectionButton_Click"><StackPanel Orientation="Horizontal" Spacing="{StaticResource Space6}"><Image Source="ms-appx:///Assets/Icons/check.svg" Width="16" Height="16" /><TextBlock Text="확정 시간표" /></StackPanel></Button>
                 <Button x:Name="CreateProjectButton" Content="＋  새 프로젝트" Style="{StaticResource AccentButtonStyle}" Click="CreateProjectButton_Click" />
+                <Button x:Name="SelectDuplicateSourcePreviousButton" Content="이전" Style="{StaticResource HeaderActionButtonStyle}" Visibility="Collapsed" Click="SelectDuplicateSourcePreviousButton_Click" />
                 <Button x:Name="SelectDuplicateSourceNextButton" Content="다음" Style="{StaticResource AccentButtonStyle}" IsEnabled="False" Visibility="Collapsed" Click="SelectDuplicateSourceNextButton_Click" />
             </StackPanel>
         </Grid>
@@ -25,75 +26,74 @@
         </StackPanel>
 
         <Grid Grid.Row="2" ColumnSpacing="{StaticResource Space24}">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="2*" /><ColumnDefinition Width="3*" /></Grid.ColumnDefinitions>
-            <c:DataPanel Title="프로젝트 목록" Description="조건에 맞는 모든 프로젝트를 최근 작업 순서로 표시합니다.">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="2*" /></Grid.ColumnDefinitions>
+            <c:DataPanel Title="프로젝트 목록">
                 <Grid RowSpacing="{StaticResource Space8}" Margin="0,-8,0,0">
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                    <Border Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}" Margin="0,0,0,16">
-                        <Grid ColumnSpacing="{StaticResource Space12}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" /><ColumnDefinition Width="96" /><ColumnDefinition Width="96" /><ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <AutoSuggestBox x:Name="ProjectSearchBox" PlaceholderText="프로젝트 이름 검색" TextChanged="ProjectSearchBox_TextChanged" AutomationProperties.Name="프로젝트 이름 검색">
-                                <AutoSuggestBox.Header><TextBlock Text="이름" FontSize="12" /></AutoSuggestBox.Header>
-                            </AutoSuggestBox>
-                            <ComboBox x:Name="ProjectYearFilterComboBox" Grid.Column="1" MinWidth="0" HorizontalAlignment="Stretch" SelectionChanged="ProjectFilter_SelectionChanged" AutomationProperties.Name="프로젝트 연도">
-                                <ComboBox.Header><TextBlock Text="연도" FontSize="12" /></ComboBox.Header>
-                            </ComboBox>
-                            <ComboBox x:Name="ProjectSemesterFilterComboBox" Grid.Column="2" MinWidth="0" HorizontalAlignment="Stretch" SelectionChanged="ProjectFilter_SelectionChanged" AutomationProperties.Name="프로젝트 학기">
-                                <ComboBox.Header><TextBlock Text="학기" FontSize="12" /></ComboBox.Header>
-                            </ComboBox>
-                            <Button Grid.Column="3" Content="초기화" VerticalAlignment="Bottom" Style="{StaticResource OutlineButtonStyle}" Click="ResetProjectFiltersButton_Click" />
-                        </Grid>
-                    </Border>
+                    <Grid ColumnSpacing="{StaticResource Space12}" Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="2*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <AutoSuggestBox
+                            x:Name="ProjectSearchBox"
+                            PlaceholderText="프로젝트 이름 검색..."
+                            QueryIcon="Find"
+                            TextChanged="ProjectSearchBox_TextChanged"
+                            AutomationProperties.Name="프로젝트 이름 검색" />
+                        <ComboBox
+                            x:Name="ProjectYearFilterComboBox"
+                            Grid.Column="1"
+                            MinWidth="0"
+                            HorizontalAlignment="Stretch"
+                            SelectionChanged="ProjectFilter_SelectionChanged"
+                            AutomationProperties.Name="프로젝트 연도" />
+                        <ComboBox
+                            x:Name="ProjectSemesterFilterComboBox"
+                            Grid.Column="2"
+                            MinWidth="0"
+                            HorizontalAlignment="Stretch"
+                            SelectionChanged="ProjectFilter_SelectionChanged"
+                            AutomationProperties.Name="프로젝트 학기" />
+                    </Grid>
                     <TextBlock x:Name="ProjectResultCountText" Grid.Row="1" Style="{StaticResource CaptionTextStyle}" />
                     <ListView x:Name="ProjectListView" Grid.Row="2" ItemsSource="{x:Bind FilteredProjects, Mode=OneWay}" SelectionMode="Single" SelectionChanged="ProjectListView_SelectionChanged" DoubleTapped="ProjectListView_DoubleTapped" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollMode="Enabled">
                         <ListView.ItemTemplate>
                             <DataTemplate>
-                                <Grid Padding="{StaticResource InsetPadding12}" ColumnSpacing="{StaticResource Space12}" MinHeight="70">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <Grid Padding="{StaticResource StripPadding}" ColumnSpacing="{StaticResource Space8}">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                     <StackPanel Spacing="{StaticResource Space4}">
-                                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
-                                            <TextBlock Text="{Binding Name}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Text="{Binding LastActiveLabel}" Foreground="{StaticResource AccentLimeBrush}" Style="{StaticResource CaptionTextStyle}" />
-                                        </StackPanel>
-                                        <TextBlock Text="{Binding AcademicTermDisplay}" Style="{StaticResource BodyTextStyle}" />
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="{StaticResource Space4}">
-                                        <TextBlock Text="{Binding TimetableCountText}" Style="{StaticResource BodyTextStyle}" HorizontalAlignment="Right" />
-                                        <TextBlock Text="{Binding LastModifiedText}" Style="{StaticResource CaptionTextStyle}" HorizontalAlignment="Right" />
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding SummaryLine}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                 </Grid>
                             </DataTemplate>
                         </ListView.ItemTemplate>
                     </ListView>
-                    <c:EmptyState x:Name="ProjectEmptyState" Grid.Row="2" Title="조건에 맞는 프로젝트가 없습니다" Description="검색어 또는 연도·학기 필터를 변경해 보세요." Visibility="Collapsed" />
+                    <c:EmptyState x:Name="ProjectEmptyState" Grid.Row="2" Glyph="&#xE721;" Title="조건에 맞는 프로젝트가 없습니다" Description="검색어 또는 연도·학기 필터를 변경해 보세요." Visibility="Collapsed" />
                 </Grid>
             </c:DataPanel>
 
             <Border Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}" VerticalAlignment="Stretch">
                 <Grid>
-                    <c:EmptyState x:Name="ProjectPreviewEmptyState" Title="프로젝트를 선택하세요" Description="왼쪽 목록에서 프로젝트를 선택하면 상세 정보를 확인할 수 있습니다." />
-                    <StackPanel x:Name="ProjectPreviewContent" Visibility="Collapsed" Spacing="{StaticResource Space16}">
+                    <c:EmptyState x:Name="ProjectPreviewEmptyState" Glyph="&#xE8A5;" Title="프로젝트를 선택하세요" Description="왼쪽 목록에서 프로젝트를 선택하면 상세 정보를 확인할 수 있습니다." />
+                    <!-- The most valuable area on this screen answers "which project do I open":
+                         how many timetables it holds and when it was last touched, not a 72px icon. -->
+                    <StackPanel x:Name="ProjectPreviewContent" Visibility="Collapsed" Spacing="{StaticResource Space16}"
+                                VerticalAlignment="Top">
                         <StackPanel Spacing="{StaticResource Space8}">
-                            <TextBlock Text="프로젝트 미리보기" Style="{StaticResource CaptionTextStyle}" />
-                            <TextBlock x:Name="ProjectPreviewNameText" Style="{StaticResource SectionTitleTextStyle}" TextWrapping="Wrap" />
-                            <c:StatusBadge x:Name="ProjectLastActiveBadge" Value="마지막 작업 프로젝트" Variant="Success" Visibility="Collapsed" />
+                            <TextBlock x:Name="ProjectPreviewNameText" Style="{StaticResource CardTitleTextStyle}" TextWrapping="Wrap" />
+                            <c:StatusBadge x:Name="ProjectLastActiveBadge" Value="마지막 작업 프로젝트" Variant="Success" Visibility="Collapsed" HorizontalAlignment="Left" />
                         </StackPanel>
-                        <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
-                            <StackPanel Spacing="{StaticResource Space8}">
-                                <TextBlock Text="학사 정보" Style="{StaticResource CaptionTextStyle}" />
-                                <TextBlock x:Name="ProjectPreviewAcademicText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                            </StackPanel>
-                        </Border>
-                        <StackPanel Spacing="{StaticResource Space8}">
-                            <TextBlock Text="시간표 및 최근 작업" Style="{StaticResource CaptionTextStyle}" />
-                            <TextBlock x:Name="ProjectPreviewTimetableText" Style="{StaticResource BodyTextStyle}" />
-                            <TextBlock x:Name="ProjectPreviewModifiedText" Style="{StaticResource BodyTextStyle}" />
+                        <Grid ColumnSpacing="{StaticResource Space12}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <c:MetricTile x:Name="ProjectTimetableCountTile" Label="저장된 시간표" />
+                            <c:MetricTile x:Name="ProjectTermTile" Grid.Column="1" Label="학년도 · 학기" />
+                        </Grid>
+                        <StackPanel Spacing="{StaticResource Space4}">
+                            <TextBlock Text="최근 작업" Style="{StaticResource CaptionTextStyle}" />
+                            <TextBlock x:Name="ProjectPreviewModifiedText" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space8}">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space12}" Margin="0,8,0,0">
+                            <Button x:Name="OpenSelectedProjectButton" Content="프로젝트 열기" Style="{StaticResource PrimaryButtonStyle}" Click="OpenSelectedProjectButton_Click" />
                             <Button x:Name="DeleteSelectedProjectButton" Content="삭제" Style="{StaticResource DangerButtonStyle}" Click="DeleteSelectedProjectButton_Click" />
-                            <Button x:Name="OpenSelectedProjectButton" Content="프로젝트 열기" Style="{StaticResource AccentButtonStyle}" Click="OpenSelectedProjectButton_Click" />
                         </StackPanel>
                     </StackPanel>
                 </Grid>

@@ -19,57 +19,8 @@
                     <VisualState x:Name="RegularComparison"><VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="1200" /></VisualState.StateTriggers></VisualState>
                 </VisualStateGroup>
             </VisualStateManager.VisualStateGroups>
-            <c:AppBreadcrumb />
-            <c:StepIndicator x:Name="ComparisonStepIndicator" />
             <c:PageHeader Eyebrow="후보 비교"
-                          Title="시간표 안 비교"
-                          Description="생성된 후보를 비교하고 편집할 시간표를 선택하세요." />
-
-            <Border Style="{StaticResource SearchFilterBarBorderStyle}" Padding="{StaticResource InputPadding}">
-                <StackPanel Spacing="{StaticResource Space12}">
-                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-                    <Grid MinWidth="920" ColumnSpacing="{StaticResource Space8}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="2*" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <AutoSuggestBox x:Name="SolutionSearchBox" TextChanged="Search_TextChanged" PlaceholderText="후보 ID, 순위, 요약 검색" AutomationProperties.Name="후보 검색" />
-                        <ToggleSwitch x:Name="RecommendedOnlyToggle" Grid.Column="1" Header="추천" Toggled="Toggle_Toggled" />
-                        <ToggleSwitch x:Name="ErrorFreeOnlyToggle" Grid.Column="2" Header="오류 없음" Toggled="Toggle_Toggled" />
-                        <ToggleSwitch x:Name="KeptOnlyToggle" Grid.Column="3" Header="보관" Toggled="Toggle_Toggled" />
-                        <ToggleSwitch x:Name="SelectedOnlyToggle" Grid.Column="4" Header="선택됨" Toggled="Toggle_Toggled" />
-                        <ComboBox x:Name="SolutionWarningFilterComboBox" Grid.Column="5" SelectionChanged="Filter_SelectionChanged" AutomationProperties.Name="경고 수 필터">
-                            <ComboBoxItem Content="전체" IsSelected="True" />
-                            <ComboBoxItem Content="0개" />
-                            <ComboBoxItem Content="1~2개" />
-                            <ComboBoxItem Content="3~5개" />
-                            <ComboBoxItem Content="6개 이상" />
-                        </ComboBox>
-                        <ComboBox x:Name="SolutionSortComboBox" Grid.Column="6" SelectionChanged="Filter_SelectionChanged" AutomationProperties.Name="후보 정렬">
-                            <ComboBoxItem Content="순위 순" IsSelected="True" />
-                            <ComboBoxItem Content="종합 점수 높은 순" />
-                            <ComboBoxItem Content="종합 점수 낮은 순" />
-                            <ComboBoxItem Content="경고 적은 순" />
-                            <ComboBoxItem Content="교수 공강 적은 순" />
-                            <ComboBoxItem Content="강의실 활용률 높은 순" />
-                            <ComboBoxItem Content="기존 시간표 변경량 적은 순" />
-                            <ComboBoxItem Content="월요일 오전 수업 적은 순" />
-                            <ComboBoxItem Content="금요일 오후 수업 적은 순" />
-                        </ComboBox>
-                    </Grid>
-                    </ScrollViewer>
-                    <Grid>
-                        <TextBlock x:Name="SolutionResultCountText" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
-                        <Button x:Name="ResetSolutionFiltersButton" HorizontalAlignment="Right" Content="필터 초기화" Click="Reset_Click" Style="{StaticResource OutlineButtonStyle}" />
-                    </Grid>
-                </StackPanel>
-            </Border>
-
+                          Title="시간표 안 비교" />
             <Grid ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="3*" />
@@ -78,10 +29,66 @@
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <c:DataPanel Title="후보 목록" Description="품질 지표와 연결 시간표를 비교해 작업할 후보를 선택하세요.">
                     <Grid>
-                        <ListView x:Name="SolutionListView" MaxHeight="720" ItemsSource="{x:Bind FilteredSolutions,Mode=OneWay}" SelectionChanged="List_SelectionChanged" AutomationProperties.Name="후보 목록" ScrollViewer.HorizontalScrollBarVisibility="Auto" ItemContainerStyle="{StaticResource TableListViewItemStyle}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- The filters belong to this list, so they sit inside its panel,
+                             separated from the rows by a hairline. The panel already pads the
+                             sides, so the strip only adds the gap above the rule. -->
+                        <Border Style="{StaticResource CardControlStripStyle}" Padding="0,0,0,12">
+                            <StackPanel Spacing="{StaticResource Space12}">
+                                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <Grid MinWidth="680" ColumnSpacing="{StaticResource Space8}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <AutoSuggestBox x:Name="SolutionSearchBox" TextChanged="Search_TextChanged" PlaceholderText="후보 ID, 순위, 요약 검색" AutomationProperties.Name="후보 검색" />
+                                    <ToggleSwitch x:Name="RecommendedOnlyToggle" Grid.Column="1" Header="추천" Toggled="Toggle_Toggled" />
+                                    <ToggleSwitch x:Name="ErrorFreeOnlyToggle" Grid.Column="2" Header="오류 없음" Toggled="Toggle_Toggled" />
+                                    <Expander Grid.Column="3" Header="추가 필터">
+                                        <StackPanel Spacing="{StaticResource Space8}" Margin="0,8,0,0">
+                                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space12}">
+                                                <ToggleSwitch x:Name="KeptOnlyToggle" Header="보관" Toggled="Toggle_Toggled" />
+                                                <ToggleSwitch x:Name="SelectedOnlyToggle" Header="선택됨" Toggled="Toggle_Toggled" />
+                                            </StackPanel>
+                                            <ComboBox x:Name="SolutionWarningFilterComboBox" SelectionChanged="Filter_SelectionChanged" AutomationProperties.Name="경고 수 필터">
+                                                <ComboBoxItem Content="전체" IsSelected="True" />
+                                                <ComboBoxItem Content="0개" />
+                                                <ComboBoxItem Content="1~2개" />
+                                                <ComboBoxItem Content="3~5개" />
+                                                <ComboBoxItem Content="6개 이상" />
+                                            </ComboBox>
+                                            <ComboBox x:Name="SolutionSortComboBox" SelectionChanged="Filter_SelectionChanged" AutomationProperties.Name="후보 정렬">
+                                                <ComboBoxItem Content="순위 순" IsSelected="True" />
+                                                <ComboBoxItem Content="종합 점수 높은 순" />
+                                                <ComboBoxItem Content="종합 점수 낮은 순" />
+                                                <ComboBoxItem Content="경고 적은 순" />
+                                                <ComboBoxItem Content="교수 공강 적은 순" />
+                                                <ComboBoxItem Content="강의실 활용률 높은 순" />
+                                                <ComboBoxItem Content="기존 시간표 변경량 적은 순" />
+                                                <ComboBoxItem Content="월요일 오전 수업 적은 순" />
+                                                <ComboBoxItem Content="금요일 오후 수업 적은 순" />
+                                            </ComboBox>
+                                        </StackPanel>
+                                    </Expander>
+                                </Grid>
+                                </ScrollViewer>
+                                <Grid>
+                                    <TextBlock x:Name="SolutionResultCountText" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
+                                    <Button x:Name="ResetSolutionFiltersButton" HorizontalAlignment="Right" Content="필터 초기화" Click="Reset_Click" Style="{StaticResource OutlineButtonStyle}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <ListView x:Name="SolutionListView" Grid.Row="1" MaxHeight="720" ItemsSource="{x:Bind FilteredSolutions,Mode=OneWay}" SelectionChanged="List_SelectionChanged" AutomationProperties.Name="후보 목록" ScrollViewer.HorizontalScrollBarVisibility="Auto" ItemContainerStyle="{StaticResource TableListViewItemStyle}">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid MinWidth="620" Padding="{StaticResource InsetPadding12}" ColumnSpacing="{StaticResource Space12}">
+                                    <Grid MinWidth="620" Padding="{StaticResource StripPadding}" ColumnSpacing="{StaticResource Space12}">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="2*" />
                                             <ColumnDefinition Width="*" />
@@ -90,7 +97,7 @@
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Spacing="{StaticResource Space4}">
                                             <TextBlock Text="{Binding Rank}" Style="{StaticResource CaptionTextStyle}" />
-                                            <TextBlock Text="{Binding Id}" Style="{StaticResource BodyStrongTextStyle}" />
+                                        <TextBlock Text="{Binding Rank}" Style="{StaticResource BodyStrongTextStyle}" />
                                             <TextBlock Text="{Binding Summary}" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" MaxLines="2" />
                                         </StackPanel>
                                         <StackPanel Grid.Column="1" Spacing="{StaticResource Space4}">
@@ -99,18 +106,18 @@
                                         </StackPanel>
                                         <StackPanel Grid.Column="2" Spacing="{StaticResource Space4}">
                                             <TextBlock Text="{Binding HardErrorCount}" Style="{StaticResource BodyStrongTextStyle}" />
-                                            <TextBlock Text="Hard 오류 · 경고" Style="{StaticResource CaptionTextStyle}" />
+                                            <TextBlock Text="차단 오류" Style="{StaticResource CaptionTextStyle}" />
                                             <TextBlock Text="{Binding WarningCount}" Style="{StaticResource CaptionTextStyle}" />
                                         </StackPanel>
                                         <StackPanel Grid.Column="3" Spacing="{StaticResource Space4}" HorizontalAlignment="Right">
                                             <c:StatusBadge Value="{Binding RecommendationStatus}" />
-                                            <TextBlock Text="보관 · 선택 상태" Style="{StaticResource CaptionTextStyle}" HorizontalAlignment="Right" />
+                                            <TextBlock Text="추천 상태" Style="{StaticResource CaptionTextStyle}" HorizontalAlignment="Right" />
                                         </StackPanel>
                                     </Grid>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
-                        <c:EmptyState x:Name="SolutionEmptyState" Visibility="Collapsed" />
+                        <c:EmptyState x:Name="SolutionEmptyState" Grid.Row="1" Visibility="Collapsed" />
                     </Grid>
                 </c:DataPanel>
 
@@ -122,17 +129,17 @@
                                 <TextBlock Text="후보 요약" Style="{StaticResource SectionTitleTextStyle}" />
                                 <TextBlock x:Name="SolutionDetailName" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
+                            <Border Style="{StaticResource InsetSurfaceStyle}">
                                 <StackPanel Spacing="{StaticResource Space8}">
                                     <TextBlock Text="품질 · 시간대 · 공강 지표" Style="{StaticResource CaptionTextStyle}" />
                                     <TextBlock x:Name="SolutionDetailInfo" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Border>
                             <StackPanel Spacing="{StaticResource Space8}">
-                                <TextBlock Text="오류 · 경고 · 추천 · 보관 상태" Style="{StaticResource CaptionTextStyle}" />
-                                <TextBlock Text="선택한 후보의 원본 추천·보관 상태는 읽기 전용으로 표시됩니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                            <TextBlock Text="선택 상태" Style="{StaticResource CaptionTextStyle}" />
+                            <TextBlock Text="추천 여부와 보관 상태는 후보를 선택한 뒤 확인합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
+                            <Border Style="{StaticResource InsetSurfaceStyle}">
                                 <TextBlock Text="연결 시간표 정보 · 기존 미리보기" Style="{StaticResource BodyTextStyle}" />
                             </Border>
                             <Button x:Name="OpenSolutionPreviewButton" Content="선택한 후보 미리보기" Click="OpenSolutionPreviewButton_Click" Style="{StaticResource AccentButtonStyle}" />

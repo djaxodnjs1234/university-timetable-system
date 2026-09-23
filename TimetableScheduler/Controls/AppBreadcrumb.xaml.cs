@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
+using TimetableScheduler.ViewModel;
 using TimetableScheduler.Views.Pages;
 
 namespace TimetableScheduler.Controls;
@@ -42,6 +43,14 @@ public sealed partial class AppBreadcrumb : UserControl
         var isFinalizedCollection = context.IsFinalizedTimetableCollectionActive;
         var project = context.Workspace.LoadProjects()
             .FirstOrDefault(item => item.Id == context.Workspace.ActiveProjectId);
+
+        // The title bar shows one or the other, never both stacked on top of each other.
+        if (context.IsTimetableCreationWorkflowActive
+            && WorkflowStepResolver.Resolve(routeKey).HasValue)
+        {
+            Visibility = Visibility.Collapsed;
+            return;
+        }
 
         Visibility = Visibility.Visible;
         var showProjectDetails = (project is not null || isFinalizedCollection) && IsProjectScopedRoute(routeKey);

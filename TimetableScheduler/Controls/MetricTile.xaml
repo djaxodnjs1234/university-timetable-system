@@ -1,0 +1,24 @@
+<UserControl
+    x:Class="TimetableScheduler.Controls.MetricTile"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Caption over value, in a plain card. Used for the summary strips in the reference. -->
+    <!-- Tiles sit both on the canvas and inside white cards, so they carry a hairline:
+         a plain white fill disappears against a white card. -->
+    <Border
+        Style="{StaticResource SurfaceCardStyle}"
+        Padding="{StaticResource InsetPadding12}"
+        BorderBrush="{ThemeResource BorderBrush}"
+        BorderThickness="{StaticResource BorderThicknessThin}">
+        <StackPanel Spacing="{StaticResource Space4}">
+            <TextBlock
+                Text="{x:Bind Label, Mode=OneWay}"
+                Style="{StaticResource CaptionTextStyle}"
+                TextTrimming="CharacterEllipsis" />
+            <TextBlock
+                Text="{x:Bind Value, Mode=OneWay}"
+                Style="{StaticResource BodyStrongTextStyle}"
+                TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+    </Border>
+</UserControl>

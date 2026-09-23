@@ -27,6 +27,9 @@ public sealed partial class ReadinessIssuesPage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
+        ReturnToProjectReadinessButton.Visibility = _context.IsTimetableCreationWorkflowActive
+            ? Microsoft.UI.Xaml.Visibility.Visible
+            : Microsoft.UI.Xaml.Visibility.Collapsed;
         _context.RefreshWorkspace(force: true);
         InitializeFilterOptions();
         Apply();
@@ -89,6 +92,9 @@ public sealed partial class ReadinessIssuesPage : Page
                 FilteredReadinessIssues.Add(row);
 
             ReadinessIssueResultCountText.Text = $"전체 {rows.Count}개 중 {FilteredReadinessIssues.Count}개 표시";
+            // The lead number counts every blocking issue, not just the filtered ones:
+            // filtering them out of view does not make saving possible.
+            BlockingIssueTile.Value = $"{rows.Count(row => row.BlocksSave)}건";
 
             var selected = FilteredReadinessIssues.FirstOrDefault(row => row.Id == previous)
                 ?? FilteredReadinessIssues.FirstOrDefault();
@@ -124,14 +130,20 @@ public sealed partial class ReadinessIssuesPage : Page
         if (row is null)
             return;
 
+        ReadinessIssueDetailSeverityBadge.Value = row.Severity;
+        ReadinessIssueDetailSeverityBadge.Variant = row.Severity switch
+        {
+            "오류" => "Error",
+            "경고" => "Warning",
+            _ => "Info",
+        };
         ReadinessIssueDetailName.Text = row.Title;
-        ReadinessIssueDetailInfo.Text =
-            $"{row.Severity} · {row.RuleCode}\n" +
-            $"{row.TargetType}: {row.TargetDisplay}\n" +
-            $"{row.LocationDisplay}\n" +
-            $"{row.Description}\n" +
-            $"해결 방법: {row.ResolutionHint}\n" +
-            $"{(row.BlocksSave ? "저장 차단" : "저장 가능")} · {row.Status}";
+        ReadinessIssueDetailDescription.Text = row.Description;
+        ReadinessIssueDetailTargetText.Text = $"{row.TargetTypeLabel}: {row.TargetDisplay}";
+        ReadinessIssueDetailLocationText.Text = row.LocationDisplay;
+        ReadinessIssueDetailResolutionText.Text = row.ResolutionHint;
+        ReadinessIssueDetailStateText.Text =
+            $"{(row.BlocksSave ? "저장 차단" : "저장 가능")} · {row.Status} · {row.RuleCode}";
         MoveToIssueTargetButton.IsEnabled = row.CanNavigate;
         MoveToIssueTargetButton.Visibility = row.CanNavigate
             ? Microsoft.UI.Xaml.Visibility.Visible

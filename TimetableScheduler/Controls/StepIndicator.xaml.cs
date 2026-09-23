@@ -32,6 +32,7 @@ public sealed partial class StepIndicator : UserControl
         SizeChanged += (_, args) => ApplyWidth(args.NewSize.Width);
         Loaded += (_, _) => RefreshForCurrentRoute();
         Unloaded += (_, _) => NavigationService.Instance.Navigated -= NavigationService_Navigated;
+        ActualThemeChanged += (_, _) => ApplyCurrentStep();
         ApplyCurrentStep();
     }
 
@@ -121,10 +122,10 @@ public sealed partial class StepIndicator : UserControl
         var texts = new[] { Step1Text, Step2Text, Step3Text, Step4Text };
         var labels = new[] { "정보 입력", "자동 편성", "검토·수정", "저장·내보내기" };
         var current = Math.Clamp(CurrentStep, 1, 4);
-        var activeBackground = (Brush)Application.Current.Resources["AccentLimeSoftBrush"];
-        var inactiveBackground = (Brush)Application.Current.Resources["SurfaceSubtleBrush"];
-        var ink = (Brush)Application.Current.Resources["InkBrush"];
-        var muted = (Brush)Application.Current.Resources["InkSecondaryBrush"];
+        var activeBackground = ThemeBrushes.Get(this, "AccentLimeSoftBrush");
+        var inactiveBackground = ThemeBrushes.Get(this, "SurfaceSubtleBrush");
+        var ink = ThemeBrushes.Get(this, "InkBrush");
+        var muted = ThemeBrushes.Get(this, "InkSecondaryBrush");
 
         for (var index = 0; index < badges.Length; index++)
         {
@@ -147,5 +148,14 @@ public sealed partial class StepIndicator : UserControl
         StepContainer.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
         StepContainer.BorderThickness = new Thickness(0);
         StepContainer.Padding = new Thickness(0);
+        StepLabels.Spacing = 6;
+        foreach (var badge in new[] { Step1Badge, Step2Badge, Step3Badge, Step4Badge })
+        {
+            badge.Padding = new Thickness(6, 3, 6, 3);
+            badge.MinWidth = 24;
+            badge.MinHeight = 24;
+        }
+        foreach (var text in new[] { Step1Text, Step2Text, Step3Text, Step4Text })
+            text.FontSize = 12;
     }
 }

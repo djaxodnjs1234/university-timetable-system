@@ -137,8 +137,11 @@ public sealed class NavigationRegressionTests
         Assert.Contains("x:Name=\"TimetableSectionText\"", sidebar, StringComparison.Ordinal);
         Assert.True(sidebar.IndexOf("TimetableSectionText", StringComparison.Ordinal)
                     < sidebar.IndexOf("TimetableListNavigationButton", StringComparison.Ordinal));
-        foreach (var label in new[] { "유형", "심각도", "활성", "필수", "상태" })
+        // Two filters, not four: 유형 subsumes the old 필수 filter and 활성 the old 상태 one.
+        foreach (var label in new[] { "유형", "활성" })
             Assert.Contains($"Text=\"{label}\"", rules, StringComparison.Ordinal);
+        Assert.DoesNotContain("RuleRequiredFilterComboBox", rules, StringComparison.Ordinal);
+        Assert.DoesNotContain("RuleStatusFilterComboBox", rules, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -233,7 +236,8 @@ public sealed class NavigationRegressionTests
         Assert.DoesNotContain("UpdatedAtDisplay", projectList, StringComparison.Ordinal);
         Assert.DoesNotContain("DepartmentName", projectList, StringComparison.Ordinal);
         Assert.DoesNotContain("ProjectPreviewDepartmentText", projectList, StringComparison.Ordinal);
-        Assert.Contains("<ColumnDefinition Width=\"2*\" /><ColumnDefinition Width=\"3*\" />", projectList, StringComparison.Ordinal);
+        // The project list is the subject; the preview panel supports it, so the list takes the wider share.
+        Assert.Contains("<ColumnDefinition Width=\"3*\" /><ColumnDefinition Width=\"2*\" />", projectList, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -243,12 +247,15 @@ public sealed class NavigationRegressionTests
         var viewer = ReadAppFile("Views", "Pages", "TimetableViewerPage.xaml.cs");
 
         Assert.DoesNotContain("CreatedAtDisplayText", list, StringComparison.Ordinal);
-        Assert.Contains("<c:DataPanel.HeaderContent>", list, StringComparison.Ordinal);
+        // The list card is now a table surface; the search sits in its own top section.
+        Assert.Contains("TableSurfaceStyle", list, StringComparison.Ordinal);
         Assert.DoesNotContain("Text=\"최신순\"", list, StringComparison.Ordinal);
         Assert.DoesNotContain("ResetSavedTimetableFiltersButton", list, StringComparison.Ordinal);
         Assert.Contains("SavedTimetableSearchBox", list, StringComparison.Ordinal);
         Assert.Contains("SavedTimetableResultCountText", list, StringComparison.Ordinal);
+        // The page subtitle is gone app-wide; the viewer keeps this line in its toolbar card.
         Assert.Contains("최근 편집 일시", viewer, StringComparison.Ordinal);
+        Assert.Contains("ViewerSummaryText", ReadAppFile("Views", "Pages", "TimetableViewerPage.xaml"), StringComparison.Ordinal);
         var listCodeBehind = ReadAppFile("Views", "Pages", "SavedTimetablePage.xaml.cs");
         var displayModels = ReadAppFile("Services", "SchedulerDisplayModels.cs");
         Assert.Contains("LastEditedAtDisplayText", listCodeBehind, StringComparison.Ordinal);
@@ -356,7 +363,11 @@ public sealed class NavigationRegressionTests
         Assert.Contains("ViewerFiltersScrollViewer", viewer, StringComparison.Ordinal);
         Assert.Contains("Visibility=\"Collapsed\"", viewer, StringComparison.Ordinal);
         Assert.Contains("ToggleViewerFiltersButton", viewer, StringComparison.Ordinal);
-        Assert.Contains("ViewerZoomOutButton\" Grid.Column=\"8\"", viewer, StringComparison.Ordinal);
+        // The viewer toolbar is one flow row now, so the zoom controls are pinned by name and
+        // by the segmented track they sit beside rather than by a grid column index.
+        Assert.Contains("x:Name=\"ViewerZoomOutButton\"", viewer, StringComparison.Ordinal);
+        Assert.Contains("x:Name=\"ViewerZoomInButton\"", viewer, StringComparison.Ordinal);
+        Assert.Contains("SegmentedTrackStyle", viewer, StringComparison.Ordinal);
         Assert.Contains("item.Project.Name", savedTimetablesPage, StringComparison.Ordinal);
         Assert.Contains("DisplayName ?? Record.Name", displayModels, StringComparison.Ordinal);
         Assert.Contains("ShowRoomAdditionalInfo { get; set; } = true", settings, StringComparison.Ordinal);
@@ -367,6 +378,7 @@ public sealed class NavigationRegressionTests
     {
         var projectInfo = ReadAppFile("Views", "Pages", "ProjectInfoPage.xaml");
         var readiness = ReadAppFile("Views", "Pages", "ProjectReadinessPage.xaml");
+        var readinessCode = ReadAppFile("Views", "Pages", "ProjectReadinessPage.xaml.cs");
         var savedTimetables = ReadAppFile("Views", "Pages", "SavedTimetablePage.xaml");
         var rules = ReadAppFile("Views", "Pages", "SchedulingRulesPage.xaml");
         var issues = ReadAppFile("Views", "Pages", "ReadinessIssuesPage.xaml");
@@ -378,12 +390,19 @@ public sealed class NavigationRegressionTests
         Assert.Contains("DepartmentTextBox\" Header=\"학과\" IsEnabled=\"False\"", projectInfo, StringComparison.Ordinal);
         Assert.Contains("Title=\"시간표 준비\"", readiness, StringComparison.Ordinal);
         Assert.DoesNotContain("CreateProjectFromReadinessButton", readiness, StringComparison.Ordinal);
-        Assert.Contains("EditRulesButton\" Grid.Column=\"1\"", readiness, StringComparison.Ordinal);
-        Assert.Contains("IsEnabled=\"False\"", readiness, StringComparison.Ordinal);
+        // Readiness is now a checklist; its steps link out instead of a grid of shortcut buttons,
+        // and the 자동 편성 button's enabled state is computed from the steps in code-behind.
+        Assert.Contains("ReadinessChecklistPanel", readiness, StringComparison.Ordinal);
+        Assert.Contains("OpenAutoScheduleSettingsButton", readiness, StringComparison.Ordinal);
+        Assert.Contains("OpenAutoScheduleSettingsButton.IsEnabled = allDone;", readinessCode, StringComparison.Ordinal);
         Assert.Contains("EditProjectInfoButton", savedTimetables, StringComparison.Ordinal);
         Assert.Contains("ReturnToProjectReadinessButton", rules, StringComparison.Ordinal);
         Assert.Contains("ReturnToProjectReadinessButton", issues, StringComparison.Ordinal);
-        Assert.Equal(2, settings.Split("<Grid ColumnSpacing=\"{StaticResource Space12}\">", StringSplitOptions.None).Length - 1);
+        // 생성 설정 is now one two-column form instead of two 3-up NumberBox rows,
+        // and the preference conditions are titled toggle rows under 최적화 목표.
+        Assert.Contains("Title=\"기본 정보 설정\"", settings, StringComparison.Ordinal);
+        Assert.Contains("Title=\"최적화 목표\"", settings, StringComparison.Ordinal);
+        Assert.Equal(4, settings.Split("<ToggleSwitch x:Name=\"UseSc", StringSplitOptions.None).Length - 1);
         Assert.Contains("<TextBlock Text=\"학년\"", viewer, StringComparison.Ordinal);
         Assert.Contains("SelectMany(BuildTimetableRows)", report, StringComparison.Ordinal);
         Assert.Contains("row.TimetableId == activeTimetableId", report, StringComparison.Ordinal);
@@ -467,7 +486,10 @@ public sealed class NavigationRegressionTests
         Assert.Contains("entry.Parameter is not FinalizedTimetableCollectionRequest", navigation, StringComparison.Ordinal);
         Assert.Contains("확정 시간표 모아보기", shell, StringComparison.Ordinal);
         Assert.Contains("확정 시간표 모아보기", breadcrumb, StringComparison.Ordinal);
-        Assert.Contains("현재 프로젝트: 확정 시간표 모아보기", savedList, StringComparison.Ordinal);
+        // The 현재 프로젝트 caption is gone; the page title carries the collection instead,
+        // and the breadcrumb above already carries the project name.
+        Assert.DoesNotContain("현재 프로젝트", savedList, StringComparison.Ordinal);
+        Assert.Contains("SavedTimetablePageHeader.Title = _isFinalizedCollection ? \"확정 시간표 모아보기\"", savedList, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -489,6 +511,7 @@ public sealed class NavigationRegressionTests
     {
         var viewer = ReadAppFile("Views", "Pages", "TimetableViewerPage.xaml.cs");
         var rules = ReadAppFile("Views", "Pages", "SchedulingRulesPage.xaml.cs");
+        var issues = ReadAppFile("Views", "Pages", "ReadinessIssuesPage.xaml.cs");
         var course = ReadAppFile("Views", "Pages", "CourseManagementPage.xaml.cs");
         var professor = ReadAppFile("Views", "Pages", "ProfessorManagementPage.xaml.cs");
         var room = ReadAppFile("Views", "Pages", "RoomManagementPage.xaml.cs");
@@ -505,11 +528,20 @@ public sealed class NavigationRegressionTests
         Assert.Contains("CompleteInputButton.Visibility = _context.IsTimetableCreationWorkflowActive", room, StringComparison.Ordinal);
         Assert.Contains("isVisible && showDataNavigation", sidebar, StringComparison.Ordinal);
         Assert.Contains("SchedulingRulesNavigationButton", sidebar, StringComparison.Ordinal);
-        Assert.Contains("e.RouteKey == AppRoute.SavedTimetable", shell, StringComparison.Ordinal);
-        Assert.Contains("&& !isFinalizedCollection", shell, StringComparison.Ordinal);
+        Assert.Contains("ReturnToProjectReadinessButton.Visibility = _context.IsTimetableCreationWorkflowActive", issues, StringComparison.Ordinal);
+        Assert.Contains("var showDataNavigation = !isFinalizedCollection", shell, StringComparison.Ordinal);
+        Assert.Contains("&& !context.IsTimetableCreationWorkflowActive", shell, StringComparison.Ordinal);
+        Assert.Contains("|| AppBackPolicy.IsSchedulingDataRoute(routeKey)", shell, StringComparison.Ordinal);
         Assert.DoesNotContain("RoomAvailabilityMatrix", roomXaml, StringComparison.Ordinal);
         Assert.DoesNotContain("SaveRoomAvailabilityButton", roomXaml, StringComparison.Ordinal);
-        Assert.Contains("Grid.ColumnSpan=\"7\"", titleBar, StringComparison.Ordinal);
+        // The steps take the filler column instead of covering the whole bar, and the
+        // breadcrumb stands down while they are on screen.
+        Assert.Contains("x:Name=\"TitleWorkflowSteps\" Grid.Column=\"3\"", titleBar, StringComparison.Ordinal);
+        Assert.DoesNotContain("Grid.ColumnSpan=\"7\"", titleBar, StringComparison.Ordinal);
+        Assert.Contains(
+            "context.IsTimetableCreationWorkflowActive",
+            ReadAppFile("Controls", "AppBreadcrumb.xaml.cs"),
+            StringComparison.Ordinal);
         Assert.Contains("AccentLimeSoftBrush", stepIndicator, StringComparison.Ordinal);
     }
 
@@ -518,11 +550,14 @@ public sealed class NavigationRegressionTests
     {
         var setup = ReadAppFile("Views", "Pages", "NewProjectSetupPage.xaml");
         var preview = ReadAppFile("Views", "Pages", "SolutionPreviewPage.xaml.cs");
+        var previewMarkup = ReadAppFile("Views", "Pages", "SolutionPreviewPage.xaml");
         var manual = ReadAppFile("Views", "Pages", "ManualEditPage.xaml");
 
         Assert.DoesNotContain("CancelSetupButton", setup, StringComparison.Ordinal);
         Assert.Contains("PreviousSetupButton", setup, StringComparison.Ordinal);
-        Assert.Contains("총점 {selected.Score.Total:0.###}", preview, StringComparison.Ordinal);
+        // 총점 is the screen's lead number now, so it is a tile rather than a line of the quality block.
+        Assert.Contains("SolutionTotalScoreTile", previewMarkup, StringComparison.Ordinal);
+        Assert.Contains("SolutionTotalScoreTile.Value = $\"{selected.Score.Total:0.###}\"", preview, StringComparison.Ordinal);
         Assert.True(manual.IndexOf("ManualUndoButton", StringComparison.Ordinal)
             < manual.IndexOf("ManualUnifiedViewButton", StringComparison.Ordinal));
         Assert.True(manual.IndexOf("ManualRedoButton", StringComparison.Ordinal)
@@ -563,11 +598,13 @@ public sealed class NavigationRegressionTests
         var shell = ReadAppFile("Views", "ShellPage.xaml");
 
         Assert.Contains("UpdateRoomInfoSaveState", room, StringComparison.Ordinal);
-        Assert.Contains("SaveRoomInfoButton\" Content=\"기본 정보 저장\" Style=\"{StaticResource OutlineButtonStyle}\"", roomXaml, StringComparison.Ordinal);
-        Assert.Contains("SaveProfessorPreferencesButton\" Content=\"불가능 시간 저장\" Style=\"{StaticResource OutlineButtonStyle}\"", professorXaml, StringComparison.Ordinal);
+        Assert.Contains("SaveRoomInfoButton\" Content=\"기본 정보 저장\" Style=\"{StaticResource PrimaryButtonStyle}\"", roomXaml, StringComparison.Ordinal);
+        Assert.Contains("SaveProfessorPreferencesButton\" Content=\"불가능 시간 저장\" Style=\"{StaticResource PrimaryButtonStyle}\"", professorXaml, StringComparison.Ordinal);
         Assert.Contains("force: true", course, StringComparison.Ordinal);
-        Assert.Contains("Content = \"완료\", Style = (Style)Application.Current.Resources[\"OutlineButtonStyle\"]", course, StringComparison.Ordinal);
-        Assert.Contains("Content = \"취소\", Style = (Style)Application.Current.Resources[\"DangerButtonStyle\"]", course, StringComparison.Ordinal);
+        // Reference footer: one wide primary action beside a narrow secondary.
+        Assert.Contains("Content = \"변경사항 저장\"", course, StringComparison.Ordinal);
+        Assert.Contains("Content = \"취소\", Style = (Style)Application.Current.Resources[\"OutlineButtonStyle\"]", course, StringComparison.Ordinal);
+        Assert.Contains("Style = (Style)Application.Current.Resources[\"PrimaryButtonStyle\"]", course, StringComparison.Ordinal);
         Assert.Contains("if (!item.IsEditing)", course, StringComparison.Ordinal);
         Assert.DoesNotContain("AppStatusBar", shell, StringComparison.Ordinal);
     }

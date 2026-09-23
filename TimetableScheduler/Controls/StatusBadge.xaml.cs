@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using TimetableScheduler.Services;
 
 namespace TimetableScheduler.Controls;
 
@@ -17,15 +18,28 @@ public sealed partial class StatusBadge : UserControl
     public string Detail { get; set; } = string.Empty;
     public string Variant { get => (string)GetValue(VariantProperty); set => SetValue(VariantProperty, value); }
 
-    public StatusBadge() { InitializeComponent(); ApplyVariant(); }
+    public StatusBadge()
+    {
+        InitializeComponent();
+        ActualThemeChanged += (_, _) => ApplyVariant();
+        ApplyVariant();
+    }
 
     private static void OnVariantChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) => ((StatusBadge)sender).ApplyVariant();
 
     private void ApplyVariant()
     {
         if (BadgeBorder is null || BadgeMarker is null) return;
-        var markerKey = Variant switch { "Info" => "InfoBrush", "Success" => "SuccessBrush", "Warning" => "WarningBrush", "Error" => "ErrorBrush", "Accent" => "AccentLimeBrush", _ => "InkSecondaryBrush" };
-        BadgeMarker.Foreground = (Brush)Application.Current.Resources[markerKey];
-        BadgeBorder.Background = Variant == "Accent" ? (Brush)Application.Current.Resources["AccentLimeSoftBrush"] : (Brush)Application.Current.Resources["SurfaceSubtleBrush"];
+        var (textKey, fillKey) = Variant switch
+        {
+            "Info" => ("InfoBrush", "InfoSurfaceBrush"),
+            "Success" => ("SuccessBrush", "SuccessSurfaceBrush"),
+            "Warning" => ("WarningBrush", "WarningSurfaceBrush"),
+            "Error" => ("ErrorBrush", "ErrorSurfaceBrush"),
+            "Accent" => ("InkOnAccentBrush", "AccentLimeBrush"),
+            _ => ("InkSecondaryBrush", "SurfaceSubtleBrush"),
+        };
+        BadgeMarker.Foreground = ThemeBrushes.Get(this, textKey);
+        BadgeBorder.Background = ThemeBrushes.Get(this, fillKey);
     }
 }

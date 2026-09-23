@@ -80,6 +80,11 @@ public sealed partial class ProjectInfoPage : Page
         }
     }
 
+    private void CancelProjectInfoButton_Click(object sender, RoutedEventArgs e)
+    {
+        NavigationService.Instance.NavigateReplacingCurrent(AppRoute.SavedTimetable);
+    }
+
     private void ShowMessage(string message, InfoBarSeverity severity)
     {
         ProjectInfoBar.Message = message;

@@ -4,58 +4,28 @@
       xmlns:c="using:TimetableScheduler.Controls">
     <ScrollViewer Padding="{StaticResource CardPadding}">
         <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
-            <c:AppBreadcrumb Visibility="Collapsed" />
-            <c:StepIndicator Visibility="Collapsed" />
-            <c:PageHeader Eyebrow="정보 입력" Title="시간표 준비" Description="시간표 편성에 필요한 핵심 정보를 입력하세요." />
+            <c:PageHeader Eyebrow="정보 입력" Title="시간표 준비" />
 
-            <c:DataPanel Title="핵심 정보 입력" Description="교과목, 교수, 강의실 정보를 순서와 관계없이 입력할 수 있습니다.">
-                <Grid ColumnSpacing="{StaticResource Space16}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Border MinHeight="280" Style="{StaticResource SurfaceCardStyle}" Background="{StaticResource AccentLimeSoftBrush}">
-                        <StackPanel Spacing="{StaticResource Space12}">
-                            <TextBlock Text="교과목 관리" Style="{StaticResource SectionTitleTextStyle}" />
-                            <TextBlock Text="교과목과 분반의 수업 정보를 확인하고 수정합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                            <Button x:Name="EditCoursesButton" Content="교과목 관리 열기" Style="{StaticResource AccentButtonStyle}" AutomationProperties.Name="교과목 관리" />
-                        </StackPanel>
-                    </Border>
-                    <Border Grid.Column="1" MinHeight="280" Style="{StaticResource SurfaceCardStyle}">
-                        <StackPanel Spacing="{StaticResource Space12}">
-                            <TextBlock Text="교수 관리" Style="{StaticResource SectionTitleTextStyle}" />
-                            <TextBlock Text="교수별 불가능 시간을 확인하고 수정합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                            <Button x:Name="EditProfessorsButton" Content="교수 관리 열기" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.Name="교수 관리" />
-                        </StackPanel>
-                    </Border>
-                    <Border Grid.Column="2" MinHeight="280" Style="{StaticResource SurfaceCardStyle}">
-                        <StackPanel Spacing="{StaticResource Space12}">
-                            <TextBlock Text="강의실 관리" Style="{StaticResource SectionTitleTextStyle}" />
-                            <TextBlock Text="강의실 유형과 정원을 확인하고 수정합니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                            <Button x:Name="EditRoomsButton" Content="강의실 관리 열기" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.Name="강의실 관리" />
-                        </StackPanel>
-                    </Border>
-                </Grid>
-            </c:DataPanel>
+            <Border Style="{StaticResource SurfaceCardStyle}">
+                <StackPanel Spacing="{StaticResource Space24}">
+                    <StackPanel Spacing="{StaticResource Space6}" HorizontalAlignment="Center">
+                        <TextBlock Text="편성 준비 체크리스트" Style="{StaticResource CardTitleTextStyle}" HorizontalAlignment="Center" />
+                        <TextBlock Text="자동 편성 전에 필요한 입력과 차단 오류를 확인합니다." Style="{StaticResource BodyTextStyle}" Foreground="{ThemeResource InkSecondaryBrush}" HorizontalAlignment="Center" />
+                    </StackPanel>
 
-            <c:DataPanel Title="다음 작업" Description="입력 데이터를 보완한 뒤 규칙을 확인하고 준비 상태를 검토한 다음 자동 편성을 시작하세요.">
-                <Grid ColumnSpacing="{StaticResource Space16}" RowSpacing="{StaticResource Space16}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+                    <StackPanel x:Name="ReadinessChecklistPanel" Spacing="{StaticResource Space12}" HorizontalAlignment="Stretch" MaxWidth="820" />
 
-                    <Button x:Name="OpenExcelImportButton" Content="Excel 가져오기" Style="{StaticResource OutlineButtonStyle}" HorizontalAlignment="Stretch" AutomationProperties.Name="Excel 가져오기" ToolTipService.ToolTip="Excel 파일에서 프로젝트 데이터를 가져옵니다." />
-                    <Button x:Name="EditRulesButton" Grid.Column="1" Content="편성 규칙 설정" Style="{StaticResource OutlineButtonStyle}" HorizontalAlignment="Stretch" IsEnabled="False" AutomationProperties.Name="편성 규칙 설정" ToolTipService.ToolTip="편성 규칙 설정은 아직 제공되지 않습니다." />
-                    <Button x:Name="ValidateAllDataButton" Grid.Row="1" Content="준비 상태 확인" Style="{StaticResource OutlineButtonStyle}" HorizontalAlignment="Stretch" AutomationProperties.Name="준비 상태 확인" ToolTipService.ToolTip="입력 데이터의 오류와 경고를 확인합니다." />
-                    <Button x:Name="OpenAutoScheduleSettingsButton" Grid.Row="1" Grid.Column="1" Content="자동 편성 설정으로 이동" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" AutomationProperties.Name="자동 편성 설정으로 이동" ToolTipService.ToolTip="자동 편성 실행 설정을 엽니다." />
-                </Grid>
-            </c:DataPanel>
+                    <Button
+                        x:Name="OpenAutoScheduleSettingsButton"
+                        Content="자동 편성 설정으로 이동"
+                        Style="{StaticResource AccentButtonStyle}"
+                        HorizontalAlignment="Center"
+                        MinWidth="360"
+                        AutomationProperties.Name="자동 편성 설정으로 이동"
+                        ToolTipService.ToolTip="자동 편성 실행 설정을 엽니다." />
+                </StackPanel>
+            </Border>
+
         </StackPanel>
     </ScrollViewer>
 </Page>

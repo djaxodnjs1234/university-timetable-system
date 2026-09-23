@@ -3,48 +3,91 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:c="using:TimetableScheduler.Controls">
-    <ScrollViewer Padding="{StaticResource CardPadding}">
-        <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
-            <c:AppBreadcrumb Visibility="Collapsed" />
-            <c:StepIndicator Visibility="Collapsed" />
+    <Grid Padding="{StaticResource CardPadding}" RowSpacing="{StaticResource Space16}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid ColumnSpacing="{StaticResource Space16}">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
             <c:PageHeader
                 Eyebrow="내보내기"
-                Title="시간표 내보내기"
-                Description="선택된 저장 시간표를 Excel 파일로 내보냅니다." />
+                Title="Excel 내보내기" />
+            <!-- How many classes are in the file tells the user this is the right timetable. -->
+            <c:MetricTile x:Name="ExportAssignmentCountTile" Grid.Column="1" MinWidth="168" Label="수업" VerticalAlignment="Center" />
+        </Grid>
 
-            <InfoBar
-                x:Name="ExportInfoBar"
-                IsOpen="False"
-                Severity="Informational" />
+        <InfoBar
+            x:Name="ExportInfoBar"
+            Grid.Row="1"
+            IsOpen="False"
+            Severity="Informational" />
 
+        <!-- The reference puts the preview on the left and the file settings on the right. -->
+        <Border Grid.Row="2" Style="{StaticResource SurfaceCardStyle}">
             <Grid ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="360" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="400" />
                 </Grid.ColumnDefinitions>
 
-                <Border Grid.Column="0" Style="{StaticResource SurfaceCardStyle}">
-                    <StackPanel Spacing="12">
-                        <TextBlock Text="내보내기 옵션" FontSize="{StaticResource CardTitleSize}" FontWeight="SemiBold" />
-                        <c:StatusBadge x:Name="ExportStatusBadge" Variant="Info" />
-                        <TextBlock Text="Excel (.xlsx)" Style="{StaticResource BodyStrongTextStyle}" />
-                        <TextBox x:Name="ExportFileNameTextBox" Header="파일명" />
-                        <TextBlock x:Name="ExportStatusText" Text="내보낼 시간표를 확인하는 중입니다." TextWrapping="Wrap" />
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                            <Button x:Name="CancelExportButton" Content="취소" Style="{StaticResource GhostButtonStyle}" Click="CancelExportButton_Click" />
-                            <Button x:Name="PreviewExportButton" Content="수동 편집" Style="{StaticResource OutlineButtonStyle}" Click="PreviewExportButton_Click" />
-                            <Button x:Name="ExecuteExportButton" Content="내보내기" Style="{StaticResource AccentButtonStyle}" Click="ExecuteExportButton_Click" />
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
-
-                <Border Grid.Column="1" Style="{StaticResource SurfaceCardStyle}">
-                    <StackPanel Spacing="12">
-                        <TextBlock Text="미리보기" FontSize="{StaticResource CardTitleSize}" FontWeight="SemiBold" />
+                <Grid RowSpacing="{StaticResource Space8}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="미리보기" Style="{StaticResource CaptionTextStyle}" />
+                    <Border Grid.Row="1" Style="{StaticResource InsetSurfaceStyle}">
                         <c:RealTimetableGrid x:Name="ExportTimetablePreviewGrid" />
+                    </Border>
+                    <TextBlock
+                        Grid.Row="2"
+                        Text="실제 Excel 파일의 열 너비와 셀 병합은 이 미리보기와 다를 수 있습니다."
+                        Style="{StaticResource CaptionTextStyle}"
+                        TextWrapping="Wrap" />
+                </Grid>
+
+                <StackPanel Grid.Column="1" Spacing="{StaticResource Space16}">
+                    <StackPanel Spacing="{StaticResource Space6}">
+                        <TextBlock Text="파일명" Style="{StaticResource CaptionTextStyle}" />
+                        <TextBox x:Name="ExportFileNameTextBox" />
                     </StackPanel>
-                </Border>
+
+                    <StackPanel Spacing="{StaticResource Space6}">
+                        <TextBlock Text="파일 형식" Style="{StaticResource CaptionTextStyle}" />
+                        <Border Style="{StaticResource InsetSurfaceStyle}">
+                            <Grid>
+                                <TextBlock Text="Excel (.xlsx)" Style="{StaticResource BodyStrongTextStyle}" VerticalAlignment="Center" />
+                                <FontIcon Glyph="&#xE73E;" FontSize="{StaticResource IconSizeInline}" HorizontalAlignment="Right" Foreground="{ThemeResource InkSecondaryBrush}" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Spacing="{StaticResource Space6}">
+                        <TextBlock Text="내보낼 시간표" Style="{StaticResource CaptionTextStyle}" />
+                        <Border Style="{StaticResource InsetSurfaceStyle}">
+                            <StackPanel Spacing="{StaticResource Space8}">
+                                <c:StatusBadge x:Name="ExportStatusBadge" Variant="Info" />
+                                <TextBlock x:Name="ExportStatusText" Text="내보낼 시간표를 확인하는 중입니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space8}">
+                        <Button x:Name="CancelExportButton" Content="취소" MinWidth="0" Style="{StaticResource GhostButtonStyle}" Click="CancelExportButton_Click" />
+                        <Button x:Name="PreviewExportButton" Content="수동 편집" MinWidth="0" Style="{StaticResource OutlineButtonStyle}" Click="PreviewExportButton_Click" />
+                        <Button x:Name="ExecuteExportButton" MinWidth="0" Style="{StaticResource AccentButtonStyle}" Click="ExecuteExportButton_Click" AutomationProperties.Name="내보내기">
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space6}">
+                                <FontIcon Glyph="&#xE896;" FontSize="{StaticResource IconSizeInline}" />
+                                <TextBlock Text="내보내기" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
             </Grid>
-        </StackPanel>
-    </ScrollViewer>
+        </Border>
+    </Grid>
 </Page>

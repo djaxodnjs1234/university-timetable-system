@@ -19,6 +19,14 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <!-- AppBackPolicy is pure static route logic with no UI dependencies, but it lives in the
+       WinUI app project, which this net8.0 test project cannot reference. Compile the two
+       dependency-free files directly so the back-navigation rules can be tested for real. -->
+  <ItemGroup>
+    <Compile Include="..\..\TimetableScheduler\Navigation\AppRoute.cs" Link="Navigation\AppRoute.cs" />
+    <Compile Include="..\..\TimetableScheduler\Navigation\AppBackPolicy.cs" Link="Navigation\AppBackPolicy.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\Shared\TimetableScheduler.Data\TimetableScheduler.Data.csproj" />
     <ProjectReference Include="..\..\Shared\TimetableScheduler.ViewModel\TimetableScheduler.ViewModel.csproj" />

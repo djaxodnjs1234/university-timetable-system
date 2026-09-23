@@ -1,20 +1,68 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        Inputs in the reference are filled and borderless. A Style setter alone is not enough:
+        the stock templates swap Background/BorderBrush through visual states that read the
+        WinUI TextControl*/ComboBox* theme resources, so those are overridden here too.
+    -->
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="TextControlBackground" Color="#F7F7F0" />
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#F1F1E8" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="#F1F1EC" />
+            <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#C9E265" />
+            <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="Transparent" />
+            <SolidColorBrush x:Key="ComboBoxBackground" Color="#F7F7F0" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#F1F1E8" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#E2E8E1" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundDisabled" Color="#F1F1EC" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="Transparent" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushDisabled" Color="Transparent" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Default">
+            <SolidColorBrush x:Key="TextControlBackground" Color="#23281F" />
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#2A3128" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#1C201A" />
+            <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="#1E221B" />
+            <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#C9E265" />
+            <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="Transparent" />
+            <SolidColorBrush x:Key="ComboBoxBackground" Color="#23281F" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#2A3128" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#2F3A1C" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundDisabled" Color="#1E221B" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="Transparent" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushDisabled" Color="Transparent" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
     <Style TargetType="TextBox">
         <Setter Property="CornerRadius" Value="{StaticResource RadiusInput}" />
         <Setter Property="Padding" Value="{StaticResource InputPadding}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="MinHeight" Value="40" />
     </Style>
     <Style TargetType="ComboBox">
         <Setter Property="CornerRadius" Value="{StaticResource RadiusInput}" />
+        <Setter Property="BorderThickness" Value="0" />
         <Setter Property="MinWidth" Value="140" />
+        <Setter Property="MinHeight" Value="40" />
     </Style>
     <Style TargetType="PasswordBox">
         <Setter Property="CornerRadius" Value="{StaticResource RadiusInput}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="MinHeight" Value="40" />
     </Style>
     <Style x:Key="SearchBoxStyle" TargetType="AutoSuggestBox">
         <Setter Property="CornerRadius" Value="{StaticResource RadiusInput}" />
         <Setter Property="MinWidth" Value="280" />
         <Setter Property="Padding" Value="{StaticResource InputPadding}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
     </Style>
 </ResourceDictionary>

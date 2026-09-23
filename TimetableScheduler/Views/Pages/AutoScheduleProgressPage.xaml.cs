@@ -114,14 +114,11 @@ public sealed partial class AutoScheduleProgressPage : Page
         CurrentSchedulePhaseText.Text = string.IsNullOrWhiteSpace(input.StatusMessage)
             ? "자동 편성 대기"
             : input.StatusMessage;
-        ElapsedTimeText.Text = $"경과 시간: {elapsed:mm\\:ss}";
-        RemainingTimeText.Text = input.IsSolving
-            ? $"제한 시간까지: {TimeSpan.FromSeconds(remainingSeconds):mm\\:ss}"
+        ProgressPercentText.Text = $"{percent:0}%";
+        RemainingTimeTile.Value = input.IsSolving
+            ? $"{TimeSpan.FromSeconds(remainingSeconds):mm\\:ss}"
             : input.IsSolveComplete ? "생성 완료" : "대기";
-        GeneratedSolutionCountText.Text = $"생성 후보 수: {input.RankedResults.Count} / {input.TotalSolutions}";
-        BestScoreText.Text = input.RankedResults.Count == 0
-            ? "현재 최고 점수: -"
-            : $"현재 최고 점수: {input.RankedResults.Max(row => row.Score.Total):0.###}";
+        GeneratedSolutionTile.Value = $"{input.RankedResults.Count} / {input.TotalSolutions}";
         CurrentStatusText.Text = $"진행 단계 {current} / {total} · {input.RankedResults.Count}개 후보가 생성되었습니다.";
         SolverStatusText.Text = string.IsNullOrWhiteSpace(input.StatusMessage)
             ? "계산 엔진 상태를 기다리는 중입니다."
@@ -152,7 +149,6 @@ public sealed partial class AutoScheduleProgressPage : Page
 
     private void ApplyResponsiveLayout(double width)
     {
-        ProgressStepIndicator.SetAvailableWidth(width);
         var narrow = width < 900;
         ProgressSideColumn.Width = narrow ? new GridLength(0) : new GridLength(2, GridUnitType.Star);
         Grid.SetRow(ProgressSidePanel, narrow ? 1 : 0);

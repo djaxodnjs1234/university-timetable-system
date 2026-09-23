@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using TimetableScheduler.Data;
 using TimetableScheduler.ViewModel;
+using TimetableScheduler.Services;
 
 namespace TimetableScheduler.Controls;
 
@@ -14,7 +15,15 @@ public sealed partial class ProfessorPreferenceMatrix : UserControl
     public ProfessorPreferenceMatrixModel Model { get; } = new();
     public event EventHandler? Changed;
 
-    public ProfessorPreferenceMatrix() => InitializeComponent();
+    public ProfessorPreferenceMatrix()
+    {
+        InitializeComponent();
+        ActualThemeChanged += (_, _) =>
+        {
+            foreach (var (cell, button) in _realizedButtons)
+                ApplyStateBrush(button, cell.State);
+        };
+    }
 
     public bool HasChanges => Model.Rows.SelectMany(row => row.Cells)
         .Any(cell => _loadedStates.GetValueOrDefault((cell.Day, cell.Period), ProjectInputState.Available) != cell.State);
@@ -78,9 +87,9 @@ public sealed partial class ProfessorPreferenceMatrix : UserControl
             ProjectInputState.Unavailable => "ProfessorUnavailableBrush",
             _ => "ProfessorAvailableBrush",
         };
-        button.Background = (Brush)Application.Current.Resources[resourceKey];
+        button.Background = ThemeBrushes.Get(button, resourceKey);
         button.Foreground = state == ProjectInputState.Unavailable
             ? new SolidColorBrush(Microsoft.UI.Colors.White)
-            : (Brush)Application.Current.Resources["InkBrush"];
+            : ThemeBrushes.Get(button, "InkBrush");
     }
 }

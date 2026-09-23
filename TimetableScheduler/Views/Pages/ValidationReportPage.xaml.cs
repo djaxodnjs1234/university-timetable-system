@@ -136,6 +136,9 @@ public sealed partial class ValidationReportPage : Page
             ValidationWarningCountText.Text = rows.Count(row => !row.BlocksSave && row.RuleCode is not ("READY" or "VALID")).ToString();
             ValidationInfoCountText.Text = rows.Count(row => row.RuleCode is "READY" or "VALID").ToString();
             ValidationBlocksSaveCountText.Text = rows.Count(row => row.BlocksSave).ToString();
+            ErrorSummaryTile.Value = $"{ValidationErrorCountText.Text}건";
+            WarningSummaryTile.Value = $"{ValidationWarningCountText.Text}건";
+            InfoSummaryTile.Text = $"검증 통과 {ValidationInfoCountText.Text}건";
             UpdateFinalizationState(rows);
 
             var query = rows.Where(row =>
@@ -186,13 +189,19 @@ public sealed partial class ValidationReportPage : Page
         if (row is null)
             return;
 
+        ValidationIssueDetailSeverityBadge.Value = row.Severity;
+        ValidationIssueDetailSeverityBadge.Variant = row.Severity switch
+        {
+            "오류" => "Error",
+            "경고" => "Warning",
+            _ => "Info",
+        };
         ValidationIssueDetailName.Text = row.Title;
-        ValidationIssueDetailInfo.Text =
-            $"{row.Severity} · {row.RuleCode}\n" +
-            $"{row.TargetType}: {row.TargetDisplay}\n" +
-            $"{row.LocationDisplay}\n" +
-            $"{row.Description}\n" +
-            $"해결 방법: {row.ResolutionHint}\n" +
+        ValidationIssueDetailDescription.Text = row.Description;
+        ValidationIssueDetailTargetText.Text = $"{row.TargetType}: {row.TargetDisplay}";
+        ValidationIssueDetailLocationText.Text = row.LocationDisplay;
+        ValidationIssueDetailResolutionText.Text = row.ResolutionHint;
+        ValidationIssueDetailStateText.Text =
             $"{(row.BlocksSave ? "저장 차단" : "저장 가능")} · {row.Status}";
     }
 

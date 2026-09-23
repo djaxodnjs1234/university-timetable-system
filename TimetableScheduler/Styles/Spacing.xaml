@@ -11,19 +11,29 @@
     <x:Double x:Key="Space64">64</x:Double>
     <x:Double x:Key="DesktopContentMaxWidth">1440</x:Double>
 
+    <!-- Four radii, and only four. Anything rounder or squarer than these is sprawl:
+         chips inside a row, controls, inputs and buttons, cards. -->
+    <CornerRadius x:Key="RadiusChip">4</CornerRadius>
     <CornerRadius x:Key="RadiusSmall">8</CornerRadius>
-    <CornerRadius x:Key="RadiusInput">8</CornerRadius>
-    <CornerRadius x:Key="RadiusButton">10</CornerRadius>
-    <CornerRadius x:Key="RadiusPanel">16</CornerRadius>
-    <CornerRadius x:Key="RadiusCard">16</CornerRadius>
-    <CornerRadius x:Key="RadiusLarge">24</CornerRadius>
-    <CornerRadius x:Key="RadiusFlyout">16</CornerRadius>
+    <CornerRadius x:Key="RadiusInput">12</CornerRadius>
+    <CornerRadius x:Key="RadiusCard">20</CornerRadius>
+
+    <!-- Three icon sizes: inline with text, on a toolbar, and the feature icon of an
+         empty state or a choice card. -->
+    <x:Double x:Key="IconSizeInline">14</x:Double>
+    <x:Double x:Key="IconSizeToolbar">18</x:Double>
+    <x:Double x:Key="IconSizeFeature">24</x:Double>
 
     <Thickness x:Key="BorderThicknessThin">1</Thickness>
-    <Thickness x:Key="CardPadding">20</Thickness>
+    <!-- Padding draws from the spacing scale above. A literal is allowed only where a
+         control needs an asymmetric inset, and each of those says why in place. -->
+    <Thickness x:Key="CardPadding">24</Thickness>
+    <Thickness x:Key="InsetPadding16">16</Thickness>
     <Thickness x:Key="InsetPadding12">12</Thickness>
+    <Thickness x:Key="InsetPadding8">8</Thickness>
+    <Thickness x:Key="InsetPadding4">4</Thickness>
     <Thickness x:Key="ButtonPadding">16,9</Thickness>
     <Thickness x:Key="InputPadding">12,8</Thickness>
-    <x:Double x:Key="ShadowBlurWeak">12</x:Double>
-    <x:Double x:Key="ShadowOpacityWeak">0.08</x:Double>
+    <!-- A control strip across the top of a card: wider than it is tall. -->
+    <Thickness x:Key="StripPadding">16,12</Thickness>
 </ResourceDictionary>

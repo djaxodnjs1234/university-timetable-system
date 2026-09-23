@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using TimetableScheduler.Domain;
+using TimetableScheduler.Services;
 using TimetableScheduler.ViewModel.Grid;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Foundation;
@@ -32,20 +33,22 @@ public sealed partial class RealTimetableGrid : UserControl
     private const double CardMetaLineHeight = 10;
 
     private static readonly string[] DayNames = { "월", "화", "수", "목", "금" };
-    private readonly SolidColorBrush _headerBrush = new(Color.FromArgb(255, 248, 248, 248));
-    private readonly SolidColorBrush _lineBrush = new(Color.FromArgb(255, 236, 239, 243));
-    private readonly SolidColorBrush _boundaryBrush = new(Color.FromArgb(255, 148, 163, 184));
-    private readonly SolidColorBrush _mutedBrush = new(Color.FromArgb(255, 100, 116, 139));
-    private readonly SolidColorBrush _textBrush = new(Color.FromArgb(255, 17, 24, 39));
-    private readonly SolidColorBrush _emptyBrush = new(Color.FromArgb(255, 255, 255, 255));
-    private readonly SolidColorBrush _selectedBrush = new(Color.FromArgb(255, 219, 234, 254));
-    private readonly SolidColorBrush _movableBrush = new(Color.FromArgb(255, 232, 245, 233));
-    private readonly SolidColorBrush _warningBrush = new(Color.FromArgb(255, 255, 235, 238));
-    private readonly SolidColorBrush _blockedBrush = new(Color.FromArgb(255, 255, 235, 238));
-    private readonly SolidColorBrush _movableOverlayBorderBrush = new(Color.FromArgb(255, 22, 163, 74));
-    private readonly SolidColorBrush _blockedOverlayBorderBrush = new(Color.FromArgb(255, 220, 38, 38));
-    private readonly SolidColorBrush _violationTextBrush = new(Color.FromArgb(255, 186, 26, 26));
-    private readonly SolidColorBrush _courseBlockBorderBrush = new(Color.FromArgb(255, 216, 216, 216));
+    // Palette comes from Styles/Colors.xaml and Styles/Timetable.xaml; ApplyThemeBrushes
+    // re-resolves them whenever the theme changes.
+    private Brush _headerBrush = new SolidColorBrush();
+    private Brush _lineBrush = new SolidColorBrush();
+    private Brush _boundaryBrush = new SolidColorBrush();
+    private Brush _mutedBrush = new SolidColorBrush();
+    private Brush _textBrush = new SolidColorBrush();
+    private Brush _emptyBrush = new SolidColorBrush();
+    private Brush _selectedBrush = new SolidColorBrush();
+    private Brush _movableBrush = new SolidColorBrush();
+    private Brush _warningBrush = new SolidColorBrush();
+    private Brush _blockedBrush = new SolidColorBrush();
+    private Brush _movableOverlayBorderBrush = new SolidColorBrush();
+    private Brush _blockedOverlayBorderBrush = new SolidColorBrush();
+    private Brush _violationTextBrush = new SolidColorBrush();
+    private Brush _courseBlockBorderBrush = new SolidColorBrush();
     private readonly SolidColorBrush _transparentBrush = new(Color.FromArgb(0, 255, 255, 255));
 
     private TimetableGridViewModel? _model;
@@ -98,6 +101,12 @@ public sealed partial class RealTimetableGrid : UserControl
     public RealTimetableGrid()
     {
         InitializeComponent();
+        ApplyThemeBrushes();
+        ActualThemeChanged += (_, _) =>
+        {
+            ApplyThemeBrushes();
+            QueueRender();
+        };
         TimetableScrollViewer.SizeChanged += (_, _) =>
         {
             if (_fitRowsToAvailableHeight || _fitToAvailableWidth)
@@ -310,7 +319,7 @@ public sealed partial class RealTimetableGrid : UserControl
             TimetableRootGrid.Children.Add(new Border
             {
                 Padding = new Thickness(16),
-                Background = new SolidColorBrush(Color.FromArgb(255, 255, 248, 248)),
+                Background = ThemeBrushes.Get(this, "ErrorSurfaceBrush"),
                 BorderBrush = _violationTextBrush,
                 BorderThickness = new Thickness(1),
                 Child = new TextBlock
@@ -722,7 +731,7 @@ public sealed partial class RealTimetableGrid : UserControl
     {
         var border = new Border
         {
-            Background = isLunch ? _emptyBrush : new SolidColorBrush(Color.FromArgb(255, 255, 255, 255)),
+            Background = _emptyBrush,
             BorderBrush = _lineBrush,
             BorderThickness = new Thickness(ScaleValue(0.5)),
         };
@@ -1326,7 +1335,7 @@ public sealed partial class RealTimetableGrid : UserControl
             Margin = new Thickness(ScaleValue(2)),
             Padding = new Thickness(ScaleValue(2), 0, ScaleValue(2), 0),
             CornerRadius = new CornerRadius(ScaleValue(2)),
-            Background = new SolidColorBrush(Color.FromArgb(220, 255, 255, 255)),
+            Background = ThemeBrushes.Get(this, "TimetableScrimBrush"),
             IsHitTestVisible = false,
             Child = new TextBlock
             {
@@ -1372,7 +1381,7 @@ public sealed partial class RealTimetableGrid : UserControl
         ClearAllHoverBadges();
         if (swapState.CanSwap)
         {
-            var swapBadge = CreateHoverBadge("S", HorizontalAlignment.Left, new SolidColorBrush(Color.FromArgb(255, 85, 107, 47)));
+            var swapBadge = CreateHoverBadge("S", HorizontalAlignment.Left, ThemeBrushes.Get(this, "SuccessBrush"));
             ToolTipService.SetToolTip(swapBadge, string.IsNullOrWhiteSpace(swapState.Reason) ? "Swap" : swapState.Reason);
             swapBadge.Click += (sender, eventArgs) =>
             {
@@ -1384,7 +1393,7 @@ public sealed partial class RealTimetableGrid : UserControl
 
         if (crossState.CanCreate)
         {
-            var crossBadge = CreateHoverBadge("+", HorizontalAlignment.Right, new SolidColorBrush(Color.FromArgb(255, 0, 95, 184)));
+            var crossBadge = CreateHoverBadge("+", HorizontalAlignment.Right, ThemeBrushes.Get(this, "InfoBrush"));
             ToolTipService.SetToolTip(crossBadge, string.IsNullOrWhiteSpace(crossState.Reason) ? "Cross" : crossState.Reason);
             crossBadge.Click += (sender, eventArgs) =>
             {
@@ -1407,7 +1416,7 @@ public sealed partial class RealTimetableGrid : UserControl
             HorizontalAlignment = alignment,
             VerticalAlignment = VerticalAlignment.Top,
             Background = background,
-            Foreground = new SolidColorBrush(Color.FromArgb(255, 255, 255, 255)),
+            Foreground = ThemeBrushes.Get(this, "PrimaryButtonForegroundBrush"),
             BorderThickness = new Thickness(0),
             FontSize = ScaleFont(ShowAssignmentDetails ? 11 : 15),
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
@@ -1612,7 +1621,7 @@ public sealed partial class RealTimetableGrid : UserControl
 
     private Brush ResolveUnifiedBorderBrush(UnifiedCellKey key)
         => _unifiedModel?.SelectedCell == key
-            ? new SolidColorBrush(Color.FromArgb(255, 0, 95, 184))
+            ? ThemeBrushes.Get(this, "AccentLimeBrush")
             : _transparentBrush;
 
     private Brush ResolveUnifiedCellBrush(CellAssignment item, UnifiedCellKey key, int? grade)
@@ -1781,7 +1790,7 @@ public sealed partial class RealTimetableGrid : UserControl
         {
             BorderBrush = _boundaryBrush,
             BorderThickness = new Thickness(0, ScaleValue(NightSeparatorThickness), 0, 0),
-            Background = new SolidColorBrush(Color.FromArgb(0, 255, 255, 255)),
+            Background = _transparentBrush,
             IsHitTestVisible = false,
         };
         Grid.SetRow(border, index + 2);
@@ -1846,16 +1855,39 @@ public sealed partial class RealTimetableGrid : UserControl
         return new SolidColorBrush(Color.FromArgb(color.A, Clamp(color.R * 0.72), Clamp(color.G * 0.72), Clamp(color.B * 0.72)));
     }
 
-    private static Color GradeBaseColor(int? grade) =>
-        grade switch
+    private Color GradeBaseColor(int? grade)
+    {
+        var key = grade switch
         {
-            1 => Color.FromArgb(255, 255, 249, 196),
-            2 => Color.FromArgb(255, 220, 237, 200),
-            3 => Color.FromArgb(255, 187, 222, 251),
-            4 => Color.FromArgb(255, 255, 205, 210),
-            AcademicLevels.GraduateGrade => Color.FromArgb(255, 209, 196, 233),
-            _ => Color.FromArgb(255, 248, 248, 248),
+            1 => "TimetableGrade1Brush",
+            2 => "TimetableGrade2Brush",
+            3 => "TimetableGrade3Brush",
+            4 => "TimetableGrade4Brush",
+            AcademicLevels.GraduateGrade => "TimetableGradeGraduateBrush",
+            _ => "TimetableGradeDefaultBrush",
         };
+        return ThemeBrushes.Get(this, key) is SolidColorBrush brush
+            ? brush.Color
+            : Color.FromArgb(255, 236, 236, 230);
+    }
+
+    private void ApplyThemeBrushes()
+    {
+        _headerBrush = ThemeBrushes.Get(this, "TimetableHeaderBrush");
+        _lineBrush = ThemeBrushes.Get(this, "TimetableLineBrush");
+        _boundaryBrush = ThemeBrushes.Get(this, "TimetableBoundaryBrush");
+        _mutedBrush = ThemeBrushes.Get(this, "InkMutedBrush");
+        _textBrush = ThemeBrushes.Get(this, "InkBrush");
+        _emptyBrush = ThemeBrushes.Get(this, "TimetableEmptyBrush");
+        _selectedBrush = ThemeBrushes.Get(this, "TimetableSelectedBrush");
+        _movableBrush = ThemeBrushes.Get(this, "SuccessSurfaceBrush");
+        _warningBrush = ThemeBrushes.Get(this, "ErrorSurfaceBrush");
+        _blockedBrush = ThemeBrushes.Get(this, "ErrorSurfaceBrush");
+        _movableOverlayBorderBrush = ThemeBrushes.Get(this, "SuccessBrush");
+        _blockedOverlayBorderBrush = ThemeBrushes.Get(this, "ErrorBrush");
+        _violationTextBrush = ThemeBrushes.Get(this, "ErrorBrush");
+        _courseBlockBorderBrush = ThemeBrushes.Get(this, "TimetableBlockBorderBrush");
+    }
 
     private static Color Blend(Color source, Color target, double ratio) =>
         Color.FromArgb(

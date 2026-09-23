@@ -18,9 +18,7 @@
                     <VisualState x:Name="RegularSettings"><VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="1100" /></VisualState.StateTriggers></VisualState>
                 </VisualStateGroup>
             </VisualStateManager.VisualStateGroups>
-            <c:AppBreadcrumb Visibility="Collapsed" />
-            <c:StepIndicator x:Name="SettingsStepIndicator" Visibility="Collapsed" />
-            <c:PageHeader Eyebrow="자동 편성" Title="자동 편성 설정" Description="DB 입력 데이터를 확인하고 지원되는 생성 설정을 선택합니다." />
+            <c:PageHeader Eyebrow="자동 편성" Title="자동 편성 설정" />
 
             <Grid ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>
@@ -29,30 +27,96 @@
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <StackPanel Spacing="{StaticResource Space16}">
-                    <c:DataPanel Title="생성 설정" Description="자동 편성에서 지원하는 입력값과 연결된 설정입니다.">
-                        <StackPanel Spacing="{StaticResource Space12}">
-                            <Grid ColumnSpacing="{StaticResource Space12}">
+                    <c:DataPanel Title="기본 정보 설정" Description="자동 편성에서 지원하는 입력값과 연결된 설정입니다.">
+                        <StackPanel Spacing="{StaticResource Space16}">
+                            <!-- Reference lays these out as a two-column form. -->
+                            <Grid ColumnSpacing="{StaticResource Space12}" RowSpacing="{StaticResource Space16}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <NumberBox x:Name="CandidateCountNumberBox" Header="생성 후보 수" Minimum="1" SpinButtonPlacementMode="Compact" />
-                                <NumberBox x:Name="TimeLimitSecondsNumberBox" Grid.Column="1" Header="제한 시간(초)" Minimum="1" SpinButtonPlacementMode="Compact" />
-                                <NumberBox x:Name="DiversityLevelNumberBox" Grid.Column="2" Header="다양성 수준 (1~3)" Minimum="1" Maximum="3" SpinButtonPlacementMode="Compact" />
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <c:FormField Label="생성 후보 수">
+                                    <c:FormField.FieldContent>
+                                        <NumberBox x:Name="CandidateCountNumberBox" Minimum="1" SpinButtonPlacementMode="Compact" />
+                                    </c:FormField.FieldContent>
+                                </c:FormField>
+                                <c:FormField Grid.Column="1" Label="제한 시간(초)">
+                                    <c:FormField.FieldContent>
+                                        <NumberBox x:Name="TimeLimitSecondsNumberBox" Minimum="1" SpinButtonPlacementMode="Compact" />
+                                    </c:FormField.FieldContent>
+                                </c:FormField>
+                                <c:FormField Grid.Row="1" Label="다양성 수준 (1~3)">
+                                    <c:FormField.FieldContent>
+                                        <NumberBox x:Name="DiversityLevelNumberBox" Minimum="1" Maximum="3" SpinButtonPlacementMode="Compact" />
+                                    </c:FormField.FieldContent>
+                                </c:FormField>
+                                <c:FormField Grid.Row="1" Grid.Column="1" Label="랜덤 시드">
+                                    <c:FormField.FieldContent>
+                                        <NumberBox x:Name="RandomSeedNumberBox" SpinButtonPlacementMode="Compact" />
+                                    </c:FormField.FieldContent>
+                                </c:FormField>
+                                <c:FormField Grid.Row="2" Label="기존 시간표 유지율 (%)">
+                                    <c:FormField.FieldContent>
+                                        <NumberBox x:Name="RetentionRateNumberBox" Minimum="0" Maximum="100" SpinButtonPlacementMode="Compact" />
+                                    </c:FormField.FieldContent>
+                                </c:FormField>
+                                <c:FormField Grid.Row="2" Grid.Column="1" Label="선호 가중치">
+                                    <c:FormField.FieldContent>
+                                        <NumberBox x:Name="PreferenceWeightNumberBox" Minimum="0" SmallChange="0.1" SpinButtonPlacementMode="Compact" />
+                                    </c:FormField.FieldContent>
+                                </c:FormField>
+                                <c:FormField Grid.Row="3" Grid.ColumnSpan="2" Label="점심시간 정책">
+                                    <c:FormField.FieldContent>
+                                        <ComboBox x:Name="LunchPolicyComboBox" HorizontalAlignment="Stretch" DisplayMemberPath="Display" />
+                                    </c:FormField.FieldContent>
+                                </c:FormField>
                             </Grid>
-                            <Grid ColumnSpacing="{StaticResource Space12}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <NumberBox x:Name="RandomSeedNumberBox" Header="랜덤 시드" SpinButtonPlacementMode="Compact" />
-                                <NumberBox x:Name="RetentionRateNumberBox" Grid.Column="1" Header="기존 시간표 유지율 (%)" Minimum="0" Maximum="100" SpinButtonPlacementMode="Compact" />
-                                <NumberBox x:Name="PreferenceWeightNumberBox" Grid.Column="2" Header="선호 가중치" Minimum="0" SmallChange="0.1" SpinButtonPlacementMode="Compact" />
-                            </Grid>
-                            <ComboBox x:Name="LunchPolicyComboBox" Header="점심시간 정책" DisplayMemberPath="Display" />
                             <CheckBox x:Name="ConsiderRetakeStudentsCheckBox" Content="재수강 학생 고려" />
+                        </StackPanel>
+                    </c:DataPanel>
+
+                    <!-- Reference "최적화 목표": a titled toggle row per goal. The SC codes have real
+                         names in SchedulingRuleCatalog, so show those instead of the bare codes. -->
+                    <c:DataPanel Title="최적화 목표" Description="생성된 시간표의 품질을 높이기 위해 반영할 선호 조건입니다.">
+                        <StackPanel Spacing="{StaticResource Space16}">
+                            <Grid ColumnSpacing="{StaticResource Space16}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel Spacing="{StaticResource Space4}">
+                                    <TextBlock Text="교수 선호·회피 시간 반영" Style="{StaticResource BodyStrongTextStyle}" />
+                                    <TextBlock Text="선호 시간 배치를 우선하고 회피 시간 배치에 패널티를 적용합니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleSwitch x:Name="UseSc01Toggle" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" AutomationProperties.Name="교수 선호·회피 시간 반영" />
+                            </Grid>
+                            <Grid ColumnSpacing="{StaticResource Space16}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel Spacing="{StaticResource Space4}">
+                                    <TextBlock Text="교수 요일 집중" Style="{StaticResource BodyStrongTextStyle}" />
+                                    <TextBlock Text="교수 수업이 특정 요일에 몰리지 않도록 분산을 점수화합니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleSwitch x:Name="UseSc02Toggle" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" AutomationProperties.Name="교수 요일 집중" />
+                            </Grid>
+                            <Grid ColumnSpacing="{StaticResource Space16}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel Spacing="{StaticResource Space4}">
+                                    <TextBlock Text="분할 수업 간격" Style="{StaticResource BodyStrongTextStyle}" />
+                                    <TextBlock Text="분할된 수업이 요일 간격을 두고 배치되도록 점수화합니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleSwitch x:Name="UseSc03Toggle" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" AutomationProperties.Name="분할 수업 간격" />
+                            </Grid>
+                            <Grid ColumnSpacing="{StaticResource Space16}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel Spacing="{StaticResource Space4}">
+                                    <TextBlock Text="1교시 제한" Style="{StaticResource BodyStrongTextStyle}" />
+                                    <TextBlock Text="교수별 1교시 수업이 과도하게 많아지지 않도록 점수화합니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleSwitch x:Name="UseSc04Toggle" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" AutomationProperties.Name="1교시 제한" />
+                            </Grid>
                         </StackPanel>
                     </c:DataPanel>
 
@@ -75,15 +139,19 @@
                                     HorizontalAlignment="Left"
                                     MinWidth="180"
                                     AutomationProperties.Name="수동 크로스 학년" />
-                                <Grid ColumnSpacing="{StaticResource Space8}">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="28" />
-                                        <ColumnDefinition Width="3*" />
-                                        <ColumnDefinition Width="2*" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="1" Text="교과목 선택" Style="{StaticResource CaptionTextStyle}" />
-                                    <TextBlock Grid.Column="2" Text="블록" Style="{StaticResource CaptionTextStyle}" />
-                                </Grid>
+                                <!-- One-sided: this header sits flush with the list below it and
+                                     only needs the gap above its own hairline. -->
+                                <Border Style="{StaticResource TableHeaderStyle}" Padding="16,0,16,8">
+                                    <Grid ColumnSpacing="{StaticResource Space8}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="20" />
+                                            <ColumnDefinition Width="3*" />
+                                            <ColumnDefinition Width="2*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="1" Text="교과목 선택" Style="{StaticResource TableHeaderTextStyle}" />
+                                        <TextBlock Grid.Column="2" Text="블록" Style="{StaticResource TableHeaderTextStyle}" />
+                                    </Grid>
+                                </Border>
                                 <ListView
                                     x:Name="ManualCrossCourseListView"
                                     MaxHeight="340"
@@ -103,9 +171,9 @@
                                         <DataTemplate>
                                             <Border
                                                 Background="Transparent"
-                                                BorderBrush="{StaticResource BorderSubtleBrush}"
+                                                BorderBrush="{ThemeResource BorderSubtleBrush}"
                                                 BorderThickness="0,0,0,1">
-                                            <Grid Padding="{StaticResource InsetPadding12}" ColumnSpacing="{StaticResource Space8}">
+                                            <Grid Padding="{StaticResource StripPadding}" ColumnSpacing="{StaticResource Space8}">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="20" />
                                                     <ColumnDefinition Width="3*" />
@@ -117,13 +185,12 @@
                                                     Background="{Binding CheckboxBackgroundBrush}"
                                                     BorderBrush="{Binding CheckboxBorderBrush}"
                                                     BorderThickness="1"
-                                                    CornerRadius="4"
+                                                    CornerRadius="{StaticResource RadiusChip}"
                                                     VerticalAlignment="Center">
-                                                    <TextBlock
-                                                        Text="✓"
-                                                        FontSize="14"
-                                                        FontWeight="SemiBold"
-                                                        Foreground="{StaticResource InkBrush}"
+                                                    <Image
+                                                        Source="ms-appx:///Assets/Icons/check.svg"
+                                                        Width="14"
+                                                        Height="14"
                                                         HorizontalAlignment="Center"
                                                         VerticalAlignment="Center"
                                                         Visibility="{Binding CheckmarkVisibility}" />
@@ -151,7 +218,7 @@
                                                 Text="{Binding Display}"
                                                 TextWrapping="Wrap"
                                                 Style="{StaticResource BodyTextStyle}"
-                                                Padding="{StaticResource InsetPadding12}" />
+                                                Padding="{StaticResource StripPadding}" />
                                         </DataTemplate>
                                     </ListView.ItemTemplate>
                                 </ListView>
@@ -169,14 +236,6 @@
                         <TextBlock x:Name="InputSummaryText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                         <c:StatusBadge x:Name="InputStatusBadge" Variant="Info" />
                         <TextBlock x:Name="InputIssueSummaryText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                        <c:DataPanel Title="선호 조건" Description="생성된 시간표 품질을 높이기 위한 선택 조건입니다.">
-                            <StackPanel Spacing="{StaticResource Space8}">
-                                <CheckBox x:Name="UseSc01CheckBox" Content="SC01 선호 조건 우선 반영" />
-                                <CheckBox x:Name="UseSc02CheckBox" Content="SC02 선호 조건 우선 반영" />
-                                <CheckBox x:Name="UseSc03CheckBox" Content="SC03 선호 조건 우선 반영" />
-                                <CheckBox x:Name="UseSc04CheckBox" Content="SC04 선호 조건 우선 반영" />
-                            </StackPanel>
-                        </c:DataPanel>
                         <TextBlock Text="고정 시간, 교수 가능 시간, 강의실 제약, Cross 규칙은 DB에서 읽습니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>

@@ -1,0 +1,16 @@
+<UserControl
+    x:Class="TimetableScheduler.Controls.FormField"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Label above its control, as every form in the reference is laid out. -->
+    <StackPanel Spacing="{StaticResource Space6}">
+        <TextBlock
+            x:Name="LabelText"
+            Text="{x:Bind Label, Mode=OneWay}"
+            Style="{StaticResource LabelTextStyle}"
+            TextTrimming="CharacterEllipsis" />
+        <ContentPresenter
+            Content="{x:Bind FieldContent, Mode=OneWay}"
+            HorizontalContentAlignment="Stretch" />
+    </StackPanel>
+</UserControl>

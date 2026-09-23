@@ -57,8 +57,9 @@ public sealed partial class SolutionPreviewPage : Page
         SolutionPreviewErrorBadge.Variant = (row?.HardErrorCount ?? 0) == 0 ? "Success" : "Error";
         SolutionPreviewWarningBadge.Value = (row?.WarningCount ?? 0) == 0 ? "경고 없음" : $"경고 {(row?.WarningCount ?? 0)}건";
         SolutionPreviewWarningBadge.Variant = (row?.WarningCount ?? 0) == 0 ? "Success" : "Warning";
+        SolutionTotalScoreTile.Value = $"{selected.Score.Total:0.###}";
+        // 총점 now leads the screen as a tile, so the quality block starts at the breakdown.
         SolutionPreviewQualityText.Text =
-            $"총점 {selected.Score.Total:0.###}\n" +
             $"SC01 {selected.Score.Sc01:0.###} · SC02 {selected.Score.Sc02:0.###} · " +
             $"SC03 {selected.Score.Sc03:0.###} · SC04 {selected.Score.Sc04:0.###}\n" +
             $"배정 수업 {selected.Assignment.Select(assignment => assignment.CourseId).Distinct().Count()}개 · " +

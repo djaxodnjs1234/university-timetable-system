@@ -8,7 +8,8 @@ public static class WorkflowStepResolver
 {
     public static int? Resolve(string? routeKey) => routeKey switch
     {
-        "data.courses" or "data.professors" or "data.rooms" or "project.readiness" or "data.issues" or "data.excel" => 1,
+        "data.courses" or "data.professors" or "data.rooms" or "project.readiness" or
+        "data.rules" or "data.issues" or "data.excel" => 1,
         "schedule.settings" or "schedule.progress" or "schedule.failure" => 2,
         "schedule.preview" or "timetable.viewer" or "timetable.manual" or "timetable.validation" => 3,
         "timetable.saved" or "timetable.export" => 4,

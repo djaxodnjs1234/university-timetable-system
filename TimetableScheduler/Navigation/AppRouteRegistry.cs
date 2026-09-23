@@ -16,9 +16,9 @@ public static class AppRouteRegistry
         new(AppRoute.ProjectReadiness, typeof(ProjectReadinessPage), "시간표 준비", "프로젝트", "홈 > 프로젝트 > 시간표 준비", AppRoute.ProjectReadiness),
         new(AppRoute.ProjectInfo, typeof(ProjectInfoPage), "프로젝트 기본 정보", "프로젝트", "홈 > 프로젝트 > 프로젝트 기본 정보", AppRoute.ProjectInfo),
 
-        new(AppRoute.CourseManagement, typeof(CourseManagementPage), "교과목·분반 관리", "편성 데이터", "홈 > 편성 데이터 > 교과목·분반 관리", AppRoute.CourseManagement),
-        new(AppRoute.ProfessorManagement, typeof(ProfessorManagementPage), "교수·불가시간 관리", "편성 데이터", "홈 > 편성 데이터 > 교수·불가시간 관리", AppRoute.ProfessorManagement),
-        new(AppRoute.RoomManagement, typeof(RoomManagementPage), "강의실·정원 관리", "편성 데이터", "홈 > 편성 데이터 > 강의실·정원 관리", AppRoute.RoomManagement),
+        new(AppRoute.CourseManagement, typeof(CourseManagementPage), "교과목 관리", "편성 데이터", "홈 > 편성 데이터 > 교과목 관리", AppRoute.CourseManagement),
+        new(AppRoute.ProfessorManagement, typeof(ProfessorManagementPage), "교수 관리", "편성 데이터", "홈 > 편성 데이터 > 교수 관리", AppRoute.ProfessorManagement),
+        new(AppRoute.RoomManagement, typeof(RoomManagementPage), "강의실 관리", "편성 데이터", "홈 > 편성 데이터 > 강의실 관리", AppRoute.RoomManagement),
         new(AppRoute.SchedulingRules, typeof(SchedulingRulesPage), "편성 규칙 관리", "편성 데이터", "홈 > 편성 데이터 > 편성 규칙 관리", AppRoute.SchedulingRules),
         new(AppRoute.ExcelImport, typeof(ExcelImportPage), "Excel 가져오기", "편성 데이터", "홈 > 편성 데이터 > Excel 가져오기", AppRoute.ExcelImport),
         new(AppRoute.ReadinessIssues, typeof(ReadinessIssuesPage), "준비 상태·오류 해결", "편성 데이터", "홈 > 편성 데이터 > 준비 상태·오류 해결", AppRoute.ReadinessIssues),

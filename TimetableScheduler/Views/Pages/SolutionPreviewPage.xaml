@@ -2,7 +2,18 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:c="using:TimetableScheduler.Controls">
-    <Grid Padding="{StaticResource CardPadding}" ColumnSpacing="{StaticResource Space24}">
+    <Grid Padding="{StaticResource CardPadding}" RowSpacing="{StaticResource Space16}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid ColumnSpacing="{StaticResource Space16}">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <c:PageHeader Title="자동 편성 진행 및 후보 미리보기" />
+            <!-- 총점 is what picks one candidate over another, so it leads. -->
+            <c:MetricTile x:Name="SolutionTotalScoreTile" Grid.Column="1" MinWidth="168" Label="총점" VerticalAlignment="Center" />
+        </Grid>
+        <Grid Grid.Row="1" ColumnSpacing="{StaticResource Space24}">
         <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
         <c:DataPanel Title="시간표 미리보기" Description="">
             <c:RealTimetableGrid x:Name="SolutionPreviewGrid" />
@@ -14,7 +25,7 @@
                     <TextBlock x:Name="SolutionPreviewQualityText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                     <c:StatusBadge x:Name="SolutionPreviewErrorBadge" Variant="Success" />
                     <c:StatusBadge x:Name="SolutionPreviewWarningBadge" Variant="Info" />
-                    <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
+                    <Border Style="{StaticResource InsetSurfaceStyle}">
                         <TextBlock x:Name="SolutionPreviewContextText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                     </Border>
                 </StackPanel>
@@ -40,5 +51,6 @@
                 </StackPanel>
             </Border>
         </StackPanel>
+        </Grid>
     </Grid>
 </Page>

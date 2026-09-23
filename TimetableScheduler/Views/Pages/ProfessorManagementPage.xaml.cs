@@ -1,4 +1,6 @@
+using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -21,6 +23,7 @@ public sealed partial class ProfessorManagementPage : Page
     private readonly ObservableCollection<ProfessorListRow> _professorsView = new();
     private bool _isRefreshing;
     private bool _hasRenderedList;
+    private bool _isDeleteInProgress;
     private bool _returnToReadiness;
     private long _lastListRevision = -1;
     private string? _lastPreferredProfessorId;
@@ -31,6 +34,7 @@ public sealed partial class ProfessorManagementPage : Page
     public ProfessorManagementPage()
     {
         InitializeComponent();
+        ActualThemeChanged += (_, _) => BuildDetail();
         ProfessorListView.ItemsSource = _professorsView;
         ProfessorPreferenceMatrixControl.Changed += ProfessorPreferenceMatrixControl_Changed;
         Input.SelectProfessorCommand.Execute(null);
@@ -48,7 +52,15 @@ public sealed partial class ProfessorManagementPage : Page
             ?? (e.Parameter as InputEntityNavigationIntent)?.EntityId);
     }
 
-    private void RefreshList(string? preferredProfessorId = null)
+    private void ProfessorSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+    {
+        if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput)
+            return;
+
+        RefreshList(force: true);
+    }
+
+    private void RefreshList(string? preferredProfessorId = null, bool force = false)
     {
         if (_isRefreshing)
             return;
@@ -58,20 +70,32 @@ public sealed partial class ProfessorManagementPage : Page
         {
             preferredProfessorId ??= SelectedProfessorItem?.Professor.Id;
             var revision = Input.Workspace.Revision;
-            if (_hasRenderedList
+            if (!force
+                && _hasRenderedList
                 && _lastListRevision == revision
                 && string.Equals(_lastPreferredProfessorId, preferredProfessorId, StringComparison.Ordinal))
             {
                 return;
             }
 
-            var rows = Input.ProfessorItems
+            var search = ProfessorSearchBox?.Text?.Trim() ?? string.Empty;
+            var all = Input.ProfessorItems
                 .OrderBy(item => SortNumericFirst(item.Professor.Id))
                 .ToList();
+            var rows = string.IsNullOrEmpty(search)
+                ? all
+                : all.Where(item =>
+                    item.HeaderName.Contains(search, StringComparison.CurrentCultureIgnoreCase)
+                    || item.HeaderId.Contains(search, StringComparison.CurrentCultureIgnoreCase))
+                    .ToList();
 
             _professorsView.Clear();
             foreach (var row in rows)
                 _professorsView.Add(new ProfessorListRow(row));
+
+            ProfessorResultCountText.Text = rows.Count == all.Count
+                ? $"{all.Count}명"
+                : $"{all.Count}명 중 {rows.Count}명";
 
             ProfessorEmptyState.Visibility = _professorsView.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             ProfessorListView.Visibility = _professorsView.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -192,11 +216,7 @@ public sealed partial class ProfessorManagementPage : Page
         if (!item.IsEditing)
         {
             var edit = new Button { Content = "수정", Style = (Style)Application.Current.Resources["OutlineButtonStyle"] };
-            edit.Click += (_, _) =>
-            {
-                Execute(Input.EditProfessorCommand, item);
-                BuildDetail();
-            };
+            edit.Click += async (_, _) => await BeginProfessorEditAsync(item);
             panel.Children.Add(edit);
         }
         else
@@ -233,80 +253,111 @@ public sealed partial class ProfessorManagementPage : Page
 
     private async Task DeleteProfessorAsync(ProfessorItem item)
     {
-        var professorId = item.Professor.Id;
-        var primaryCourseCount = Input.Workspace.Courses.Count(course =>
-            string.Equals(course.ProfessorId, professorId, StringComparison.Ordinal));
-        var coteachCourseCount = Input.Workspace.Courses.Count(course =>
-            course.CoteachProfs.Contains(professorId, StringComparer.Ordinal));
-        var preferenceCount = Input.Workspace.GetProfessorTimePreferences(professorId).Count;
-        var impact = $"\n\n담당 교수 연결 {primaryCourseCount}개, 팀티칭 연결 {coteachCourseCount}개, 시간 선호·불가 설정 {preferenceCount}개가 함께 정리됩니다. 교과목 자체는 삭제되지 않습니다.";
-        if (!await ConfirmAsync("삭제 확인", $"교수 '{Fallback(item.Professor.Name, professorId)}'를 삭제할까요?{impact}", "삭제"))
+        if (_isDeleteInProgress)
             return;
 
-        var revision = Input.Workspace.Revision;
-        Execute(Input.DeleteProfessorItemCommand, item);
-        if (Input.Workspace.Revision == revision)
+        _isDeleteInProgress = true;
+        try
         {
-            await ShowMessageAsync("삭제할 수 없음", string.IsNullOrWhiteSpace(Input.StatusMessage)
-                ? "이 교수는 현재 교과목에서 사용 중입니다. 담당 교수를 먼저 변경하세요."
-                : Input.StatusMessage);
-            return;
-        }
+            var professorId = item.Professor.Id;
+            var primaryCourseCount = Input.Workspace.Courses.Count(course =>
+                string.Equals(course.ProfessorId, professorId, StringComparison.Ordinal));
+            var coteachCourseCount = Input.Workspace.Courses.Count(course =>
+                course.CoteachProfs.Contains(professorId, StringComparer.Ordinal));
+            var preferenceCount = Input.Workspace.GetProfessorTimePreferences(professorId).Count;
+            var impact = $"\n\n담당 교수 연결 {primaryCourseCount}개, 팀티칭 연결 {coteachCourseCount}개, 시간 선호·불가 설정 {preferenceCount}개가 함께 정리됩니다. 교과목 자체는 삭제되지 않습니다.";
+            if (!await ConfirmAsync("삭제 확인", $"교수 '{Fallback(item.Professor.Name, professorId)}'를 삭제할까요?{impact}", "삭제"))
+                return;
 
-        SelectedProfessorItem = null;
-        _context.RefreshInput();
-        _context.InvalidateReadinessIssues();
-        RefreshList();
+            var revision = Input.Workspace.Revision;
+            Execute(Input.DeleteProfessorItemCommand, item);
+            if (Input.Workspace.Revision == revision)
+            {
+                await ShowMessageAsync("삭제할 수 없음", string.IsNullOrWhiteSpace(Input.StatusMessage)
+                    ? "이 교수는 현재 교과목에서 사용 중입니다. 담당 교수를 먼저 변경하세요."
+                    : Input.StatusMessage);
+                return;
+            }
+
+            SelectedProfessorItem = null;
+            _context.RefreshInput();
+            _context.InvalidateReadinessIssues();
+            RefreshList();
+        }
+        catch (Exception ex)
+        {
+            await ShowMessageAsync("삭제 실패", $"교수를 삭제할 수 없습니다.\n상세: {ex.Message}");
+        }
+        finally { _isDeleteInProgress = false; }
     }
 
-    private static Border Surface(UIElement child) =>
+    private async Task BeginProfessorEditAsync(ProfessorItem item)
+    {
+        if (!ReferenceEquals(SelectedProfessorItem, item))
+            return;
+
+        try
+        {
+            Execute(Input.EditProfessorCommand, item);
+            if (!item.IsEditing && !string.IsNullOrWhiteSpace(Input.StatusMessage))
+            {
+                await ShowMessageAsync("수정할 수 없음", Input.StatusMessage);
+                return;
+            }
+
+            BuildDetail();
+        }
+        catch (Exception ex)
+        {
+            await ShowMessageAsync("수정 실패", $"교수 편집을 시작할 수 없습니다.\n상세: {ex.Message}");
+        }
+    }
+
+    private Border Surface(UIElement child) =>
         new()
         {
-            Background = (Brush)Application.Current.Resources["SurfaceSubtleBrush"],
-            BorderBrush = (Brush)Application.Current.Resources["BorderSubtleBrush"],
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(4),
+            Background = ThemeBrushes.Get(this, "SurfaceSubtleBrush"),
+            BorderThickness = new Thickness(0),
+            CornerRadius = AppRadii.Input,
             Padding = new Thickness(12),
             Child = child,
         };
 
-    private static TextBlock SectionTitle(string text) =>
+    private TextBlock SectionTitle(string text) =>
         new()
         {
             Text = text,
-            FontSize = 12,
+            FontSize = 13,
             FontWeight = FontWeights.SemiBold,
-            Foreground = (Brush)Application.Current.Resources["InkSecondaryBrush"],
+            Foreground = ThemeBrushes.Get(this, "InkSecondaryBrush"),
         };
 
-    private static UIElement ReadOnlyValue(string text) =>
+    private UIElement ReadOnlyValue(string text) =>
         new Border
         {
-            Background = (Brush)Application.Current.Resources["SurfaceSubtleBrush"],
-            BorderBrush = (Brush)Application.Current.Resources["BorderSubtleBrush"],
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(4),
+            Background = ThemeBrushes.Get(this, "SurfaceSubtleBrush"),
+            BorderThickness = new Thickness(0),
+            CornerRadius = AppRadii.Input,
             Padding = new Thickness(8, 6, 8, 6),
             Child = new TextBlock { Text = text, TextWrapping = TextWrapping.WrapWholeWords },
         };
 
-    private static UIElement ReadOnlyBlock(string text) =>
+    private UIElement ReadOnlyBlock(string text) =>
         new Border
         {
-            Background = (Brush)Application.Current.Resources["SurfaceSubtleBrush"],
-            BorderBrush = (Brush)Application.Current.Resources["BorderSubtleBrush"],
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(4),
+            Background = ThemeBrushes.Get(this, "SurfaceSubtleBrush"),
+            BorderThickness = new Thickness(0),
+            CornerRadius = AppRadii.Input,
             Padding = new Thickness(10),
             Child = new TextBlock { Text = text, TextWrapping = TextWrapping.WrapWholeWords },
         };
 
-    private static TextBlock StatusText(string text) =>
+    private TextBlock StatusText(string text) =>
         new()
         {
             Text = text,
             TextWrapping = TextWrapping.WrapWholeWords,
-            Foreground = (Brush)Application.Current.Resources["ErrorBrush"],
+            Foreground = ThemeBrushes.Get(this, "ErrorBrush"),
             FontSize = 12,
         };
 
@@ -404,6 +455,7 @@ public sealed partial class ProfessorManagementPage : Page
         public string HeaderId => Item.HeaderId;
         public string HeaderName => Item.HeaderName;
         public string HeaderUnavailableSlots => Item.HeaderUnavailableSlots;
+        public string SourceLabel => Item.SourceLabel;
 
         public ProfessorListRow(ProfessorItem item)
         {

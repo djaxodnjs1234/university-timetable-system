@@ -1,6 +1,8 @@
 using System;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using TimetableScheduler.Data;
 using TimetableScheduler.Domain;
 using TimetableScheduler.Navigation;
@@ -40,18 +42,19 @@ public sealed partial class TimetableViewerPage : Page
     private double _zoomScale = OverviewZoomScale;
     private bool _isPageReady;
     private bool _isUpdatingFilters;
-    private bool _areViewerFiltersVisible;
+    private bool _isOpeningManualEdit;
+    private Flyout? _viewerFiltersFlyout;
 
     public TimetableViewerPage()
     {
         InitializeComponent();
-        SizeChanged += (_, args) => ViewerStepIndicator.SetAvailableWidth(args.NewSize.Width);
         NavigationIntent.Attach(this);
         ViewerCourseSearchBox.TextChanged += (_, _) =>
         {
             if (_isPageReady && !_isUpdatingFilters)
                 RenderCurrentView();
         };
+        ViewerTimetableGrid.FitRowsToAvailableHeight = true;
         ApplyZoomScale(_zoomScale);
         _isPageReady = true;
         RenderTimetable();
@@ -85,7 +88,9 @@ public sealed partial class TimetableViewerPage : Page
             ExportViewerExcelButton.IsEnabled = false;
             ViewerEditButton.IsEnabled = false;
             ViewerPageHeader.Title = "시간표 조회";
-            ViewerPageHeader.Description = "표시할 저장 시간표가 없습니다.";
+            ViewerSummaryText.Text = "표시할 저장 시간표가 없습니다.";
+            ViewerErrorTile.Value = "-";
+            ViewerWarningTile.Value = "-";
             return;
         }
 
@@ -105,11 +110,13 @@ public sealed partial class TimetableViewerPage : Page
         _rooms = _snapshot.Rooms;
         UpdateMinimumTimetableColumns();
 
-        var savedRow = new SavedTimetableDisplayRow(record, _context.Workspace);
         ViewerPageHeader.Title = record.Name;
-        ViewerPageHeader.Description =
-            $"최근 편집 일시 {savedRow.UpdatedAtDisplay} · 수업 {savedRow.AssignmentCount}개 · " +
-            $"오류 {savedRow.ErrorCount}건 · 경고 {savedRow.WarningCount}건";
+        var savedRow = new SavedTimetableDisplayRow(record, _context.Workspace);
+        ViewerErrorTile.Value = $"{savedRow.ErrorCount}건";
+        ViewerWarningTile.Value = $"{savedRow.WarningCount}건";
+        // The two counts moved up into the tiles, so the caption no longer repeats them.
+        ViewerSummaryText.Text =
+            $"최근 편집 일시 {savedRow.UpdatedAtDisplay} · 수업 {savedRow.AssignmentCount}개";
 
         PopulateFilterOptions();
         RenderCurrentView();
@@ -123,7 +130,9 @@ public sealed partial class TimetableViewerPage : Page
         if (_currentTimetable is null)
         {
             ViewerTimetableGrid.SetGrid((UnifiedTimetableViewModel?)null, "");
-            ViewerPageHeader.Description = "표시할 저장 시간표가 없습니다.";
+            ViewerSummaryText.Text = "표시할 저장 시간표가 없습니다.";
+            ViewerErrorTile.Value = "-";
+            ViewerWarningTile.Value = "-";
             return;
         }
 
@@ -268,7 +277,6 @@ public sealed partial class TimetableViewerPage : Page
     private void SetViewerMode(TimetableViewerMode mode)
     {
         _viewerMode = mode;
-        SetViewerFiltersVisible(mode != TimetableViewerMode.Unified);
         EnsureScopedFilterForMode();
         RenderCurrentView();
     }
@@ -331,7 +339,7 @@ public sealed partial class TimetableViewerPage : Page
 
     private static void ApplyViewButtonStyle(Button button, bool isActive)
     {
-        var resourceKey = isActive ? "AccentButtonStyle" : "GhostButtonStyle";
+        var resourceKey = isActive ? "SegmentedButtonSelectedStyle" : "SegmentedButtonStyle";
         if (Application.Current.Resources.TryGetValue(resourceKey, out var value)
             && value is Style style)
             button.Style = style;
@@ -377,6 +385,7 @@ public sealed partial class TimetableViewerPage : Page
 
     private void ViewerFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        UpdateViewerFilterButton();
         if (_isPageReady && !_isUpdatingFilters)
             RenderCurrentView();
     }
@@ -410,24 +419,99 @@ public sealed partial class TimetableViewerPage : Page
 
     private void ToggleViewerFiltersButton_Click(object sender, RoutedEventArgs e)
     {
-        SetViewerFiltersVisible(!_areViewerFiltersVisible);
+        EnsureViewerFiltersFlyout();
+        _viewerFiltersFlyout!.ShowAt(ToggleViewerFiltersButton);
     }
 
-    private void SetViewerFiltersVisible(bool isVisible)
+    private void EnsureViewerFiltersFlyout()
     {
-        _areViewerFiltersVisible = isVisible;
-        ViewerFiltersScrollViewer.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
-        ToggleViewerFiltersButton.Content = isVisible ? "필터 접기" : "필터 펼치기";
-    }
-
-    private void ViewerEditButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (_context.IsFinalizedTimetableCollectionActive
-            || _currentTimetable is null
-            || !_context.StartManualEditFromSavedTimetable(_currentTimetable))
+        if (_viewerFiltersFlyout is not null)
             return;
 
-        NavigationService.Instance.Navigate(AppRoute.ManualEdit);
+        if (ViewerFiltersScrollViewer.Parent is Panel parent)
+            parent.Children.Remove(ViewerFiltersScrollViewer);
+
+        ViewerFiltersScrollViewer.Visibility = Visibility.Visible;
+        var closeButton = new Button
+        {
+            Style = (Style)Application.Current.Resources["IconButtonStyle"],
+            Content = new FontIcon { Glyph = "\uE711", FontSize = 16 },
+        };
+        ToolTipService.SetToolTip(closeButton, "필터 닫기");
+        var title = new TextBlock { Text = "필터", Style = (Style)Application.Current.Resources["SectionTitleTextStyle"], VerticalAlignment = VerticalAlignment.Center };
+        var header = new Grid();
+        header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        header.Children.Add(title);
+        Grid.SetColumn(closeButton, 1);
+        header.Children.Add(closeButton);
+        var content = new StackPanel { Width = 640, Spacing = 12 };
+        content.Children.Add(header);
+        content.Children.Add(ViewerFiltersScrollViewer);
+        _viewerFiltersFlyout = new Flyout { Content = content, Placement = FlyoutPlacementMode.Bottom };
+        closeButton.Click += (_, _) => _viewerFiltersFlyout.Hide();
+    }
+
+    private void UpdateViewerFilterButton()
+    {
+        var hasFilter = SelectedGradeFilter() is not null
+            || !string.IsNullOrWhiteSpace(SelectedTag(ViewerProfessorFilterComboBox))
+            || !string.IsNullOrWhiteSpace(SelectedTag(ViewerRoomFilterComboBox))
+            || !string.IsNullOrWhiteSpace(SelectedTag(ViewerSectionFilterComboBox));
+        ToggleViewerFiltersButton.Background = ThemeBrushes.Get(this, hasFilter ? "AccentLimeBrush" : "SurfaceBrush");
+        ToggleViewerFiltersButton.Foreground = ThemeBrushes.Get(this, hasFilter ? "InkOnAccentBrush" : "InkBrush");
+        ToolTipService.SetToolTip(ToggleViewerFiltersButton, hasFilter ? "필터 적용됨" : "필터 열기");
+    }
+
+    private async void ViewerEditButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isOpeningManualEdit || _context.IsFinalizedTimetableCollectionActive || _currentTimetable is null)
+            return;
+
+        _isOpeningManualEdit = true;
+        ViewerEditButton.IsEnabled = false;
+        try
+        {
+            _context.RefreshWorkspace(force: true);
+            var timetable = _context.Workspace.SavedTimetables
+                .FirstOrDefault(item => string.Equals(item.Id, _currentTimetable.Id, StringComparison.Ordinal));
+            if (timetable is null)
+            {
+                ViewerSummaryText.Text = "선택한 시간표가 삭제되었거나 더 이상 존재하지 않습니다. 목록에서 다시 선택하세요.";
+                return;
+            }
+
+            if (!_context.StartManualEditFromSavedTimetable(timetable))
+            {
+                await ShowViewerMessageAsync("편집을 열 수 없음", "선택한 시간표를 수동 편집으로 준비하지 못했습니다. 목록에서 다시 선택해 주세요.");
+                return;
+            }
+
+            NavigationService.Instance.Navigate(AppRoute.ManualEdit);
+        }
+        catch (Exception ex)
+        {
+            ViewerSummaryText.Text = "시간표 편집을 준비하지 못했습니다.";
+            await ShowViewerMessageAsync("편집을 열 수 없음", $"시간표 편집을 준비하는 중 문제가 발생했습니다.\n상세: {ex.Message}");
+        }
+        finally
+        {
+            _isOpeningManualEdit = false;
+            ViewerEditButton.IsEnabled = !_context.IsFinalizedTimetableCollectionActive && _currentTimetable is not null;
+        }
+    }
+
+    private async System.Threading.Tasks.Task ShowViewerMessageAsync(string title, string message)
+    {
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = title,
+            Content = new TextBlock { Text = message, TextWrapping = TextWrapping.WrapWholeWords },
+            CloseButtonText = "확인",
+            DefaultButton = ContentDialogButton.Close,
+        };
+        await dialog.ShowAsync();
     }
 
     private void OpenValidationReportButton_Click(object sender, RoutedEventArgs e)

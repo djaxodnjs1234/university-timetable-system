@@ -158,7 +158,7 @@ public sealed partial class SolutionComparisonPage : Page
         SolutionDetailName.Text = $"후보 {row.Rank} · {row.Id}";
         SolutionDetailInfo.Text =
             $"점수 {row.TotalScore}\n" +
-            $"Hard 오류 {row.HardErrorCount} · 경고 {row.WarningCount}\n" +
+            $"차단 오류 {row.HardErrorCount}건 · 경고 {row.WarningCount}건\n" +
             $"수업 배정 {row.AssignmentCount}개\n" +
             $"추천 {(row.IsRecommended ? "예" : "아니오")} · 보관 {(row.IsKept ? "예" : "아니오")} · 선택됨 {(row.IsSelected ? "예" : "아니오")}\n" +
             row.Summary;
@@ -216,7 +216,6 @@ public sealed partial class SolutionComparisonPage : Page
 
     private void ApplyResponsiveLayout(double width)
     {
-        ComparisonStepIndicator.SetAvailableWidth(width);
         var narrow = width < 980;
         ComparisonDetailColumn.Width = narrow ? new GridLength(0) : new GridLength(2, GridUnitType.Star);
         Grid.SetRow(SolutionDetailPanel, narrow ? 1 : 0);

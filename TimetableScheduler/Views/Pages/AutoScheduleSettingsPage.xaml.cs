@@ -44,14 +44,10 @@ public sealed partial class AutoScheduleSettingsPage : Page
         ManualCrossGroupListView.SelectionChanged += ManualCrossGroupListView_SelectionChanged;
         ConsiderRetakeStudentsCheckBox.Checked += Settings_CheckChanged;
         ConsiderRetakeStudentsCheckBox.Unchecked += Settings_CheckChanged;
-        UseSc01CheckBox.Checked += Settings_CheckChanged;
-        UseSc01CheckBox.Unchecked += Settings_CheckChanged;
-        UseSc02CheckBox.Checked += Settings_CheckChanged;
-        UseSc02CheckBox.Unchecked += Settings_CheckChanged;
-        UseSc03CheckBox.Checked += Settings_CheckChanged;
-        UseSc03CheckBox.Unchecked += Settings_CheckChanged;
-        UseSc04CheckBox.Checked += Settings_CheckChanged;
-        UseSc04CheckBox.Unchecked += Settings_CheckChanged;
+        UseSc01Toggle.Toggled += Settings_CheckChanged;
+        UseSc02Toggle.Toggled += Settings_CheckChanged;
+        UseSc03Toggle.Toggled += Settings_CheckChanged;
+        UseSc04Toggle.Toggled += Settings_CheckChanged;
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -78,10 +74,10 @@ public sealed partial class AutoScheduleSettingsPage : Page
             PreferenceWeightNumberBox.Value = Math.Max(0, input.PreferenceWeight);
             LunchPolicyComboBox.SelectedItem = input.SelectedLunchPolicy;
             ConsiderRetakeStudentsCheckBox.IsChecked = input.ConsiderRetakeStudents;
-            UseSc01CheckBox.IsChecked = input.UseSc01;
-            UseSc02CheckBox.IsChecked = input.UseSc02;
-            UseSc03CheckBox.IsChecked = input.UseSc03;
-            UseSc04CheckBox.IsChecked = input.UseSc04;
+            UseSc01Toggle.IsOn = input.UseSc01;
+            UseSc02Toggle.IsOn = input.UseSc02;
+            UseSc03Toggle.IsOn = input.UseSc03;
+            UseSc04Toggle.IsOn = input.UseSc04;
         }
         finally
         {
@@ -101,10 +97,10 @@ public sealed partial class AutoScheduleSettingsPage : Page
         if (LunchPolicyComboBox.SelectedItem is LunchPolicyOption lunchPolicy)
             input.SelectedLunchPolicy = lunchPolicy;
         input.ConsiderRetakeStudents = ConsiderRetakeStudentsCheckBox.IsChecked == true;
-        input.UseSc01 = UseSc01CheckBox.IsChecked == true;
-        input.UseSc02 = UseSc02CheckBox.IsChecked == true;
-        input.UseSc03 = UseSc03CheckBox.IsChecked == true;
-        input.UseSc04 = UseSc04CheckBox.IsChecked == true;
+        input.UseSc01 = UseSc01Toggle.IsOn;
+        input.UseSc02 = UseSc02Toggle.IsOn;
+        input.UseSc03 = UseSc03Toggle.IsOn;
+        input.UseSc04 = UseSc04Toggle.IsOn;
     }
 
     private void UpdateSummary(IReadOnlyList<ReadinessIssueDisplayRow> issues)
@@ -368,7 +364,6 @@ public sealed partial class AutoScheduleSettingsPage : Page
 
     private void ApplyResponsiveLayout(double width)
     {
-        SettingsStepIndicator.SetAvailableWidth(width);
         var narrow = width < 900;
         SettingsInspectorColumn.Width = narrow ? new GridLength(0) : new GridLength(2, GridUnitType.Star);
         Grid.SetRow(SettingsInspector, narrow ? 1 : 0);

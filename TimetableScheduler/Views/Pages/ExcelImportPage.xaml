@@ -1,52 +1,167 @@
-﻿<Page x:Class="TimetableScheduler.Views.Pages.ExcelImportPage"
+<Page x:Class="TimetableScheduler.Views.Pages.ExcelImportPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:c="using:TimetableScheduler.Controls">
-    <ScrollViewer Padding="{StaticResource CardPadding}">
-        <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
-            <c:AppBreadcrumb />
-            <c:StepIndicator />
-            <c:PageHeader Eyebrow="데이터 가져오기" Title="Excel 가져오기" Description="개설강좌 데이터를 검토해 편성 데이터에 반영합니다." />
-            <Grid ColumnSpacing="{StaticResource Space24}">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="13*" /><ColumnDefinition Width="7*" /></Grid.ColumnDefinitions>
-                <StackPanel Spacing="{StaticResource Space16}">
-                    <c:DataPanel Title="파일 선택" Description="현재 선택된 입력 파일과 가져오기 단계를 확인합니다.">
-                        <StackPanel Spacing="{StaticResource Space12}">
-                            <TextBlock x:Name="SelectedExcelFileText" Text="선택된 파일이 없습니다." Style="{StaticResource BodyStrongTextStyle}" />
-                            <TextBlock x:Name="ExcelImportStatusText" Text="지원 형식의 Excel 파일을 선택하세요." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                            <Border x:Name="ExcelDropZone" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Background="{StaticResource SurfaceSubtleBrush}" CornerRadius="{StaticResource RadiusPanel}" Padding="{StaticResource CardPadding}">
-                                <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource Space8}">
-                                    <TextBlock Text="가져올 Excel 파일을 선택하세요" Style="{StaticResource BodyTextStyle}" TextAlignment="Center" />
-                                    <TextBlock Text="가져오기 후 데이터는 로컬 DB에 저장되어 관리 화면에 표시됩니다." Style="{StaticResource CaptionTextStyle}" TextAlignment="Center" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
-                            <Button x:Name="SelectExcelFileButton" Content="파일 다시 선택" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.Name="Excel 파일 선택" HorizontalAlignment="Left" />
-                        </StackPanel>
-                    </c:DataPanel>
-                    <c:DataPanel Title="가져오기 형식" Description="첫 번째 시트의 필수 열을 읽어 적용 전 미리보기를 만듭니다.">
-                        <TextBlock Text="필수 열: 이수 대상 학년, 이수 구분, 교과목명, 학점, 교과목코드, 담당교수, 수강학과, 강의시간(강의실)" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                    </c:DataPanel>
+    <Grid Padding="{StaticResource CardPadding}" RowSpacing="{StaticResource Space16}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <c:PageHeader
+            Eyebrow="데이터 가져오기"
+            Title="Excel 데이터 가져오기" />
+
+        <!-- What the file actually contains decides whether to apply the import, so the
+             three counts lead the screen instead of trailing the preview header. -->
+        <Grid x:Name="ExcelPreviewCountTiles" Grid.Row="1" Visibility="Collapsed" ColumnSpacing="{StaticResource Space12}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <c:MetricTile x:Name="ExcelCourseCountTile" Label="교과목" />
+            <c:MetricTile x:Name="ExcelProfessorCountTile" Grid.Column="1" Label="교수" />
+            <c:MetricTile x:Name="ExcelRoomCountTile" Grid.Column="2" Label="강의실" />
+        </Grid>
+
+        <InfoBar
+            x:Name="ExcelImportInfoBar"
+            Grid.Row="2"
+            IsOpen="True"
+            IsClosable="False"
+            Severity="Informational"
+            Message="지원 형식의 Excel 파일을 선택하세요." />
+
+        <Grid Grid.Row="3" RowSpacing="{StaticResource Space16}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Empty state: collapses once a file is picked, so the preview gets the height. -->
+            <Button
+                x:Name="ExcelDropZone"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Stretch"
+                MinWidth="0"
+                MinHeight="280"
+                Padding="{StaticResource CardPadding}"
+                Background="{ThemeResource SurfaceBrush}"
+                BorderBrush="{ThemeResource BorderBrush}"
+                BorderThickness="{StaticResource BorderThicknessThin}"
+                CornerRadius="{StaticResource RadiusCard}"
+                AutomationProperties.Name="Excel 파일 선택">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="{StaticResource Space12}">
+                    <Border Width="64" Height="64" CornerRadius="{StaticResource RadiusInput}" Background="{ThemeResource SurfaceSubtleBrush}" HorizontalAlignment="Center">
+                        <FontIcon Glyph="&#xE898;" FontSize="{StaticResource IconSizeFeature}" Foreground="{ThemeResource InkBrush}" />
+                    </Border>
+                    <TextBlock Text="클릭해서 Excel 파일을 선택하세요" Style="{StaticResource SectionTitleTextStyle}" TextAlignment="Center" />
+                    <TextBlock Text="지원 형식: .xlsx · 첫 번째 시트를 읽습니다." Style="{StaticResource CaptionTextStyle}" TextAlignment="Center" TextWrapping="Wrap" />
+                    <TextBlock Text="필수 열: 이수 대상 학년, 이수 구분, 교과목명, 학점, 교과목코드, 담당교수, 수강학과, 강의시간(강의실)" Style="{StaticResource CaptionTextStyle}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="640" />
+                    <TextBlock Text="미리보기 단계에서는 현재 프로젝트 DB가 변경되지 않습니다." Style="{StaticResource CaptionTextStyle}" TextAlignment="Center" TextWrapping="Wrap" />
                 </StackPanel>
-                <StackPanel Grid.Column="1" Spacing="{StaticResource Space16}">
-                    <Border Style="{StaticResource InspectorPanelBorderStyle}">
-                        <StackPanel Spacing="{StaticResource Space12}">
-                            <TextBlock Text="가져오기 미리보기" Style="{StaticResource SectionTitleTextStyle}" />
-                            <TextBlock x:Name="ExcelPreviewCountsText" Text="파일을 선택하면 교과목·교수·강의실 수를 확인할 수 있습니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                            <TextBlock Text="미리보기 단계에서는 현재 프로젝트 DB가 변경되지 않습니다. 적용을 선택한 뒤에만 현재 프로젝트 데이터가 교체됩니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+            </Button>
+
+            <Border x:Name="ExcelPreviewPanel" Grid.Row="1" Visibility="Collapsed" Style="{StaticResource TableSurfaceStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Padding="{StaticResource InsetPadding16}" ColumnSpacing="{StaticResource Space12}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="{StaticResource Space4}" VerticalAlignment="Center">
+                            <TextBlock Text="데이터 미리보기" Style="{StaticResource SectionTitleTextStyle}" />
+                            <TextBlock x:Name="SelectedExcelFileText" Text="선택된 파일이 없습니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space12}" VerticalAlignment="Center">
+                            <Button x:Name="SelectExcelFileButton" Content="파일 다시 선택" MinWidth="0" Style="{StaticResource OutlineButtonStyle}" AutomationProperties.Name="Excel 파일 다시 선택" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Grid.Row="1" Style="{StaticResource TableHeaderStyle}">
+                        <Grid ColumnSpacing="{StaticResource Space12}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="72" />
+                                <ColumnDefinition Width="72" />
+                                <ColumnDefinition Width="72" />
+                                <ColumnDefinition Width="96" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="교과목명" Style="{StaticResource TableHeaderTextStyle}" />
+                            <TextBlock Grid.Column="1" Text="담당 교수" Style="{StaticResource TableHeaderTextStyle}" />
+                            <TextBlock Grid.Column="2" Text="학년" Style="{StaticResource TableHeaderTextStyle}" />
+                            <TextBlock Grid.Column="3" Text="분반" Style="{StaticResource TableHeaderTextStyle}" />
+                            <TextBlock Grid.Column="4" Text="시수" Style="{StaticResource TableHeaderTextStyle}" />
+                            <TextBlock Grid.Column="5" Text="이수구분" Style="{StaticResource TableHeaderTextStyle}" />
+                        </Grid>
+                    </Border>
+
+                    <ListView
+                        x:Name="ExcelPreviewListView"
+                        Grid.Row="2"
+                        Style="{StaticResource TableListViewStyle}"
+                        ItemsSource="{x:Bind PreviewRows, Mode=OneWay}"
+                        SelectionMode="None"
+                        AutomationProperties.Name="가져오기 미리보기 목록">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource TableRowStyle}">
+                                    <Grid ColumnSpacing="{StaticResource Space12}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="72" />
+                                            <ColumnDefinition Width="72" />
+                                            <ColumnDefinition Width="72" />
+                                            <ColumnDefinition Width="96" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource TablePrimaryTextStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding ProfessorName}" Style="{StaticResource TableCellTextStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="{Binding GradeText}" Style="{StaticResource TableCellTextStyle}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="3" Text="{Binding SectionText}" Style="{StaticResource TableCellTextStyle}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="4" Text="{Binding HoursText}" Style="{StaticResource TableCellTextStyle}" VerticalAlignment="Center" />
+                                        <c:StatusBadge Grid.Column="5" Value="{Binding CourseType}" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+
+                    <Border x:Name="ExcelPreviewIssuesPanel" Grid.Row="3" Visibility="Collapsed" Padding="{StaticResource InsetPadding16}" Background="{ThemeResource SurfaceSubtleBrush}">
+                        <StackPanel Spacing="{StaticResource Space6}">
+                            <TextBlock Text="오류 · 경고" Style="{StaticResource CaptionTextStyle}" />
+                            <TextBlock x:Name="ExcelPreviewIssuesText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource SurfaceCardStyle}">
-                        <StackPanel Spacing="{StaticResource Space8}">
-                            <TextBlock Text="오류 · 경고 요약" Style="{StaticResource SectionTitleTextStyle}" />
-                            <TextBlock x:Name="ExcelPreviewIssuesText" Text="파일을 선택하면 오류와 경고를 확인할 수 있습니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space12}">
+            <Button x:Name="PreviousExcelStepButton" Content="이전" Style="{StaticResource GhostButtonStyle}" />
+            <Button
+                x:Name="ExecuteExcelImportButton"
+                Style="{StaticResource AccentButtonStyle}"
+                IsEnabled="False"
+                AutomationProperties.Name="데이터 가져오기"
+                ToolTipService.ToolTip="Excel 파일을 선택하면 가져올 수 있습니다.">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space6}">
+                    <FontIcon Glyph="&#xE73E;" FontSize="{StaticResource IconSizeInline}" />
+                    <TextBlock Text="데이터 가져오기" />
                 </StackPanel>
-            </Grid>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space12}">
-                <Button x:Name="PreviousExcelStepButton" Content="이전" Style="{StaticResource OutlineButtonStyle}" />
-                <Button x:Name="ExecuteExcelImportButton" Content="가져오기" Style="{StaticResource AccentButtonStyle}" IsEnabled="False" ToolTipService.ToolTip="Excel 파일을 선택하면 가져올 수 있습니다." />
-            </StackPanel>
+            </Button>
         </StackPanel>
-    </ScrollViewer>
+    </Grid>
 </Page>

@@ -39,9 +39,7 @@ public sealed partial class SchedulingRulesPage : Page
     private void InitializeFilterOptions()
     {
         var rows = BuildCatalogRules();
-        SetOptions(RuleCategoryFilterComboBox, rows.Select(row => row.Category).Distinct().OrderBy(text => text));
-        SetOptions(RuleSeverityFilterComboBox, rows.Select(row => row.Severity).Distinct().OrderBy(text => text));
-        SetOptions(RuleStatusFilterComboBox, rows.Select(row => row.Status).Distinct().OrderBy(text => text));
+        SetOptions(RuleCategoryFilterComboBox, rows.Select(row => row.CategoryLabel).Distinct().OrderBy(text => text));
     }
 
     private static void SetOptions(ComboBox comboBox, IEnumerable<string> values)
@@ -81,11 +79,8 @@ public sealed partial class SchedulingRulesPage : Page
             var rows = BuildCatalogRules();
             var query = rows.Where(row =>
                 Contains(row.SearchText, RuleSearchBox.Text)
-                && (IsAll(V(RuleCategoryFilterComboBox)) || row.Category == V(RuleCategoryFilterComboBox))
-                && (IsAll(V(RuleSeverityFilterComboBox)) || row.Severity == V(RuleSeverityFilterComboBox))
-                && MatchesBoolean(row.IsEnabled, V(RuleEnabledFilterComboBox))
-                && MatchesRequired(row.IsRequired, V(RuleRequiredFilterComboBox))
-                && (IsAll(V(RuleStatusFilterComboBox)) || row.Status == V(RuleStatusFilterComboBox)));
+                && (IsAll(V(RuleCategoryFilterComboBox)) || row.CategoryLabel == V(RuleCategoryFilterComboBox))
+                && MatchesBoolean(row.IsEnabled, V(RuleEnabledFilterComboBox)));
 
             FilteredRules.Clear();
             foreach (var row in query.OrderBy(row => row.Code))
@@ -122,9 +117,7 @@ public sealed partial class SchedulingRulesPage : Page
             Name = rule.Name,
             Description = rule.Description,
             Category = rule.Type,
-            Severity = rule.Type == "Hard" ? "오류" : rule.Type == "Soft" ? "선호" : "정책",
             IsEnabled = rule.Enabled,
-            IsRequired = rule.Type == "Hard",
             Weight = rule.Weight,
             Source = rule.Source,
             Status = rule.Enabled ? "적용" : "비활성"
@@ -142,28 +135,23 @@ public sealed partial class SchedulingRulesPage : Page
 
         if (row is null)
             return;
-
         RuleDetailName.Text = $"{row.Code} · {row.Name}";
-        RuleDetailInfo.Text =
-            $"{row.Category} · {row.Severity}\n" +
-            $"{row.Description}\n" +
-            $"{(row.IsRequired ? "필수" : "선택")} · {(row.IsEnabled ? "활성" : "비활성")} · 가중치 {row.WeightDisplay}\n" +
-            $"출처: {row.Source}\n" +
-            $"상태: {row.Status}\n" +
-            "이 규칙은 현재 DB 입력값과 자동 편성 옵션을 기준으로 표시됩니다.";
+        RuleDetailDescription.Text = row.Description;
+        RuleDetailCategoryBadge.Value = row.CategoryLabel;
+        RuleDetailCategoryBadge.Variant = row.CategoryVariant;
+        RuleDetailWeightText.Text = row.WeightDisplay;
+        // 필수 is what the 유형 badge above already says, and 적용 is what 활성 says. One fact, once.
+        RuleDetailStateText.Text = row.EnabledLabel;
+        RuleDetailConditionText.Text =
+            "이 규칙은 현재 DB 입력값과 자동 편성 옵션을 기준으로 표시됩니다. "
+            + "읽기 전용이며 자동 편성과 최종 검증에 동일하게 적용됩니다.";
+        RuleDetailSourceText.Text = string.IsNullOrWhiteSpace(row.Source) ? "-" : row.Source;
     }
 
     private void ResetFilters()
     {
         RuleSearchBox.Text = "";
-        foreach (var comboBox in new[]
-                 {
-                     RuleCategoryFilterComboBox,
-                     RuleSeverityFilterComboBox,
-                     RuleEnabledFilterComboBox,
-                     RuleRequiredFilterComboBox,
-                     RuleStatusFilterComboBox
-                 })
+        foreach (var comboBox in new[] { RuleCategoryFilterComboBox, RuleEnabledFilterComboBox })
         {
             comboBox.SelectedIndex = 0;
         }
@@ -179,19 +167,6 @@ public sealed partial class SchedulingRulesPage : Page
         || value.Contains("전체", StringComparison.CurrentCultureIgnoreCase)
         || value.Contains("모든", StringComparison.CurrentCultureIgnoreCase)
         || value.Equals("all", StringComparison.CurrentCultureIgnoreCase);
-
-    private static bool MatchesRequired(bool actual, string? option)
-    {
-        if (IsAll(option))
-            return true;
-
-        return option switch
-        {
-            not null when option.Contains("필수", StringComparison.CurrentCultureIgnoreCase) => actual,
-            not null when option.Contains("선택", StringComparison.CurrentCultureIgnoreCase) => !actual,
-            _ => true,
-        };
-    }
 
     private static bool MatchesBoolean(bool actual, string? option)
     {

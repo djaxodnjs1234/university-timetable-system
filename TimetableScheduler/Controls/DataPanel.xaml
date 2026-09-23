@@ -13,15 +13,14 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <StackPanel Spacing="{StaticResource Space4}">
+                <StackPanel Spacing="{StaticResource Space4}" VerticalAlignment="{x:Bind HeaderTextVerticalAlignment, Mode=OneWay}">
                     <TextBlock
                         Text="{x:Bind Title}"
                         Style="{StaticResource SectionTitleTextStyle}"
                         TextTrimming="CharacterEllipsis" />
                     <TextBlock
                         Text="{x:Bind Description}"
-                        Style="{StaticResource BodyTextStyle}"
-                        Foreground="{StaticResource InkSecondaryBrush}"
+                        Style="{StaticResource ExplanatoryTextStyle}"
                         TextTrimming="CharacterEllipsis"
                         TextWrapping="WrapWholeWords"
                         MaxLines="2" />

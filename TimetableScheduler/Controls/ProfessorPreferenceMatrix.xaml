@@ -35,7 +35,7 @@
                                     <ItemsRepeater.Layout><StackLayout Orientation="Horizontal" Spacing="4" /></ItemsRepeater.Layout>
                                     <ItemsRepeater.ItemTemplate>
                                         <DataTemplate x:DataType="vm:ProfessorPreferenceCell">
-                                            <Button Width="80" MinHeight="34" Padding="4" Content="{x:Bind StateLabel, Mode=OneWay}"
+                                            <Button Width="80" MinHeight="34" Padding="{StaticResource InsetPadding4}" Content="{x:Bind StateLabel, Mode=OneWay}"
                                                     Tag="{x:Bind}"
                                                     Loaded="PreferenceCell_Loaded"
                                                     Unloaded="PreferenceCell_Unloaded"

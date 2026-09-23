@@ -8,7 +8,7 @@
             x:Name="EmptyText"
             Text="없음"
             FontSize="11"
-            Foreground="{StaticResource InkMutedBrush}"
+            Foreground="{ThemeResource InkMutedBrush}"
             Margin="4,2"
             VerticalAlignment="Center" />
         <ItemsControl x:Name="ItemsHost">
@@ -19,6 +19,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="editors:CheckListItem">
+                    <!-- A chip around an 11px checkbox: a square inset would make it a lozenge. -->
                     <Border Padding="4,2" Margin="0,0,4,4">
                         <CheckBox
                             Content="{Binding Display}"

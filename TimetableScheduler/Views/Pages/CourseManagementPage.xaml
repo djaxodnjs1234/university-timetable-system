@@ -6,51 +6,105 @@
     <Grid Padding="{StaticResource CardPadding}" RowSpacing="{StaticResource Space24}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <c:AppBreadcrumb Visibility="Collapsed" />
-        <c:StepIndicator Grid.Row="1" Visibility="Collapsed" />
+        <Grid ColumnSpacing="{StaticResource Space16}">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <c:PageHeader Title="교과목 관리" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space8}" VerticalAlignment="Center">
+                <Button Content="＋  교과목 추가" Style="{StaticResource AccentButtonStyle}" Click="AddCourseFloatingButton_Click" />
+            </StackPanel>
+        </Grid>
 
-            <Grid Grid.Row="2" ColumnSpacing="{StaticResource Space24}">
+            <Grid Grid.Row="1" ColumnSpacing="{StaticResource Space24}">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="2*" />
                     <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="2*" />
                 </Grid.ColumnDefinitions>
 
-                <c:DataPanel
-                    Title="교과목 목록">
+                <!-- Table card: no padding so the selected row fills to the card edges. -->
+                <Border Style="{StaticResource TableSurfaceStyle}">
                     <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Margin="16,16,16,12" ColumnSpacing="{StaticResource Space12}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <AutoSuggestBox
+                                x:Name="CourseSearchBox"
+                                PlaceholderText="교과목명 또는 코드 검색"
+                                QueryIcon="Find"
+                                TextChanged="CourseSearchBox_TextChanged"
+                                AutomationProperties.Name="교과목 검색" />
+                            <TextBlock
+                                x:Name="CourseResultCountText"
+                                Grid.Column="1"
+                                Style="{StaticResource CaptionTextStyle}"
+                                VerticalAlignment="Center" />
+                        </Grid>
+
+                        <Border Grid.Row="1" Style="{StaticResource TableHeaderStyle}">
+                            <Grid ColumnSpacing="{StaticResource Space12}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="44" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="100" />
+                                    <ColumnDefinition Width="64" />
+                                    <ColumnDefinition Width="72" />
+                                    <ColumnDefinition Width="84" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="코드" Style="{StaticResource TableHeaderTextStyle}" />
+                                <TextBlock Grid.Column="1" Text="교과목명" Style="{StaticResource TableHeaderTextStyle}" />
+                                <TextBlock Grid.Column="2" Text="담당 교수" Style="{StaticResource TableHeaderTextStyle}" />
+                                <TextBlock Grid.Column="3" Text="분반" Style="{StaticResource TableHeaderTextStyle}" />
+                                <TextBlock Grid.Column="4" Text="시수" Style="{StaticResource TableHeaderTextStyle}" />
+                                <TextBlock Grid.Column="5" Text="이수구분" Style="{StaticResource TableHeaderTextStyle}" />
+                            </Grid>
+                        </Border>
+
                         <ListView
                             x:Name="CourseListView"
-                            MaxHeight="720"
-                            ScrollViewer.VerticalScrollBarVisibility="Auto"
+                            Grid.Row="2"
+                            Style="{StaticResource TableListViewStyle}"
                             SelectionChanged="CourseListView_SelectionChanged">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Padding="10,6" ColumnSpacing="{StaticResource Space8}" MinHeight="42">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="86" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding HeaderFixedMarker}" Foreground="{StaticResource InfoBrush}" FontWeight="SemiBold" />
-                                            <TextBlock Text="{Binding HeaderCode}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                        <TextBlock Grid.Column="1" Text="{Binding HeaderName}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="2" Text="{Binding HeaderProfessor}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="3" Text="{Binding HeaderSectionInfo}" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="4" Text="{Binding HeaderHours}" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
-                                    </Grid>
+                                    <Border Style="{StaticResource TableRowStyle}">
+                                        <Grid ColumnSpacing="{StaticResource Space12}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="44" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="100" />
+                                                <ColumnDefinition Width="64" />
+                                                <ColumnDefinition Width="72" />
+                                                <ColumnDefinition Width="84" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding HeaderCode}" Style="{StaticResource TableCellTextStyle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            <StackPanel Grid.Column="1" Spacing="{StaticResource Space4}" VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                                    <TextBlock Text="{Binding HeaderFixedMarker}" Foreground="{ThemeResource AccentLimeBrush}" FontWeight="Normal" />
+                                                    <TextBlock Text="{Binding HeaderName}" Style="{StaticResource TablePrimaryTextStyle}" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding HeaderProfessor}" Style="{StaticResource TableCellTextStyle}" />
+                                            <TextBlock Grid.Column="3" Text="{Binding HeaderSectionInfo}" Style="{StaticResource TableCellTextStyle}" />
+                                            <TextBlock Grid.Column="4" Text="{Binding HeaderHours}" Style="{StaticResource TableCellTextStyle}" />
+                                            <c:StatusBadge Grid.Column="5" Value="{Binding HeaderCourseType}" Variant="Neutral" HorizontalAlignment="Left" />
+                                        </Grid>
+                                    </Border>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
-                        <c:EmptyState x:Name="CourseEmptyState" Visibility="Collapsed" />
+
+                        <c:EmptyState x:Name="CourseEmptyState" Grid.Row="2" Glyph="&#xE8A5;" Visibility="Collapsed" />
                     </Grid>
-                </c:DataPanel>
+                </Border>
 
                 <Border Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}">
                     <ScrollViewer MaxHeight="920">
@@ -59,8 +113,7 @@
                 </Border>
             </Grid>
         <StackPanel Grid.Row="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Orientation="Horizontal" Spacing="{StaticResource Space8}" Canvas.ZIndex="1">
-            <Button Content="추가" Style="{StaticResource SecondaryButtonStyle}" Click="AddCourseFloatingButton_Click" />
-            <Button x:Name="CompleteInputButton" Content="완료" Style="{StaticResource AccentButtonStyle}" Click="CompleteInputButton_Click" Visibility="Collapsed" />
+            <Button x:Name="CompleteInputButton" Content="완료" Style="{StaticResource PrimaryButtonStyle}" Click="CompleteInputButton_Click" Visibility="Collapsed" />
         </StackPanel>
     </Grid>
 </Page>

@@ -1,7 +1,11 @@
 using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
+using System.Linq;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using TimetableScheduler.Domain;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
 using TimetableScheduler.ViewModel;
@@ -18,10 +22,13 @@ public sealed partial class ExcelImportPage : Page
     private bool _isImporting;
     private bool _returnToSavedTimetableList;
 
+    public ObservableCollection<ExcelPreviewRow> PreviewRows { get; } = new();
+
     public ExcelImportPage()
     {
         InitializeComponent();
         NavigationIntent.Attach(this);
+        ExcelDropZone.Click += SelectExcelFileButton_Click;
         SelectExcelFileButton.Click += SelectExcelFileButton_Click;
         ExecuteExcelImportButton.Click += ExecuteExcelImportButton_Click;
     }
@@ -53,16 +60,65 @@ public sealed partial class ExcelImportPage : Page
         _selectedPath = path;
         SelectedExcelFileText.Text = Path.GetFileName(path);
         ExcelDropZone.Visibility = Visibility.Collapsed;
+        ExcelPreviewPanel.Visibility = Visibility.Visible;
         _preview = _context.Workspace.PrepareExcelImport(path);
-        ExcelPreviewCountsText.Text = $"교과목 {_preview.CourseCount}개 · 교수 {_preview.ProfessorCount}명 · 강의실 {_preview.RoomCount}개";
-        ExcelPreviewIssuesText.Text = _preview.Issues.Count == 0
-            ? "오류 0건 · 경고 0건 · 적용할 수 있습니다."
-            : string.Join(Environment.NewLine, _preview.Issues.Select(issue => $"{issue.Severity}: {issue.Message}"));
-        ExcelImportStatusText.Text = _preview.CanApply
-            ? $"미리보기: 교과목 {_preview.CourseCount} · 교수 {_preview.ProfessorCount} · 강의실 {_preview.RoomCount} · 오류 0 · 경고 {_preview.WarningCount}. 적용은 다음 단계에서 수행됩니다."
-            : $"미리보기 오류 {_preview.ErrorCount}건: {_preview.Issues.First().Message}";
+        ExcelPreviewCountTiles.Visibility = Visibility.Visible;
+        ExcelCourseCountTile.Value = $"{_preview.CourseCount}개";
+        ExcelProfessorCountTile.Value = $"{_preview.ProfessorCount}명";
+        ExcelRoomCountTile.Value = $"{_preview.RoomCount}개";
+        BuildPreviewRows(_preview);
+
+        ExcelPreviewIssuesText.Text = string.Join(
+            Environment.NewLine,
+            _preview.Issues.Select(issue => $"{issue.Severity}: {issue.Message}"));
+        ExcelPreviewIssuesPanel.Visibility = _preview.Issues.Count == 0
+            ? Visibility.Collapsed
+            : Visibility.Visible;
+
+        if (_preview.CanApply)
+        {
+            ShowStatus(
+                InfoBarSeverity.Success,
+                $"파일 분석이 완료되었습니다. 아래 미리보기에서 데이터를 확인해 주세요. 경고 {_preview.WarningCount}건.");
+        }
+        else
+        {
+            ShowStatus(
+                InfoBarSeverity.Error,
+                $"미리보기 오류 {_preview.ErrorCount}건: {_preview.Issues.First().Message}");
+        }
+
         ExecuteExcelImportButton.IsEnabled = _preview.CanApply;
         ToolTipService.SetToolTip(ExecuteExcelImportButton, "미리보기 내용을 현재 프로젝트에 안전하게 적용합니다.");
+    }
+
+    /// <summary>
+    /// Shows only what the parser already produced; it reports issues for the file, not per row,
+    /// so the preview has no status column. The file course code is not shown either: the
+    /// loader remaps it onto a sequential internal id, so the parsed value is not what the
+    /// user typed in the sheet.
+    /// </summary>
+    private void BuildPreviewRows(ExcelImportPreview preview)
+    {
+        PreviewRows.Clear();
+        if (preview.ParsedData is null)
+            return;
+
+        var professorNames = preview.ParsedData.Professors
+            .GroupBy(professor => professor.Id, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.First().Name, StringComparer.Ordinal);
+
+        foreach (var course in preview.ParsedData.Courses)
+            PreviewRows.Add(new ExcelPreviewRow(course, professorNames));
+
+        Bindings.Update();
+    }
+
+    private void ShowStatus(InfoBarSeverity severity, string message)
+    {
+        ExcelImportInfoBar.Severity = severity;
+        ExcelImportInfoBar.Message = message;
+        ExcelImportInfoBar.IsOpen = true;
     }
 
     private void ExecuteExcelImportButton_Click(object sender, RoutedEventArgs e)
@@ -76,17 +132,41 @@ public sealed partial class ExcelImportPage : Page
             _context.Workspace.ApplyExcelImport(_preview);
             _context.RefreshInput();
             _context.InvalidateReadinessIssues();
-            ExcelImportStatusText.Text = "미리보기 내용을 현재 프로젝트에 적용했습니다.";
+            ShowStatus(InfoBarSeverity.Success, "미리보기 내용을 현재 프로젝트에 적용했습니다.");
             NavigationService.Instance.NavigateReplacingCurrent(
                 _returnToSavedTimetableList ? AppRoute.SavedTimetable : AppRoute.ProjectReadiness);
         }
         catch (Exception ex)
         {
-            ExcelImportStatusText.Text = $"가져오기에 실패했습니다: {ex.Message}";
+            ShowStatus(InfoBarSeverity.Error, $"가져오기에 실패했습니다: {ex.Message}");
             ExecuteExcelImportButton.IsEnabled = _preview.CanApply;
         }
         finally { _isImporting = false; }
     }
+}
+
+public sealed class ExcelPreviewRow
+{
+    public ExcelPreviewRow(Course course, IReadOnlyDictionary<string, string> professorNames)
+    {
+        Name = course.Name;
+        ProfessorName = professorNames.TryGetValue(course.ProfessorId, out var name) && !string.IsNullOrWhiteSpace(name)
+            ? name
+            : "미지정";
+        Department = string.IsNullOrWhiteSpace(course.Department) ? "-" : course.Department;
+        GradeText = course.Grade > 0 ? $"{course.Grade}학년" : "-";
+        SectionText = course.SectionLabel;
+        HoursText = $"{course.HoursPerWeek}시간";
+        CourseType = string.IsNullOrWhiteSpace(course.CourseType) ? "-" : course.CourseType;
+    }
+
+    public string Name { get; }
+    public string ProfessorName { get; }
+    public string Department { get; }
+    public string GradeText { get; }
+    public string SectionText { get; }
+    public string HoursText { get; }
+    public string CourseType { get; }
 }
 
 public sealed record ExcelImportRequest(string FilePath);

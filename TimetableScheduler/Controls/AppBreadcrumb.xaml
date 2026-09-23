@@ -3,10 +3,10 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
-            <Button x:Name="AllProjectsButton" Content="전체 프로젝트" Style="{StaticResource GhostButtonStyle}" FontSize="16" FontWeight="SemiBold" BorderThickness="0" Shadow="{x:Null}" Click="AllProjectsButton_Click" />
+            <Button x:Name="AllProjectsButton" Content="전체 프로젝트" Style="{StaticResource GhostButtonStyle}" FontSize="16" FontWeight="Normal" BorderThickness="0" Shadow="{x:Null}" Click="AllProjectsButton_Click" />
             <TextBlock x:Name="ProjectSeparator" Text="›" FontSize="16" VerticalAlignment="Center" />
-            <Button x:Name="CurrentProjectButton" Style="{StaticResource GhostButtonStyle}" FontSize="16" FontWeight="SemiBold" BorderThickness="0" Shadow="{x:Null}" Click="CurrentProjectButton_Click" />
+            <Button x:Name="CurrentProjectButton" Style="{StaticResource GhostButtonStyle}" FontSize="16" FontWeight="Normal" BorderThickness="0" Shadow="{x:Null}" Click="CurrentProjectButton_Click" />
             <TextBlock x:Name="PageSeparator" Text="›" FontSize="16" VerticalAlignment="Center" />
-            <TextBlock x:Name="CurrentPageText" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="CurrentPageText" FontSize="16" FontWeight="Normal" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
         </StackPanel>
 </UserControl>

@@ -88,6 +88,7 @@ public sealed partial class ProfessorItem : ObservableObject
     public string HeaderName => Professor.Name;
     public string HeaderUnavailableSlots { get; init; } = "없음";
     public bool IsImportedFromExcel { get; init; }
+    public string SourceLabel => IsImportedFromExcel ? "Excel" : "수동";
 
     [ObservableProperty]
     private bool isEditing;

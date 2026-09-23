@@ -1,4 +1,6 @@
+using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -20,6 +22,7 @@ public sealed partial class CourseManagementPage : Page
     private bool _isRefreshing;
     private bool _isBuildingDetail;
     private bool _hasRenderedList;
+    private bool _isDeleteInProgress;
     private bool _returnToReadiness;
     private long _lastListRevision = -1;
     private string? _lastPreferredBaseId;
@@ -33,6 +36,7 @@ public sealed partial class CourseManagementPage : Page
     public CourseManagementPage()
     {
         InitializeComponent();
+        ActualThemeChanged += (_, _) => BuildDetail();
         CourseListView.ItemsSource = CourseGroupsView;
         Input.SelectCourseCommand.Execute(null);
         RefreshList();
@@ -46,6 +50,14 @@ public sealed partial class CourseManagementPage : Page
         _context.RefreshInput();
         Input.SelectCourseCommand.Execute(null);
         RefreshList();
+    }
+
+    private void CourseSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+    {
+        if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput)
+            return;
+
+        RefreshList(force: true);
     }
 
     private void RefreshList(string? preferredBaseId = null, bool force = false)
@@ -66,13 +78,24 @@ public sealed partial class CourseManagementPage : Page
                 return;
             }
 
-            var rows = Input.CourseGroups
+            var search = CourseSearchBox?.Text?.Trim() ?? string.Empty;
+            var all = Input.CourseGroups
                 .OrderBy(item => SortNumericFirst(item.BaseId))
                 .ToList();
+            var rows = string.IsNullOrEmpty(search)
+                ? all
+                : all.Where(item =>
+                    item.HeaderName.Contains(search, StringComparison.CurrentCultureIgnoreCase)
+                    || item.HeaderCode.Contains(search, StringComparison.CurrentCultureIgnoreCase))
+                    .ToList();
 
             CourseGroupsView.Clear();
             foreach (var row in rows)
                 CourseGroupsView.Add(new CourseGroupListRow(row));
+
+            CourseResultCountText.Text = rows.Count == all.Count
+                ? $"{all.Count}개"
+                : $"{all.Count}개 중 {rows.Count}개";
 
             CourseEmptyState.Visibility = CourseGroupsView.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             CourseListView.Visibility = CourseGroupsView.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -114,6 +137,11 @@ public sealed partial class CourseManagementPage : Page
             }
 
             var rep = item.Sections[0];
+            CourseDetailEditorPanel.Children.Add(new TextBlock
+            {
+                Text = "교과목 상세 정보",
+                Style = (Style)Application.Current.Resources["CardTitleTextStyle"],
+            });
             CourseDetailEditorPanel.Children.Add(BuildSectionCountPanel(item));
             CourseDetailEditorPanel.Children.Add(BuildBasicPanel(item, rep));
             CourseDetailEditorPanel.Children.Add(BuildOperationPanel(item));
@@ -171,20 +199,22 @@ public sealed partial class CourseManagementPage : Page
         var panel = new StackPanel { Spacing = 10 };
         panel.Children.Add(SectionTitle("기본 정보"));
 
-        var fields = new Grid { ColumnSpacing = 10, RowSpacing = 8 };
-        for (var i = 0; i < 4; i++)
-            fields.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        fields.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        fields.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        // Reference form: two columns, wide fields spanning both.
+        var fields = new Grid { ColumnSpacing = 12, RowSpacing = 14 };
+        fields.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        fields.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        for (var i = 0; i < 5; i++)
+            fields.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
-        AddField(fields, "이름", ReadOnlyValue(rep.Name), 0, 0);
-        AddField(fields, "학년", item.IsEditing ? GradeCombo(rep) : ReadOnlyValue(AcademicLevels.DisplayName(rep.Grade)), 0, 1);
-        AddField(fields, "주당 시수", item.IsEditing ? HoursCombo(item, rep) : ReadOnlyValue(rep.HoursPerWeek.ToString()), 0, 2);
-        AddField(fields, "유형", item.IsEditing ? CourseTypeCombo(rep) : ReadOnlyValue(rep.CourseType), 0, 3);
-        AddField(fields, "학교 고정", item.IsEditing ? SchoolFixedCheck(item, rep) : ReadOnlyValue(rep.IsSchoolFixed ? "예" : "아니오"), 1, 0);
-        AddField(fields, "적용 범위", item.IsEditing ? SchoolFixedTargetCombo(rep) : ReadOnlyValue(SchoolFixedTimePolicy.ScopeDisplayName(rep.SchoolFixedTargetGrade)), 1, 1);
-        AddField(fields, "블럭구조", item.IsEditing ? BlockStructureCombo(item, rep) : ReadOnlyValue(item.ReadOnlyBlockStructure), 1, 2);
-        AddField(fields, "상태", ReadOnlyValue(item.IsImportedFromExcel ? "Excel 가져옴" : "수동 입력"), 1, 3);
+        AddField(fields, "교과목명", ReadOnlyValue(rep.Name), 0, 0, columnSpan: 2);
+        AddField(fields, "교과목 코드", ReadOnlyValue(item.HeaderCode), 1, 0);
+        AddField(fields, "이수구분", item.IsEditing ? CourseTypeCombo(rep) : ReadOnlyValue(rep.CourseType), 1, 1);
+        AddField(fields, "대상 학년", item.IsEditing ? GradeCombo(rep) : ReadOnlyValue(AcademicLevels.DisplayName(rep.Grade)), 2, 0);
+        AddField(fields, "주당 시수", item.IsEditing ? HoursCombo(item, rep) : ReadOnlyValue(rep.HoursPerWeek.ToString()), 2, 1);
+        AddField(fields, "블럭구조", item.IsEditing ? BlockStructureCombo(item, rep) : ReadOnlyValue(item.ReadOnlyBlockStructure), 3, 0);
+        AddField(fields, "상태", ReadOnlyValue(item.IsImportedFromExcel ? "Excel 가져옴" : "수동 입력"), 3, 1);
+        AddField(fields, "학교 고정", item.IsEditing ? SchoolFixedCheck(item, rep) : ReadOnlyValue(rep.IsSchoolFixed ? "예" : "아니오"), 4, 0);
+        AddField(fields, "적용 범위", item.IsEditing ? SchoolFixedTargetCombo(rep) : ReadOnlyValue(SchoolFixedTimePolicy.ScopeDisplayName(rep.SchoolFixedTargetGrade)), 4, 1);
 
         panel.Children.Add(fields);
         return Surface(panel);
@@ -200,12 +230,19 @@ public sealed partial class CourseManagementPage : Page
             var representative = item.Sections[0];
             var representativeName = Input.Workspace.Professors
                 .FirstOrDefault(professor => professor.Id == representative.ProfessorId)?.Name ?? "-";
-            panel.Children.Add(ReadOnlyBlock(
-                $"대표 교수: {representativeName}\n" +
-                $"공동강의 교수: {item.ReadOnlyCoteachProfessors}\n" +
-                $"불가 강의실: {item.ReadOnlyUnavailableRooms}\n" +
-                $"고정 강의실: {item.ReadOnlyFixedRooms}\n" +
-                $"시간 고정: {item.ReadOnlyFixedTimes}"));
+            // Was one multi-line blob; the reference shows these as labelled fields.
+            var summary = new Grid { ColumnSpacing = 12, RowSpacing = 14 };
+            summary.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            summary.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            for (var i = 0; i < 3; i++)
+                summary.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+            AddField(summary, "대표 교수", ReadOnlyValue(representativeName), 0, 0);
+            AddField(summary, "공동강의 교수", ReadOnlyValue(item.ReadOnlyCoteachProfessors), 0, 1);
+            AddField(summary, "불가 강의실", ReadOnlyValue(item.ReadOnlyUnavailableRooms), 1, 0);
+            AddField(summary, "고정 강의실", ReadOnlyValue(item.ReadOnlyFixedRooms), 1, 1);
+            AddField(summary, "시간 고정", ReadOnlyValue(item.ReadOnlyFixedTimes), 2, 0, columnSpan: 2);
+            panel.Children.Add(summary);
             return Surface(panel);
         }
 
@@ -348,37 +385,46 @@ public sealed partial class CourseManagementPage : Page
 
     private UIElement BuildActionPanel(CourseGroupItem item)
     {
-        var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        // Reference footer: a wide primary action with a narrow secondary beside it.
+        var panel = new Grid { ColumnSpacing = 8, Margin = new Thickness(0, 4, 0, 0) };
+        panel.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        panel.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        Button primary;
+        Button secondary;
         if (!item.IsEditing)
         {
-            var edit = new Button { Content = "수정", Style = (Style)Application.Current.Resources["OutlineButtonStyle"] };
-            edit.Click += (_, _) =>
+            primary = new Button
             {
-                Execute(Input.EditCourseCommand, item);
-                BuildDetail();
+                Content = "수정",
+                Style = (Style)Application.Current.Resources["PrimaryButtonStyle"],
+                HorizontalAlignment = HorizontalAlignment.Stretch,
             };
-            panel.Children.Add(edit);
+            primary.Click += async (_, _) => await BeginCourseEditAsync(item);
+            secondary = new Button { Content = "삭제", Style = (Style)Application.Current.Resources["OutlineButtonStyle"] };
+            secondary.Foreground = ThemeBrushes.Get(this, "ErrorBrush");
+            secondary.Click += async (_, _) => await DeleteCourseAsync(item);
         }
         else
         {
-            var save = new Button { Content = "완료", Style = (Style)Application.Current.Resources["OutlineButtonStyle"] };
-            save.Click += async (_, _) => await SaveCourseAsync(item);
-            var cancel = new Button { Content = "취소", Style = (Style)Application.Current.Resources["DangerButtonStyle"] };
-            cancel.Click += (_, _) =>
+            primary = new Button
+            {
+                Content = "변경사항 저장",
+                Style = (Style)Application.Current.Resources["PrimaryButtonStyle"],
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+            };
+            primary.Click += async (_, _) => await SaveCourseAsync(item);
+            secondary = new Button { Content = "취소", Style = (Style)Application.Current.Resources["OutlineButtonStyle"] };
+            secondary.Click += (_, _) =>
             {
                 Execute(Input.CancelGroupCommand, item);
                 RefreshList(item.BaseId, force: true);
             };
-            panel.Children.Add(save);
-            panel.Children.Add(cancel);
         }
 
-        if (!item.IsEditing)
-        {
-            var delete = new Button { Content = "삭제", Style = (Style)Application.Current.Resources["DangerButtonStyle"] };
-            delete.Click += async (_, _) => await DeleteCourseAsync(item);
-            panel.Children.Add(delete);
-        }
+        Grid.SetColumn(secondary, 1);
+        panel.Children.Add(primary);
+        panel.Children.Add(secondary);
         return panel;
     }
 
@@ -438,18 +484,61 @@ public sealed partial class CourseManagementPage : Page
         }
     }
 
-    private async Task DeleteCourseAsync(CourseGroupItem item)
+    private async Task BeginCourseEditAsync(CourseGroupItem item)
     {
-        var impact = Input.PreviewCourseDeletion(item);
-        var impactText = impact == null
-            ? ""
-            : $"\n\n시간표 배정 {impact.TimetableAssignmentCount}개, 수동 Cross {impact.ManualCrossLinkCount}개, 관련 조건 {impact.RelatedConstraintCount}개도 함께 정리됩니다.";
-        if (!await ConfirmAsync("삭제 확인", $"교과목 '{Fallback(item.HeaderName, item.BaseId)}'을 삭제할까요?{impactText}", "삭제"))
+        if (!ReferenceEquals(SelectedCourseGroup, item))
             return;
 
-        Execute(item.IsFixedIndividual ? Input.DeleteSectionCommand : Input.DeleteGroupCommand, item);
-        _context.InvalidateReadinessIssues();
-        RefreshList();
+        try
+        {
+            Execute(Input.EditCourseCommand, item);
+            if (!item.IsEditing && !string.IsNullOrWhiteSpace(Input.StatusMessage))
+            {
+                await ShowMessageAsync("수정할 수 없음", Input.StatusMessage);
+                return;
+            }
+
+            BuildDetail();
+        }
+        catch (Exception ex)
+        {
+            await ShowMessageAsync("수정 실패", $"교과목 편집을 시작할 수 없습니다.\n상세: {ex.Message}");
+        }
+    }
+
+    private async Task DeleteCourseAsync(CourseGroupItem item)
+    {
+        if (_isDeleteInProgress)
+            return;
+
+        _isDeleteInProgress = true;
+        try
+        {
+            var impact = Input.PreviewCourseDeletion(item);
+            var impactText = impact == null
+                ? ""
+                : $"\n\n시간표 배정 {impact.TimetableAssignmentCount}개, 수동 Cross {impact.ManualCrossLinkCount}개, 관련 조건 {impact.RelatedConstraintCount}개도 함께 정리됩니다.";
+            if (!await ConfirmAsync("삭제 확인", $"교과목 '{Fallback(item.HeaderName, item.BaseId)}'을 삭제할까요?{impactText}", "삭제"))
+                return;
+
+            Execute(item.IsFixedIndividual ? Input.DeleteSectionCommand : Input.DeleteGroupCommand, item);
+            if (!string.IsNullOrWhiteSpace(Input.StatusMessage))
+            {
+                await ShowMessageAsync("삭제할 수 없음", Input.StatusMessage);
+                return;
+            }
+
+            _context.InvalidateReadinessIssues();
+            RefreshList();
+        }
+        catch (Exception ex)
+        {
+            await ShowMessageAsync("삭제 실패", $"교과목을 삭제할 수 없습니다.\n상세: {ex.Message}");
+        }
+        finally
+        {
+            _isDeleteInProgress = false;
+        }
     }
 
     private UIElement BuildSectionProfessorRow(Course section, bool isSchoolFixed, bool isRepresentativeSection)
@@ -602,28 +691,28 @@ public sealed partial class CourseManagementPage : Page
         BuildDetail();
     }
 
-    private static void AddField(Grid grid, string label, UIElement editor, int row, int column)
+    private void AddField(Grid grid, string label, UIElement editor, int row, int column, int columnSpan = 1)
     {
         var panel = new StackPanel { Spacing = 4 };
         panel.Children.Add(new TextBlock
         {
             Text = label,
-            FontSize = 11,
-            Foreground = (Brush)Application.Current.Resources["InkSecondaryBrush"],
+            FontSize = 13,
+            Foreground = ThemeBrushes.Get(this, "InkSecondaryBrush"),
         });
         panel.Children.Add(editor);
         Grid.SetRow(panel, row);
         Grid.SetColumn(panel, column);
+        Grid.SetColumnSpan(panel, columnSpan);
         grid.Children.Add(panel);
     }
 
-    private static UIElement ReadOnlyValue(string? value) =>
+    private UIElement ReadOnlyValue(string? value) =>
         new Border
         {
-            Background = (Brush)Application.Current.Resources["SurfaceSubtleBrush"],
-            BorderBrush = (Brush)Application.Current.Resources["BorderSubtleBrush"],
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(4),
+            Background = ThemeBrushes.Get(this, "SurfaceSubtleBrush"),
+            BorderThickness = new Thickness(0),
+            CornerRadius = AppRadii.Input,
             Padding = new Thickness(8, 6, 8, 6),
             Child = new TextBlock
             {
@@ -632,13 +721,12 @@ public sealed partial class CourseManagementPage : Page
             },
         };
 
-    private static UIElement ReadOnlyBlock(string text) =>
+    private UIElement ReadOnlyBlock(string text) =>
         new Border
         {
-            Background = (Brush)Application.Current.Resources["SurfaceSubtleBrush"],
-            BorderBrush = (Brush)Application.Current.Resources["BorderSubtleBrush"],
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(4),
+            Background = ThemeBrushes.Get(this, "SurfaceSubtleBrush"),
+            BorderThickness = new Thickness(0),
+            CornerRadius = AppRadii.Input,
             Padding = new Thickness(10),
             Child = new TextBlock
             {
@@ -647,32 +735,33 @@ public sealed partial class CourseManagementPage : Page
             },
         };
 
-    private static TextBlock SectionTitle(string text) =>
+    private TextBlock SectionTitle(string text) =>
         new()
         {
             Text = text,
-            FontSize = 12,
+            FontSize = 13,
             FontWeight = FontWeights.SemiBold,
-            Foreground = (Brush)Application.Current.Resources["InkSecondaryBrush"],
+            Foreground = ThemeBrushes.Get(this, "InkSecondaryBrush"),
         };
 
-    private static TextBlock StatusText(string text) =>
+    private TextBlock StatusText(string text) =>
         new()
         {
             Text = text,
             TextWrapping = TextWrapping.WrapWholeWords,
-            Foreground = (Brush)Application.Current.Resources["ErrorBrush"],
+            Foreground = ThemeBrushes.Get(this, "ErrorBrush"),
             FontSize = 12,
         };
 
-    private static Border Surface(UIElement child) =>
+    // The inspector card around this panel is already the white surface, so sections are
+    // plain groupings — a nested card would be white on white and the filled fields would
+    // lose their contrast.
+    private Border Surface(UIElement child) =>
         new()
         {
-            Background = (Brush)Application.Current.Resources["SurfaceSubtleBrush"],
-            BorderBrush = (Brush)Application.Current.Resources["BorderSubtleBrush"],
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(4),
-            Padding = new Thickness(12),
+            Background = null,
+            BorderThickness = new Thickness(0),
+            Padding = new Thickness(0),
             Child = child,
         };
 
@@ -796,6 +885,7 @@ public sealed partial class CourseManagementPage : Page
         public string HeaderGrade => Item.HeaderGrade;
         public string HeaderBlockStructure => Item.HeaderBlockStructure;
         public string HeaderHours => Item.HeaderHours;
+        public string HeaderCourseType => Item.HeaderCourseType;
 
         public CourseGroupListRow(CourseGroupItem item)
         {

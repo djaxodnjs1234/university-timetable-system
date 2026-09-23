@@ -5,12 +5,9 @@
     xmlns:c="using:TimetableScheduler.Controls">
     <ScrollViewer Padding="{StaticResource CardPadding}">
         <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
-            <c:AppBreadcrumb />
-            <c:StepIndicator />
             <c:PageHeader
                 Eyebrow="프로젝트 정보"
-                Title="프로젝트 기본 정보"
-                Description="현재 활성 프로젝트의 기본 정보를 조회하고 수정합니다." />
+                Title="프로젝트 기본 정보" />
             <InfoBar x:Name="ProjectInfoBar" IsOpen="False" />
             <Border Style="{StaticResource SurfaceCardStyle}">
                 <StackPanel Spacing="{StaticResource Space12}">
@@ -27,7 +24,7 @@
                     <TextBox x:Name="CreatedAtTextBox" Header="생성일" IsEnabled="False" />
                     <TextBlock Text="학과·생성일은 현재 프로젝트 저장 정책상 읽기 전용입니다." Style="{StaticResource CaptionTextStyle}" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space8}">
-                        <Button x:Name="CancelProjectInfoButton" Content="취소" Style="{StaticResource OutlineButtonStyle}" />
+                        <Button x:Name="CancelProjectInfoButton" Content="취소" Style="{StaticResource OutlineButtonStyle}" Click="CancelProjectInfoButton_Click" />
                         <Button x:Name="SaveProjectInfoButton" Content="저장" Style="{StaticResource AccentButtonStyle}" Click="SaveProjectInfoButton_Click" />
                     </StackPanel>
                 </StackPanel>

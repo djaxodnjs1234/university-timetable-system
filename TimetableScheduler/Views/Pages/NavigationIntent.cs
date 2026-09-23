@@ -25,7 +25,6 @@ public static class NavigationIntent
         ["GoToReadinessIssuesButton"] = AppRoute.ReadinessIssues,
         ["EditFailureTargetButton"] = AppRoute.ReadinessIssues,
         ["EditSchedulingDataButton"] = AppRoute.ReadinessIssues,
-        ["BackToAutoScheduleSettingsButton"] = AppRoute.AutoScheduleSettings,
         ["RetryAutoScheduleButton"] = AppRoute.AutoScheduleSettings,
         ["EditCurrentSolutionButton"] = AppRoute.ManualEdit,
         ["OpenManualEditButton"] = AppRoute.ManualEdit,
@@ -83,19 +82,14 @@ public static class NavigationIntent
             if (sender is not FrameworkElement { Name: var name } || string.IsNullOrWhiteSpace(name))
                 return;
 
-            if (BackFallbackRoutes.TryGetValue(name, out var fallbackRoute))
+            // 취소 / 이전 / 돌아가기 share the shell 뒤로가기 rules: move to the declared parent screen
+            // and keep the 시간표 생성 workflow alive unless that parent sits outside it.
+            if (BackFallbackRoutes.TryGetValue(name, out var backRoute))
             {
-                var exitsTimetableCreation = name == "CancelAutoScheduleSettingsButton";
-                var wentBack = exitsTimetableCreation
-                    ? NavigationService.Instance.GoBackExitingTimetableCreationWorkflow()
-                    : NavigationService.Instance.GoBack();
-                if (!wentBack)
-                {
-                    if (exitsTimetableCreation)
-                        NavigationService.Instance.NavigateExitingTimetableCreationWorkflow(fallbackRoute);
-                    else
-                        NavigationService.Instance.Navigate(fallbackRoute);
-                }
+                var preserveCreationWorkflow =
+                    App.GetRequiredService<SchedulerAppContext>().IsTimetableCreationWorkflowActive
+                    && AppBackPolicy.IsCreationFlowRoute(backRoute);
+                NavigationService.Instance.NavigateToParent(backRoute, preserveCreationWorkflow);
                 return;
             }
 

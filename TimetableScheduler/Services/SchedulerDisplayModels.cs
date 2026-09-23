@@ -97,15 +97,30 @@ public sealed class RuleDisplayRow
     public string Name { get; set; } = "";
     public string Description { get; set; } = "";
     public string Category { get; set; } = "";
-    public string Severity { get; set; } = "";
     public bool IsEnabled { get; set; } = true;
-    public bool IsRequired { get; set; }
     public double? Weight { get; set; }
-    public string WeightDisplay => Weight?.ToString("0.###") ?? "-";
-    public string WeightLabel => $"가중치 {WeightDisplay}";
+    // A hard rule has no weight because it cannot be traded off, which a bare dash does not say.
+    public string WeightDisplay => Weight?.ToString("0.###") ?? "해당 없음";
     public string Source { get; set; } = "";
     public string Status { get; set; } = "적용";
-    public string SearchText => $"{Code} {Name} {Description} {Category} {Severity} {Status}";
+    // Badge tints for the rule table: Hard reads as a blocking constraint, Soft as a preference.
+    public string CategoryVariant => Category switch
+    {
+        "Hard" => "Error",
+        "Soft" => "Success",
+        _ => "Info",
+    };
+    // The solver and the scoring tables read Hard/Soft/Policy, so the raw value stays on the
+    // model and only what the badge and the filter show is translated.
+    public string CategoryLabel => Category switch
+    {
+        "Hard" => "필수",
+        "Soft" => "선호",
+        "Policy" => "정책",
+        _ => Category,
+    };
+    public string EnabledLabel => IsEnabled ? "활성" : "비활성";
+    public string SearchText => $"{Code} {Name} {Description} {Category} {CategoryLabel} {Status}";
 }
 
 public sealed class ReadinessIssueDisplayRow
@@ -115,6 +130,7 @@ public sealed class ReadinessIssueDisplayRow
     public string Title { get; set; } = "";
     public string RuleCode { get; set; } = "";
     public string TargetType { get; set; } = "데이터";
+    public string TargetTypeLabel => string.IsNullOrWhiteSpace(TargetType) ? "데이터" : TargetType;
     public string TargetDisplay { get; set; } = "";
     public string LocationDisplay { get; set; } = "";
     public string Description { get; set; } = "";
@@ -172,7 +188,7 @@ public sealed class SavedTimetableDisplayRow
     public string Id => Record.Id;
     public string ProjectId { get; }
     private string? DisplayName { get; }
-    public string Name => IsFinalized ? $"✅ {DisplayName ?? Record.Name}" : DisplayName ?? Record.Name;
+    public string Name => DisplayName ?? Record.Name;
     public bool CanModify => DisplayName is null;
     public bool IsFinalized { get; }
     public string Status => IsFinalized ? "확정됨" : "저장됨";
@@ -189,6 +205,7 @@ public sealed class SavedTimetableDisplayRow
     public DateTime UpdatedAt => Record.UpdatedAt == default ? Record.CreatedAt : Record.UpdatedAt;
     public string UpdatedAtDisplay => UpdatedAt.ToString("yyyy-MM-dd HH:mm");
     public string LastEditedAtDisplayText => $"최근 작업 {UpdatedAtDisplay}";
+    public string CreatedAtDisplay => Record.CreatedAt.ToString("yyyy-MM-dd HH:mm");
     public string SearchText => $"{Id} {Name} {Status} {Year} {Semester} {Department}";
 
     public SavedTimetableDisplayRow(SavedTimetableRecord record, WorkspaceService workspace)

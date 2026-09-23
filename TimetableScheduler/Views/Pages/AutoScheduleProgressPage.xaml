@@ -1,83 +1,84 @@
-﻿<Page x:Class="TimetableScheduler.Views.Pages.AutoScheduleProgressPage"
+<Page x:Class="TimetableScheduler.Views.Pages.AutoScheduleProgressPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:c="using:TimetableScheduler.Controls">
-    <ScrollViewer Padding="{StaticResource CardPadding}" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
-        <StackPanel x:Name="ProgressRoot" HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
-            <VisualStateManager.VisualStateGroups>
-                <VisualStateGroup x:Name="ProgressWidthStates">
-                    <VisualState x:Name="NarrowProgress">
-                        <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="0" /></VisualState.StateTriggers>
-                        <VisualState.Setters>
-                            <Setter Target="ProgressSideColumn.Width" Value="0" />
-                            <Setter Target="ProgressSidePanel.(Grid.Row)" Value="1" />
-                            <Setter Target="ProgressSidePanel.(Grid.Column)" Value="0" />
-                            <Setter Target="ProgressSidePanel.Margin" Value="0,16,0,0" />
-                        </VisualState.Setters>
-                    </VisualState>
-                    <VisualState x:Name="RegularProgress"><VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="1100" /></VisualState.StateTriggers></VisualState>
-                </VisualStateGroup>
-            </VisualStateManager.VisualStateGroups>
-            <c:AppBreadcrumb Visibility="Collapsed" />
-            <c:StepIndicator x:Name="ProgressStepIndicator" Visibility="Collapsed" />
-            <c:PageHeader Eyebrow="자동 편성" Title="시간표 후보 생성 중" Description="DB 입력과 선택한 제약조건을 기준으로 후보를 생성합니다." />
+    <Grid x:Name="ProgressRoot" Padding="{StaticResource CardPadding}" RowSpacing="{StaticResource Space16}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="ProgressWidthStates">
+                <VisualState x:Name="NarrowProgress">
+                    <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="0" /></VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="ProgressSideColumn.Width" Value="0" />
+                        <Setter Target="ProgressSidePanel.(Grid.Row)" Value="1" />
+                        <Setter Target="ProgressSidePanel.(Grid.Column)" Value="0" />
+                        <Setter Target="ProgressSidePanel.Margin" Value="0,16,0,0" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="RegularProgress"><VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="1100" /></VisualState.StateTriggers></VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
 
-            <Grid ColumnSpacing="{StaticResource Space24}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="3*" />
-                    <ColumnDefinition x:Name="ProgressSideColumn" Width="2*" />
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <StackPanel Spacing="{StaticResource Space16}">
-                    <c:DataPanel Title="현재 진행 상황" Description="편성 서비스의 실시간 상태입니다.">
-                        <StackPanel Spacing="{StaticResource Space12}">
-                            <ProgressRing x:Name="AutoScheduleProgressRing" IsActive="False" HorizontalAlignment="Center" />
-                            <ProgressBar x:Name="AutoScheduleProgressBar" Minimum="0" Maximum="100" />
-                            <TextBlock x:Name="CurrentSchedulePhaseText" Style="{StaticResource SectionTitleTextStyle}" TextWrapping="Wrap" />
-                            <Grid ColumnSpacing="{StaticResource Space12}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock x:Name="ElapsedTimeText" Style="{StaticResource BodyTextStyle}" />
-                                <TextBlock x:Name="RemainingTimeText" Grid.Column="1" Style="{StaticResource BodyTextStyle}" />
-                            </Grid>
-                            <Grid ColumnSpacing="{StaticResource Space12}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock x:Name="GeneratedSolutionCountText" Style="{StaticResource BodyTextStyle}" />
-                                <TextBlock x:Name="BestScoreText" Grid.Column="1" Style="{StaticResource BodyStrongTextStyle}" />
-                            </Grid>
-                            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" Padding="{StaticResource InsetPadding12}">
+        <c:PageHeader Eyebrow="자동 편성" Title="시간표 후보 생성 중" />
+
+        <Grid Grid.Row="1" ColumnSpacing="{StaticResource Space16}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*" />
+                <ColumnDefinition x:Name="ProgressSideColumn" Width="2*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+
+            <Grid RowSpacing="{StaticResource Space16}">
+                <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <c:DataPanel Title="현재 진행 상황" Description="편성 서비스의 실시간 상태입니다.">
+                    <StackPanel Spacing="{StaticResource Space12}">
+                        <Border Style="{StaticResource InsetSurfaceStyle}">
+                            <StackPanel Spacing="{StaticResource Space8}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <TextBlock Text="최적화 진행률" Style="{StaticResource BodyStrongTextStyle}" VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space8}" VerticalAlignment="Center">
+                                        <ProgressRing x:Name="AutoScheduleProgressRing" IsActive="False" Width="18" Height="18" />
+                                        <TextBlock x:Name="ProgressPercentText" Style="{StaticResource CardTitleTextStyle}" />
+                                    </StackPanel>
+                                </Grid>
+                                <ProgressBar x:Name="AutoScheduleProgressBar" Minimum="0" Maximum="100" />
                                 <TextBlock x:Name="CurrentStatusText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                            </Border>
-                        </StackPanel>
-                    </c:DataPanel>
-                    <c:DataPanel Title="처리 상태" Description="계산 엔진의 현재 상태 메시지입니다.">
-                        <StackPanel Spacing="{StaticResource Space8}">
-                            <TextBlock x:Name="SolverStatusText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                            <ListView x:Name="RunLogListView" MaxHeight="220" AutomationProperties.Name="자동 편성 실행 로그" />
-                        </StackPanel>
-                    </c:DataPanel>
-                </StackPanel>
-
-                <StackPanel x:Name="ProgressSidePanel" Grid.Column="1" Spacing="{StaticResource Space16}">
-                    <Border Style="{StaticResource InspectorPanelBorderStyle}">
-                        <StackPanel Spacing="{StaticResource Space12}">
-                            <TextBlock Text="실행 요약" Style="{StaticResource SectionTitleTextStyle}" />
-                            <TextBlock x:Name="RunSummaryText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                            <c:StatusBadge x:Name="RunStatusBadge" Variant="Info" />
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock x:Name="CurrentSchedulePhaseText" Style="{StaticResource SectionTitleTextStyle}" TextWrapping="Wrap" />
+                        <Grid ColumnSpacing="{StaticResource Space12}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <c:MetricTile x:Name="RemainingTimeTile" Label="남은 시간" />
+                            <c:MetricTile x:Name="GeneratedSolutionTile" Grid.Column="1" Label="생성 후보 수" />
+                        </Grid>
+                    </StackPanel>
+                </c:DataPanel>
+                <c:DataPanel Grid.Row="1" Title="처리 상태" Description="최근 상태 메시지입니다.">
+                    <Grid RowSpacing="{StaticResource Space8}">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                        <TextBlock x:Name="SolverStatusText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                        <ListView x:Name="RunLogListView" Grid.Row="1" MaxHeight="128" AutomationProperties.Name="자동 편성 실행 로그" />
+                    </Grid>
+                </c:DataPanel>
             </Grid>
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space12}">
-                <Button x:Name="StopAutoScheduleButton" Content="중단" Style="{StaticResource DangerButtonStyle}" />
-                <Button x:Name="NextAutoScheduleButton" Content="다음" Style="{StaticResource AccentButtonStyle}" IsEnabled="False" Click="NextAutoScheduleButton_Click" />
-            </StackPanel>
+            <Border x:Name="ProgressSidePanel" Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}" VerticalAlignment="Stretch">
+                <StackPanel Spacing="{StaticResource Space12}">
+                    <TextBlock Text="실행 요약" Style="{StaticResource SectionTitleTextStyle}" />
+                    <TextBlock x:Name="RunSummaryText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                    <c:StatusBadge x:Name="RunStatusBadge" Variant="Info" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space12}">
+            <Button x:Name="StopAutoScheduleButton" Content="중단" Style="{StaticResource DangerButtonStyle}" />
+            <Button x:Name="NextAutoScheduleButton" Content="다음" Style="{StaticResource AccentButtonStyle}" IsEnabled="False" Click="NextAutoScheduleButton_Click" />
         </StackPanel>
-    </ScrollViewer>
+    </Grid>
 </Page>

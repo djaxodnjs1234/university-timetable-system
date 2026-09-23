@@ -36,6 +36,7 @@ public sealed partial class ProjectListPage : Page
         _selectedDuplicateSource = null;
         DuplicateSourceSelectionNotice.Visibility = _isSelectingDuplicateSource ? Visibility.Visible : Visibility.Collapsed;
         CreateProjectButton.Visibility = _isSelectingDuplicateSource ? Visibility.Collapsed : Visibility.Visible;
+        SelectDuplicateSourcePreviousButton.Visibility = _isSelectingDuplicateSource ? Visibility.Visible : Visibility.Collapsed;
         SelectDuplicateSourceNextButton.Visibility = _isSelectingDuplicateSource ? Visibility.Visible : Visibility.Collapsed;
         FinalizedTimetableCollectionButton.Visibility = _isSelectingDuplicateSource ? Visibility.Collapsed : Visibility.Visible;
         OpenSelectedProjectButton.Visibility = _isSelectingDuplicateSource ? Visibility.Collapsed : Visibility.Visible;
@@ -104,9 +105,7 @@ public sealed partial class ProjectListPage : Page
                     || item.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase))
                 .Where(item => IsAll(year) || item.AcademicYear.ToString() == year)
                 .Where(item => IsAll(semester) || item.SemesterName == semester)
-                .OrderByDescending(item => item.AcademicYear)
-                .ThenByDescending(item => SemesterOrder(item.SemesterName))
-                .ThenByDescending(item => item.LastModifiedAt)
+                .OrderByDescending(item => item.LastModifiedAt)
                 .ThenBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase)
                 .ToList();
 
@@ -149,6 +148,7 @@ public sealed partial class ProjectListPage : Page
         return latestActivity > timetable.CreatedAt ? latestActivity : timetable.CreatedAt;
     }
 
+    // 학기 필터 드롭다운의 나열 순서. 목록 정렬은 최근 작업 순이라 여기에만 쓰입니다.
     private static int SemesterOrder(string semesterName) => semesterName switch
     {
         "겨울학기" => 4, "2학기" => 3, "여름학기" => 2, "1학기" => 1, _ => 0
@@ -161,14 +161,6 @@ public sealed partial class ProjectListPage : Page
 
     private void ProjectSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) => ApplyFilters();
     private void ProjectFilter_SelectionChanged(object sender, SelectionChangedEventArgs e) => ApplyFilters();
-
-    private void ResetProjectFiltersButton_Click(object sender, RoutedEventArgs e)
-    {
-        ProjectSearchBox.Text = "";
-        ProjectYearFilterComboBox.SelectedIndex = 0;
-        ProjectSemesterFilterComboBox.SelectedIndex = 0;
-        ApplyFilters(_context.Workspace.ActiveProjectId);
-    }
 
     private void CreateProjectButton_Click(object sender, RoutedEventArgs e) =>
         NavigationService.Instance.Navigate(AppRoute.NewProjectMethod);
@@ -201,9 +193,9 @@ public sealed partial class ProjectListPage : Page
         ProjectPreviewContent.Visibility = item is null ? Visibility.Collapsed : Visibility.Visible;
         if (item is null) return;
         ProjectPreviewNameText.Text = item.Name;
-        ProjectPreviewAcademicText.Text = item.AcademicTermDisplay;
-        ProjectPreviewTimetableText.Text = item.TimetableCountText;
-        ProjectPreviewModifiedText.Text = $"최근 작업: {item.LastModifiedText}";
+        ProjectTimetableCountTile.Value = $"{item.TimetableCount}개";
+        ProjectTermTile.Value = item.AcademicTermDisplay;
+        ProjectPreviewModifiedText.Text = item.LastModifiedText;
         ProjectLastActiveBadge.Visibility = item.IsLastActive ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -243,6 +235,9 @@ public sealed partial class ProjectListPage : Page
         NavigationService.Instance.Navigate(AppRoute.NewProjectSetup,
             new NewProjectSetupRequest(NewProjectStartMethod.Duplicate, source.ProjectId));
     }
+
+    private void SelectDuplicateSourcePreviousButton_Click(object sender, RoutedEventArgs e) =>
+        NavigationService.Instance.NavigateReplacingCurrent(AppRoute.NewProjectMethod);
 
     private async void DeleteSelectedProjectButton_Click(object sender, RoutedEventArgs e)
     {
@@ -288,7 +283,8 @@ public sealed class ProjectTimetableItem
     public string AcademicTermDisplay => $"{AcademicYear}년 · {SemesterName}";
     public string TimetableCountText => $"시간표 {TimetableCount}개";
     public string LastModifiedText => LastModifiedAt.ToString("yyyy-MM-dd HH:mm");
-    public string LastActiveLabel => IsLastActive ? "● 마지막 작업" : "";
+    public string SummaryLine =>
+        $"{AcademicTermDisplay}  |  {TimetableCountText}  |  최근 작업: {LastModifiedText}";
 
     public ProjectTimetableItem(ProjectRecord project, string? latestTimetableId, DateTime lastModifiedAt, int timetableCount, bool isLastActive)
     {

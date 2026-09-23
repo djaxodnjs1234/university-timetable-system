@@ -11,12 +11,12 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel Spacing="{StaticResource Space4}">
                     <TextBlock Text="{x:Bind Title}" Style="{StaticResource SectionTitleTextStyle}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{x:Bind Description}" Style="{StaticResource BodyTextStyle}" Foreground="{StaticResource InkSecondaryBrush}" TextWrapping="WrapWholeWords" MaxLines="2" />
+                    <TextBlock Text="{x:Bind Description}" Style="{StaticResource ExplanatoryTextStyle}" TextWrapping="WrapWholeWords" MaxLines="2" />
                 </StackPanel>
                 <TextBlock Grid.Column="1" Text="{x:Bind Label}" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Top" />
             </Grid>
 
-            <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="{StaticResource BorderThicknessThin}" CornerRadius="{StaticResource RadiusSmall}" Padding="{StaticResource InputPadding}">
+            <Border Style="{StaticResource InsetSurfaceStyle}" Padding="{StaticResource InputPadding}">
                 <TextBlock Text="{x:Bind Detail}" Style="{StaticResource BodyTextStyle}" TextWrapping="WrapWholeWords" />
             </Border>
 

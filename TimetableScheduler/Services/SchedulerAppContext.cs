@@ -351,8 +351,7 @@ public sealed class SchedulerAppContext
 
         var record = string.IsNullOrWhiteSpace(id)
             ? Selection.SelectedTimetable ?? Workspace.SavedTimetables.FirstOrDefault()
-            : Workspace.SavedTimetables.FirstOrDefault(item => item.Id == id)
-                ?? Workspace.SavedTimetables.FirstOrDefault();
+            : Workspace.SavedTimetables.FirstOrDefault(item => item.Id == id);
 
         Selection.SelectedTimetable = record;
         return record;

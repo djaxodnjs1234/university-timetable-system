@@ -252,12 +252,6 @@ public sealed partial class NewProjectSetupPage : Page
         }
     }
 
-    private void PreviousSetupButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (!NavigationService.Instance.GoBack())
-            NavigationService.Instance.NavigateReplacingCurrent(AppRoute.ProjectList);
-    }
-
     private void NextSetupButton_Click(object sender, RoutedEventArgs e)
     {
         if (_isCreating)

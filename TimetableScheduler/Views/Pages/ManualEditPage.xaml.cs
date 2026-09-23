@@ -56,12 +56,14 @@ public sealed partial class ManualEditPage : Page
     public ManualEditPage()
     {
         InitializeComponent();
-        SizeChanged += (_, args) =>
-        {
-            ManualStepIndicator.SetAvailableWidth(args.NewSize.Width);
-            ManualToolOverlay.Width = args.NewSize.Width >= 900 ? 440 : 360;
-        };
+        SizeChanged += (_, args) => ManualToolOverlay.Width = args.NewSize.Width >= 900 ? 440 : 360;
         NavigationIntent.Attach(this);
+        // The staged-block cards and conflict cards are built in code, so repaint on a theme switch.
+        ActualThemeChanged += (_, _) =>
+        {
+            RebuildStagedBlockCards();
+            RebuildConflictGroups();
+        };
 
         ManualEditPreviewGrid.CellTapped += ManualEditPreviewGrid_CellTapped;
         ManualEditPreviewGrid.CrossAddRequested += ManualEditPreviewGrid_CrossAddRequested;
@@ -200,7 +202,11 @@ public sealed partial class ManualEditPage : Page
         base.OnNavigatedTo(e);
         try
         {
-            _context.EnsureManualEditLoaded();
+            if (!_context.EnsureManualEditLoaded())
+            {
+                ManualStatusText.Text = "편집할 저장 시간표를 찾을 수 없습니다. 전체 시간표에서 다시 선택해 주세요.";
+                return;
+            }
             _context.Manual.PropertyChanged -= Manual_PropertyChanged;
             _context.Manual.PropertyChanged += Manual_PropertyChanged;
             _context.Manual.SavedRequested -= Manual_SavedRequested;
@@ -211,7 +217,7 @@ public sealed partial class ManualEditPage : Page
             _context.Manual.StagedBlocks.CollectionChanged += StagedBlocks_CollectionChanged;
             _context.Manual.ShowRoomAdditionalInfo = true;
             ShowAdditionalRoomInfoToggle.IsOn = true;
-            ManualEditPreviewGrid.FitRowsToAvailableHeight = false;
+            ManualEditPreviewGrid.FitRowsToAvailableHeight = true;
             ManualEditPreviewGrid.ShowAssignmentDetails = ShowAdditionalRoomInfoToggle.IsOn;
             _viewMode = ManualViewMode.Unified;
             ManualScopeComboBox.ItemsSource = Array.Empty<NamedGridViewModel>();
@@ -421,7 +427,7 @@ public sealed partial class ManualEditPage : Page
                 card.CanDrag = true;
                 var isSelected = string.Equals(manual.SelectedStagedBlock?.Id, item.Id, StringComparison.Ordinal);
                 card.BorderBrush = isSelected
-                    ? new SolidColorBrush(Color.FromArgb(255, 0x00, 0x5F, 0xB8))
+                    ? ThemeBrushes.Get(this, "AccentLimeBrush")
                     : new SolidColorBrush(Color.FromArgb(0, 255, 255, 255));
                 card.BorderThickness = isSelected
                     ? new Thickness(2)
@@ -462,6 +468,7 @@ public sealed partial class ManualEditPage : Page
         {
             ManualConflictGroupsHost.Children.Clear();
             var groups = _context.Manual.ConflictGroups.ToList();
+            ManualValidationSummaryText.Text = groups.Count == 0 ? "위반사항이 없습니다." : $"위반사항 {groups.Count}건";
             if (groups.Count == 0)
             {
                 AddInlineStatusText(ManualConflictGroupsHost, "현재 제약조건 위반이 없습니다.");
@@ -474,18 +481,19 @@ public sealed partial class ManualEditPage : Page
         catch (Exception ex)
         {
             ManualConflictGroupsHost.Children.Clear();
+            ManualValidationSummaryText.Text = "검증 상태를 표시하지 못했습니다.";
             AddInlineStatusText(ManualConflictGroupsHost, "검증 상태를 표시하지 못했습니다.");
             App.ReportUnhandledException(ex, "수동편집 검증 상태 표시 오류");
         }
     }
 
-    private static void AddInlineStatusText(Panel host, string text)
+    private void AddInlineStatusText(Panel host, string text)
     {
         host.Children.Add(new TextBlock
         {
             Text = text,
             FontSize = 12,
-            Foreground = new SolidColorBrush(Color.FromArgb(255, 102, 102, 102)),
+            Foreground = ThemeBrushes.Get(this, "InkMutedBrush"),
             TextWrapping = TextWrapping.Wrap,
         });
     }
@@ -495,7 +503,7 @@ public sealed partial class ManualEditPage : Page
         var manual = _context.Manual;
         var violationCount = manual.ConflictGroups.Count;
         var hasViolations = violationCount > 0;
-        OpenValidationStatusButton.Content = hasViolations ? "❗" : "✅";
+        OpenValidationStatusIcon.Glyph = hasViolations ? "\uE814" : "\uE73E";
         ToolTipService.SetToolTip(
             OpenValidationStatusButton,
             hasViolations
@@ -525,7 +533,7 @@ public sealed partial class ManualEditPage : Page
             Text = group.DisplayTitle,
             FontSize = 11,
             FontWeight = FontWeights.Bold,
-            Foreground = new SolidColorBrush(Color.FromArgb(255, 0xBA, 0x1A, 0x1A)),
+            Foreground = ThemeBrushes.Get(this, "ErrorBrush"),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 2, 0, 2),
         };
@@ -536,10 +544,10 @@ public sealed partial class ManualEditPage : Page
 
         var content = new Border
         {
-            Background = new SolidColorBrush(Color.FromArgb(255, 0xFF, 0xF8, 0xF8)),
-            BorderBrush = new SolidColorBrush(Color.FromArgb(255, 0xBA, 0x1A, 0x1A)),
+            Background = ThemeBrushes.Get(this, "ErrorSurfaceBrush"),
+            BorderBrush = ThemeBrushes.Get(this, "ErrorBrush"),
             BorderThickness = new Thickness(4, 1, 1, 1),
-            CornerRadius = new CornerRadius(2),
+            CornerRadius = AppRadii.Chip,
             Padding = new Thickness(12, 8, 12, 8),
             Child = body,
         };
@@ -554,15 +562,15 @@ public sealed partial class ManualEditPage : Page
         };
     }
 
-    private static UIElement CreateConflictLine(ConflictDisplayLine line)
+    private UIElement CreateConflictLine(ConflictDisplayLine line)
     {
         var row = new Grid();
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-        var accentBrush = new SolidColorBrush(Color.FromArgb(255, 0xBA, 0x1A, 0x1A));
+        var accentBrush = ThemeBrushes.Get(this, "ErrorBrush");
         var valueBrush = line.IsCourse
-            ? new SolidColorBrush(Color.FromArgb(255, 0x11, 0x18, 0x27))
+            ? ThemeBrushes.Get(this, "InkBrush")
             : accentBrush;
 
         row.Children.Add(new TextBlock
@@ -660,6 +668,7 @@ public sealed partial class ManualEditPage : Page
     {
         try
         {
+            ManualEditPreviewGrid.MinimumTimetableColumns = 0;
             ManualEditPreviewGrid.SetGrid(grid, "");
         }
         catch (Exception ex)
@@ -810,7 +819,7 @@ public sealed partial class ManualEditPage : Page
 
     private static Style? ViewStyle(bool active)
     {
-        var key = active ? "AccentButtonStyle" : "GhostButtonStyle";
+        var key = active ? "SegmentedButtonSelectedStyle" : "SegmentedButtonStyle";
         return Application.Current.Resources.TryGetValue(key, out var value) ? value as Style : null;
     }
 

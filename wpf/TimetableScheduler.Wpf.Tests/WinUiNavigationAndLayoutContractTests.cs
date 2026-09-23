@@ -20,14 +20,14 @@ public class WinUiNavigationAndLayoutContractTests
         var sidebar = ReadWinUiFile("Controls", "AppSidebar.xaml");
         var navigation = ReadWinUiFile("Styles", "Navigation.xaml");
 
-        Assert.Contains("<StackPanel Spacing=\"{StaticResource Space16}\">", sidebar);
+        Assert.Contains("<StackPanel Spacing=\"{StaticResource Space8}\">", sidebar);
         Assert.Contains("x:Name=\"TimetableNavigationSection\"", sidebar);
         Assert.Contains("x:Name=\"DataNavigationSection\"", sidebar);
-        Assert.Contains("<StackPanel Spacing=\"0\">", sidebar);
+        Assert.Contains("Style=\"{StaticResource SidebarSectionLabelStyle}\"", sidebar);
         Assert.Contains("<Setter Property=\"HorizontalAlignment\" Value=\"Stretch\" />", navigation);
-        Assert.Contains("<Setter Property=\"CornerRadius\" Value=\"0\" />", navigation);
+        Assert.Contains("<Setter Property=\"CornerRadius\" Value=\"{StaticResource RadiusInput}\" />", navigation);
         Assert.Contains("<Setter Property=\"Shadow\" Value=\"{x:Null}\" />", navigation);
-        Assert.Contains("<Setter Property=\"MinHeight\" Value=\"48\" />", navigation);
+        Assert.Contains("<Setter Property=\"MinHeight\" Value=\"40\" />", navigation);
         Assert.Contains("Padding=\"0\"", sidebar);
 
         var codeBehind = ReadWinUiFile("Controls", "AppSidebar.xaml.cs");
@@ -56,7 +56,7 @@ public class WinUiNavigationAndLayoutContractTests
     }
 
     [Fact]
-    public void TimetableCreationWorkflow_ExitsThroughBackSidebarAndExplicitCancel()
+    public void TimetableCreationWorkflow_UsesDeclaredParentForBackSidebarAndCancel()
     {
         var navigationService = ReadWinUiFile("Services", "NavigationService.cs");
         var shell = ReadWinUiFile("Views", "ShellPage.xaml.cs");
@@ -69,11 +69,13 @@ public class WinUiNavigationAndLayoutContractTests
         Assert.Contains("context.BeginTimetableCreationWorkflow();", navigationService);
         Assert.Contains("NavigationService.Instance.NavigateExitingTimetableCreationWorkflow(routeKey);", shell);
         Assert.Contains("preserveCreationWorkflow", shell);
-        Assert.Contains("NavigationService.Instance.CurrentRouteKey is AppRoute.CourseManagement", shell);
-        Assert.Contains("NavigationService.Instance.GoBack();", shell);
+        Assert.Contains("AppBackPolicy.IsCreationFlowRoute(parentRoute)", shell);
+        Assert.Contains("NavigationService.Instance.NavigateToParent(parentRoute, preserveCreationWorkflow);", shell);
         Assert.Contains("NavigationService.Instance.GoBackExitingTimetableCreationWorkflow();", shell);
-        Assert.Contains("name == \"CancelAutoScheduleSettingsButton\"", navigationIntent);
-        Assert.Contains("NavigationService.Instance.GoBackExitingTimetableCreationWorkflow()", navigationIntent);
+        Assert.Contains("AppBackPolicy.IsCreationFlowRoute(backRoute)", navigationIntent);
+        Assert.Contains("NavigationService.Instance.NavigateToParent(backRoute, preserveCreationWorkflow);", navigationIntent);
+        // 취소 버튼의 특례 분기는 사라졌습니다. BackFallbackRoutes 항목은 그대로 남습니다.
+        Assert.DoesNotContain("name == \"CancelAutoScheduleSettingsButton\"", navigationIntent);
     }
 
     [Fact]
@@ -90,18 +92,20 @@ public class WinUiNavigationAndLayoutContractTests
         Assert.Contains("<Setter Property=\"BorderThickness\" Value=\"0\" />", navigation);
         Assert.Contains("Style=\"{StaticResource HeaderIconButtonStyle}\"", titleBar);
         Assert.DoesNotContain("2026-1학기 · 컴퓨터공학과 · 작성 중", sidebar);
-        Assert.Contains("ProjectContextText.Text = SchoolOnboardingSettings.SchoolName;", sidebarCode);
+        Assert.Contains("var schoolName = SchoolOnboardingSettings.SchoolName;", sidebarCode);
+        Assert.Contains("\ud559\uad50: {schoolName}", sidebarCode);
     }
 
     [Fact]
-    public void DataNavigationOnlyAppearsOnProjectTimetableListAndRequestedHeaderButtonsAreLarger()
+    public void DataNavigationAppearsOnNonCreationDataRoutesAndRequestedHeaderButtonsAreLarger()
     {
         var shell = ReadWinUiFile("Views", "ShellPage.xaml.cs");
         var titleBar = ReadWinUiFile("Controls", "AppTitleBar.xaml");
         var breadcrumb = ReadWinUiFile("Controls", "AppBreadcrumb.xaml");
 
-        Assert.Contains("var showDataNavigation = e.RouteKey == AppRoute.SavedTimetable", shell);
-        Assert.Contains("&& !isFinalizedCollection;", shell);
+        Assert.Contains("var showDataNavigation = !isFinalizedCollection", shell);
+        Assert.Contains("!context.IsTimetableCreationWorkflowActive", shell);
+        Assert.Contains("AppBackPolicy.IsSchedulingDataRoute(routeKey)", shell);
         Assert.Equal(4, titleBar.Split("Width=\"40\" Height=\"40\"", StringSplitOptions.None).Length - 1);
         Assert.Contains("x:Name=\"AllProjectsButton\" Content=\"전체 프로젝트\" Style=\"{StaticResource GhostButtonStyle}\" FontSize=\"16\"", breadcrumb);
         Assert.Contains("x:Name=\"CurrentProjectButton\" Style=\"{StaticResource GhostButtonStyle}\" FontSize=\"16\"", breadcrumb);
@@ -122,11 +126,24 @@ public class WinUiNavigationAndLayoutContractTests
         var filterStart = projectList.IndexOf("x:Name=\"ProjectSearchBox\"", StringComparison.Ordinal);
         Assert.True(panelStart >= 0 && filterStart > panelStart);
         Assert.Contains("x:Name=\"ProjectListView\" Grid.Row=\"2\"", projectList);
-        Assert.Contains("Padding=\"0,12,0,16\"", sidebar);
-        Assert.Contains("Background=\"{StaticResource SurfaceSubtleBrush}\"", sidebar);
-        Assert.Contains("<Setter Property=\"Padding\" Value=\"28,9\" />", navigation);
+        Assert.Contains("Padding=\"0,4,0,16\"", sidebar);
+        Assert.Contains("Background=\"{ThemeResource SurfaceBrush}\"", sidebar);
+        Assert.Contains("<Setter Property=\"Padding\" Value=\"12,8\" />", navigation);
         Assert.Contains("<FontIcon Glyph=\"&#xE72B;\"", titleBar);
-        Assert.Contains("<FontFamily x:Key=\"AppFontFamily\">Segoe UI Variable</FontFamily>", typography);
+        // The font file is registered by AppFonts at startup and referenced by family name:
+        // a font-file URI does not resolve in an unpackaged WinUI 3 app.
+        // The ms-appx file URI is what DirectWrite actually resolves; a GDI-registered family
+        // name renders identically to a nonexistent one, so the registration was removed.
+        const string pretendard = "ms-appx:///Assets/Fonts/Pretendard-Regular.otf#Pretendard";
+        Assert.Contains($"<FontFamily x:Key=\"AppFontFamily\">{pretendard}</FontFamily>", typography);
+        Assert.Contains($"<FontFamily x:Key=\"ContentControlThemeFontFamily\">{pretendard}</FontFamily>", typography);
+        Assert.Throws<FileNotFoundException>(() => ReadWinUiFile("Services", "AppFonts.cs"));
+        Assert.DoesNotContain("AppFonts", ReadWinUiFile("App.xaml.cs"));
+        // Keyed styles replace the implicit one, so each has to carry the font through BasedOn.
+        Assert.Contains("x:Key=\"AppTextBaseStyle\"", typography);
+        Assert.Equal(
+            typography.Split("TargetType=\"TextBlock\"", StringSplitOptions.None).Length - 1,
+            typography.Split("BasedOn=\"{StaticResource AppTextBaseStyle}\"", StringSplitOptions.None).Length);
         Assert.Contains("<Style TargetType=\"Page\">", typography);
         Assert.Contains("<Setter Property=\"FontFamily\" Value=\"{StaticResource AppFontFamily}\" />", typography);
         Assert.DoesNotContain("FontFamily=\"{StaticResource AppFontFamily}\"", mainWindow);
@@ -142,17 +159,23 @@ public class WinUiNavigationAndLayoutContractTests
         var sidebarCode = ReadWinUiFile("Controls", "AppSidebar.xaml.cs");
         var navigation = ReadWinUiFile("Styles", "Navigation.xaml");
 
-        Assert.Contains("<ColumnDefinition Width=\"*\" /><ColumnDefinition Width=\"96\" /><ColumnDefinition Width=\"96\" /><ColumnDefinition Width=\"Auto\" />", projectList);
-        Assert.Contains("x:Name=\"ProjectYearFilterComboBox\" Grid.Column=\"1\" MinWidth=\"0\"", projectList);
-        Assert.Contains("x:Name=\"ProjectSemesterFilterComboBox\" Grid.Column=\"2\" MinWidth=\"0\"", projectList);
+        Assert.Contains("<Grid.ColumnDefinitions><ColumnDefinition Width=\"*\" /><ColumnDefinition Width=\"*\" /></Grid.ColumnDefinitions>", projectList);
+        Assert.Contains("x:Name=\"ProjectSearchBox\"", projectList);
+        Assert.Contains("x:Name=\"ProjectYearFilterComboBox\"", projectList);
+        Assert.Contains("x:Name=\"ProjectSemesterFilterComboBox\"", projectList);
         Assert.Contains("x:Key=\"HeaderIconButtonStyle\"", buttons);
-        Assert.Contains("<Setter Property=\"Width\" Value=\"48\" />", buttons);
-        Assert.Equal(4, titleBar.Split("FontSize=\"16\"", StringSplitOptions.None).Length - 1);
-        Assert.Contains("Target=\"BrandPanel.Background\" Value=\"Transparent\"", sidebar);
-        Assert.Contains("Margin=\"28,0\"", sidebar);
+        // Buttons are rounded rectangles now; the pill radius is only for badges. The radius
+        // scale collapsed to four values, so buttons share the input radius.
+        Assert.Contains("<Setter Property=\"CornerRadius\" Value=\"{StaticResource RadiusInput}\" />", buttons);
+        Assert.DoesNotContain("<Setter Property=\"CornerRadius\" Value=\"{StaticResource RadiusPill}\" />", buttons);
+        Assert.DoesNotContain("RadiusButton", buttons);
+        // Icon sizes come from the three-step scale rather than a literal.
+        Assert.Equal(4, titleBar.Split("FontSize=\"{StaticResource IconSizeInline}\"", StringSplitOptions.None).Length - 1);
+        Assert.Contains("x:Name=\"BrandMark\"", sidebar);
+        Assert.Contains("<Setter Property=\"Margin\" Value=\"24,14,24,6\" />", navigation);
         Assert.Contains("HorizontalAlignment.Center", sidebarCode);
-        Assert.Contains("new Thickness(0)", sidebarCode);
-        Assert.Contains("<Setter Property=\"Padding\" Value=\"28,9\" />", navigation);
+        Assert.Contains("new Thickness(0, 9, 0, 9)", sidebarCode);
+        Assert.Contains("<Setter Property=\"Padding\" Value=\"12,8\" />", navigation);
     }
 
     [Fact]
@@ -164,16 +187,26 @@ public class WinUiNavigationAndLayoutContractTests
         var savedTimetables = ReadWinUiFile("Views", "Pages", "SavedTimetablePage.xaml");
 
         Assert.Contains("RowSpacing=\"{StaticResource Space8}\" Margin=\"0,-8,0,0\"", projectList);
-        Assert.Equal(3, projectList.Split("FontSize=\"12\"", StringSplitOptions.None).Length - 1);
+        Assert.DoesNotContain("<AutoSuggestBox.Header>", projectList);
+        Assert.DoesNotContain("<ComboBox.Header>", projectList);
         Assert.Contains("BrandPanel.Visibility = Visibility.Visible;", sidebar);
         Assert.Contains("ProjectSectionText.Visibility = descriptionVisibility;", sidebar);
         Assert.Contains("TimetableSectionText.Visibility = !IsCompact", sidebar);
-        Assert.Contains("DataSectionText.Visibility = !IsCompact", sidebar);
+        // Five sidebar groups became three: TIMETABLE folded into PLANNING, SYSTEM into SUPPORT.
+        var sidebarXamlSections = ReadWinUiFile("Controls", "AppSidebar.xaml");
+        Assert.Contains("Text=\"PLANNING\"", sidebarXamlSections);
+        Assert.Contains("Text=\"SUPPORT\"", sidebarXamlSections);
+        Assert.DoesNotContain("Text=\"TIMETABLE\"", sidebarXamlSections);
+        Assert.DoesNotContain("Text=\"SYSTEM\"", sidebarXamlSections);
         Assert.Contains("SettingsSectionText.Visibility = descriptionVisibility;", sidebar);
-        Assert.Contains("SupportSectionText.Visibility = descriptionVisibility;", sidebar);
+        Assert.DoesNotContain("SupportSectionText", sidebar);
         Assert.Equal(5, breadcrumb.Split("FontSize=\"16\"", StringSplitOptions.None).Length - 1);
-        Assert.Contains("Style=\"{StaticResource SectionTitleTextStyle}\" VerticalAlignment=\"Center\"", savedTimetables);
-        Assert.Contains("Spacing=\"{StaticResource Space4}\" VerticalAlignment=\"Center\"", savedTimetables);
+        Assert.Contains("Style=\"{StaticResource TablePrimaryTextStyle}\" VerticalAlignment=\"Center\"", savedTimetables);
+        // A saved-timetable row is one line now - name and status badge - so the stacked panel
+        // that held the created and quality lines under it is gone.
+        Assert.Contains("Orientation=\"Horizontal\" Spacing=\"{StaticResource Space8}\" VerticalAlignment=\"Center\"", savedTimetables);
+        Assert.DoesNotContain("CreatedLine", savedTimetables);
+        Assert.DoesNotContain("QualityLine", savedTimetables);
     }
 
     [Fact]
@@ -188,21 +221,22 @@ public class WinUiNavigationAndLayoutContractTests
         var viewer = ReadWinUiFile("Views", "Pages", "TimetableViewerPage.xaml");
         var manualEdit = ReadWinUiFile("Views", "Pages", "ManualEditPage.xaml");
 
-        Assert.Contains("Margin=\"0,0,0,16\"", projectList);
-        Assert.Contains("x:Name=\"BrandPanel\" Height=\"86\"", sidebarXaml);
-        Assert.Contains("Target=\"BrandPanel.Background\" Value=\"Transparent\"", sidebarXaml);
-        Assert.Contains("Padding=\"28,18,16,14\"", sidebarXaml);
-        Assert.Contains("new Thickness(28, 9, 20, 9)", sidebarCode);
+        Assert.Contains("RowSpacing=\"{StaticResource Space8}\" Margin=\"0,0,0,12\"", projectList);
+        Assert.Contains("x:Name=\"BrandPanel\" Height=\"Auto\"", sidebarXaml);
+        Assert.Contains("x:Name=\"BrandMark\"", sidebarXaml);
+        Assert.Contains("Padding=\"{StaticResource CardPadding}\"", sidebarXaml);
+        Assert.Contains("new Thickness(12, 8, 12, 8)", sidebarCode);
         Assert.Contains("HeaderTextVerticalAlignment, Mode=OneWay", dataPanel);
         Assert.Contains("HeaderTextVerticalAlignmentProperty", dataPanelCode);
-        Assert.Contains("HeaderTextVerticalAlignment=\"Center\"", savedTimetables);
-        Assert.Contains("RowSpacing=\"{StaticResource Space8}\" Margin=\"0,-8,0,0\"", savedTimetables);
+        Assert.Contains("x:Name=\"SavedTimetableListPanel\"", savedTimetables);
+        // The list card now owns its own padded top section instead of a negative-margin grid.
+        Assert.Contains("Margin=\"16,16,16,12\"", savedTimetables);
         Assert.Contains("x:Name=\"ViewerZoomOutButton\"", viewer);
-        Assert.Contains("Glyph=\"&#xE738;\" FontSize=\"20\"", viewer);
-        Assert.Contains("Glyph=\"&#xE710;\" FontSize=\"20\"", viewer);
+        Assert.Contains("Glyph=\"&#xE738;\" FontSize=\"{StaticResource IconSizeToolbar}\"", viewer);
+        Assert.Contains("Glyph=\"&#xE710;\" FontSize=\"{StaticResource IconSizeToolbar}\"", viewer);
         Assert.Contains("x:Name=\"ManualZoomOutButton\"", manualEdit);
-        Assert.Contains("Glyph=\"&#xE738;\" FontSize=\"20\"", manualEdit);
-        Assert.Contains("Glyph=\"&#xE710;\" FontSize=\"20\"", manualEdit);
+        Assert.Contains("Glyph=\"&#xE738;\" FontSize=\"{StaticResource IconSizeToolbar}\"", manualEdit);
+        Assert.Contains("Glyph=\"&#xE710;\" FontSize=\"{StaticResource IconSizeToolbar}\"", manualEdit);
     }
 
     [Fact]
@@ -231,7 +265,8 @@ public class WinUiNavigationAndLayoutContractTests
 
         Assert.Contains("\"전체 시간표\", \"시간표\", \"홈 > 시간표 > 전체 시간표\"", routes);
         Assert.Contains("Title=\"전체 시간표\"", savedXaml);
-        Assert.Contains("현재 프로젝트: {project.Name}", savedCode);
+        // The project name is the breadcrumb's job now, not a caption under the page title.
+        Assert.DoesNotContain("현재 프로젝트", savedCode);
         Assert.Contains("NavigationService.Instance.Navigate(AppRoute.SavedTimetable);", projectInfo);
         Assert.DoesNotContain("SectionTitle(\"교과목 상세\")", course);
         Assert.Contains("BuildSectionCountPanel(item)", course);

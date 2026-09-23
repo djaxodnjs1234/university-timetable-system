@@ -1,4 +1,6 @@
+using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -15,6 +17,7 @@ public sealed partial class RoomManagementPage : Page
     private readonly ObservableCollection<RoomListRow> _roomsView = new();
     private bool _isRefreshing;
     private bool _hasRenderedList;
+    private bool _isDeleteInProgress;
     private bool _returnToReadiness;
     private bool _isLoadingRoomInfo;
     private long _lastListRevision = -1;
@@ -26,6 +29,7 @@ public sealed partial class RoomManagementPage : Page
     public RoomManagementPage()
     {
         InitializeComponent();
+        ActualThemeChanged += (_, _) => BuildDetail();
         RoomListView.ItemsSource = _roomsView;
         RoomIsLabToggle.Toggled += RoomInfoEditor_Changed;
         RoomCapacityNumberBox.ValueChanged += RoomInfoEditor_Changed;
@@ -44,7 +48,15 @@ public sealed partial class RoomManagementPage : Page
             ?? (e.Parameter as InputEntityNavigationIntent)?.EntityId);
     }
 
-    private void RefreshList(string? preferredRoomId = null)
+    private void RoomSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+    {
+        if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput)
+            return;
+
+        RefreshList(force: true);
+    }
+
+    private void RefreshList(string? preferredRoomId = null, bool force = false)
     {
         if (_isRefreshing)
             return;
@@ -54,16 +66,28 @@ public sealed partial class RoomManagementPage : Page
         {
             preferredRoomId ??= SelectedRoomItem?.Room.Id;
             var revision = Input.Workspace.Revision;
-            if (_hasRenderedList
+            if (!force
+                && _hasRenderedList
                 && _lastListRevision == revision
                 && string.Equals(_lastPreferredRoomId, preferredRoomId, StringComparison.Ordinal))
             {
                 return;
             }
 
-            var rows = Input.RoomItems
+            var search = RoomSearchBox?.Text?.Trim() ?? string.Empty;
+            var all = Input.RoomItems
                 .OrderBy(item => SortNumericFirst(item.Room.Id))
                 .ToList();
+            var rows = string.IsNullOrEmpty(search)
+                ? all
+                : all.Where(item =>
+                    item.HeaderName.Contains(search, StringComparison.CurrentCultureIgnoreCase)
+                    || item.HeaderId.Contains(search, StringComparison.CurrentCultureIgnoreCase))
+                    .ToList();
+
+            RoomResultCountText.Text = rows.Count == all.Count
+                ? $"{all.Count}개"
+                : $"{all.Count}개 중 {rows.Count}개";
 
             _roomsView.Clear();
             foreach (var row in rows)
@@ -211,11 +235,7 @@ public sealed partial class RoomManagementPage : Page
         if (!item.IsEditing)
         {
             var edit = new Button { Content = "수정", Style = (Style)Application.Current.Resources["OutlineButtonStyle"] };
-            edit.Click += (_, _) =>
-            {
-                Execute(Input.EditRoomCommand, item);
-                BuildDetail();
-            };
+            edit.Click += async (_, _) => await BeginRoomEditAsync(item);
             panel.Children.Add(edit);
         }
         else
@@ -252,79 +272,110 @@ public sealed partial class RoomManagementPage : Page
 
     private async Task DeleteRoomAsync(RoomItem item)
     {
-        var roomId = item.Room.Id;
-        var fixedRoomCourseCount = Input.Workspace.Courses.Count(course =>
-            course.FixedRooms.Contains(roomId, StringComparer.Ordinal));
-        var unavailableRoomCourseCount = Input.Workspace.Courses.Count(course =>
-            course.UnavailableRooms.Contains(roomId, StringComparer.Ordinal));
-        var impact = $"\n\n고정 강의실 연결 {fixedRoomCourseCount}개와 불가 강의실 연결 {unavailableRoomCourseCount}개가 함께 정리됩니다. 교과목 자체는 삭제되지 않습니다.";
-        if (!await ConfirmAsync("삭제 확인", $"강의실 '{Fallback(item.Room.Name, roomId)}'을 삭제할까요?{impact}", "삭제"))
+        if (_isDeleteInProgress)
             return;
 
-        var revision = Input.Workspace.Revision;
-        Execute(Input.DeleteRoomItemCommand, item);
-        if (Input.Workspace.Revision == revision)
+        _isDeleteInProgress = true;
+        try
         {
-            await ShowMessageAsync("삭제할 수 없음", string.IsNullOrWhiteSpace(Input.StatusMessage)
-                ? "이 강의실은 현재 교과목의 고정 또는 불가 강의실로 사용 중입니다. 교과목 설정을 먼저 변경하세요."
-                : Input.StatusMessage);
-            return;
-        }
+            var roomId = item.Room.Id;
+            var fixedRoomCourseCount = Input.Workspace.Courses.Count(course =>
+                course.FixedRooms.Contains(roomId, StringComparer.Ordinal));
+            var unavailableRoomCourseCount = Input.Workspace.Courses.Count(course =>
+                course.UnavailableRooms.Contains(roomId, StringComparer.Ordinal));
+            var impact = $"\n\n고정 강의실 연결 {fixedRoomCourseCount}개와 불가 강의실 연결 {unavailableRoomCourseCount}개가 함께 정리됩니다. 교과목 자체는 삭제되지 않습니다.";
+            if (!await ConfirmAsync("삭제 확인", $"강의실 '{Fallback(item.Room.Name, roomId)}'을 삭제할까요?{impact}", "삭제"))
+                return;
 
-        SelectedRoomItem = null;
-        _context.RefreshInput();
-        _context.InvalidateReadinessIssues();
-        RefreshList();
+            var revision = Input.Workspace.Revision;
+            Execute(Input.DeleteRoomItemCommand, item);
+            if (Input.Workspace.Revision == revision)
+            {
+                await ShowMessageAsync("삭제할 수 없음", string.IsNullOrWhiteSpace(Input.StatusMessage)
+                    ? "이 강의실은 현재 교과목의 고정 또는 불가 강의실로 사용 중입니다. 교과목 설정을 먼저 변경하세요."
+                    : Input.StatusMessage);
+                return;
+            }
+
+            SelectedRoomItem = null;
+            _context.RefreshInput();
+            _context.InvalidateReadinessIssues();
+            RefreshList();
+        }
+        catch (Exception ex)
+        {
+            await ShowMessageAsync("삭제 실패", $"강의실을 삭제할 수 없습니다.\n상세: {ex.Message}");
+        }
+        finally { _isDeleteInProgress = false; }
     }
 
-    private static Border Surface(UIElement child) =>
+    private async Task BeginRoomEditAsync(RoomItem item)
+    {
+        if (!ReferenceEquals(SelectedRoomItem, item))
+            return;
+
+        try
+        {
+            Execute(Input.EditRoomCommand, item);
+            if (!item.IsEditing && !string.IsNullOrWhiteSpace(Input.StatusMessage))
+            {
+                await ShowMessageAsync("수정할 수 없음", Input.StatusMessage);
+                return;
+            }
+
+            BuildDetail();
+        }
+        catch (Exception ex)
+        {
+            await ShowMessageAsync("수정 실패", $"강의실 편집을 시작할 수 없습니다.\n상세: {ex.Message}");
+        }
+    }
+
+    private Border Surface(UIElement child) =>
         new()
         {
-            Background = (Brush)Application.Current.Resources["SurfaceSubtleBrush"],
-            BorderBrush = (Brush)Application.Current.Resources["BorderSubtleBrush"],
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(4),
+            Background = ThemeBrushes.Get(this, "SurfaceSubtleBrush"),
+            BorderThickness = new Thickness(0),
+            CornerRadius = AppRadii.Input,
             Padding = new Thickness(12),
             Child = child,
         };
 
-    private static TextBlock SectionTitle(string text) =>
+    private TextBlock SectionTitle(string text) =>
         new()
         {
             Text = text,
-            FontSize = 12,
+            FontSize = 13,
             FontWeight = FontWeights.SemiBold,
-            Foreground = (Brush)Application.Current.Resources["InkSecondaryBrush"],
+            Foreground = ThemeBrushes.Get(this, "InkSecondaryBrush"),
         };
 
-    private static UIElement ReadOnlyValue(string text) =>
+    private UIElement ReadOnlyValue(string text) =>
         new Border
         {
-            Background = (Brush)Application.Current.Resources["SurfaceSubtleBrush"],
-            BorderBrush = (Brush)Application.Current.Resources["BorderSubtleBrush"],
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(4),
+            Background = ThemeBrushes.Get(this, "SurfaceSubtleBrush"),
+            BorderThickness = new Thickness(0),
+            CornerRadius = AppRadii.Input,
             Padding = new Thickness(8, 6, 8, 6),
             Child = new TextBlock { Text = text, TextWrapping = TextWrapping.WrapWholeWords },
         };
 
-    private static UIElement ReadOnlyBlock(string text) =>
+    private UIElement ReadOnlyBlock(string text) =>
         new Border
         {
-            Background = (Brush)Application.Current.Resources["SurfaceSubtleBrush"],
-            BorderBrush = (Brush)Application.Current.Resources["BorderSubtleBrush"],
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(4),
+            Background = ThemeBrushes.Get(this, "SurfaceSubtleBrush"),
+            BorderThickness = new Thickness(0),
+            CornerRadius = AppRadii.Input,
             Padding = new Thickness(10),
             Child = new TextBlock { Text = text, TextWrapping = TextWrapping.WrapWholeWords },
         };
 
-    private static TextBlock StatusText(string text) =>
+    private TextBlock StatusText(string text) =>
         new()
         {
             Text = text,
             TextWrapping = TextWrapping.WrapWholeWords,
-            Foreground = (Brush)Application.Current.Resources["ErrorBrush"],
+            Foreground = ThemeBrushes.Get(this, "ErrorBrush"),
             FontSize = 12,
         };
 

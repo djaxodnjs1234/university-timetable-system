@@ -7,6 +7,8 @@ using TimetableScheduler.Domain;
 
 namespace TimetableScheduler.Data;
 
+public sealed record SchoolOnboardingRecord(bool IsCompleted, string SchoolName);
+
 public sealed class SqliteRepository
 {
     private const int ProjectMigrationVersion = 1;
@@ -27,6 +29,7 @@ public sealed class SqliteRepository
     private const int TimetableAssignmentSlotsVersion = 13;
     private static readonly string TimetableAssignmentSlotsChecksum = Convert.ToHexString(
         SHA256.HashData(Encoding.UTF8.GetBytes(SqliteSchema.TimetableAssignmentSlotsV13)));
+    private const int SchoolOnboardingSettingsVersion = 14;
     private const int SnapshotSchemaVersion = 1;
     private const string LegacyProjectId = ProjectScope.LegacyProjectId;
     private const string LegacyDepartmentId = "legacy-department";
@@ -69,7 +72,8 @@ public sealed class SqliteRepository
         {
             var requiresActivityCategoryMigration = NeedsMigration(SavedTimetableActivityCategoriesVersion);
             var requiresAssignmentSlotsMigration = NeedsMigration(TimetableAssignmentSlotsVersion);
-            if (requiresActivityCategoryMigration || requiresAssignmentSlotsMigration)
+            var requiresSchoolOnboardingSettingsMigration = NeedsMigration(SchoolOnboardingSettingsVersion);
+            if (requiresActivityCategoryMigration || requiresAssignmentSlotsMigration || requiresSchoolOnboardingSettingsMigration)
                 LastMigrationBackupPath = CreatePreMigrationBackup();
             using var current = Open();
             current.Execute("PRAGMA journal_mode = WAL");
@@ -78,6 +82,8 @@ public sealed class SqliteRepository
                 MigrateSavedTimetableActivityCategories(current);
             if (requiresAssignmentSlotsMigration)
                 MigrateTimetableAssignmentSlots(current);
+            if (requiresSchoolOnboardingSettingsMigration)
+                MigrateSchoolOnboardingSettings(current);
             ValidateUnifiedSchema(current);
             return;
         }
@@ -136,6 +142,7 @@ public sealed class SqliteRepository
         using var unified = Open();
         MigrateSavedTimetableActivityCategories(unified);
         MigrateTimetableAssignmentSlots(unified);
+        MigrateSchoolOnboardingSettings(unified);
         ValidateUnifiedSchema(unified);
     }
 
@@ -168,6 +175,27 @@ public sealed class SqliteRepository
                        VALUES (1, @ProjectId)
                        ON CONFLICT(Id) DO UPDATE SET LastActiveProjectId = excluded.LastActiveProjectId",
             new { ProjectId = validProjectId });
+    }
+
+    public SchoolOnboardingRecord LoadSchoolOnboarding()
+    {
+        using var conn = Open();
+        var row = conn.QueryFirstOrDefault<dynamic>(
+            "SELECT SchoolOnboardingCompleted, SchoolName FROM AppSettings WHERE Id = 1");
+        return row is null
+            ? new SchoolOnboardingRecord(false, "")
+            : new SchoolOnboardingRecord((long)row.SchoolOnboardingCompleted != 0, (string?)row.SchoolName ?? "");
+    }
+
+    public void SaveSchoolOnboarding(string schoolName)
+    {
+        using var conn = Open();
+        conn.Execute(@"INSERT INTO AppSettings (Id, SchoolOnboardingCompleted, SchoolName)
+                       VALUES (1, 1, @SchoolName)
+                       ON CONFLICT(Id) DO UPDATE SET
+                           SchoolOnboardingCompleted = 1,
+                           SchoolName = excluded.SchoolName",
+            new { SchoolName = schoolName.Trim() });
     }
 
     private bool NeedsProjectMigration()
@@ -858,6 +886,27 @@ public sealed class SqliteRepository
                     Checksum = TimetableAssignmentSlotsChecksum,
                     AppliedAt = DateTime.UtcNow.ToString("O"),
                 }, tx);
+            tx.Commit();
+        }
+        catch
+        {
+            tx.Rollback();
+            throw;
+        }
+    }
+
+    private static void MigrateSchoolOnboardingSettings(SqliteConnection conn)
+    {
+        if (IsMigrationApplied(conn, SchoolOnboardingSettingsVersion))
+            return;
+
+        using var tx = conn.BeginTransaction();
+        try
+        {
+            conn.Execute(SqliteSchema.SchoolOnboardingSettingsV14, transaction: tx);
+            conn.Execute(@"INSERT INTO SchemaMigrations(Version,Name,Checksum,AppliedAt,AppVersion)
+                           VALUES(@Version,'school-onboarding-settings','v14-school-onboarding-settings',@AppliedAt,NULL)",
+                new { Version = SchoolOnboardingSettingsVersion, AppliedAt = DateTime.UtcNow.ToString("O") }, tx);
             tx.Commit();
         }
         catch

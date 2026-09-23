@@ -8,9 +8,9 @@
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <StackPanel Spacing="{StaticResource Space4}">
+        <StackPanel VerticalAlignment="Center">
             <TextBlock
-                Text="{x:Bind Title}"
+                x:Name="TitleText"
                 Style="{StaticResource PageTitleTextStyle}"
                 TextTrimming="CharacterEllipsis"
                 TextWrapping="WrapWholeWords"
@@ -23,15 +23,20 @@
             VerticalAlignment="Center"
             Spacing="{StaticResource Space8}">
             <TextBlock
-                Text="{x:Bind Label}"
+                x:Name="LabelText"
                 Style="{StaticResource CaptionTextStyle}"
                 HorizontalAlignment="Right"
                 TextTrimming="CharacterEllipsis" />
             <TextBlock
-                Text="{x:Bind Value}"
+                x:Name="ValueText"
                 Style="{StaticResource BodyStrongTextStyle}"
                 HorizontalAlignment="Right"
                 TextTrimming="CharacterEllipsis" />
+            <!-- Page-level actions: the reference puts the primary CTA on the title row. -->
+            <ContentPresenter
+                x:Name="ActionPresenter"
+                Content="{x:Bind ActionContent, Mode=OneWay}"
+                HorizontalAlignment="Right" />
         </StackPanel>
     </Grid>
 </UserControl>

@@ -369,6 +369,11 @@ CREATE INDEX IX_VersionAssignmentSlots_ParentSequence
     ON TimetableVersionAssignmentSlots(TimetableVersionId, SlotSequence);
 ";
 
+    public const string SchoolOnboardingSettingsV14 = @"
+ALTER TABLE AppSettings ADD COLUMN SchoolOnboardingCompleted INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE AppSettings ADD COLUMN SchoolName TEXT NULL;
+";
+
     public const string ProjectScopedStorage = @"
 CREATE TABLE IF NOT EXISTS ProjectCrossGroups (
     ProjectId   TEXT NOT NULL,

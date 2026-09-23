@@ -13,6 +13,9 @@ public sealed class NavigationService
 {
     private Frame? _frame;
     private string? _currentRouteKey;
+    private string? _currentParentRoute;
+    private readonly Dictionary<string, string?> _taskParents = new();
+    private bool _isParentNavigation;
 
     public static NavigationService Instance { get; } = new();
 
@@ -21,6 +24,7 @@ public sealed class NavigationService
 
     public bool CanGoBack => _frame?.CanGoBack == true;
     public string? CurrentRouteKey => _currentRouteKey;
+    public string? CurrentParentRoute => _currentParentRoute;
 
     public void Initialize(Frame frame)
     {
@@ -42,6 +46,11 @@ public sealed class NavigationService
 
     public bool Navigate(string routeKey, object? parameter = null)
     {
+        if (_currentRouteKey != routeKey && App.GetRequiredService<SchedulerAppContext>().Input.IsSolving)
+        {
+            RaiseNavigationFailed("자동 편성을 중지하거나 완료한 뒤 이동할 수 있습니다.");
+            return false;
+        }
         if (_frame is null)
         {
             RaiseNavigationFailed("Shell Navigation Frame이 초기화되지 않았습니다.");
@@ -63,6 +72,7 @@ public sealed class NavigationService
 
         try
         {
+            RememberTaskParent(routeKey);
             if (parameter is null && NavigateToExistingBackStackRoute(route))
                 return true;
 
@@ -100,8 +110,58 @@ public sealed class NavigationService
     public bool NavigateExitingTimetableCreationWorkflow(string routeKey, object? parameter = null) =>
         ExitTimetableCreationWorkflowForNavigation(() => Navigate(routeKey, parameter));
 
+    public bool NavigateReplacingCurrentExitingTimetableCreationWorkflow(string routeKey) =>
+        ExitTimetableCreationWorkflowForNavigation(() => NavigateReplacingCurrent(routeKey));
+
     public bool GoBackExitingTimetableCreationWorkflow() =>
         ExitTimetableCreationWorkflowForNavigation(GoBack);
+
+    /// <summary>
+    /// Moves to the hierarchical parent screen. Uses the frame back stack only when its previous
+    /// entry already is that parent, so the parent keeps its scroll and selection state; otherwise
+    /// it navigates there directly. The 시간표 생성 workflow survives unless the caller says the
+    /// destination leaves it.
+    /// </summary>
+    public bool NavigateToParent(string parentRouteKey, bool preserveCreationWorkflow)
+    {
+        bool MoveToParent() => IsPreviousBackStackRoute(parentRouteKey)
+            ? GoBack()
+            : Navigate(parentRouteKey);
+
+        var previousParent = _currentParentRoute;
+        _isParentNavigation = true;
+        bool navigated;
+        try
+        {
+            navigated = preserveCreationWorkflow
+                ? MoveToParent()
+                : ExitTimetableCreationWorkflowForNavigation(MoveToParent);
+        }
+        finally
+        {
+            _isParentNavigation = false;
+        }
+        if (navigated)
+            _currentParentRoute = _taskParents.TryGetValue(parentRouteKey, out var parent) ? parent : null;
+        else
+            _currentParentRoute = previousParent;
+        return navigated;
+    }
+
+    private void RememberTaskParent(string targetRoute)
+    {
+        if (_isParentNavigation)
+            return;
+
+        var parent = AppBackPolicy.GetContextParent(_currentRouteKey, targetRoute);
+        _currentParentRoute = parent;
+        _taskParents[targetRoute] = parent;
+    }
+
+    private bool IsPreviousBackStackRoute(string routeKey) =>
+        _frame?.BackStack.Count > 0 &&
+        AppRouteRegistry.TryGetByPageType(_frame.BackStack[^1].SourcePageType, out AppRouteDefinition route) &&
+        route.Key == routeKey;
 
     private static bool ExitTimetableCreationWorkflowForNavigation(Func<bool> navigate)
     {
@@ -213,6 +273,8 @@ public sealed class NavigationService
             if (e.Content is not null && AppRouteRegistry.TryGetByPageType(e.Content.GetType(), out AppRouteDefinition route))
             {
                 _currentRouteKey = route.Key;
+                if (_taskParents.TryGetValue(route.Key, out var parent))
+                    _currentParentRoute = parent;
                 RaiseNavigated(route);
             }
         }

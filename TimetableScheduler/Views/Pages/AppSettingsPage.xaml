@@ -4,49 +4,85 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:c="using:TimetableScheduler.Controls">
     <ScrollViewer Padding="{StaticResource CardPadding}">
-        <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
-            <c:AppBreadcrumb />
+        <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space16}">
             <c:PageHeader
                 Eyebrow="설정"
-                Title="앱 설정"
-                Description="앱 전체에 적용되는 테마와 언어를 관리합니다." />
+                Title="앱 설정" />
 
-            <Grid ColumnSpacing="{StaticResource Space24}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
+            <!-- The reference groups settings under ruled section headings, one row per setting. -->
+            <Border Style="{StaticResource SurfaceCardStyle}">
+                <StackPanel Spacing="{StaticResource Space24}">
+                    <StackPanel Spacing="{StaticResource Space16}">
+                        <StackPanel Spacing="{StaticResource Space8}">
+                            <TextBlock Text="테마" Style="{StaticResource SectionTitleTextStyle}" />
+                            <Border Height="1" Background="{ThemeResource BorderBrush}" />
+                        </StackPanel>
+                        <Grid ColumnSpacing="{StaticResource Space24}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="{StaticResource Space4}" VerticalAlignment="Center">
+                                <TextBlock Text="화면 테마" Style="{StaticResource BodyStrongTextStyle}" />
+                                <TextBlock
+                                    x:Name="ThemeStatusText"
+                                    Style="{StaticResource CaptionTextStyle}"
+                                    Foreground="{ThemeResource InkSecondaryBrush}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ComboBox
+                                x:Name="ThemeComboBox"
+                                Grid.Column="1"
+                                Width="220"
+                                MinWidth="0"
+                                VerticalAlignment="Center"
+                                DisplayMemberPath="Display"
+                                SelectionChanged="ThemeComboBox_SelectionChanged"
+                                AutomationProperties.Name="화면 테마" />
+                        </Grid>
+                    </StackPanel>
 
-                <c:DataPanel Title="테마" Description="앱 화면 테마를 선택합니다.">
-                    <StackPanel Spacing="{StaticResource Space12}">
-                        <ComboBox
-                            x:Name="ThemeComboBox"
-                            Header="테마"
-                            DisplayMemberPath="Display"
-                            SelectionChanged="ThemeComboBox_SelectionChanged" />
+                    <StackPanel Spacing="{StaticResource Space16}">
+                        <StackPanel Spacing="{StaticResource Space8}">
+                            <TextBlock Text="언어" Style="{StaticResource SectionTitleTextStyle}" />
+                            <Border Height="1" Background="{ThemeResource BorderBrush}" />
+                        </StackPanel>
+                        <Grid ColumnSpacing="{StaticResource Space24}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="{StaticResource Space4}" VerticalAlignment="Center">
+                                <TextBlock Text="표시 언어" Style="{StaticResource BodyStrongTextStyle}" />
+                                <TextBlock
+                                    Text="앱의 모든 메뉴와 안내 문구가 선택한 언어로 표시됩니다."
+                                    Style="{StaticResource CaptionTextStyle}"
+                                    Foreground="{ThemeResource InkSecondaryBrush}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ComboBox
+                                x:Name="LanguageComboBox"
+                                Grid.Column="1"
+                                Width="220"
+                                MinWidth="0"
+                                VerticalAlignment="Center"
+                                DisplayMemberPath="Display"
+                                IsEnabled="False"
+                                AutomationProperties.Name="표시 언어" />
+                        </Grid>
                         <TextBlock
-                            x:Name="ThemeStatusText"
+                            Text="※ 현재 제공 언어는 한국어뿐입니다."
                             Style="{StaticResource CaptionTextStyle}"
-                            Foreground="{StaticResource InkSecondaryBrush}"
                             TextWrapping="Wrap" />
                     </StackPanel>
-                </c:DataPanel>
 
-                <c:DataPanel Grid.Column="1" Title="언어" Description="앱 표시 언어를 확인합니다.">
-                    <StackPanel Spacing="{StaticResource Space12}">
-                        <ComboBox
-                            x:Name="LanguageComboBox"
-                            Header="언어"
-                            DisplayMemberPath="Display"
-                            IsEnabled="False" />
-                        <TextBlock
-                            Text="현재 제공 언어는 한국어입니다."
-                            Style="{StaticResource CaptionTextStyle}"
-                            Foreground="{StaticResource InkSecondaryBrush}"
-                            TextWrapping="Wrap" />
-                    </StackPanel>
-                </c:DataPanel>
-            </Grid>
+                    <!-- No save button: the theme is written and applied the moment it is chosen. -->
+                    <TextBlock
+                        Text="설정을 바꾸면 바로 저장되고 앱 전체에 즉시 적용됩니다."
+                        Style="{StaticResource CaptionTextStyle}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 </Page>
