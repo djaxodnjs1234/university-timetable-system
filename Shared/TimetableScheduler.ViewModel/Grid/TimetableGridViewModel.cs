@@ -14,6 +14,7 @@ public sealed partial class TimetableGridViewModel : ObservableObject
         SchedulePolicyRules.StaticLunchPeriodsByDay(SchedulePolicy.Default, Constants.Days);
 
     public ObservableCollection<SlotCellViewModel> Cells { get; } = new();
+    public UnifiedTimetableViewModel VisualGrid { get; } = new();
     public event EventHandler? Rebuilt;
 
     public TimetableGridViewModel()
@@ -71,12 +72,16 @@ public sealed partial class TimetableGridViewModel : ObservableObject
             .ToHashSet(StringComparer.Ordinal);
         var professorNames = BuildNameMap(professors);
         var roomNames = BuildNameMap(rooms);
+        var acceptedAssignments = new List<SolutionAssignment>();
+        var acceptedCourseKeys = new HashSet<string>(StringComparer.Ordinal);
         // group by (course metadata key, day, period) -> set of rooms (for multi-room courses)
         var roomsBySlot = new Dictionary<(string CourseKey, int Day, int Period), HashSet<string>>();
         foreach (var (a, courseKey) in assignmentCourseKeys)
         {
             if (!courseMap.TryGetValue(courseKey, out var c)) continue;
             if (accept != null && !accept(c, a.RoomId)) continue;
+            acceptedAssignments.Add(a);
+            acceptedCourseKeys.Add(courseKey);
             var key = (courseKey, a.Day, a.Period);
             if (!roomsBySlot.TryGetValue(key, out var set))
                 roomsBySlot[key] = set = new HashSet<string>();
@@ -101,6 +106,14 @@ public sealed partial class TimetableGridViewModel : ObservableObject
                 c, slotRooms, rs, professorNames, roomNames,
                 showSectionLabel: multiSectionBaseIds.Contains(DomainHelpers.BaseId(c.Id))));
         }
+
+        VisualGrid.Render(
+            acceptedAssignments,
+            acceptedCourseKeys.Select(key => courseMap[key]).Distinct().ToList(),
+            professors,
+            rooms,
+            SchedulePolicy,
+            LunchPeriodsByDay);
 
         Rebuilt?.Invoke(this, EventArgs.Empty);
     }

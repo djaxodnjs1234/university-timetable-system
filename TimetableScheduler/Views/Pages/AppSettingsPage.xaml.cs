@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Navigation;
+using TimetableScheduler.Dialogs;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
 
@@ -48,10 +49,11 @@ public sealed partial class AppSettingsPage : Page
             ThemeStatusText.Text = ThemeDescription(theme);
             var identity = SchoolOnboardingSettings.Current;
             SchoolIdentityStatusText.Text = identity.IsCompleted
-                ? $"{identity.SchoolName} · {identity.ContactPersonName}"
+                ? string.IsNullOrWhiteSpace(identity.SchoolName)
+                    ? identity.ContactPersonName
+                    : $"{identity.SchoolName} · {identity.ContactPersonName}"
                 : "학교와 담당자가 입력되지 않았습니다.";
-            ResetSchoolIdentityButton.IsEnabled = !string.IsNullOrWhiteSpace(identity.SchoolName)
-                || !string.IsNullOrWhiteSpace(identity.ContactPersonName);
+            ResetSchoolIdentityButton.IsEnabled = true;
         }
         finally
         {
@@ -87,6 +89,12 @@ public sealed partial class AppSettingsPage : Page
         Render();
         if (App.MainWindow is MainWindow mainWindow)
             mainWindow.RefreshSchoolIdentity();
+
+        var onboardingDialog = new SchoolOnboardingDialog { XamlRoot = XamlRoot };
+        await onboardingDialog.ShowAsync();
+        Render();
+        if (App.MainWindow is MainWindow refreshedMainWindow)
+            refreshedMainWindow.RefreshSchoolIdentity();
     }
 
     private static string ThemeDescription(AppThemePreference theme) =>

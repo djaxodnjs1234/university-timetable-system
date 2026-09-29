@@ -17,7 +17,7 @@ namespace TimetableScheduler.Controls;
 
 public sealed partial class RealTimetableGrid : UserControl
 {
-    private const double MinZoomScale = 0.5;
+    private const double MinZoomScale = 0.4;
     private const double MaxZoomScale = 2.0;
     private const double PeriodColumnWidth = 40;
     private const double TimeColumnWidth = 82;
@@ -210,20 +210,7 @@ public sealed partial class RealTimetableGrid : UserControl
 
     public void SetGrid(TimetableGridViewModel? model, string title = "시간표")
     {
-        if (ReferenceEquals(_model, model)
-            && _unifiedModel is null
-            && string.Equals(TitleText.Text, title, StringComparison.Ordinal))
-        {
-            return;
-        }
-
-        UnsubscribeModels();
-        _model = model;
-        if (_model is not null)
-            _model.Rebuilt += Model_Rebuilt;
-
-        SetTitle(title);
-        Render();
+        SetGrid(model?.VisualGrid, title);
     }
 
     public void SetGrid(UnifiedTimetableViewModel? model, string title = "시간표")

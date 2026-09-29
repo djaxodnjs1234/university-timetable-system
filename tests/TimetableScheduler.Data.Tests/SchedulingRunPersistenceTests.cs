@@ -80,12 +80,35 @@ public sealed class SchedulingRunPersistenceTests : IDisposable
         Assert.Equal("candidate-1", version.SourceCandidateId);
     }
 
+    [Fact]
+    public void PromoteCandidate_DifferentCandidatesCanEachBeSaved()
+    {
+        var repo = new SqliteRepository(_db);
+        repo.EnsureCreated();
+        var run = BuildRun("run-1", ProjectScope.LegacyProjectId);
+        repo.CreateSchedulingRun(run);
+        repo.CompleteSchedulingRun(run.Id, "COMPLETED",
+            new[] { BuildCandidate(run.Id, "candidate-1"), BuildCandidate(run.Id, "candidate-2", 2) },
+            new[]
+            {
+                new SchedulingCandidateAssignmentRecord("candidate-1", 0, "C1", 0, 1, "R1", "A1"),
+                new SchedulingCandidateAssignmentRecord("candidate-2", 0, "C2", 1, 2, "R2", "A2")
+            });
+
+        var first = repo.PromoteSchedulingCandidate(ProjectScope.LegacyProjectId, run.Id, "candidate-1", "후보 1");
+        var second = repo.PromoteSchedulingCandidate(ProjectScope.LegacyProjectId, run.Id, "candidate-2", "후보 2");
+
+        Assert.NotEqual(first.Id, second.Id);
+        Assert.Equal(2, repo.LoadSavedTimetables().Count);
+        Assert.Equal("candidate-2", repo.LoadLatestSchedulingRun(ProjectScope.LegacyProjectId)!.Run.SelectedCandidateId);
+    }
+
     private static SchedulingRunRecord BuildRun(string id, string projectId) => new(
         id, projectId, DateTime.UtcNow, null, "RUNNING", 7, 45, 3, 20260817, 60, 1.75,
         JsonSerializer.Serialize(AppData.Empty()));
 
-    private static SchedulingCandidateRecord BuildCandidate(string runId, string id) =>
-        new(id, runId, 1, 9.5, 1, 2, 3, 3.5, "{}");
+    private static SchedulingCandidateRecord BuildCandidate(string runId, string id, int rank = 1) =>
+        new(id, runId, rank, 9.5, 1, 2, 3, 3.5, "{}");
 
     public void Dispose()
     {

@@ -33,9 +33,10 @@ public sealed partial class AppSidebar : UserControl
         var schoolName = SchoolOnboardingSettings.SchoolName;
         var contactPersonName = SchoolOnboardingSettings.ContactPersonName;
         ProjectContextText.Text = string.IsNullOrWhiteSpace(schoolName)
-            ? ""
+            ? $"담당: {contactPersonName}"
             : $"학교: {schoolName}{Environment.NewLine}담당: {contactPersonName}";
         ProjectContextText.Visibility = string.IsNullOrWhiteSpace(schoolName)
+            && string.IsNullOrWhiteSpace(contactPersonName)
             ? Visibility.Collapsed
             : Visibility.Visible;
     }

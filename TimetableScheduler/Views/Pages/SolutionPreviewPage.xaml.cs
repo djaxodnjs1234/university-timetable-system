@@ -16,7 +16,9 @@ public sealed partial class SolutionPreviewPage : Page
     {
         InitializeComponent();
         NavigationIntent.Attach(this);
-        SolutionPreviewGrid.FitRowsToAvailableHeight = true;
+        // Candidate review favors legibility over squeezing every period into one viewport.
+        // The grid keeps its full row height and uses its built-in vertical scroll bar as needed.
+        SolutionPreviewGrid.FitRowsToAvailableHeight = false;
         KeepCurrentSolutionButton.Click += KeepCurrentSolutionButton_Click;
         SelectCurrentSolutionButton.Click += SelectCurrentSolutionButton_Click;
         PreviousSolutionButton.Click += (_, _) => MoveSelection(-1);

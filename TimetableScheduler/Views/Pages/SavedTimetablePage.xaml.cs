@@ -12,7 +12,7 @@ namespace TimetableScheduler.Views.Pages;
 
 public sealed partial class SavedTimetablePage : Page
 {
-    private const double PreviewZoomScale = 0.5;
+    private const double PreviewZoomScale = 0.4;
 
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
     private readonly UnifiedTimetableViewModel _previewGrid = new() { ExpandAllGrades = true };

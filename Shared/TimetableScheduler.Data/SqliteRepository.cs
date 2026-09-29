@@ -191,7 +191,6 @@ public sealed class SqliteRepository
             ? new SchoolOnboardingRecord(false, "")
             : new SchoolOnboardingRecord(
                 (long)row.SchoolOnboardingCompleted != 0
-                && !string.IsNullOrWhiteSpace((string?)row.SchoolName)
                 && !string.IsNullOrWhiteSpace((string?)row.ContactPersonName),
                 (string?)row.SchoolName ?? "",
                 (string?)row.ContactPersonName ?? "");
@@ -199,7 +198,6 @@ public sealed class SqliteRepository
 
     public SchoolOnboardingRecord SaveSchoolOnboarding(string schoolName, string contactPersonName)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(schoolName);
         ArgumentException.ThrowIfNullOrWhiteSpace(contactPersonName);
 
         using var conn = Open();
@@ -2318,6 +2316,16 @@ public sealed class SqliteRepository
             ?? throw new InvalidOperationException("자동 편성 실행 기록을 찾을 수 없습니다.");
         var candidate = conn.QueryFirstOrDefault<dynamic>("SELECT * FROM SchedulingCandidates WHERE Id = @CandidateId AND RunId = @RunId", new { CandidateId = candidateId, RunId = runId }, tx)
             ?? throw new InvalidOperationException("선택한 후보를 찾을 수 없습니다.");
+        var existingTimetableId = conn.QueryFirstOrDefault<string>(@"SELECT v.SavedTimetableId
+            FROM TimetableVersions v
+            JOIN SavedTimetables s ON s.Id = v.SavedTimetableId
+            WHERE s.ProjectId = @ProjectId AND v.SourceCandidateId = @CandidateId
+            ORDER BY v.Version DESC LIMIT 1", new { ProjectId = projectId, CandidateId = candidateId }, tx);
+        if (!string.IsNullOrWhiteSpace(existingTimetableId))
+        {
+            tx.Commit();
+            return LoadSavedTimetables(projectId).Single(timetable => timetable.Id == existingTimetableId);
+        }
         var rows = conn.Query<dynamic>(@"SELECT a.*,pc.CourseCode AS CourseId FROM SchedulingCandidateAssignments a
             JOIN ProjectCourseSections s ON s.ProjectId=a.ProjectId AND s.CourseSectionId=a.CourseSectionId
             JOIN ProjectCourses pc ON pc.ProjectId=s.ProjectId AND pc.ProjectCourseId=s.ProjectCourseId
@@ -2337,8 +2345,8 @@ public sealed class SqliteRepository
         conn.Execute(@"INSERT INTO TimetableVersionAssignmentSlots(TimetableVersionId,AssignmentId,SlotSequence,ProjectId,Day,Period,RoomId)
             SELECT @VersionId,AssignmentId,Sequence,ProjectId,Day,Period,RoomId
             FROM SchedulingCandidateAssignments WHERE CandidateId=@CandidateId",new { VersionId=versionId,CandidateId=candidateId },tx);
-        conn.Execute("UPDATE SchedulingRuns SET SelectedCandidateId = @CandidateId WHERE Id = @RunId",
-            new { CandidateId = candidateId, RunId = runId }, tx);
+        conn.Execute("UPDATE SchedulingRuns SET SelectedCandidateId = @CandidateId, SavedTimetableId = @TimetableId WHERE Id = @RunId",
+            new { CandidateId = candidateId, TimetableId = timetableId, RunId = runId }, tx);
         tx.Commit();
         return new SavedTimetableRecord(timetableId, name.Trim(), createdAt, rows, new List<SavedManualCrossLinkRow>(), ReadSnapshot((string)run.SnapshotJson,(long)run.SnapshotSchemaVersion),
             JsonSerializer.Deserialize<Dictionary<int, int>>((string)candidate.LunchPeriodsJson), createdAt);

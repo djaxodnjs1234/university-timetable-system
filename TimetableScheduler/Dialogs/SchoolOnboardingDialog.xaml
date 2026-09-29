@@ -2,36 +2,94 @@
     x:Class="TimetableScheduler.Dialogs.SchoolOnboardingDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="운영 정보 입력"
-    PrimaryButtonText="입력 완료"
-    SecondaryButtonText="다음에 입력"
-    DefaultButton="Primary"
-    PrimaryButtonClick="OnPrimaryButtonClick">
-    <StackPanel Spacing="{StaticResource Space12}">
-        <TextBlock Text="학교와 담당자를 입력해 주세요." Style="{StaticResource BodyStrongTextStyle}" />
-        <TextBlock
-            Text="입력 완료 후에는 직접 수정할 수 없습니다. 변경하려면 앱 설정에서 초기화한 뒤 다시 입력하세요."
-            Style="{StaticResource BodyTextStyle}"
-            TextWrapping="WrapWholeWords" />
-        <AutoSuggestBox
-            x:Name="SchoolNameInput"
-            Header="학교명"
-            PlaceholderText="학교 목록에서 선택하거나 검색하세요"
-            AutomationProperties.Name="학교명"
-            MaxSuggestionListHeight="320"
-            GotFocus="OnSchoolNameGotFocus"
-            TextChanged="OnSchoolNameTextChanged"
-            SuggestionChosen="OnSchoolNameSuggestionChosen" />
-        <TextBox
-            x:Name="ContactPersonNameInput"
-            Header="담당자명"
-            PlaceholderText="예: 홍길동"
-            AutomationProperties.Name="담당자명" />
-        <TextBlock
+    Title="{x:Null}"
+    PrimaryButtonText="{x:Null}"
+    SecondaryButtonText="{x:Null}"
+    DefaultButton="None"
+    Opened="Dialog_Opened"
+    Closed="Dialog_Closed">
+    <ContentDialog.Resources>
+        <x:Double x:Key="ContentDialogMinWidth">0</x:Double>
+        <x:Double x:Key="ContentDialogMaxWidth">720</x:Double>
+    </ContentDialog.Resources>
+    <Grid Background="Transparent" PointerPressed="DialogContent_PointerPressed">
+        <Button
+            x:Name="FocusSink"
+            Width="1"
+            Height="1"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            Opacity="0"
+            IsHitTestVisible="False"
+            IsTabStop="True"
+            UseSystemFocusVisuals="False" />
+        <StackPanel x:Name="DialogContent" Spacing="{StaticResource Space32}">
+            <StackPanel Spacing="{StaticResource Space12}">
+            <TextBlock Text="운영 정보 입력" Style="{StaticResource DisplayTextStyle}" />
+            <TextBlock
+                Text="시간표 편성 프로젝트 운영을 위한 기본 정보를 입력합니다."
+                Style="{StaticResource BodyTextStyle}"
+                Foreground="{ThemeResource InkSecondaryBrush}"
+                TextWrapping="WrapWholeWords" />
+            </StackPanel>
+
+            <StackPanel Spacing="{StaticResource Space24}">
+            <StackPanel Spacing="{StaticResource Space8}">
+                <TextBlock Text="학교명" Style="{StaticResource BodyStrongTextStyle}" />
+                <AutoSuggestBox
+                    x:Name="SchoolNameInput"
+                    Height="64"
+                    MinWidth="0"
+                    HorizontalAlignment="Stretch"
+                    VerticalContentAlignment="Center"
+                    FontFamily="{StaticResource AppFontRegular}"
+                    PlaceholderText="학교 목록에서 선택하거나 검색하세요"
+                    QueryIcon="Find"
+                    AutomationProperties.Name="학교명"
+                    MaxSuggestionListHeight="320"
+                    TextChanged="OnSchoolNameTextChanged"
+                    SuggestionChosen="OnSchoolNameSuggestionChosen" />
+            </StackPanel>
+
+            <StackPanel Spacing="{StaticResource Space8}">
+                <TextBlock Text="담당자명" Style="{StaticResource BodyStrongTextStyle}" />
+                <TextBox
+                    x:Name="ContactPersonNameInput"
+                    Height="64"
+                    HorizontalContentAlignment="Left"
+                    VerticalContentAlignment="Center"
+                    FontFamily="{StaticResource AppFontRegular}"
+                    PlaceholderText="예: 홍길동"
+                    AutomationProperties.Name="담당자명" />
+            </StackPanel>
+            </StackPanel>
+
+            <TextBlock
             x:Name="ValidationText"
             Visibility="Collapsed"
             Foreground="{ThemeResource ErrorBrush}"
             Style="{StaticResource CaptionTextStyle}"
             TextWrapping="WrapWholeWords" />
-    </StackPanel>
+
+            <StackPanel x:Name="ActionPanel" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space24}">
+            <Button
+                x:Name="SkipButton"
+                Content="다음에 입력"
+                Style="{StaticResource GhostButtonStyle}"
+                FontFamily="{StaticResource AppFontRegular}"
+                MinWidth="120"
+                MinHeight="56"
+                Click="SkipButton_Click" />
+            <Button
+                x:Name="CompleteButton"
+                Content="입력 완료"
+                Style="{StaticResource AccentButtonStyle}"
+                FontFamily="{StaticResource AppFontRegular}"
+                Width="180"
+                MinHeight="56"
+                CornerRadius="28"
+                Click="CompleteButton_Click" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
 </ContentDialog>
