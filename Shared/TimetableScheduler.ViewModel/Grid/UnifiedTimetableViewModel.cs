@@ -62,6 +62,8 @@ public sealed partial class UnifiedTimetableViewModel : ObservableObject
     public IReadOnlyList<DayGroup> DayGroups { get; private set; } = Array.Empty<DayGroup>();
 
     public IReadOnlyList<UnifiedCell> Cells { get; private set; } = Array.Empty<UnifiedCell>();
+    public IReadOnlyList<AcademicLevelDefinition> AcademicLevelDefinitions { get; private set; } =
+        AcademicLevels.DefaultDefinitions();
 
     public UnifiedCellKey? SelectedCell { get; private set; }
 
@@ -147,6 +149,8 @@ public sealed partial class UnifiedTimetableViewModel : ObservableObject
         IReadOnlyDictionary<int, int>? lunchPeriodsByDay = null)
     {
         SchedulePolicy = schedulePolicy ?? SchedulePolicy.Default;
+        AcademicLevelDefinitions = AcademicLevels.Normalize(SchedulePolicy.AcademicLevels);
+        var gradeValues = AcademicLevelDefinitions.Select(item => item.Grade).ToList();
         LunchPeriodsByDay = lunchPeriodsByDay
             ?? SchedulePolicyRules.StaticLunchPeriodsByDay(SchedulePolicy, Constants.Days);
         _lastAssignment = assignment;
@@ -154,7 +158,11 @@ public sealed partial class UnifiedTimetableViewModel : ObservableObject
         _lastProfessors = professors;
         _lastRooms = rooms;
 
-        var display = BuildSchoolFixedDisplayAssignments(assignment, courses, ExpandAllGrades);
+        var display = BuildSchoolFixedDisplayAssignments(
+            assignment,
+            courses,
+            ExpandAllGrades,
+            AcademicLevelDefinitions);
         var displayAssignments = display.Assignments;
         var displayCourses = display.Courses;
 
@@ -193,7 +201,7 @@ public sealed partial class UnifiedTimetableViewModel : ObservableObject
         // For each (day, grade), use the number of sub-columns needed by visual blocks.
         var maxWidth = new Dictionary<(int Day, int Grade), int>();
         for (int d = 0; d < Constants.Days; d++)
-            foreach (var g in AcademicLevels.AllGrades)
+            foreach (var g in gradeValues)
                 maxWidth[(d, g)] = 0;
 
         foreach (var block in visualBlocks)
@@ -209,7 +217,7 @@ public sealed partial class UnifiedTimetableViewModel : ObservableObject
         for (int d = 0; d < Constants.Days; d++)
         {
             var entries = new List<GradeColumn>();
-            foreach (var g in AcademicLevels.AllGrades)
+            foreach (var g in gradeValues)
             {
                 int w = maxWidth[(d, g)];
                 if (ExpandAllGrades && w == 0) w = 1;
@@ -259,7 +267,8 @@ public sealed partial class UnifiedTimetableViewModel : ObservableObject
         BuildSchoolFixedDisplayAssignments(
             IReadOnlyList<SolutionAssignment> assignments,
             IReadOnlyList<Course> courses,
-            bool expandAllGrades)
+            bool expandAllGrades,
+            IReadOnlyList<AcademicLevelDefinition> academicLevels)
     {
         var schoolFixedCourses = courses
             .Where(course => course.IsSchoolFixed && course.IsFixed && course.FixedSlots.Count > 0)
@@ -291,12 +300,12 @@ public sealed partial class UnifiedTimetableViewModel : ObservableObject
 
         foreach (var course in schoolFixedCourses.Where(course => course.SchoolFixedTargetGrade != SchoolFixedTimePolicy.AllGrades))
             foreach (var slot in course.FixedSlots)
-                if (AcademicLevels.AllGrades.Contains(course.SchoolFixedTargetGrade))
+                if (academicLevels.Any(item => item.Grade == course.SchoolFixedTargetGrade))
                     visibleGradesByDay[slot.Day].Add(course.SchoolFixedTargetGrade);
 
         if (expandAllGrades)
             foreach (var grades in visibleGradesByDay.Values)
-                foreach (var grade in AcademicLevels.AllGrades)
+                foreach (var grade in academicLevels.Select(item => item.Grade))
                     grades.Add(grade);
 
         var addedCourseIds = new HashSet<string>(StringComparer.Ordinal);
@@ -308,9 +317,9 @@ public sealed partial class UnifiedTimetableViewModel : ObservableObject
                     ? visibleGradesByDay[slot.Day].OrderBy(grade => grade).ToList()
                     : new List<int> { course.SchoolFixedTargetGrade };
                 if (grades.Count == 0)
-                    grades = AcademicLevels.AllGrades.ToList();
+                    grades = academicLevels.Select(item => item.Grade).ToList();
 
-                foreach (var grade in grades.Where(grade => AcademicLevels.AllGrades.Contains(grade)))
+                foreach (var grade in grades.Where(grade => academicLevels.Any(item => item.Grade == grade)))
                 {
                     var displayCourseId = SchoolFixedDisplayCourseId(course.Id, grade);
                     if (addedCourseIds.Add(displayCourseId))

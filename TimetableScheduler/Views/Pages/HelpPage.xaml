@@ -50,7 +50,7 @@
                                 TextWrapping="WrapWholeWords" />
                         </StackPanel>
                         <TextBlock
-                            Text="TIMETABLE AI v1.0.0 · Windows App SDK · 데이터베이스 v1.0"
+                            Text="대학 시간표 편성을 위한 안내와 지원을 제공합니다."
                             Style="{StaticResource CaptionTextStyle}"
                             TextWrapping="WrapWholeWords" />
                     </StackPanel>

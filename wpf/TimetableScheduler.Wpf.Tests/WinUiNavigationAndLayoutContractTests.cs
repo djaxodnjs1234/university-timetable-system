@@ -348,6 +348,44 @@ public class WinUiNavigationAndLayoutContractTests
         Assert.DoesNotContain("Description=\"Excel 가져오기 항목은", roomXaml);
     }
 
+    [Fact]
+    public void SlopUiAudit_UsesReadableMutedTextAndMeaningfulStateIndicators()
+    {
+        var colors = ReadWinUiFile("Styles", "Colors.xaml");
+        var spacing = ReadWinUiFile("Styles", "Spacing.xaml");
+        var buttons = ReadWinUiFile("Styles", "Buttons.xaml");
+        var import = ReadWinUiFile("Views", "Pages", "ExcelImportPage.xaml");
+        var importCode = ReadWinUiFile("Views", "Pages", "ExcelImportPage.xaml.cs");
+        var export = ReadWinUiFile("Views", "Pages", "ExportPage.xaml");
+        var exportCode = ReadWinUiFile("Views", "Pages", "ExportPage.xaml.cs");
+        var help = ReadWinUiFile("Views", "Pages", "HelpPage.xaml");
+        var failure = ReadWinUiFile("Views", "Pages", "AutoScheduleFailurePage.xaml");
+        var progress = ReadWinUiFile("Views", "Pages", "AutoScheduleProgressPage.xaml");
+        var settings = ReadWinUiFile("Views", "Pages", "AutoScheduleSettingsPage.xaml");
+
+        Assert.Contains("x:Key=\"InkMutedBrush\" Color=\"#657062\"", colors);
+        Assert.Contains("x:Key=\"InkMutedBrush\" Color=\"#858E82\"", colors);
+        Assert.Contains("x:Key=\"RadiusCircle36\"", spacing);
+        Assert.Contains("x:Key=\"RadiusCircle20\"", spacing);
+        Assert.Contains("x:Key=\"FinalizedCollectionButtonStyle\"", buttons);
+        Assert.Contains("Value=\"{ThemeResource SurfaceSubtleBrush}\"", buttons);
+        Assert.DoesNotContain("InfoBrush", buttons[buttons.IndexOf("FinalizedCollectionButtonStyle", StringComparison.Ordinal)..]);
+
+        Assert.Contains("x:Name=\"ExcelPreviewCounts\"", import);
+        Assert.DoesNotContain("ExcelCourseCountBadge", import);
+        Assert.Contains("ExcelCourseCountText.Text", importCode);
+        Assert.Contains("x:Name=\"ExportAssignmentCountText\"", export);
+        Assert.Contains("x:Name=\"ExportFileFormatText\"", export);
+        Assert.DoesNotContain("ExportStatusBadge", export);
+        Assert.Contains("ExportFileFormatText.Text", exportCode);
+
+        Assert.DoesNotContain("Windows App SDK", help);
+        Assert.DoesNotContain("데이터베이스 v1.0", help);
+        Assert.Contains("수정한 뒤 시간표 후보 생성을 다시 실행하세요.", failure);
+        Assert.Contains("생성 상태와 남은 시간을 확인하세요.", progress);
+        Assert.Contains("자동 편성에 사용할 기준을 확인하고 설정하세요.", settings);
+    }
+
     private static string ReadWinUiFile(params string[] relativeParts)
     {
         foreach (var start in new[]

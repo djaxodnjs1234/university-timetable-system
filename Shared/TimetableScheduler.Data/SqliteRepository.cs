@@ -1764,7 +1764,13 @@ public sealed class SqliteRepository
         {
             var policy = JsonSerializer.Deserialize<SchedulePolicy>(json);
             return policy != null && Enum.IsDefined(policy.LunchMode)
-                ? policy
+                ? policy with
+                {
+                    AcademicLevels = AcademicLevels.Normalize(policy.AcademicLevels).ToList(),
+                    NextAcademicLevelId = Math.Max(
+                        policy.NextAcademicLevelId,
+                        AcademicLevels.GradeValues(policy.AcademicLevels).DefaultIfEmpty(5).Max() + 1),
+                }
                 : SchedulePolicy.Default;
         }
         catch (JsonException)

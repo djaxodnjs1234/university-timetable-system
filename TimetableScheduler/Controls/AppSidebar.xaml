@@ -46,7 +46,7 @@
                         x:Name="BrandMark"
                         Width="36"
                         Height="36"
-                        CornerRadius="18"
+                        CornerRadius="{StaticResource RadiusCircle18}"
                         Background="{ThemeResource AccentLimeBrush}"
                         VerticalAlignment="Top">
                         <FontIcon Glyph="&#xE787;" FontSize="{StaticResource IconSizeInline}" Foreground="{ThemeResource InkOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />

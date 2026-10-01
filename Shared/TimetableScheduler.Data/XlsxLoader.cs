@@ -58,7 +58,9 @@ public static class XlsxLoader
         _ => new List<int> { hours },
     };
 
-    public static XlsxLoadResult Load(string path)
+    public static XlsxLoadResult Load(
+        string path,
+        IReadOnlyList<AcademicLevelDefinition>? academicLevels = null)
     {
         using var wb = new XLWorkbook(path);
         var sheet = wb.Worksheet(1);
@@ -96,7 +98,7 @@ public static class XlsxLoader
             var scheduleText = RequiredCell(row, headerMap, "강의시간(강의실)");
             var enrollment = OptionalPositiveInt(row, headerMap, "수강 인원", row.RowNumber());
 
-            if (!AcademicLevels.TryParse(gradeRaw, out var grade) || !AcademicLevels.AllGrades.Contains(grade))
+            if (!AcademicLevels.TryParse(gradeRaw, academicLevels, out var grade))
                 Fail($"Invalid grade at row {row.RowNumber()}: {gradeRaw}");
             var courseType = typeRaw == RequiredType ? MajorRequiredType : MajorElectiveType;
 

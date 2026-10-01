@@ -60,7 +60,7 @@ public sealed class WorkspaceService
 
     private void LoadFrom(AppData data)
     {
-        SchedulePolicy = data.SchedulePolicy;
+        SchedulePolicy = NormalizeSchedulePolicy(data.SchedulePolicy);
         Courses.Clear();
         foreach (var c in data.Courses) Courses.Add(CloneCourse(c));
         Professors.Clear();
@@ -79,7 +79,7 @@ public sealed class WorkspaceService
     {
         if (_repo == null) return;
         var data = _repo.LoadAll(ActiveProjectId);
-        SchedulePolicy = data.SchedulePolicy;
+        SchedulePolicy = NormalizeSchedulePolicy(data.SchedulePolicy);
         Courses.Clear();
         foreach (var c in data.Courses) Courses.Add(c);
         Professors.Clear();
@@ -446,7 +446,7 @@ public sealed class WorkspaceService
     {
         try
         {
-            var loaded = XlsxLoader.Load(path);
+            var loaded = XlsxLoader.Load(path, AcademicLevels.Normalize(SchedulePolicy.AcademicLevels));
             return new ExcelImportPreview(loaded, loaded.Courses.Count, loaded.Professors.Count, loaded.Rooms.Count,
                 Array.Empty<ExcelImportIssue>());
         }
@@ -616,8 +616,85 @@ public sealed class WorkspaceService
 
     public void UpdateSchedulePolicy(SchedulePolicy policy)
     {
-        SchedulePolicy = policy;
+        SchedulePolicy = NormalizeSchedulePolicy(policy);
         Persist();
+    }
+
+    public AcademicLevelDefinition AddAcademicLevel(string displayName, string colorHex)
+    {
+        var name = ValidateAcademicLevelName(displayName, null);
+        var definitions = AcademicLevels.Normalize(SchedulePolicy.AcademicLevels).ToList();
+        var grade = Math.Max(6, SchedulePolicy.NextAcademicLevelId);
+        var graduateIndex = definitions.FindIndex(item => item.Kind == AcademicLevelKind.Graduate);
+        var regularCount = definitions.Count(item => item.Kind == AcademicLevelKind.Undergraduate);
+        var definition = new AcademicLevelDefinition(
+            grade,
+            name,
+            AcademicLevels.NormalizeColor(colorHex),
+            AcademicLevelKind.Undergraduate,
+            regularCount + 1);
+        definitions.Insert(graduateIndex < 0 ? definitions.Count : graduateIndex, definition);
+        UpdateSchedulePolicy(SchedulePolicy with
+        {
+            AcademicLevels = definitions,
+            NextAcademicLevelId = grade + 1,
+        });
+        return definition;
+    }
+
+    public void UpdateAcademicLevel(int grade, string displayName, string colorHex)
+    {
+        var name = ValidateAcademicLevelName(displayName, grade);
+        var definitions = AcademicLevels.Normalize(SchedulePolicy.AcademicLevels).ToList();
+        var index = definitions.FindIndex(item => item.Grade == grade);
+        if (index < 0)
+            throw new InvalidOperationException("수정할 학년을 찾을 수 없습니다.");
+        definitions[index] = definitions[index] with
+        {
+            DisplayName = name,
+            ColorHex = AcademicLevels.NormalizeColor(colorHex),
+        };
+        UpdateSchedulePolicy(SchedulePolicy with { AcademicLevels = definitions });
+    }
+
+    public void DeleteAcademicLevel(int grade)
+    {
+        var definitions = AcademicLevels.Normalize(SchedulePolicy.AcademicLevels).ToList();
+        var definition = definitions.FirstOrDefault(item => item.Grade == grade)
+            ?? throw new InvalidOperationException("삭제할 학년을 찾을 수 없습니다.");
+        if (definition.Kind == AcademicLevelKind.Graduate)
+            throw new InvalidOperationException("대학원 학년은 삭제할 수 없습니다.");
+
+        var courseCount = Courses.Count(course => course.Grade == grade || course.SchoolFixedTargetGrade == grade);
+        var retakeCount = RetakeScenarios.Count(item => item.CurrentGrade == grade);
+        if (courseCount + retakeCount > 0)
+            throw new InvalidOperationException($"이 학년을 사용하는 교과목 또는 재수강 설정이 {courseCount + retakeCount}개 있어 삭제할 수 없습니다.");
+
+        definitions.Remove(definition);
+        UpdateSchedulePolicy(SchedulePolicy with { AcademicLevels = definitions });
+    }
+
+    private string ValidateAcademicLevelName(string displayName, int? currentGrade)
+    {
+        var name = (displayName ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(name))
+            throw new InvalidOperationException("학년 이름을 입력해 주세요.");
+        if (AcademicLevels.Normalize(SchedulePolicy.AcademicLevels).Any(item =>
+                item.Grade != currentGrade
+                && string.Equals(item.DisplayName, name, StringComparison.CurrentCultureIgnoreCase)))
+            throw new InvalidOperationException("같은 이름의 학년이 이미 있습니다.");
+        return name;
+    }
+
+    private static SchedulePolicy NormalizeSchedulePolicy(SchedulePolicy? policy)
+    {
+        policy ??= SchedulePolicy.Default;
+        var levels = AcademicLevels.Normalize(policy.AcademicLevels).ToList();
+        return policy with
+        {
+            AcademicLevels = levels,
+            NextAcademicLevelId = Math.Max(policy.NextAcademicLevelId, levels.Max(item => item.Grade) + 1),
+        };
     }
 
     public IReadOnlyList<Course> ExpandedCourses => Courses.ToList();

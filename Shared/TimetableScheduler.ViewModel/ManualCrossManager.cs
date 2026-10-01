@@ -288,7 +288,7 @@ public sealed class ManualCrossManager
         $"{DomainHelpers.BaseId(course.Id)}-{course.Section}";
 
     private static bool IsCrossCandidateGrade(int grade) =>
-        AcademicLevels.AllGrades.Contains(grade);
+        grade > 0;
 
     private static string NormalizeBaseId(string? baseId) =>
         baseId?.Trim() ?? "";

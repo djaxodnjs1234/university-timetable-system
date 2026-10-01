@@ -6,16 +6,6 @@ namespace TimetableScheduler.Data;
 public static class FormattedTimetableExporter
 {
     private static readonly string[] DayNames = { "월", "화", "수", "목", "금" };
-    private static readonly XLColor[] GradeFills =
-    {
-        XLColor.NoColor,
-        XLColor.FromHtml("#FFF8D8"), // 1학년: soft yellow
-        XLColor.FromHtml("#EAF5DC"), // 2학년: soft green
-        XLColor.FromHtml("#E6F1FA"), // 3학년: soft blue
-        XLColor.FromHtml("#FBE7EA"), // 4학년: soft pink
-        XLColor.FromHtml("#EDE7F6"), // 대학원: soft lavender
-    };
-
     private static readonly XLColor TitleBg      = XLColor.FromHtml("#6F879F");
     private static readonly XLColor DayHeaderBg  = XLColor.FromHtml("#E6EEF6");
     private static readonly XLColor GradeHeaderBg = XLColor.FromHtml("#F8FAFC");
@@ -53,7 +43,8 @@ public static class FormattedTimetableExporter
         lunchPeriodsByDay ??=
             SchedulePolicyRules.StaticLunchPeriodsByDay(schedulePolicy, 5);
         var aList = assignments.ToList();
-        var display = BuildSchoolFixedDisplayRows(aList, courses, expandAllGrades);
+        var academicLevels = AcademicLevels.Normalize(schedulePolicy.AcademicLevels);
+        var display = BuildSchoolFixedDisplayRows(aList, courses, expandAllGrades, academicLevels);
         var displayRows = display.Assignments;
         var displayCourses = display.Courses;
         var cMap = BuildCourseMap(displayRows, displayCourses);
@@ -75,13 +66,13 @@ public static class FormattedTimetableExporter
             schedulePolicy,
             lunchPeriodsByDay);
 
-        foreach (var grade in AcademicLevels.AllGrades)
+        foreach (var grade in academicLevels.Select(item => item.Grade))
         {
             var gradeRows = displayRows
                 .Where(a => cMap.TryGetValue(a.CourseId, out var course) && course.Grade == grade)
                 .ToList();
             if (gradeRows.Count == 0) continue;
-            var gradeName = AcademicLevels.DisplayName(grade);
+            var gradeName = AcademicLevels.DisplayName(grade, academicLevels);
 
             AddTimetableSheet(
                 wb,
@@ -176,7 +167,8 @@ public static class FormattedTimetableExporter
         BuildSchoolFixedDisplayRows(
             List<TimetableAssignmentRow> assignments,
             IReadOnlyList<Course> courses,
-            bool expandAllGrades)
+            bool expandAllGrades,
+            IReadOnlyList<AcademicLevelDefinition> academicLevels)
     {
         var schoolFixedCourses = courses
             .Where(course => course.IsSchoolFixed && course.IsFixed && course.FixedSlots.Count > 0)
@@ -202,12 +194,12 @@ public static class FormattedTimetableExporter
 
         foreach (var course in schoolFixedCourses.Where(course => course.SchoolFixedTargetGrade != SchoolFixedTimePolicy.AllGrades))
             foreach (var slot in course.FixedSlots)
-                if (AcademicLevels.AllGrades.Contains(course.SchoolFixedTargetGrade))
+                if (academicLevels.Any(item => item.Grade == course.SchoolFixedTargetGrade))
                     visibleGradesByDay[slot.Day].Add(course.SchoolFixedTargetGrade);
 
         if (expandAllGrades)
             foreach (var grades in visibleGradesByDay.Values)
-                foreach (var grade in AcademicLevels.AllGrades)
+                foreach (var grade in academicLevels.Select(item => item.Grade))
                     grades.Add(grade);
 
         var addedCourseIds = new HashSet<string>(StringComparer.Ordinal);
@@ -219,9 +211,9 @@ public static class FormattedTimetableExporter
                     ? visibleGradesByDay[slot.Day].OrderBy(grade => grade).ToList()
                     : new List<int> { course.SchoolFixedTargetGrade };
                 if (grades.Count == 0)
-                    grades = AcademicLevels.AllGrades.ToList();
+                    grades = academicLevels.Select(item => item.Grade).ToList();
 
-                foreach (var grade in grades.Where(grade => AcademicLevels.AllGrades.Contains(grade)))
+                foreach (var grade in grades.Where(grade => academicLevels.Any(item => item.Grade == grade)))
                 {
                     var displayCourseId = SchoolFixedDisplayCourseId(course.Id, grade);
                     if (addedCourseIds.Add(displayCourseId))
@@ -311,7 +303,8 @@ public static class FormattedTimetableExporter
         var pMap  = professors.ToDictionary(p => p.Id);
         var roomNameMap = BuildRoomNameMap(rooms);
 
-        var dayLayouts = BuildDayLayouts(assignments, cMap, roomNameMap, expandAllGrades, splitByGrade);
+        var academicLevels = AcademicLevels.Normalize(schedulePolicy.AcademicLevels);
+        var dayLayouts = BuildDayLayouts(assignments, cMap, roomNameMap, expandAllGrades, splitByGrade, academicLevels);
 
         // col 1 = A (period label), day columns, last col (period label)
         int[] dayStart = new int[5];
@@ -353,7 +346,7 @@ public static class FormattedTimetableExporter
         }
 
         // grade sub-headers (row 5)
-        WriteGradeHeaders(ws, dayStart, dayLayouts, lastLabelCol);
+        WriteGradeHeaders(ws, dayStart, dayLayouts, lastLabelCol, academicLevels);
 
         // period label columns
         WritePeriodLabels(ws, lastLabelCol);
@@ -367,11 +360,11 @@ public static class FormattedTimetableExporter
                     ApplyGridBorder(ws.Cell(PeriodRow(p), c2).AsRange());
             }
 
-        WriteCourses(ws, assignments, cMap, pMap, courses, dayStart, dayLayouts);
+        WriteCourses(ws, assignments, cMap, pMap, courses, dayStart, dayLayouts, academicLevels);
         WriteRemarks(ws, assignments, cMap, roomNameMap, dayStart, dayLayouts, totalCols);
         ApplyDayGroupBorders(ws, dayStart, dayLayouts);
         ApplyNightSeparator(ws, totalCols);
-        WriteLegend(ws);
+        WriteLegend(ws, academicLevels.Where(level => cMap.Values.Any(course => course.Grade == level.Grade)).ToList());
 
         ws.SheetView.Freeze(5, 1);
     }
@@ -408,7 +401,8 @@ public static class FormattedTimetableExporter
         Dictionary<string, Course> cMap,
         IReadOnlyDictionary<string, string> roomNameMap,
         bool expandAllGrades,
-        bool splitByGrade)
+        bool splitByGrade,
+        IReadOnlyList<AcademicLevelDefinition> academicLevels)
     {
         var layouts = new DayLayout[5];
         for (int d = 0; d < 5; d++)
@@ -441,7 +435,7 @@ public static class FormattedTimetableExporter
                 continue;
             }
 
-            foreach (int grade in AcademicLevels.AllGrades)
+            foreach (int grade in academicLevels.Select(item => item.Grade))
             {
                 var gradeBlocks = BuildCourseBlocks(dayA
                     .Where(a => cMap.TryGetValue(a.CourseId, out var c) && c.Grade == grade)
@@ -501,7 +495,8 @@ public static class FormattedTimetableExporter
         IXLWorksheet ws,
         int[] dayStart,
         DayLayout[] layouts,
-        int lastLabelCol)
+        int lastLabelCol,
+        IReadOnlyList<AcademicLevelDefinition> academicLevels)
     {
         // period label column in row 5
         var left = ws.Cell(5, 1).AsRange();
@@ -530,7 +525,7 @@ public static class FormattedTimetableExporter
                 var gradeRange = gl.SubColCount > 1
                     ? ws.Range(5, sc, 5, ec).Merge()
                     : ws.Cell(5, sc).AsRange();
-                gradeRange.Value = gl.Grade > 0 ? AcademicLevels.DisplayName(gl.Grade) : "";
+                gradeRange.Value = gl.Grade > 0 ? AcademicLevels.DisplayName(gl.Grade, academicLevels) : "";
                 gradeRange.Style.Font.Bold = true;
                 gradeRange.Style.Font.FontSize = 9;
                 gradeRange.Style.Font.FontColor = TextMuted;
@@ -549,7 +544,8 @@ public static class FormattedTimetableExporter
         Dictionary<string, Professor> pMap,
         IReadOnlyList<Course> allCourses,
         int[] dayStart,
-        DayLayout[] layouts)
+        DayLayout[] layouts,
+        IReadOnlyList<AcademicLevelDefinition> academicLevels)
     {
         var multiSectionNames = allCourses
             .GroupBy(c => (c.Name, c.Grade))
@@ -572,9 +568,7 @@ public static class FormattedTimetableExporter
                     ? ws.Cell(startRow, xlCol).AsRange()
                     : ws.Range(startRow, xlCol, endRow, xlCol).Merge();
 
-                var fill = course.Grade is >= 1 and <= AcademicLevels.GraduateGrade
-                    ? GradeFills[course.Grade]
-                    : XLColor.White;
+                var fill = XLColor.FromHtml(AcademicLevels.ColorHex(course.Grade, academicLevels));
 
                 string section = multiSectionNames.Contains(course.Id)
                     ? FormatSectionForExport(SectionLabel(course.Section))
@@ -631,7 +625,9 @@ public static class FormattedTimetableExporter
         ApplyHeaderBorder(ws.Range(RemarksRow, 1, RemarksRow, totalCols));
     }
 
-    private static void WriteLegend(IXLWorksheet ws)
+    private static void WriteLegend(
+        IXLWorksheet ws,
+        IReadOnlyList<AcademicLevelDefinition> academicLevels)
     {
         int row = LegendRow;
         ws.Cell(row, 1).Value = "범례";
@@ -639,16 +635,15 @@ public static class FormattedTimetableExporter
         ws.Cell(row, 1).Style.Font.FontColor = TextMuted;
         ws.Cell(row, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
 
-        var grades = AcademicLevels.AllGrades;
-        for (int i = 0; i < grades.Count; i++)
+        for (int i = 0; i < academicLevels.Count; i++)
         {
             int swatchCol = 2 + (i * 2);
             var swatch = ws.Cell(row, swatchCol).AsRange();
-            swatch.Style.Fill.BackgroundColor = GradeFills[grades[i]];
+            swatch.Style.Fill.BackgroundColor = XLColor.FromHtml(academicLevels[i].ColorHex);
             ApplyCourseBorder(swatch);
 
             var label = ws.Cell(row, swatchCol + 1);
-            label.Value = AcademicLevels.DisplayName(grades[i]);
+            label.Value = academicLevels[i].DisplayName;
             label.Style.Font.FontSize = 9;
             label.Style.Font.FontColor = TextMuted;
             label.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;

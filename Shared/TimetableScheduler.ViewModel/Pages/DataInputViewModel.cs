@@ -204,10 +204,13 @@ public sealed partial class DataInputViewModel : PageViewModelBase
 
     public string LastCourseGroupWarning { get; private set; } = "";
 
-    public IReadOnlyList<AcademicLevel> GradeOptions { get; } = AcademicLevels.All;
-    public IReadOnlyList<AcademicLevel> SchoolFixedTargetOptions { get; } =
+    public IReadOnlyList<AcademicLevel> GradeOptions =>
+        AcademicLevels.Normalize(_workspace.SchedulePolicy.AcademicLevels)
+            .Select(item => new AcademicLevel(item.Grade, item.DisplayName))
+            .ToList();
+    public IReadOnlyList<AcademicLevel> SchoolFixedTargetOptions =>
         new[] { new AcademicLevel(SchoolFixedTimePolicy.AllGrades, "전체") }
-            .Concat(AcademicLevels.All)
+            .Concat(GradeOptions)
             .ToArray();
     public int[] HourOptions { get; } = { 1, 2, 3, 4, 5 };
     public string[] CourseTypeOptions { get; } = { "전필", "전선", "교양" };
@@ -1524,7 +1527,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
                 ? $"  ({string.Join("·", sections.Select(s => SectionLetter(s.Section)))}분반)"
                 : "";
             var fixedPart = fixedAny ? "  ★" : "";
-            var label = $"{g.Key}  {rep.Name}  {AcademicLevels.DisplayName(rep.Grade)}  {rep.HoursPerWeek}h{secPart}{fixedPart}{schoolFixedPart}";
+            var label = $"{g.Key}  {rep.Name}  {AcademicLevels.DisplayName(rep.Grade, _workspace.SchedulePolicy.AcademicLevels)}  {rep.HoursPerWeek}h{secPart}{fixedPart}{schoolFixedPart}";
             var item = new CourseGroupItem
             {
                 BaseId = g.Key,
@@ -1532,7 +1535,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
                 HeaderCode = g.Key,
                 HeaderName = rep.Name,
                 HeaderCourseType = rep.CourseType,
-                HeaderGrade = AcademicLevels.DisplayName(rep.Grade),
+                HeaderGrade = AcademicLevels.DisplayName(rep.Grade, _workspace.SchedulePolicy.AcademicLevels),
                 HeaderHours = $"{rep.HoursPerWeek}시간",
                 HeaderSectionInfo = $"{sections.Count}개",
                 HeaderProfessor = FormatSectionProfessors(sections, profNames),
@@ -1733,7 +1736,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
             {
                 CrossCandidateItems.Add(vm);
             }
-            CrossCandidateGradeGroups.Add(new CrossCandidateGradeGroup(AcademicLevels.DisplayName(gradeGroup.Key), new ObservableCollection<CrossCandidateItemViewModel>(viewModels)));
+            CrossCandidateGradeGroups.Add(new CrossCandidateGradeGroup(AcademicLevels.DisplayName(gradeGroup.Key, _workspace.SchedulePolicy.AcademicLevels), new ObservableCollection<CrossCandidateItemViewModel>(viewModels)));
         }
 
         UpdateCrossCandidateEnabledState();
@@ -1811,8 +1814,8 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     private static string CrossCandidateCourseName(IEnumerable<Course> courses) =>
         courses.Select(c => c.Name?.Trim() ?? "").FirstOrDefault(name => name.Length > 0) ?? "";
 
-    private static bool IsCrossCandidateGrade(int grade) =>
-        AcademicLevels.AllGrades.Contains(grade);
+    private bool IsCrossCandidateGrade(int grade) =>
+        GradeOptions.Any(item => item.Grade == grade);
 
     private static string DisplayName(string id, IReadOnlyDictionary<string, string> names) =>
         string.IsNullOrWhiteSpace(id) ? "-" : names.TryGetValue(id, out var name) ? name : id;

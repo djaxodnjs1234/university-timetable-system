@@ -17,6 +17,13 @@
     <CornerRadius x:Key="RadiusSmall">8</CornerRadius>
     <CornerRadius x:Key="RadiusInput">12</CornerRadius>
     <CornerRadius x:Key="RadiusCard">20</CornerRadius>
+    <!-- Circular marks are the only intentional exceptions to the four-step corner scale. -->
+    <CornerRadius x:Key="RadiusCircle10">10</CornerRadius>
+    <CornerRadius x:Key="RadiusCircle18">18</CornerRadius>
+    <CornerRadius x:Key="RadiusCircle20">20</CornerRadius>
+    <CornerRadius x:Key="RadiusCircle28">28</CornerRadius>
+    <CornerRadius x:Key="RadiusCircle32">32</CornerRadius>
+    <CornerRadius x:Key="RadiusCircle36">36</CornerRadius>
 
     <!-- Three icon sizes: inline with text, on a toolbar, and the feature icon of an
          empty state or a choice card. -->

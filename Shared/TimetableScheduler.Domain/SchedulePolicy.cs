@@ -11,6 +11,9 @@ public enum LunchPolicyMode
 public sealed record SchedulePolicy
 {
     public LunchPolicyMode LunchMode { get; init; } = LunchPolicyMode.BanPeriod5;
+    public List<AcademicLevelDefinition> AcademicLevels { get; init; } =
+        TimetableScheduler.Domain.AcademicLevels.DefaultDefinitions().ToList();
+    public int NextAcademicLevelId { get; init; } = 6;
 
     public static SchedulePolicy Default { get; } = new();
 }

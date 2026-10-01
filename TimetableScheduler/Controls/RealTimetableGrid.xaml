@@ -7,11 +7,16 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <TextBlock
-            x:Name="TitleText"
-            Text="시간표"
-            FontSize="18"
-            FontWeight="SemiBold" />
+        <StackPanel Grid.Row="0" Spacing="8">
+            <TextBlock
+                x:Name="TitleText"
+                Text="시간표"
+                FontSize="18"
+                FontWeight="SemiBold" />
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <StackPanel x:Name="GradeLegendPanel" Orientation="Horizontal" Spacing="12" />
+            </ScrollViewer>
+        </StackPanel>
         <ScrollViewer
             x:Name="TimetableScrollViewer"
             Grid.Row="1"

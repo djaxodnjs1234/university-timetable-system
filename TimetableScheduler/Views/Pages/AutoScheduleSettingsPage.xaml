@@ -27,7 +27,7 @@
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <StackPanel Spacing="{StaticResource Space16}">
-                    <c:DataPanel Title="기본 정보 설정" Description="자동 편성에서 지원하는 입력값과 연결된 설정입니다.">
+                    <c:DataPanel Title="기본 정보 설정" Description="자동 편성에 사용할 기준을 확인하고 설정하세요.">
                         <StackPanel Spacing="{StaticResource Space16}">
                             <StackPanel Spacing="{StaticResource Space16}">
                             <Grid ColumnSpacing="{StaticResource Space12}" RowSpacing="{StaticResource Space16}">
@@ -192,8 +192,8 @@
                                                     Height="20"
                                                     Background="{Binding CheckboxBackgroundBrush}"
                                                     BorderBrush="{Binding CheckboxBorderBrush}"
-                                                    BorderThickness="1"
-                                                    CornerRadius="10"
+                                                    BorderThickness="{StaticResource BorderThicknessThin}"
+                                                    CornerRadius="{StaticResource RadiusCircle10}"
                                                     VerticalAlignment="Center">
                                                     <FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="{Binding ForegroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding CheckmarkVisibility}" />
                                                 </Border>

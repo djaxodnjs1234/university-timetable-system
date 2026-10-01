@@ -209,12 +209,15 @@ public sealed partial class CourseManagementPage : Page
         AddField(fields, "교과목명", ReadOnlyValue(rep.Name), 0, 0, columnSpan: 2);
         AddField(fields, "교과목 코드", ReadOnlyValue(item.HeaderCode), 1, 0);
         AddField(fields, "이수구분", item.IsEditing ? CourseTypeCombo(rep) : ReadOnlyValue(rep.CourseType), 1, 1);
-        AddField(fields, "대상 학년", item.IsEditing ? GradeCombo(rep) : ReadOnlyValue(AcademicLevels.DisplayName(rep.Grade)), 2, 0);
+        AddField(fields, "대상 학년", item.IsEditing ? GradeCombo(rep) : ReadOnlyValue(AcademicLevels.DisplayName(rep.Grade, Input.Workspace.SchedulePolicy.AcademicLevels)), 2, 0);
         AddField(fields, "주당 시수", item.IsEditing ? HoursCombo(item, rep) : ReadOnlyValue(rep.HoursPerWeek.ToString()), 2, 1);
         AddField(fields, "블럭구조", item.IsEditing ? BlockStructureCombo(item, rep) : ReadOnlyValue(item.ReadOnlyBlockStructure), 3, 0);
         AddField(fields, "상태", ReadOnlyValue(item.IsImportedFromExcel ? "Excel 가져옴" : "수동 입력"), 3, 1);
         AddField(fields, "학교 고정", item.IsEditing ? SchoolFixedCheck(item, rep) : ReadOnlyValue(rep.IsSchoolFixed ? "예" : "아니오"), 4, 0);
-        AddField(fields, "적용 범위", item.IsEditing ? SchoolFixedTargetCombo(rep) : ReadOnlyValue(SchoolFixedTimePolicy.ScopeDisplayName(rep.SchoolFixedTargetGrade)), 4, 1);
+        var schoolFixedScope = rep.SchoolFixedTargetGrade == SchoolFixedTimePolicy.AllGrades
+            ? "전체"
+            : AcademicLevels.DisplayName(rep.SchoolFixedTargetGrade, Input.Workspace.SchedulePolicy.AcademicLevels);
+        AddField(fields, "적용 범위", item.IsEditing ? SchoolFixedTargetCombo(rep) : ReadOnlyValue(schoolFixedScope), 4, 1);
 
         panel.Children.Add(fields);
         return Surface(panel);

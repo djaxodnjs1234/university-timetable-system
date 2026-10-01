@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using Microsoft.UI.Xaml;
+using Windows.UI.ViewManagement;
 
 namespace TimetableScheduler.Services;
 
@@ -56,5 +57,28 @@ public static class AppAppearanceSettings
             AppThemePreference.Dark => ElementTheme.Dark,
             _ => ElementTheme.Default,
         };
+    }
+
+    public static ElementTheme ResolveStartupTheme()
+    {
+        return LoadTheme() switch
+        {
+            AppThemePreference.Light => ElementTheme.Light,
+            AppThemePreference.Dark => ElementTheme.Dark,
+            _ => IsSystemThemeDark() ? ElementTheme.Dark : ElementTheme.Light,
+        };
+    }
+
+    private static bool IsSystemThemeDark()
+    {
+        try
+        {
+            var background = new UISettings().GetColorValue(UIColorType.Background);
+            return background.R + background.G + background.B < 384;
+        }
+        catch
+        {
+            return false;
+        }
     }
 }

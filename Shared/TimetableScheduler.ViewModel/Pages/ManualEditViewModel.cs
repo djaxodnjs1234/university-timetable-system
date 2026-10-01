@@ -269,6 +269,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         (IReadOnlyList<RetakeScenario>?)_sessionData?.RetakeScenarios ?? _workspace.RetakeScenarios;
     private SchedulePolicy SessionSchedulePolicy =>
         _sessionData?.SchedulePolicy ?? _workspace.SchedulePolicy;
+    private string GradeDisplayName(int grade) =>
+        AcademicLevels.DisplayName(grade, SessionSchedulePolicy.AcademicLevels);
     private IReadOnlyDictionary<int, int> _lunchPeriodsByDay =
         SchedulePolicyRules.StaticLunchPeriodsByDay(SchedulePolicy.Default, Constants.Days);
 
@@ -823,7 +825,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             new ManualBlockKindOption(ManualBlockKind.GradeFixed, "학년 고정"),
         };
 
-    public IReadOnlyList<int> ManualBlockGradeOptions => AcademicLevels.AllGrades;
+    public IReadOnlyList<int> ManualBlockGradeOptions =>
+        AcademicLevels.GradeValues(SessionSchedulePolicy.AcademicLevels);
 
     public IReadOnlyList<int> ManualBlockWeeklyHourOptions { get; } =
         Enumerable.Range(1, ManualBlockMaxWeeklyHours).ToArray();
@@ -1053,7 +1056,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
     public string SelectedLocationText => InspectorAssignment == null
         ? "-"
-        : $"{AcademicLevels.DisplayName(InspectorAssignment.Grade)} / 분반 {Fallback(InspectorAssignment.SectionLabel)} / {SelectedRoomsText}";
+        : $"{GradeDisplayName(InspectorAssignment.Grade)} / 분반 {Fallback(InspectorAssignment.SectionLabel)} / {SelectedRoomsText}";
 
     public string SelectedRoomsText => InspectorAssignment == null || InspectorAssignment.Rooms.Count == 0
         ? "-"
@@ -1116,7 +1119,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                 if (SelectedStagedBlock == null)
                     return "";
 
-                return $"보관함 / {AcademicLevels.DisplayName(SelectedStagedBlock.Grade)} / {SelectedStagedBlock.RowSpan}시간";
+                return $"보관함 / {GradeDisplayName(SelectedStagedBlock.Grade)} / {SelectedStagedBlock.RowSpan}시간";
             }
 
             var rowSpan = InspectorAssignment?.RowSpan ?? 1;
@@ -5659,7 +5662,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         NewBlockCoteachProfessorNames = "";
         NewBlockRoomName = "";
         NewBlockSharedRoomNames = "";
-        NewBlockGrade = AcademicLevels.AllGrades[0];
+        NewBlockGrade = ManualBlockGradeOptions.First();
         NewBlockRoomId = ManualBlockRoomOptions.FirstOrDefault()?.RoomId ?? "";
         NewBlockRowSpan = 1;
         IsNewBlockStructureEnabled = false;
@@ -5721,7 +5724,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         var targetGrade = isSchoolFixed ? SchoolFixedTimePolicy.AllGrades : grade;
         var label = isSchoolFixed
             ? "학교 고정"
-            : $"{AcademicLevels.DisplayName(grade)} 고정";
+            : $"{GradeDisplayName(grade)} 고정";
         var course = new Course
         {
             Id = NewManualBlockCourseId(isSchoolFixed ? "school" : $"grade{grade}"),
@@ -6044,8 +6047,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     private static int NormalizeManualBlockRowSpan(int rowSpan) =>
         Math.Min(ManualBlockMaxWeeklyHours, Math.Max(1, rowSpan));
 
-    private static int NormalizeManualBlockGrade(int grade) =>
-        AcademicLevels.AllGrades.Contains(grade) ? grade : AcademicLevels.AllGrades[0];
+    private int NormalizeManualBlockGrade(int grade) =>
+        ManualBlockGradeOptions.Contains(grade) ? grade : ManualBlockGradeOptions.First();
 
     private static string NewManualBlockCourseId(string suffix) =>
         $"{ManualBlockCourseIdPrefix}{suffix}-{Guid.NewGuid():N}";
@@ -6171,7 +6174,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             : string.Join(", ", assignment.Rooms.Select(RoomDisplayName));
         var sourceRange = FormatConflictTimeLabel(sourceDay, sourcePeriod, sourcePeriod + assignment.RowSpan - 1);
         var gradeLabel = assignment.Grade > 0
-            ? AcademicLevels.DisplayName(assignment.Grade)
+            ? GradeDisplayName(assignment.Grade)
             : "배치할 칸의 학년";
         var subtitle = $"{gradeLabel} / {sourceRange}";
         var detail = $"{assignment.RowSpan}시간 / {rooms}";
@@ -7199,9 +7202,9 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             var range = ResolveConflictPeriodRange(assignment, conflict);
             var timeLabel = FormatConflictTimeLabel(conflict.Day, range.Start, range.End);
             var gradeLabel = course?.Grade > 0
-                ? AcademicLevels.DisplayName(course.Grade)
+                ? GradeDisplayName(course.Grade)
                 : assignmentCourseGrade(assignment) is int grade && grade > 0
-                    ? AcademicLevels.DisplayName(grade)
+                    ? GradeDisplayName(grade)
                     : "";
 
             return string.IsNullOrWhiteSpace(gradeLabel)
@@ -7523,7 +7526,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         var rooms = SessionRooms;
 
         GradeViews.Clear();
-        foreach (var g in AcademicLevels.AllGrades)
+        foreach (var g in AcademicLevels.GradeValues(SessionSchedulePolicy.AcademicLevels))
         {
             var vm = new TimetableGridViewModel();
             vm.Render(
@@ -7534,7 +7537,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                 rooms,
                 SessionSchedulePolicy,
                 _lunchPeriodsByDay);
-            GradeViews.Add(new NamedGridViewModel(g.ToString(), AcademicLevels.DisplayName(g), vm));
+            GradeViews.Add(new NamedGridViewModel(g.ToString(), GradeDisplayName(g), vm));
         }
 
         RoomViews.Clear();

@@ -95,6 +95,18 @@
                                             PlaceholderText="과목명 검색"
                                             AutomationProperties.Name="교과목 검색" />
 
+                                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space6}" VerticalAlignment="Center">
+                                            <TextBlock Text="상세 정보 보기" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
+                                            <ToggleSwitch
+                                                x:Name="ViewerAssignmentDetailsToggle"
+                                                IsOn="True"
+                                                OnContent=""
+                                                OffContent=""
+                                                MinWidth="0"
+                                                AutomationProperties.Name="시간표 상세 정보 보기"
+                                                Toggled="ViewerAssignmentDetailsToggle_Toggled" />
+                                        </StackPanel>
+
                                         <Border Width="1" Height="24" Background="{ThemeResource BorderBrush}" Margin="2,0" VerticalAlignment="Center" />
 
                                         <Button x:Name="ViewerZoomOutButton" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="축소" AutomationProperties.Name="시간표 축소" Click="ViewerZoomOutButton_Click">
@@ -169,7 +181,17 @@
                         </StackPanel>
                     </Border>
 
-                    <c:RealTimetableGrid x:Name="ViewerTimetableGrid" Grid.Row="1" />
+                    <Grid Grid.Row="1">
+                        <c:RealTimetableGrid x:Name="ViewerTimetableGrid" />
+                        <TextBlock
+                            x:Name="ViewerEmptyResultText"
+                            Text="표시할 시간표가 없습니다."
+                            Style="{StaticResource BodyTextStyle}"
+                            Foreground="{ThemeResource InkMutedBrush}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Visibility="Collapsed" />
+                    </Grid>
                 </Grid>
             </Border>
     </Grid>

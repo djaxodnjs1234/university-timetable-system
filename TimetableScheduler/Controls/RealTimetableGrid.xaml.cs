@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -286,6 +287,8 @@ public sealed partial class RealTimetableGrid : UserControl
             {
                 RenderSimple();
             }
+
+            RenderGradeLegend();
 
             QueueScrollOffsetClamp();
         }
@@ -1822,6 +1825,60 @@ public sealed partial class RealTimetableGrid : UserControl
         TimetableRootGrid.Children.Add(text);
     }
 
+    private void RenderGradeLegend()
+    {
+        GradeLegendPanel.Children.Clear();
+        var model = _unifiedModel;
+        if (model is null || model.Cells.Count == 0)
+        {
+            GradeLegendPanel.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        var visibleGrades = model.Cells.Select(cell => cell.Grade).ToHashSet();
+        var definitions = model.AcademicLevelDefinitions
+            .Where(item => visibleGrades.Contains(item.Grade))
+            .Concat(visibleGrades
+                .Where(grade => model.AcademicLevelDefinitions.All(item => item.Grade != grade))
+                .OrderBy(grade => grade)
+                .Select(grade => new AcademicLevelDefinition(
+                    grade,
+                    AcademicLevels.DisplayName(grade),
+                    "#ECECE6",
+                    AcademicLevelKind.Undergraduate,
+                    grade)))
+            .ToList();
+        foreach (var definition in definitions)
+        {
+            var row = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = ScaleValue(5),
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            row.Children.Add(new Border
+            {
+                Width = ScaleValue(12),
+                Height = ScaleValue(12),
+                CornerRadius = new CornerRadius(ScaleValue(3)),
+                Background = GradeLightBrush(definition.Grade),
+                BorderBrush = GradeAccentBrush(definition.Grade),
+                BorderThickness = new Thickness(1),
+            });
+            row.Children.Add(new TextBlock
+            {
+                Text = definition.DisplayName,
+                Foreground = _mutedBrush,
+                FontSize = ScaleFont(10),
+                VerticalAlignment = VerticalAlignment.Center,
+            });
+            GradeLegendPanel.Children.Add(row);
+        }
+        GradeLegendPanel.Visibility = GradeLegendPanel.Children.Count > 0
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+    }
+
     private static string DayLabel(int day) =>
         day >= 0 && day < DayNames.Length ? DayNames[day] : day.ToString();
 
@@ -1833,17 +1890,34 @@ public sealed partial class RealTimetableGrid : UserControl
 
     private SolidColorBrush GradeBaseBrush(int? grade) => new(GradeBaseColor(grade));
 
-    private SolidColorBrush GradeLightBrush(int? grade) =>
-        new(Blend(GradeBaseColor(grade), Color.FromArgb(255, 255, 255, 255), 0.2));
+    private SolidColorBrush GradeLightBrush(int? grade)
+    {
+        var selected = GradeSelectedColor(grade);
+        return new SolidColorBrush(IsDarkPalette()
+            ? Blend(EmptyColor(), selected, 0.20)
+            : Blend(selected, Color.FromArgb(255, 255, 255, 255), 0.20));
+    }
 
     private SolidColorBrush GradeAccentBrush(int? grade)
     {
-        var color = GradeBaseColor(grade);
-        return new SolidColorBrush(Color.FromArgb(color.A, Clamp(color.R * 0.72), Clamp(color.G * 0.72), Clamp(color.B * 0.72)));
+        var color = GradeSelectedColor(grade);
+        return new SolidColorBrush(IsDarkPalette()
+            ? Blend(EmptyColor(), color, 0.45)
+            : Color.FromArgb(color.A, Clamp(color.R * 0.72), Clamp(color.G * 0.72), Clamp(color.B * 0.72)));
     }
 
     private Color GradeBaseColor(int? grade)
     {
+        var selected = GradeSelectedColor(grade);
+        return IsDarkPalette() ? Blend(EmptyColor(), selected, 0.30) : selected;
+    }
+
+    private Color GradeSelectedColor(int? grade)
+    {
+        var definition = _unifiedModel?.AcademicLevelDefinitions.FirstOrDefault(item => item.Grade == grade);
+        if (definition != null && TryParseRgb(definition.ColorHex, out var configured))
+            return configured;
+
         var key = grade switch
         {
             1 => "TimetableGrade1Brush",
@@ -1856,6 +1930,33 @@ public sealed partial class RealTimetableGrid : UserControl
         return ThemeBrushes.Get(this, key) is SolidColorBrush brush
             ? brush.Color
             : Color.FromArgb(255, 236, 236, 230);
+    }
+
+    private Color EmptyColor() => _emptyBrush is SolidColorBrush brush
+        ? brush.Color
+        : Color.FromArgb(255, 28, 32, 26);
+
+    private bool IsDarkPalette()
+    {
+        var color = EmptyColor();
+        return color.R + color.G + color.B < 384;
+    }
+
+    private static bool TryParseRgb(string? value, out Color color)
+    {
+        var text = (value ?? string.Empty).Trim();
+        if (text.Length == 7
+            && text[0] == '#'
+            && byte.TryParse(text.AsSpan(1, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var red)
+            && byte.TryParse(text.AsSpan(3, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var green)
+            && byte.TryParse(text.AsSpan(5, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var blue))
+        {
+            color = Color.FromArgb(255, red, green, blue);
+            return true;
+        }
+
+        color = default;
+        return false;
     }
 
     private void ApplyThemeBrushes()

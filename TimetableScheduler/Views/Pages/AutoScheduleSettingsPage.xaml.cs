@@ -27,7 +27,7 @@ public sealed partial class AutoScheduleSettingsPage : Page
         SizeChanged += (_, args) => ApplyResponsiveLayout(args.NewSize.Width);
         NavigationIntent.Attach(this);
         LunchPolicyComboBox.ItemsSource = _context.Input.LunchPolicyOptions;
-        ManualCrossGradeComboBox.ItemsSource = AcademicLevels.All;
+        ManualCrossGradeComboBox.ItemsSource = _context.Input.GradeOptions;
 
         StartAutoScheduleButton.Click += StartAutoScheduleButton_Click;
         AddManualCrossButton.Click += AddManualCrossButton_Click;
@@ -147,7 +147,7 @@ public sealed partial class AutoScheduleSettingsPage : Page
         try
         {
             if (ManualCrossGradeComboBox.SelectedItem is not AcademicLevel)
-                ManualCrossGradeComboBox.SelectedItem = AcademicLevels.All.FirstOrDefault();
+                ManualCrossGradeComboBox.SelectedItem = _context.Input.GradeOptions.FirstOrDefault();
 
             var grade = SelectedManualCrossGrade();
             var previousCourseIds = resetCourseSelection
@@ -225,7 +225,7 @@ public sealed partial class AutoScheduleSettingsPage : Page
     private int SelectedManualCrossGrade() =>
         ManualCrossGradeComboBox.SelectedItem is AcademicLevel level
             ? level.Grade
-            : AcademicLevels.All.First().Grade;
+            : _context.Input.GradeOptions.First().Grade;
 
     private void RefreshAfterManualCrossChange()
     {

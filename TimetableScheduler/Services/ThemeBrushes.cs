@@ -21,7 +21,10 @@ public static class ThemeBrushes
     /// </summary>
     public static Brush Get(FrameworkElement element, string key)
     {
-        var theme = element.ActualTheme == ElementTheme.Dark ? DarkThemeKey : LightThemeKey;
+        var effectiveTheme = element.IsLoaded
+            ? element.ActualTheme
+            : AppAppearanceSettings.ResolveStartupTheme();
+        var theme = effectiveTheme == ElementTheme.Dark ? DarkThemeKey : LightThemeKey;
         return Resolve(Application.Current.Resources, key, theme)
             ?? Resolve(Application.Current.Resources, key, LightThemeKey)
             ?? new SolidColorBrush();

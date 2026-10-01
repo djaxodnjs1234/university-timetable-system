@@ -15,7 +15,7 @@
             <c:PageHeader
                 Eyebrow="내보내기"
                 Title="Excel 내보내기" />
-            <c:StatusBadge x:Name="ExportAssignmentCountBadge" Grid.Column="1" Value="수업 -" Variant="Info" VerticalAlignment="Center" />
+            <TextBlock x:Name="ExportAssignmentCountText" Grid.Column="1" Text="수업 -" Style="{StaticResource BodyStrongTextStyle}" VerticalAlignment="Center" />
         </Grid>
 
         <InfoBar
@@ -69,7 +69,7 @@
                         <TextBlock Text="내보낼 시간표" Style="{StaticResource CaptionTextStyle}" />
                         <Border Style="{StaticResource InsetSurfaceStyle}">
                             <StackPanel Spacing="{StaticResource Space8}">
-                                <c:StatusBadge x:Name="ExportStatusBadge" Variant="Info" />
+                                <TextBlock x:Name="ExportFileFormatText" Style="{StaticResource BodyStrongTextStyle}" />
                                 <TextBlock x:Name="ExportStatusText" Text="내보낼 시간표를 확인하는 중입니다." Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>

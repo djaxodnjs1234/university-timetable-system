@@ -68,7 +68,7 @@
                         Padding="{StaticResource CardPadding}"
                         MinHeight="200">
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="{StaticResource Space12}">
-                            <Border Width="56" Height="56" CornerRadius="28" Background="{ThemeResource SurfaceBrush}" HorizontalAlignment="Center">
+                            <Border Width="56" Height="56" CornerRadius="{StaticResource RadiusCircle28}" Background="{ThemeResource SurfaceBrush}" HorizontalAlignment="Center">
                                 <FontIcon Glyph="&#xE753;" FontSize="{StaticResource IconSizeFeature}" Foreground="{ThemeResource InkBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <TextBlock Text="백업 파일 선택 (.db)" Style="{StaticResource BodyStrongTextStyle}" TextAlignment="Center" />

@@ -54,6 +54,7 @@ public sealed partial class TimetableViewerPage : Page
                 RenderCurrentView();
         };
         ViewerTimetableGrid.FitRowsToAvailableHeight = false;
+        ViewerTimetableGrid.ShowAssignmentDetails = ViewerAssignmentDetailsToggle.IsOn;
         ApplyZoomScale(_zoomScale);
         _isPageReady = true;
         RenderTimetable();
@@ -153,6 +154,8 @@ public sealed partial class TimetableViewerPage : Page
         if (_currentTimetable is null)
         {
             ViewerTimetableGrid.SetGrid((UnifiedTimetableViewModel?)null, "");
+            ViewerTimetableGrid.Visibility = Visibility.Collapsed;
+            ViewerEmptyResultText.Visibility = Visibility.Visible;
             ViewerSummaryText.Text = "표시할 저장 시간표가 없습니다.";
             return;
         }
@@ -182,6 +185,12 @@ public sealed partial class TimetableViewerPage : Page
                 _currentTimetable.LunchPeriodsByDay);
             ViewerTimetableGrid.SetGrid(_filteredGrid, "");
         }
+
+        var hasVisibleAssignments = _viewerMode == TimetableViewerMode.Unified
+            ? _unifiedGrid.Cells.Count > 0
+            : _filteredGrid.VisualGrid.Cells.Count > 0;
+        ViewerTimetableGrid.Visibility = hasVisibleAssignments ? Visibility.Visible : Visibility.Collapsed;
+        ViewerEmptyResultText.Visibility = hasVisibleAssignments ? Visibility.Collapsed : Visibility.Visible;
 
         ApplyZoomScale(_zoomScale);
         UpdateModeButtons();
@@ -241,11 +250,17 @@ public sealed partial class TimetableViewerPage : Page
 
     private void PopulateFilterOptions()
     {
+        var gradeId = SelectedGradeFilter()?.ToString();
         var professorId = SelectedTag(ViewerProfessorFilterComboBox);
         var roomId = SelectedTag(ViewerRoomFilterComboBox);
         var section = SelectedSectionFilter()?.ToString();
 
         _isUpdatingFilters = true;
+        SetComboOptions(
+            ViewerGradeFilterComboBox,
+            AcademicLevels.Normalize(_snapshot.SchedulePolicy.AcademicLevels)
+                .Select(level => (level.DisplayName, level.Grade.ToString())),
+            gradeId);
         SetComboOptions(
             ViewerProfessorFilterComboBox,
             _professors
@@ -280,6 +295,7 @@ public sealed partial class TimetableViewerPage : Page
         {
             "ViewerProfessorFilterComboBox" => "전체 교수",
             "ViewerRoomFilterComboBox" => "전체 강의실",
+            "ViewerGradeFilterComboBox" => "전체 학년",
             "ViewerSectionFilterComboBox" => "전체 분반",
             _ => "전체 항목",
         }, ""));
@@ -442,6 +458,12 @@ public sealed partial class TimetableViewerPage : Page
         RenderCurrentView();
     }
 
+    private void ViewerAssignmentDetailsToggle_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_isPageReady)
+            ViewerTimetableGrid.ShowAssignmentDetails = ViewerAssignmentDetailsToggle.IsOn;
+    }
+
     private void ViewerChangeHistoryButton_Click(object sender, RoutedEventArgs e)
     {
         if (_context.IsFinalizedTimetableCollectionActive || _currentTimetable is null)
@@ -524,6 +546,7 @@ public sealed partial class TimetableViewerPage : Page
         var dialog = new ContentDialog { XamlRoot = XamlRoot, Title = "시간표 이름 변경", Content = input, PrimaryButtonText = "적용", CloseButtonText = "취소" };
         if (await dialog.ShowAsync() != ContentDialogResult.Primary || string.IsNullOrWhiteSpace(input.Text)) return;
         var renamed = _context.Workspace.SaveTimetable(input.Text.Trim(), _assignments, _currentTimetable.ManualCrossLinks, _snapshot, _currentTimetable.Id, _currentTimetable.LunchPeriodsByDay);
+        _currentTimetable = renamed;
         _context.SelectSavedTimetable(renamed.Id);
         RenderTimetable();
     }
@@ -539,18 +562,8 @@ public sealed partial class TimetableViewerPage : Page
 
     private int? SelectedGradeFilter()
     {
-        if (ViewerGradeFilterComboBox.SelectedItem is not ComboBoxItem item)
-            return null;
-
-        return item.Content?.ToString() switch
-        {
-            "1학년" => 1,
-            "2학년" => 2,
-            "3학년" => 3,
-            "4학년" => 4,
-            "대학원" => AcademicLevels.GraduateGrade,
-            _ => null,
-        };
+        var tag = SelectedTag(ViewerGradeFilterComboBox);
+        return int.TryParse(tag, out var grade) ? grade : null;
     }
 
     private int? SelectedSectionFilter()
@@ -559,6 +572,6 @@ public sealed partial class TimetableViewerPage : Page
         return int.TryParse(tag, out var section) ? section : null;
     }
 
-    private static string GradeLabel(int grade) =>
-        grade == AcademicLevels.GraduateGrade ? "대학원" : $"{grade}학년";
+    private string GradeLabel(int grade) =>
+        AcademicLevels.DisplayName(grade, _snapshot.SchedulePolicy.AcademicLevels);
 }

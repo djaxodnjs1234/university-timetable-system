@@ -697,6 +697,66 @@ public sealed class NavigationRegressionTests
         Assert.DoesNotContain("<StackPanel Spacing=\"{StaticResource Space12}\">", rules, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void TimetableViewerRefreshesRenamedTitleAndHidesAnEmptyFilteredGrid()
+    {
+        var viewer = ReadAppFile("Views", "Pages", "TimetableViewerPage.xaml.cs");
+        var pageHeader = ReadAppFile("Controls", "PageHeader.xaml.cs");
+
+        Assert.Contains("_currentTimetable = renamed;", viewer, StringComparison.Ordinal);
+        Assert.Contains("ViewerPageHeader.Title = record.Name;", viewer, StringComparison.Ordinal);
+        Assert.Contains("ViewerTimetableGrid.Visibility = hasVisibleAssignments ? Visibility.Visible : Visibility.Collapsed;", viewer, StringComparison.Ordinal);
+        Assert.Contains("ViewerEmptyResultText.Visibility = hasVisibleAssignments ? Visibility.Collapsed : Visibility.Visible;", viewer, StringComparison.Ordinal);
+        Assert.Contains("nameof(Title), typeof(string), typeof(PageHeader)", pageHeader, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SharedTimetableGridContainsAVisibleGradeLegend()
+    {
+        var grid = ReadAppFile("Controls", "RealTimetableGrid.xaml");
+        var gridCode = ReadAppFile("Controls", "RealTimetableGrid.xaml.cs");
+
+        Assert.Contains("x:Name=\"GradeLegendPanel\"", grid, StringComparison.Ordinal);
+        Assert.Contains("RenderGradeLegend();", gridCode, StringComparison.Ordinal);
+        Assert.Contains("model.Cells.Select(cell => cell.Grade)", gridCode, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TimetableViewerDetailToggleControlsTheSharedGrid()
+    {
+        var viewer = ReadAppFile("Views", "Pages", "TimetableViewerPage.xaml");
+        var viewerCode = ReadAppFile("Views", "Pages", "TimetableViewerPage.xaml.cs");
+
+        Assert.Contains("x:Name=\"ViewerAssignmentDetailsToggle\"", viewer, StringComparison.Ordinal);
+        Assert.Contains("Text=\"상세 정보 보기\"", viewer, StringComparison.Ordinal);
+        Assert.Contains("ViewerTimetableGrid.ShowAssignmentDetails = ViewerAssignmentDetailsToggle.IsOn;", viewerCode, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void DarkThemeDefinesReadableButtonStatesAndConflictSurfaces()
+    {
+        var colors = ReadAppFile("Styles", "Colors.xaml");
+        var buttons = ReadAppFile("Styles", "Buttons.xaml");
+        var conflictDialog = ReadAppFile("Services", "WinUiConflictDialogService.cs");
+
+        Assert.Equal(2, colors.Split("x:Key=\"ButtonForegroundPointerOver\"", StringSplitOptions.None).Length - 1);
+        Assert.Equal(2, colors.Split("x:Key=\"ButtonForegroundDisabled\"", StringSplitOptions.None).Length - 1);
+        Assert.Contains("<Setter Property=\"Foreground\" Value=\"{ThemeResource InkBrush}\" />", buttons, StringComparison.Ordinal);
+        Assert.Contains("ThemeBrushes.Get(themeSource, \"ErrorSurfaceBrush\")", conflictDialog, StringComparison.Ordinal);
+        Assert.Contains("ThemeBrushes.Get(themeSource, \"InkSecondaryBrush\")", conflictDialog, StringComparison.Ordinal);
+        Assert.DoesNotContain("0xFF, 0xF8, 0xF8", conflictDialog, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ViewerExcelExportButtonNavigatesToTheExportPageAndUsesDarkAccentColor()
+    {
+        var navigationIntent = ReadAppFile("Views", "Pages", "NavigationIntent.cs");
+        var colors = ReadAppFile("Styles", "Colors.xaml");
+
+        Assert.Contains("[\"ExportViewerExcelButton\"] = AppRoute.Export", navigationIntent, StringComparison.Ordinal);
+        Assert.Contains("<SolidColorBrush x:Key=\"AccentLimeBrush\" Color=\"#A7BE5D\" />", colors, StringComparison.Ordinal);
+    }
+
     private static string ReadAppFile(params string[] parts) => File.ReadAllText(AppPath(parts));
 
     private static string AppPath(params string[] parts) => Path.Combine(RepositoryRoot(), "TimetableScheduler", Path.Combine(parts));

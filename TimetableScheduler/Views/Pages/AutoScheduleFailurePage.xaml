@@ -11,7 +11,7 @@
                     <ColumnDefinition Width="3*" />
                     <ColumnDefinition Width="2*" />
                 </Grid.ColumnDefinitions>
-                <c:DataPanel Title="실패 원인" Description="현재 준비 상태 검증 결과에서 문제를 읽어옵니다.">
+                <c:DataPanel Title="해결할 항목" Description="아래 항목을 수정한 뒤 시간표 후보 생성을 다시 실행하세요.">
                     <Grid>
                         <ListView x:Name="FailureIssueListView" ItemsSource="{x:Bind FailureIssues, Mode=OneWay}">
                             <ListView.ItemTemplate>

@@ -15,10 +15,10 @@
             Eyebrow="데이터 가져오기"
             Title="Excel 데이터 가져오기" />
 
-        <StackPanel x:Name="ExcelPreviewCountBadges" Grid.Row="1" Visibility="Collapsed" Orientation="Horizontal" Spacing="{StaticResource Space8}">
-            <c:StatusBadge x:Name="ExcelCourseCountBadge" Value="교과목 -" Variant="Info" />
-            <c:StatusBadge x:Name="ExcelProfessorCountBadge" Value="교수 -" Variant="Info" />
-            <c:StatusBadge x:Name="ExcelRoomCountBadge" Value="강의실 -" Variant="Info" />
+        <StackPanel x:Name="ExcelPreviewCounts" Grid.Row="1" Visibility="Collapsed" Orientation="Horizontal" Spacing="{StaticResource Space12}">
+            <TextBlock x:Name="ExcelCourseCountText" Text="교과목 -" Style="{StaticResource BodyStrongTextStyle}" />
+            <TextBlock x:Name="ExcelProfessorCountText" Text="교수 -" Style="{StaticResource BodyStrongTextStyle}" />
+            <TextBlock x:Name="ExcelRoomCountText" Text="강의실 -" Style="{StaticResource BodyStrongTextStyle}" />
         </StackPanel>
 
         <InfoBar
@@ -49,7 +49,7 @@
                 CornerRadius="{StaticResource RadiusCard}"
                 AutomationProperties.Name="Excel 파일 선택">
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="{StaticResource Space12}">
-                    <Border Width="64" Height="64" CornerRadius="32" Background="{ThemeResource SurfaceSubtleBrush}" HorizontalAlignment="Center">
+                    <Border Width="64" Height="64" CornerRadius="{StaticResource RadiusCircle32}" Background="{ThemeResource SurfaceSubtleBrush}" HorizontalAlignment="Center">
                         <FontIcon Glyph="&#xE898;" FontSize="{StaticResource IconSizeFeature}" Foreground="{ThemeResource InkBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <TextBlock Text="클릭해서 Excel 파일을 선택하세요" Style="{StaticResource SectionTitleTextStyle}" TextAlignment="Center" />

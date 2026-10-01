@@ -7,7 +7,6 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using TimetableScheduler.Solver;
 using TimetableScheduler.ViewModel.Services;
-using Windows.UI;
 
 namespace TimetableScheduler.Services;
 
@@ -54,7 +53,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
                     PrimaryButtonText = "확인",
                     DefaultButton = ContentDialogButton.Primary,
                     XamlRoot = root.XamlRoot,
-                    Content = BuildValidationContent(message, conflicts, checks),
+                    Content = BuildValidationContent(root, message, conflicts, checks),
                 };
                 await dialog.ShowAsync();
             }
@@ -70,6 +69,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
     }
 
     private static UIElement BuildValidationContent(
+        FrameworkElement themeSource,
         string message,
         IReadOnlyList<ConflictItem> conflicts,
         IReadOnlyList<ValidationCheckItem> checks)
@@ -88,21 +88,23 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
 
         if (checks.Count > 0)
         {
-            panel.Children.Add(BuildValidationCheckList(checks));
+            panel.Children.Add(BuildValidationCheckList(themeSource, checks));
         }
         else if (conflicts.Count > 0)
         {
-            panel.Children.Add(BuildConflictList(conflicts));
+            panel.Children.Add(BuildConflictList(themeSource, conflicts));
         }
 
         return panel;
     }
 
-    private static ScrollViewer BuildValidationCheckList(IReadOnlyList<ValidationCheckItem> checks)
+    private static ScrollViewer BuildValidationCheckList(
+        FrameworkElement themeSource,
+        IReadOnlyList<ValidationCheckItem> checks)
     {
         var items = new StackPanel();
         foreach (var check in checks)
-            items.Children.Add(BuildValidationCheckRow(check));
+            items.Children.Add(BuildValidationCheckRow(themeSource, check));
 
         return new ScrollViewer
         {
@@ -113,28 +115,23 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
         };
     }
 
-    private static Border BuildValidationCheckRow(ValidationCheckItem check)
+    private static Border BuildValidationCheckRow(FrameworkElement themeSource, ValidationCheckItem check)
     {
-        var accent = check.IsNormal
-            ? Color.FromArgb(255, 0x1B, 0x7F, 0x3A)
-            : Color.FromArgb(255, 0xBA, 0x1A, 0x1A);
-        var background = check.IsNormal
-            ? Color.FromArgb(255, 0xF1, 0xFA, 0xF3)
-            : Color.FromArgb(255, 0xFF, 0xF8, 0xF8);
-        var accentBrush = new SolidColorBrush(accent);
-        var header = BuildValidationCheckHeader(check, accentBrush);
+        var accentBrush = ThemeBrushes.Get(themeSource, check.IsNormal ? "SuccessBrush" : "ErrorBrush");
+        var backgroundBrush = ThemeBrushes.Get(themeSource, check.IsNormal ? "SuccessSurfaceBrush" : "ErrorSurfaceBrush");
+        var header = BuildValidationCheckHeader(themeSource, check, accentBrush);
         UIElement child = check.IsNormal
             ? header
             : new Expander
             {
                 Header = header,
-                Content = BuildValidationCheckDetails(check),
+                Content = BuildValidationCheckDetails(themeSource, check),
                 IsExpanded = false,
             };
 
         var row = new Border
         {
-            Background = new SolidColorBrush(background),
+            Background = backgroundBrush,
             BorderBrush = accentBrush,
             BorderThickness = new Thickness(4, 1, 1, 1),
             Padding = new Thickness(10, 7, 10, 7),
@@ -147,7 +144,10 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
         return row;
     }
 
-    private static Grid BuildValidationCheckHeader(ValidationCheckItem check, Brush accentBrush)
+    private static Grid BuildValidationCheckHeader(
+        FrameworkElement themeSource,
+        ValidationCheckItem check,
+        Brush accentBrush)
     {
         var header = new Grid();
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -169,7 +169,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
             titlePanel.Children.Add(new TextBlock
             {
                 Text = check.CountText,
-                Foreground = new SolidColorBrush(Color.FromArgb(255, 128, 128, 128)),
+                Foreground = ThemeBrushes.Get(themeSource, "InkMutedBrush"),
                 FontSize = 12,
                 Margin = new Thickness(8, 1, 0, 0),
                 VerticalAlignment = VerticalAlignment.Center,
@@ -182,7 +182,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
             textPanel.Children.Add(new TextBlock
             {
                 Text = check.Detail,
-                Foreground = new SolidColorBrush(Color.FromArgb(255, 96, 96, 96)),
+                Foreground = ThemeBrushes.Get(themeSource, "InkSecondaryBrush"),
                 FontSize = 12,
                 Margin = new Thickness(0, 2, 0, 0),
                 TextWrapping = TextWrapping.Wrap,
@@ -207,7 +207,9 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
         return header;
     }
 
-    private static StackPanel BuildValidationCheckDetails(ValidationCheckItem check)
+    private static StackPanel BuildValidationCheckDetails(
+        FrameworkElement themeSource,
+        ValidationCheckItem check)
     {
         var details = new StackPanel
         {
@@ -219,7 +221,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
             details.Children.Add(new TextBlock
             {
                 Text = check.Detail,
-                Foreground = new SolidColorBrush(Color.FromArgb(255, 96, 96, 96)),
+                Foreground = ThemeBrushes.Get(themeSource, "InkSecondaryBrush"),
                 Margin = new Thickness(0, 0, 0, 6),
                 TextWrapping = TextWrapping.Wrap,
             });
@@ -230,22 +232,24 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
             details.Children.Add(new TextBlock
             {
                 Text = "상세 위반 항목은 별도로 기록되지 않은 검증 항목입니다.",
-                Foreground = new SolidColorBrush(Color.FromArgb(255, 96, 96, 96)),
+                Foreground = ThemeBrushes.Get(themeSource, "InkSecondaryBrush"),
                 TextWrapping = TextWrapping.Wrap,
             });
             return details;
         }
 
         foreach (var conflict in check.DetailConflicts)
-            details.Children.Add(BuildConflictBlock(conflict, locationFirst: true));
+            details.Children.Add(BuildConflictBlock(themeSource, conflict, locationFirst: true));
         return details;
     }
 
-    private static ScrollViewer BuildConflictList(IReadOnlyList<ConflictItem> conflicts)
+    private static ScrollViewer BuildConflictList(
+        FrameworkElement themeSource,
+        IReadOnlyList<ConflictItem> conflicts)
     {
         var items = new StackPanel();
         foreach (var conflict in conflicts)
-            items.Children.Add(BuildConflictBlock(conflict, locationFirst: false));
+            items.Children.Add(BuildConflictBlock(themeSource, conflict, locationFirst: false));
 
         return new ScrollViewer
         {
@@ -256,25 +260,28 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
         };
     }
 
-    private static Border BuildConflictBlock(ConflictItem conflict, bool locationFirst)
+    private static Border BuildConflictBlock(
+        FrameworkElement themeSource,
+        ConflictItem conflict,
+        bool locationFirst)
     {
-        var accentBrush = new SolidColorBrush(Color.FromArgb(255, 0xBA, 0x1A, 0x1A));
+        var accentBrush = ThemeBrushes.Get(themeSource, "ErrorBrush");
         var stack = new StackPanel();
         if (locationFirst)
         {
-            AddLine(stack, "위치:", BuildConflictLocationText(conflict), accentBrush, FontWeights.SemiBold);
-            AddLine(stack, "사유:", KoreanLabel(conflict.Type), accentBrush, FontWeights.SemiBold);
+            AddLine(themeSource, stack, "위치:", BuildConflictLocationText(conflict), accentBrush, FontWeights.SemiBold);
+            AddLine(themeSource, stack, "사유:", KoreanLabel(conflict.Type), accentBrush, FontWeights.SemiBold);
         }
 
         foreach (var line in conflict.Description.Split(
                      new[] { "\r\n", "\n" },
                      StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-            AddLine(stack, locationFirst ? "상세:" : "사유:", line, accentBrush, FontWeights.Normal);
+            AddLine(themeSource, stack, locationFirst ? "상세:" : "사유:", line, accentBrush, FontWeights.Normal);
 
         return new Border
         {
             MinHeight = 78,
-            Background = new SolidColorBrush(Color.FromArgb(255, 0xFF, 0xF8, 0xF8)),
+            Background = ThemeBrushes.Get(themeSource, "ErrorSurfaceBrush"),
             BorderBrush = accentBrush,
             BorderThickness = new Thickness(4, 1, 1, 1),
             Padding = new Thickness(10, 7, 10, 7),
@@ -284,6 +291,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
     }
 
     private static void AddLine(
+        FrameworkElement themeSource,
         Panel stack,
         string label,
         string text,
@@ -293,7 +301,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
         var row = new Grid { Margin = new Thickness(0, 1, 0, 0) };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        var accentBrush = new SolidColorBrush(Color.FromArgb(255, 0xBA, 0x1A, 0x1A));
+        var accentBrush = ThemeBrushes.Get(themeSource, "ErrorBrush");
         row.Children.Add(new TextBlock
         {
             Text = label,
