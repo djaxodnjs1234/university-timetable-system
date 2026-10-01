@@ -742,6 +742,7 @@ public sealed class NavigationRegressionTests
         Assert.Equal(2, colors.Split("x:Key=\"ButtonForegroundPointerOver\"", StringSplitOptions.None).Length - 1);
         Assert.Equal(2, colors.Split("x:Key=\"ButtonForegroundDisabled\"", StringSplitOptions.None).Length - 1);
         Assert.Contains("<Setter Property=\"Foreground\" Value=\"{ThemeResource InkBrush}\" />", buttons, StringComparison.Ordinal);
+        Assert.Contains("x:Key=\"AccentButtonTextStyle\"", buttons, StringComparison.Ordinal);
         Assert.Contains("ThemeBrushes.Get(themeSource, \"ErrorSurfaceBrush\")", conflictDialog, StringComparison.Ordinal);
         Assert.Contains("ThemeBrushes.Get(themeSource, \"InkSecondaryBrush\")", conflictDialog, StringComparison.Ordinal);
         Assert.DoesNotContain("0xFF, 0xF8, 0xF8", conflictDialog, StringComparison.Ordinal);
@@ -755,6 +756,19 @@ public sealed class NavigationRegressionTests
 
         Assert.Contains("[\"ExportViewerExcelButton\"] = AppRoute.Export", navigationIntent, StringComparison.Ordinal);
         Assert.Contains("<SolidColorBrush x:Key=\"AccentLimeBrush\" Color=\"#A7BE5D\" />", colors, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ViewerExcelExportButtonUsesDarkTextNormallyAndWhiteTextOnHover()
+    {
+        var viewer = ReadAppFile("Views", "Pages", "TimetableViewerPage.xaml");
+        var viewerCode = ReadAppFile("Views", "Pages", "TimetableViewerPage.xaml.cs");
+        var colors = ReadAppFile("Styles", "Colors.xaml");
+
+        Assert.Contains("Foreground=\"{ThemeResource InkOnAccentBrush}\"", viewer, StringComparison.Ordinal);
+        Assert.Contains("PointerEntered=\"ExportViewerExcelButton_PointerEntered\"", viewer, StringComparison.Ordinal);
+        Assert.Contains("SetViewerExportButtonContentForeground(new SolidColorBrush(Microsoft.UI.Colors.White))", viewerCode, StringComparison.Ordinal);
+        Assert.Contains("AccentButtonForegroundPointerOver\" Color=\"#FFFFFF\"", colors, StringComparison.Ordinal);
     }
 
     private static string ReadAppFile(params string[] parts) => File.ReadAllText(AppPath(parts));

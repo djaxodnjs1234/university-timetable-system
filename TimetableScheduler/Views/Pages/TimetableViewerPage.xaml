@@ -128,10 +128,12 @@
                                     MinWidth="0"
                                     Style="{StaticResource AccentButtonStyle}"
                                     AutomationProperties.Name="Excel 내보내기"
-                                    VerticalAlignment="Center">
+                                    VerticalAlignment="Center"
+                                    PointerEntered="ExportViewerExcelButton_PointerEntered"
+                                    PointerExited="ExportViewerExcelButton_PointerExited">
                                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space6}">
-                                        <FontIcon Glyph="&#xE896;" FontSize="{StaticResource IconSizeInline}" />
-                                        <TextBlock Text="Excel 내보내기" />
+                                        <FontIcon x:Name="ExportViewerExcelIcon" Glyph="&#xE896;" FontSize="{StaticResource IconSizeInline}" Foreground="{ThemeResource InkOnAccentBrush}" />
+                                        <TextBlock x:Name="ExportViewerExcelText" Text="Excel 내보내기" Style="{StaticResource AccentButtonTextStyle}" />
                                     </StackPanel>
                                 </Button>
                             </Grid>

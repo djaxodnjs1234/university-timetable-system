@@ -35,7 +35,7 @@
                         AutomationProperties.Name="백업 파일로 내보내기">
                         <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space6}">
                             <FontIcon Glyph="&#xE896;" FontSize="{StaticResource IconSizeInline}" />
-                            <TextBlock Text="백업 파일로 내보내기" />
+                            <TextBlock Text="백업 파일로 내보내기" Style="{StaticResource AccentButtonTextStyle}" />
                         </StackPanel>
                     </Button>
 

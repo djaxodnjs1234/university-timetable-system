@@ -81,7 +81,7 @@
                         <Button x:Name="ExecuteExportButton" MinWidth="0" Style="{StaticResource AccentButtonStyle}" Click="ExecuteExportButton_Click" AutomationProperties.Name="내보내기">
                             <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space6}">
                                 <FontIcon Glyph="&#xE896;" FontSize="{StaticResource IconSizeInline}" />
-                                <TextBlock Text="내보내기" />
+                                <TextBlock Text="내보내기" Style="{StaticResource AccentButtonTextStyle}" />
                             </StackPanel>
                         </Button>
                     </StackPanel>

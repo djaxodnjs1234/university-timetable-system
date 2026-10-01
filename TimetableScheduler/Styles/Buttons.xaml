@@ -15,6 +15,9 @@
         <Setter Property="Background" Value="{ThemeResource AccentLimeBrush}" />
         <Setter Property="Foreground" Value="{ThemeResource InkOnAccentBrush}" />
     </Style>
+    <Style x:Key="AccentButtonTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource InkOnAccentBrush}" />
+    </Style>
     <Style x:Key="SecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
         <Setter Property="Background" Value="{ThemeResource SurfaceSubtleBrush}" />
         <Setter Property="Foreground" Value="{ThemeResource InkBrush}" />

@@ -93,10 +93,10 @@
             <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#F5F6F2" />
             <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#FFFFFF" />
             <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#858E82" />
-            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#BBD56C" />
-            <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#9DB452" />
-            <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#1E291E" />
-            <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#1E291E" />
+            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#52642F" />
+            <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#3E4B23" />
+            <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF" />
 
             <SolidColorBrush x:Key="AccentLimeBrush" Color="#A7BE5D" />
             <SolidColorBrush x:Key="AccentLimeSoftBrush" Color="#2F3A1C" />

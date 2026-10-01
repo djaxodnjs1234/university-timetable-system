@@ -3,6 +3,8 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using TimetableScheduler.Data;
 using TimetableScheduler.Domain;
 using TimetableScheduler.Navigation;
@@ -462,6 +464,18 @@ public sealed partial class TimetableViewerPage : Page
     {
         if (_isPageReady)
             ViewerTimetableGrid.ShowAssignmentDetails = ViewerAssignmentDetailsToggle.IsOn;
+    }
+
+    private void ExportViewerExcelButton_PointerEntered(object sender, PointerRoutedEventArgs e) =>
+        SetViewerExportButtonContentForeground(new SolidColorBrush(Microsoft.UI.Colors.White));
+
+    private void ExportViewerExcelButton_PointerExited(object sender, PointerRoutedEventArgs e) =>
+        SetViewerExportButtonContentForeground(ThemeBrushes.Get(this, "InkOnAccentBrush"));
+
+    private void SetViewerExportButtonContentForeground(Brush brush)
+    {
+        ExportViewerExcelIcon.Foreground = brush;
+        ExportViewerExcelText.Foreground = brush;
     }
 
     private void ViewerChangeHistoryButton_Click(object sender, RoutedEventArgs e)
