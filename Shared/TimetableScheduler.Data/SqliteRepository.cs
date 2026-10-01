@@ -8,6 +8,7 @@ using TimetableScheduler.Domain;
 namespace TimetableScheduler.Data;
 
 public sealed record SchoolOnboardingRecord(bool IsCompleted, string SchoolName, string ContactPersonName = "");
+public sealed record ProjectBackupInfo(string Id, string Name);
 
 public sealed class SqliteRepository
 {
@@ -58,6 +59,162 @@ public sealed class SqliteRepository
     {
         SqliteConnection.ClearAllPools();
         File.Copy(DbPath, destPath, overwrite: true);
+    }
+
+    public void ExportProjectTo(string destPath, string projectId)
+    {
+        if (Path.GetFullPath(destPath).Equals(Path.GetFullPath(DbPath), StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("작업 중인 DB를 백업 파일로 덮어쓸 수 없습니다.", nameof(destPath));
+
+        using var source = Open();
+        if (!ProjectExists(source, projectId))
+            throw new InvalidOperationException("내보낼 프로젝트를 찾을 수 없습니다.");
+
+        var tempPath = Path.Combine(Path.GetTempPath(), $"timetable-project-{Guid.NewGuid():N}.db");
+        try
+        {
+            using (var backup = new SqliteConnection(new SqliteConnectionStringBuilder
+                   { DataSource = tempPath, Pooling = false }.ToString()))
+            {
+                backup.Open();
+                source.BackupDatabase(backup);
+                backup.Execute("PRAGMA foreign_keys = ON");
+                using var tx = backup.BeginTransaction();
+                backup.Execute("UPDATE AppSettings SET LastActiveProjectId = @ProjectId WHERE Id = 1",
+                    new { ProjectId = projectId }, tx);
+                backup.Execute(@"DELETE FROM FinalizedTimetables WHERE ProjectId <> @ProjectId;
+                                 DELETE FROM SavedTimetables WHERE ProjectId <> @ProjectId;
+                                 DELETE FROM SchedulingRuns WHERE ProjectId <> @ProjectId;
+                                 DELETE FROM Projects WHERE Id <> @ProjectId;
+                                 DELETE FROM Departments WHERE Id NOT IN (SELECT DepartmentId FROM Projects);
+                                 DELETE FROM Semesters WHERE Id NOT IN (SELECT SemesterId FROM Projects);
+                                 DELETE FROM MigrationBackups;",
+                    new { ProjectId = projectId }, tx);
+                tx.Commit();
+
+                if (backup.QueryFirst<string>("PRAGMA integrity_check") != "ok"
+                    || backup.Query("PRAGMA foreign_key_check").Any())
+                    throw new InvalidOperationException("백업 파일의 데이터 검증에 실패했습니다.");
+            }
+
+            File.Copy(tempPath, destPath, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(tempPath))
+                File.Delete(tempPath);
+        }
+    }
+
+    public ProjectBackupInfo InspectProjectBackup(string sourcePath)
+    {
+        if (Path.GetFullPath(sourcePath).Equals(Path.GetFullPath(DbPath), StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("작업 중인 DB 파일은 복원 파일로 선택할 수 없습니다.");
+        if (!File.Exists(sourcePath))
+            throw new FileNotFoundException("백업 파일을 찾을 수 없습니다.", sourcePath);
+
+        using var backup = new SqliteConnection(new SqliteConnectionStringBuilder
+        {
+            DataSource = sourcePath,
+            Mode = SqliteOpenMode.ReadOnly,
+            Pooling = false,
+        }.ToString());
+        backup.Open();
+        if (!TableExists(backup, "Projects") || !TableExists(backup, "SchemaMigrations"))
+            throw new InvalidOperationException("이 앱에서 만든 프로젝트 백업 파일이 아닙니다.");
+
+        var versions = backup.Query<int>("SELECT Version FROM SchemaMigrations WHERE Version BETWEEN 11 AND 15").ToHashSet();
+        if (Enumerable.Range(11, 5).Any(version => !versions.Contains(version)))
+            throw new InvalidOperationException("현재 앱과 호환되지 않는 백업 파일입니다.");
+        if (backup.QueryFirst<string>("PRAGMA integrity_check") != "ok"
+            || backup.Query("PRAGMA foreign_key_check").Any())
+            throw new InvalidOperationException("백업 파일의 데이터 검증에 실패했습니다.");
+
+        var projects = backup.Query<ProjectBackupInfo>("SELECT Id, Name FROM Projects").ToList();
+        if (projects.Count != 1)
+            throw new InvalidOperationException("프로젝트 하나만 담긴 백업 파일을 선택하세요.");
+        return projects[0];
+    }
+
+    public ProjectBackupInfo RestoreProjectFrom(string sourcePath)
+    {
+        var project = InspectProjectBackup(sourcePath);
+        using var conn = Open();
+        conn.Execute("ATTACH DATABASE @Path AS project_backup", new { Path = sourcePath });
+        try
+        {
+            using var tx = conn.BeginTransaction();
+            conn.Execute("PRAGMA defer_foreign_keys = ON", transaction: tx);
+            if (conn.QueryFirst<long>("SELECT COUNT(*) FROM project_backup.Projects", transaction: tx) != 1
+                || conn.QueryFirst<long>("SELECT COUNT(*) FROM project_backup.Projects WHERE Id = @Id",
+                    new { project.Id }, tx) != 1)
+                throw new InvalidOperationException("복원할 프로젝트를 백업 파일에서 찾을 수 없습니다.");
+
+            var duplicateName = conn.QueryFirstOrDefault<string>(@"SELECT Id FROM Projects
+                WHERE NameKey = (SELECT NameKey FROM project_backup.Projects WHERE Id = @Id) AND Id <> @Id",
+                new { project.Id }, tx);
+            if (duplicateName != null)
+                throw new InvalidOperationException("같은 이름의 다른 프로젝트가 있습니다. 기존 프로젝트의 이름을 바꾼 뒤 다시 복원하세요.");
+
+            if (ProjectExists(conn, project.Id, tx))
+            {
+                conn.Execute(@"DELETE FROM FinalizedTimetables WHERE ProjectId = @Id;
+                               DELETE FROM SavedTimetables WHERE ProjectId = @Id;
+                               DELETE FROM SchedulingRuns WHERE ProjectId = @Id;
+                               DELETE FROM ProjectCourseSectionProfessors WHERE ProjectId = @Id;
+                               DELETE FROM ProjectCourseSectionRooms WHERE ProjectId = @Id;
+                               DELETE FROM Projects WHERE Id = @Id;", new { project.Id }, tx);
+            }
+
+            conn.Execute(@"INSERT OR IGNORE INTO main.Departments
+                           SELECT d.* FROM project_backup.Departments d
+                           JOIN project_backup.Projects p ON p.DepartmentId = d.Id WHERE p.Id = @Id;
+                           INSERT OR IGNORE INTO main.Semesters
+                           SELECT s.* FROM project_backup.Semesters s
+                           JOIN project_backup.Projects p ON p.SemesterId = s.Id WHERE p.Id = @Id;
+                           INSERT INTO main.Projects SELECT * FROM project_backup.Projects WHERE Id = @Id;",
+                new { project.Id }, tx);
+
+            foreach (var (table, filter) in new (string Table, string Filter)[]
+            {
+                ("Professors", "ProjectId = @Id"),
+                ("Rooms", "ProjectId = @Id"),
+                ("ProjectCourses", "ProjectId = @Id"),
+                ("ProjectCourseSections", "ProjectId = @Id"),
+                ("ProjectCourseBlocks", "ProjectId = @Id"),
+                ("ProjectCourseSectionProfessors", "ProjectId = @Id"),
+                ("ProjectCourseSectionRooms", "ProjectId = @Id"),
+                ("ProjectCourseSectionFixedSlots", "ProjectId = @Id"),
+                ("ProfessorTimePreferences", "ProjectId = @Id"),
+                ("ProjectCrossGroups", "ProjectId = @Id"),
+                ("ProjectCrossGroupMembers", "ProjectId = @Id"),
+                ("ProjectRetakeScenarios", "ProjectId = @Id"),
+                ("ProjectSettings", "ProjectId = @Id"),
+                ("SchedulingRuns", "ProjectId = @Id"),
+                ("SchedulingRunLogs", "RunId IN (SELECT Id FROM project_backup.SchedulingRuns WHERE ProjectId = @Id)"),
+                ("SchedulingCandidates", "ProjectId = @Id"),
+                ("SchedulingCandidateScores", "CandidateId IN (SELECT Id FROM project_backup.SchedulingCandidates WHERE ProjectId = @Id)"),
+                ("SchedulingCandidateAssignments", "ProjectId = @Id"),
+                ("SavedTimetables", "ProjectId = @Id"),
+                ("TimetableVersions", "ProjectId = @Id"),
+                ("TimetableVersionAssignments", "ProjectId = @Id"),
+                ("TimetableVersionAssignmentSlots", "ProjectId = @Id"),
+                ("TimetableVersionCrossLinks", "TimetableVersionId IN (SELECT Id FROM project_backup.TimetableVersions WHERE ProjectId = @Id)"),
+                ("SavedTimetableActivities", "SavedTimetableId IN (SELECT Id FROM project_backup.SavedTimetables WHERE ProjectId = @Id)"),
+                ("FinalizedTimetables", "ProjectId = @Id"),
+            })
+                conn.Execute($"INSERT INTO main.{table} SELECT * FROM project_backup.{table} WHERE {filter}",
+                    new { project.Id }, tx);
+
+            if (conn.Query("PRAGMA foreign_key_check", transaction: tx).Any())
+                throw new InvalidOperationException("복원된 프로젝트의 데이터 검증에 실패했습니다.");
+            tx.Commit();
+        }
+        finally
+        {
+            conn.Execute("DETACH DATABASE project_backup");
+        }
+        return project;
     }
 
     public void ReplaceWith(string sourcePath)

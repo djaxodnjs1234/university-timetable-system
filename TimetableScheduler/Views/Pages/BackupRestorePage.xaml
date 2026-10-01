@@ -23,7 +23,7 @@
                         <TextBlock Text="데이터 백업" Style="{StaticResource SectionTitleTextStyle}" VerticalAlignment="Center" />
                     </StackPanel>
                     <TextBlock
-                        Text="현재 작업공간 DB 전체를 하나의 파일로 저장합니다. 교과목, 교수, 강의실, 편성 규칙과 저장된 시간표가 모두 포함됩니다."
+                        x:Name="BackupScopeTextBlock"
                         Style="{StaticResource BodyTextStyle}"
                         Foreground="{ThemeResource InkSecondaryBrush}"
                         TextWrapping="Wrap" />
@@ -32,10 +32,10 @@
                         MinWidth="0"
                         HorizontalAlignment="Left"
                         Style="{StaticResource AccentButtonStyle}"
-                        AutomationProperties.Name="백업 파일로 내보내기">
+                        AutomationProperties.Name="현재 프로젝트 내보내기">
                         <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space6}">
                             <FontIcon Glyph="&#xE896;" FontSize="{StaticResource IconSizeInline}" />
-                            <TextBlock Text="백업 파일로 내보내기" Style="{StaticResource AccentButtonTextStyle}" />
+                            <TextBlock Text="현재 프로젝트 내보내기" Style="{StaticResource AccentButtonTextStyle}" />
                         </StackPanel>
                     </Button>
 
@@ -72,7 +72,7 @@
                                 <FontIcon Glyph="&#xE753;" FontSize="{StaticResource IconSizeFeature}" Foreground="{ThemeResource InkBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <TextBlock Text="백업 파일 선택 (.db)" Style="{StaticResource BodyStrongTextStyle}" TextAlignment="Center" />
-                            <TextBlock Text="내보내기로 만든 SQLite 백업 파일을 선택하세요." Style="{StaticResource CaptionTextStyle}" TextAlignment="Center" TextWrapping="Wrap" />
+                            <TextBlock Text="프로젝트 하나만 담긴 백업 파일을 선택하세요." Style="{StaticResource CaptionTextStyle}" TextAlignment="Center" TextWrapping="Wrap" />
                             <Button
                                 x:Name="RestoreFromFileButton"
                                 Content="파일에서 불러오기"
@@ -86,7 +86,7 @@
                         IsOpen="True"
                         IsClosable="False"
                         Severity="Warning"
-                        Message="백업 파일을 불러오면 현재 프로젝트 데이터와 저장 시간표가 선택한 파일 내용으로 교체됩니다. 이 작업은 되돌릴 수 없으므로 먼저 현재 상태를 백업해 두세요." />
+                        Message="같은 프로젝트가 이미 있으면 해당 프로젝트의 현재 데이터가 백업 내용으로 교체됩니다. 다른 프로젝트와 앱 설정은 유지됩니다." />
                 </StackPanel>
             </Border>
         </StackPanel>

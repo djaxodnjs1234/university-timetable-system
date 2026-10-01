@@ -3933,7 +3933,9 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                             continue;
                         }
 
-                        var warning = GetSoftWarning(dayGroup.Day, p);
+                        var warning = GetRoomProfessorPlacementWarning(
+                            assignment, dayGroup.Day, p, sourceDay, sourcePeriod)
+                            ?? GetSoftWarning(dayGroup.Day, p);
                         var state = warning == null
                             ? new EditCellState(ManualMoveCellState.Movable, "이동 가능")
                             : new EditCellState(ManualMoveCellState.Warning, warning);
@@ -3973,7 +3975,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                             continue;
                         }
 
-                        var warning = GetSoftWarning(dayGroup.Day, p);
+                        var warning = GetRoomProfessorPlacementWarning(assignment, dayGroup.Day, p)
+                            ?? GetSoftWarning(dayGroup.Day, p);
                         var state = warning == null
                             ? new EditCellState(ManualMoveCellState.Movable, "넣기 가능")
                             : new EditCellState(ManualMoveCellState.Warning, warning);
@@ -3984,6 +3987,38 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         }
 
         return states;
+    }
+
+    private string? GetRoomProfessorPlacementWarning(
+        CellAssignment assignment,
+        int targetDay,
+        int targetPeriod,
+        int? sourceDay = null,
+        int? sourcePeriod = null)
+    {
+        var roomOverlap = false;
+        var professorOverlap = false;
+        var rowSpan = Math.Max(1, assignment.RowSpan);
+        foreach (var cell in Grid.Cells)
+        {
+            if (cell.Day != targetDay
+                || targetPeriod >= cell.Period + cell.Assignment.RowSpan
+                || cell.Period >= targetPeriod + rowSpan
+                || (sourceDay.HasValue && sourcePeriod.HasValue
+                    && IsSameMovingCell(cell, assignment, sourceDay.Value, sourcePeriod.Value)))
+            {
+                continue;
+            }
+
+            roomOverlap |= HasRoomOverlap(assignment, cell.Assignment);
+            professorOverlap |= HasProfessorOverlap(assignment, cell.Assignment);
+            if (roomOverlap && professorOverlap)
+                break;
+        }
+
+        if (roomOverlap && professorOverlap) return "강의실·교수 중복";
+        if (roomOverlap) return "강의실 중복";
+        return professorOverlap ? "교수 중복" : null;
     }
 
     private bool TryPlaceSelectedStagedBlock(int targetDay, int targetPeriod, int targetGrade, int targetSubColumnIdx)

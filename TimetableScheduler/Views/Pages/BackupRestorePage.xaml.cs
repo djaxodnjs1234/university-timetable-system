@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
@@ -35,6 +36,7 @@ public sealed partial class BackupRestorePage : Page
 
     private async Task CreateBackupAsync()
     {
+        var projectName = CurrentProjectName();
         var picker = new FileSavePicker
         {
             SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
@@ -54,9 +56,9 @@ public sealed partial class BackupRestorePage : Page
             await CachedFileManager.CompleteUpdatesAsync(file);
             BackupPathTextBlock.Text = file.Path;
             BackupRestoreInfoBar.Severity = InfoBarSeverity.Success;
-            BackupRestoreInfoBar.Message = "백업 파일을 만들었습니다.";
+            BackupRestoreInfoBar.Message = $"'{projectName}' 프로젝트의 백업 파일을 만들었습니다.";
             BackupRestoreInfoBar.IsOpen = true;
-            await ShowMessageAsync("백업 완료", $"백업 파일을 만들었습니다.\n{file.Path}");
+            await ShowMessageAsync("백업 완료", $"'{projectName}' 프로젝트를 백업했습니다.\n{file.Path}");
         }
         catch (Exception ex)
         {
@@ -66,13 +68,6 @@ public sealed partial class BackupRestorePage : Page
 
     private async Task RestoreFromFileAsync()
     {
-        var confirmed = await ConfirmAsync(
-            "데이터 복원 확인",
-            "선택한 백업 DB로 현재 프로젝트 데이터와 저장 시간표가 교체됩니다. 계속할까요?",
-            "복원");
-        if (!confirmed)
-            return;
-
         var picker = new FileOpenPicker
         {
             SuggestedStartLocation = PickerLocationId.DocumentsLibrary
@@ -88,18 +83,29 @@ public sealed partial class BackupRestorePage : Page
 
         try
         {
-            _context.Workspace.ImportDatabase(file.Path);
-            _context.RefreshInput();
-            _context.RefreshSelection();
+            var project = _context.Workspace.InspectProjectBackup(file.Path);
+            var replacesExisting = _context.Workspace.LoadProjects().Any(item => item.Id == project.Id);
+            var action = replacesExisting
+                ? $"'{project.Name}' 프로젝트의 현재 데이터가 백업 내용으로 교체됩니다."
+                : $"'{project.Name}' 프로젝트가 백업에서 추가됩니다.";
+            var confirmed = await ConfirmAsync(
+                "프로젝트 복원 확인",
+                $"{action}\n다른 프로젝트와 앱 설정은 유지됩니다. 계속할까요?",
+                "복원");
+            if (!confirmed)
+                return;
+
+            _context.Workspace.RestoreProjectDatabase(file.Path);
+            _context.SelectProject(project.Id);
             if (_context.Workspace.SavedTimetables.Count > 0)
                 _context.StartManualEditFromSavedTimetable(_context.Workspace.SavedTimetables[0]);
 
             BackupPathTextBlock.Text = file.Path;
             RenderWorkspaceScope();
             BackupRestoreInfoBar.Severity = InfoBarSeverity.Success;
-            BackupRestoreInfoBar.Message = "백업 DB를 불러왔습니다.";
+            BackupRestoreInfoBar.Message = $"'{project.Name}' 프로젝트를 복원했습니다.";
             BackupRestoreInfoBar.IsOpen = true;
-            await ShowMessageAsync("복원 완료", "백업 DB를 복원하고 작업 데이터를 다시 불러왔습니다.");
+            await ShowMessageAsync("복원 완료", $"'{project.Name}' 프로젝트를 복원했습니다. 다른 프로젝트는 유지됩니다.");
         }
         catch (Exception ex)
         {
@@ -147,5 +153,10 @@ public sealed partial class BackupRestorePage : Page
 
     private void RenderWorkspaceScope()
     {
+        BackupScopeTextBlock.Text = $"현재 선택한 '{CurrentProjectName()}' 프로젝트만 백업합니다. 교과목, 교수, 강의실, 편성 규칙과 저장된 시간표가 포함됩니다.";
     }
+
+    private string CurrentProjectName() =>
+        _context.Workspace.LoadProjects().FirstOrDefault(project => project.Id == _context.CurrentProjectId)?.Name
+        ?? "프로젝트";
 }

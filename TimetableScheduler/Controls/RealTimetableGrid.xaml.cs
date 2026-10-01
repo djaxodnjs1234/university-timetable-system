@@ -1208,9 +1208,16 @@ public sealed partial class RealTimetableGrid : UserControl
         }
 
         var canDrop = canMove || swapState.CanSwap || crossState.CanCreate;
+        var key = new UnifiedCellKey(target.Day, target.Period, target.Grade, target.SubColumnIdx);
+        var overlapWarning = canMove
+            && _unifiedModel?.EditStates.TryGetValue(key, out var candidate) == true
+            && candidate.State == ManualMoveCellState.Warning
+                ? candidate.Reason
+                : null;
         var state = new EditCellState(
-            canDrop ? ManualMoveCellState.Movable : ManualMoveCellState.Blocked,
-            DragHoverReason(canMove, swapState, crossState, canDrop));
+            !canDrop ? ManualMoveCellState.Blocked
+                : overlapWarning != null ? ManualMoveCellState.Warning : ManualMoveCellState.Movable,
+            overlapWarning ?? DragHoverReason(canMove, swapState, crossState, canDrop));
         var row = Grid.GetRow(border) - _dragGrabbedPeriodOffset;
         var rowSpan = Math.Max(1, _dragSource.Assignment.RowSpan);
         if (row < 2 || row >= TimetableRootGrid.RowDefinitions.Count)
@@ -1274,11 +1281,12 @@ public sealed partial class RealTimetableGrid : UserControl
 
     private Border CreateDragPlacementOverlay(EditCellState state)
     {
-        var canPlace = state.State == ManualMoveCellState.Movable;
+        var canPlace = state.CanMove;
         var overlay = new Border
         {
             Background = ResolveMoveStateBrush(state.State),
-            BorderBrush = canPlace ? _movableOverlayBorderBrush : _blockedOverlayBorderBrush,
+            BorderBrush = state.State == ManualMoveCellState.Movable
+                ? _movableOverlayBorderBrush : _blockedOverlayBorderBrush,
             BorderThickness = new Thickness(ScaleValue(2)),
             CornerRadius = new CornerRadius(ScaleValue(5)),
             Margin = new Thickness(ScaleValue(2)),
@@ -1286,8 +1294,10 @@ public sealed partial class RealTimetableGrid : UserControl
             IsHitTestVisible = false,
             Child = new TextBlock
             {
-                Text = canPlace ? "이동할 위치" : "이동 불가",
-                Foreground = canPlace ? _movableOverlayBorderBrush : _blockedOverlayBorderBrush,
+                Text = state.State == ManualMoveCellState.Warning
+                    ? "중복 주의" : canPlace ? "이동할 위치" : "이동 불가",
+                Foreground = state.State == ManualMoveCellState.Movable
+                    ? _movableOverlayBorderBrush : _blockedOverlayBorderBrush,
                 FontSize = ScaleValue(11),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,

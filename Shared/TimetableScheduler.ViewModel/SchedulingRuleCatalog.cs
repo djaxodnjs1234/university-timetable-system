@@ -17,8 +17,8 @@ public static class SchedulingRuleCatalog
         new("HC14", "고정 강의실", "Hard", "고정 및 불가 강의실 조건을 준수합니다.", true, null, "Solver + Validator"),
         new("PROF_PREFERRED", "교수 선호 시간", "Soft", "PREFERRED 시간 배치를 우선합니다.", true, SolutionScoring.ScWeights["SC01"], "Solver + Scoring"),
         new("PROF_DISCOURAGED", "교수 회피 시간", "Soft", "DISCOURAGED 시간 배치에 패널티를 적용합니다.", true, SolutionScoring.ScWeights["SC01"], "Solver + Scoring"),
-        new("SC02", "교수 요일 집중", "Soft", "교수 수업 요일 분산을 점수화합니다.", true, SolutionScoring.ScWeights["SC02"], "Solver + Scoring"),
-        new("SC03", "분할 수업 간격", "Soft", "분할 수업의 요일 간격을 점수화합니다.", true, SolutionScoring.ScWeights["SC03"], "Solver + Scoring"),
-        new("SC04", "1교시 제한", "Soft", "교수별 1교시 수업 과다를 점수화합니다.", true, SolutionScoring.ScWeights["SC04"], "Solver + Scoring"),
+        new("SC02", "교수 요일 집중", "Soft", "교수별 수업 요일이 주 3일을 넘지 않도록 우선합니다.", true, SolutionScoring.ScWeights["SC02"], "Solver + Scoring"),
+        new("SC03", "분할 수업 간격", "Soft", "같은 과목의 분할 수업은 하루 건너 배치를 우선합니다.", true, SolutionScoring.ScWeights["SC03"], "Solver + Scoring"),
+        new("SC04", "1교시 제한", "Soft", "교수별 1교시 수업이 몰리지 않게 합니다.", true, SolutionScoring.ScWeights["SC04"], "Solver + Scoring"),
     };
 }

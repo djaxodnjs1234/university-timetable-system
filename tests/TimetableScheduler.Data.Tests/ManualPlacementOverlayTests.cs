@@ -1,0 +1,95 @@
+using Microsoft.Data.Sqlite;
+using TimetableScheduler.Data;
+using TimetableScheduler.Domain;
+using TimetableScheduler.Scoring;
+using TimetableScheduler.Solver;
+using TimetableScheduler.ViewModel;
+using TimetableScheduler.ViewModel.Grid;
+using TimetableScheduler.ViewModel.Pages;
+using TimetableScheduler.ViewModel.Services;
+
+namespace TimetableScheduler.Data.Tests;
+
+public sealed class ManualPlacementOverlayTests : IDisposable
+{
+    private readonly string _dbPath = Path.Combine(Path.GetTempPath(), $"manual-placement-overlay-{Guid.NewGuid():N}.db");
+
+    [Fact]
+    public void SelectingBlock_WarnsOnlyForRoomOrProfessorOverlapDestinations()
+    {
+        var manual = CreateManual();
+        var source = Assert.Single(manual.Grid.Cells, cell => cell.Assignment.CourseId == "A");
+
+        manual.SelectCell(source.Day, source.Period, source.Grade, source.SubColumnIdx, source.Assignment);
+
+        Assert.Equal(ManualMoveCellState.Warning, StateAt(manual, 2).State);
+        Assert.Equal("교수 중복", StateAt(manual, 2).Reason);
+        Assert.Equal(ManualMoveCellState.Warning, StateAt(manual, 3).State);
+        Assert.Equal("강의실 중복", StateAt(manual, 3).Reason);
+        Assert.Equal(ManualMoveCellState.Movable, StateAt(manual, 4).State);
+        Assert.Equal(ManualMoveCellState.Blocked, StateAt(manual, 5).State);
+        Assert.Equal("강의실·교수 중복", StateAt(manual, 6).Reason);
+        Assert.True(StateAt(manual, 2).CanMove);
+        Assert.True(manual.CanDropMove(0, 1, 1, 0, source.Assignment, 0, 2, 1, 0));
+    }
+
+    [Fact]
+    public void StagedBlock_UsesSamePlacementWarnings()
+    {
+        var manual = CreateManual();
+        var source = Assert.Single(manual.Grid.Cells, cell => cell.Assignment.CourseId == "A");
+        manual.SelectCell(source.Day, source.Period, source.Grade, source.SubColumnIdx, source.Assignment);
+        manual.StageSelectedBlockCommand.Execute(null);
+
+        manual.SelectedStagedBlock = Assert.Single(manual.StagedBlocks);
+
+        Assert.Equal("교수 중복", StateAt(manual, 2).Reason);
+        Assert.Equal("강의실 중복", StateAt(manual, 3).Reason);
+        Assert.Equal(ManualMoveCellState.Movable, StateAt(manual, 4).State);
+    }
+
+    private ManualEditViewModel CreateManual()
+    {
+        var repository = new SqliteRepository(_dbPath);
+        repository.EnsureCreated();
+        repository.SaveAll(new AppData(
+            new List<Course>
+            {
+                new() { Id = "A", Name = "A", Grade = 1, HoursPerWeek = 1, ProfessorId = "P1" },
+                new() { Id = "B", Name = "B", Grade = 2, HoursPerWeek = 1, ProfessorId = "P1" },
+                new() { Id = "C", Name = "C", Grade = 3, HoursPerWeek = 1, ProfessorId = "P2" },
+                new() { Id = "D", Name = "D", Grade = 2, HoursPerWeek = 1, ProfessorId = "P3" },
+                new() { Id = "E", Name = "E", Grade = 1, HoursPerWeek = 1, ProfessorId = "P4" },
+                new() { Id = "F", Name = "F", Grade = 2, HoursPerWeek = 1, ProfessorId = "P1" },
+            },
+            new[] { "P1", "P2", "P3", "P4" }
+                .Select(id => new Professor { Id = id, Name = id }).ToList(),
+            new[] { "R1", "R2", "R3", "R4" }
+                .Select(id => new Room { Id = id, Name = id, Capacity = 30 }).ToList(),
+            new List<CrossGroup>(),
+            new List<RetakeScenario>()));
+        var manual = new ManualEditViewModel(new WorkspaceService(repository), new NullConflictDialogService());
+        manual.LoadFromSolution(new RankedSolution(
+            new[]
+            {
+                new SolutionAssignment("A", 0, 1, "R1", "a"),
+                new SolutionAssignment("B", 0, 2, "R2", "b"),
+                new SolutionAssignment("C", 0, 3, "R1", "c"),
+                new SolutionAssignment("D", 0, 4, "R3", "d"),
+                new SolutionAssignment("E", 0, 5, "R4", "e"),
+                new SolutionAssignment("F", 0, 6, "R1", "f"),
+            },
+            new SolutionScore(0, 0, 0, 0, 0)));
+        return manual;
+    }
+
+    private static EditCellState StateAt(ManualEditViewModel manual, int period) =>
+        manual.Grid.EditStates[new UnifiedCellKey(0, period, 1, 0)];
+
+    public void Dispose()
+    {
+        SqliteConnection.ClearAllPools();
+        if (File.Exists(_dbPath))
+            File.Delete(_dbPath);
+    }
+}

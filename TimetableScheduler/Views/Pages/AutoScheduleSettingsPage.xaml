@@ -89,7 +89,7 @@
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                 <StackPanel Spacing="{StaticResource Space4}">
                                     <TextBlock Text="교수 선호·회피 시간 반영" Style="{StaticResource BodyStrongTextStyle}" />
-                                    <TextBlock Text="선호 시간 배치를 우선하고 회피 시간 배치에 패널티를 적용합니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                                    <TextBlock Text="선호 시간에 우선 배치하고 회피 시간은 피합니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                                 </StackPanel>
                                 <ToggleSwitch x:Name="UseSc01Toggle" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" AutomationProperties.Name="교수 선호·회피 시간 반영" />
                             </Grid>
@@ -97,7 +97,7 @@
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                 <StackPanel Spacing="{StaticResource Space4}">
                                     <TextBlock Text="교수 요일 집중" Style="{StaticResource BodyStrongTextStyle}" />
-                                    <TextBlock Text="교수 수업이 특정 요일에 몰리지 않도록 분산을 점수화합니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                                    <TextBlock Text="교수별 수업 요일이 주 3일을 넘지 않도록 우선합니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                                 </StackPanel>
                                 <ToggleSwitch x:Name="UseSc02Toggle" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" AutomationProperties.Name="교수 요일 집중" />
                             </Grid>
@@ -105,7 +105,7 @@
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                 <StackPanel Spacing="{StaticResource Space4}">
                                     <TextBlock Text="분할 수업 간격" Style="{StaticResource BodyStrongTextStyle}" />
-                                    <TextBlock Text="분할된 수업이 요일 간격을 두고 배치되도록 점수화합니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                                    <TextBlock Text="같은 과목의 분할 수업은 하루 건너 배치를 우선합니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                                 </StackPanel>
                                 <ToggleSwitch x:Name="UseSc03Toggle" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" AutomationProperties.Name="분할 수업 간격" />
                             </Grid>
@@ -113,7 +113,7 @@
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                 <StackPanel Spacing="{StaticResource Space4}">
                                     <TextBlock Text="1교시 제한" Style="{StaticResource BodyStrongTextStyle}" />
-                                    <TextBlock Text="교수별 1교시 수업이 과도하게 많아지지 않도록 점수화합니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                                    <TextBlock Text="교수별 1교시 수업이 몰리지 않게 합니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                                 </StackPanel>
                                 <ToggleSwitch x:Name="UseSc04Toggle" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" AutomationProperties.Name="1교시 제한" />
                             </Grid>

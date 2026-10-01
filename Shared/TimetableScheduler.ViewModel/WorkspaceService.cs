@@ -97,7 +97,7 @@ public sealed class WorkspaceService
         RaiseChanged();
     }
 
-    // SaveTimetable / DeleteSavedTimetable / Export/ImportDatabase are global-only:
+    // SaveTimetable / DeleteSavedTimetable / database import are global-only:
     // a session workspace (_repo == null) is never expected to call them.
     public SavedTimetableRecord SaveTimetable(
         string name,
@@ -326,7 +326,13 @@ public sealed class WorkspaceService
         RaiseChanged();
     }
 
-    public void ExportDatabase(string destPath) => _repo!.ExportTo(destPath);
+    public void ExportDatabase(string destPath) => _repo!.ExportProjectTo(destPath, ActiveProjectId);
+
+    public ProjectBackupInfo InspectProjectBackup(string sourcePath) =>
+        _repo!.InspectProjectBackup(sourcePath);
+
+    public ProjectBackupInfo RestoreProjectDatabase(string sourcePath) =>
+        _repo!.RestoreProjectFrom(sourcePath);
 
     public IReadOnlyList<ProjectRecord> LoadProjects() =>
         _repo?.LoadProjects() ?? Array.Empty<ProjectRecord>();
@@ -401,6 +407,9 @@ public sealed class WorkspaceService
     public void ImportDatabase(string sourcePath)
     {
         _repo!.ReplaceWith(sourcePath);
+        ActiveProjectId = _repo.LoadLastActiveProjectId()
+            ?? _repo.LoadProjects().FirstOrDefault()?.Id
+            ?? ProjectScope.LegacyProjectId;
         Reload();
     }
 
