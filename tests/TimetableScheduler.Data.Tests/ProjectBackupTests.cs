@@ -11,6 +11,45 @@ public sealed class ProjectBackupTests : IDisposable
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "TimetableScheduler.Data.Tests", Guid.NewGuid().ToString("N"));
 
     [Fact]
+    public void RestoreProjectDatabase_NormalizesLegacyProfessorTimeStates()
+    {
+        Directory.CreateDirectory(_directory);
+        var source = new SqliteRepository(Path.Combine(_directory, "legacy-source.db"));
+        source.EnsureCreated();
+        var project = source.CreateProject("이전 프로젝트", 2026, "1학기");
+        source.SaveAll(new AppData(new List<Course>(),
+            new List<Professor> { new() { Id = "P1", Name = "Professor" } },
+            new List<Room>(), new List<CrossGroup>(), new List<RetakeScenario>()), project.Id);
+        var backupPath = Path.Combine(_directory, "legacy-backup.db");
+        source.ExportProjectTo(backupPath, project.Id);
+
+        using (var backup = new SqliteConnection($"Data Source={backupPath}"))
+        {
+            backup.Open();
+            using var command = backup.CreateCommand();
+            command.CommandText = @"DROP TABLE ProfessorTimePreferences;
+                CREATE TABLE ProfessorTimePreferences (
+                    ProjectId TEXT NOT NULL, ProfessorId TEXT NOT NULL,
+                    Day INTEGER NOT NULL, Period INTEGER NOT NULL,
+                    State TEXT NOT NULL CHECK (State IN ('AVAILABLE','PREFERRED','DISCOURAGED','UNAVAILABLE')),
+                    PRIMARY KEY (ProjectId,ProfessorId,Day,Period),
+                    FOREIGN KEY (ProjectId,ProfessorId) REFERENCES Professors(ProjectId,ProfessorId) ON DELETE CASCADE
+                );
+                INSERT INTO ProfessorTimePreferences VALUES
+                    ('" + project.Id + @"','P1',0,1,'DISCOURAGED');
+                DELETE FROM SchemaMigrations WHERE Version=16;";
+            command.ExecuteNonQuery();
+        }
+
+        var target = new SqliteRepository(Path.Combine(_directory, "legacy-target.db"));
+        target.EnsureCreated();
+        target.RestoreProjectFrom(backupPath);
+
+        Assert.Equal(ProjectInputState.Available,
+            Assert.Single(target.LoadProfessorTimePreferences(project.Id, "P1")).State);
+    }
+
+    [Fact]
     public void ExportDatabase_ContainsOnlyActiveProjectAndRestoresWithoutRemovingOthers()
     {
         Directory.CreateDirectory(_directory);

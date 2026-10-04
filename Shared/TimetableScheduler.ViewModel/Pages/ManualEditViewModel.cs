@@ -319,10 +319,13 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             return;
         }
 
-        var errorCount = validationConflicts.Count;
+        var errorCount = validationConflicts.Count(conflict => conflict.Severity == ConflictSeverity.Error);
+        var warningCount = validationConflicts.Count - errorCount;
         var message = errorCount > 0
-            ? "저장할 수 없는 제약조건 위반이 있습니다."
-            : "전체 제약조건을 충족합니다.";
+            ? "확정 전에 해결해야 할 제약조건 위반이 있습니다."
+            : warningCount > 0
+                ? "확정할 수 있습니다. 의도한 배치인지 경고를 확인해 주세요."
+                : "전체 제약조건을 충족합니다.";
 
         _dialog.ShowValidationResult(
             "최종 검증",
@@ -330,8 +333,10 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             validationConflicts,
             BuildValidationCheckItems(validationConflicts, StagedBlocks.Count));
         StatusMessage = errorCount > 0
-            ? $"최종 검증: {errorCount}건 에러"
-            : "최종 검증: 전체 제약조건을 충족합니다.";
+            ? $"최종 검증: 오류 {errorCount}건, 경고 {warningCount}건"
+            : warningCount > 0
+                ? $"최종 검증: 경고 {warningCount}건(확정 가능)"
+                : "최종 검증: 전체 제약조건을 충족합니다.";
     }
 
     private IReadOnlyList<ConflictItem> GetFullValidationConflicts(bool strictManualCrossValidation = false)
@@ -677,17 +682,17 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         {
             var matched = conflicts
                 .Where(conflict => definition.Types.Contains(conflict.Type))
-                .Select(ToManualEditError)
                 .OrderBy(conflict => conflict.Day)
                 .ThenBy(conflict => conflict.Period)
                 .ToList();
-            var errorCount = matched.Count;
+            var errorCount = matched.Count(conflict => conflict.Severity == ConflictSeverity.Error);
+            var warningCount = matched.Count - errorCount;
             checks.Add(new ValidationCheckItem(
                 definition.Name,
                 definition.Tier,
-                errorCount == 0,
+                matched.Count == 0,
                 errorCount,
-                0,
+                warningCount,
                 "",
                 matched,
                 definition.Tooltip));
@@ -2605,6 +2610,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         course.BlockStructure = blockStructure.ToList();
         course.ProfessorId = professorId;
         course.CoteachProfs = coteachProfessorIds;
+        if (course.FixedRooms.Count > 0)
+            course.FixedRooms = roomIds.ToList();
         ApplyManualBlockSectionCount(course, sectionCount);
 
         var blockSlots = originalRows
@@ -2641,7 +2648,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         Rerender();
         RefreshSelectionAfterBlockEdit(course.Id, day, period, selectedAssignment.AssignmentId);
         PushUndoSnapshot(snapshot);
-        SetManualBlockSuccess($"{course.Name} 블럭 정보를 변경했습니다.");
+        SetManualBlockSuccess($"{course.Name} 블럭 정보를 변경했습니다. 시간표를 보관하려면 상단 저장을 누르세요.");
     }
 
     public void ApplyBlockEditorToWholeCourse()
@@ -2711,6 +2718,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             course.Grade = NormalizeManualBlockGrade(NewBlockGrade);
             course.HoursPerWeek = NewBlockRowSpan;
             course.BlockStructure = updatedBlockStructure.ToList();
+            if (course.FixedRooms.Count > 0)
+                course.FixedRooms = roomIds.ToList();
         }
 
         ApplyManualBlockSectionCount(selectedCourse, sectionCount);
@@ -2777,7 +2786,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         else if (SelectedStagedBlock is { } selectedStaged)
             SelectedStagedBlock = StagedBlocks.FirstOrDefault(block => block.Id == selectedStaged.Id);
         PushUndoSnapshot(snapshot);
-        SetManualBlockSuccess($"{courseName} 교과목 전체 블럭 정보를 변경했습니다.");
+        SetManualBlockSuccess($"{courseName} 교과목 전체 블럭 정보를 변경했습니다. 시간표를 보관하려면 상단 저장을 누르세요.");
     }
 
     [RelayCommand]
@@ -3634,6 +3643,15 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         try
         {
             saveSnapshot = BuildSaveSnapshot();
+            var blockingIssues = TimetableValidator.Validate(_workspace, _working, _lunchPeriodsByDay, saveSnapshot)
+                .Where(issue => issue.IsError)
+                .ToList();
+            if (blockingIssues.Count > 0)
+            {
+                var details = string.Join(Environment.NewLine,
+                    blockingIssues.Select(issue => BuildSaveBlockingIssueDescription(issue, saveSnapshot)).Distinct().Take(5));
+                throw new InvalidOperationException($"시간표 오류 {blockingIssues.Count}건을 해결해야 저장할 수 있습니다.{Environment.NewLine}{details}");
+            }
             var record = _workspace.SaveTimetable(
                 name,
                 _working,
@@ -3652,6 +3670,10 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             StatusMessage = saveAsCopy
                 ? $"'{record.Name}' 복사본 저장 완료"
                 : $"'{record.Name}' 저장 완료";
+            var warningCount = TimetableValidator.Validate(_workspace, _working, _lunchPeriodsByDay, saveSnapshot)
+                .Count(issue => !issue.IsError);
+            if (warningCount > 0)
+                StatusMessage += $" · 경고 {warningCount}건(확정 가능)";
             if (notifySaved)
                 SavedRequested?.Invoke(this, record);
             return true;
@@ -3664,6 +3686,48 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             StatusMessage = ex.Message;
             return false;
         }
+    }
+
+    private string BuildSaveBlockingIssueDescription(TimetableValidationIssue issue, AppData? saveSnapshot)
+    {
+        var snapshot = saveSnapshot ?? _workspace.SchedulingSnapshot();
+        var description = StripConstraintCodeForDisplay(issue.Description);
+        foreach (var course in snapshot.Courses.Where(course => !string.IsNullOrWhiteSpace(course.Name)))
+            description = description.Replace($"({course.Id})", "", StringComparison.Ordinal);
+
+        foreach (var professor in snapshot.Professors
+            .Where(professor => !string.IsNullOrWhiteSpace(professor.Name))
+            .OrderByDescending(professor => professor.Id.Length))
+        {
+            description = description
+                .Replace($"교수 {professor.Id}이", $"{professor.Name}의 수업이", StringComparison.Ordinal)
+                .Replace($"교수 {professor.Id} 불가시간", $"{professor.Name}의 불가시간", StringComparison.Ordinal)
+                .Replace($"교수 {professor.Id}", professor.Name, StringComparison.Ordinal)
+                .Replace($" / {professor.Id} /", $" / {professor.Name} /", StringComparison.Ordinal);
+        }
+
+        foreach (var room in snapshot.Rooms
+            .Where(room => !string.IsNullOrWhiteSpace(room.Name))
+            .OrderByDescending(room => room.Id.Length))
+        {
+            description = description
+                .Replace($"강의실 {room.Id}이", $"{room.Name}에서", StringComparison.Ordinal)
+                .Replace($"강의실 {room.Id}", room.Name, StringComparison.Ordinal)
+                .Replace($"[{room.Id}]", $"[{room.Name}]", StringComparison.Ordinal)
+                .Replace($"— {room.Id} 사용", $"— {room.Name} 사용", StringComparison.Ordinal);
+        }
+
+        var relatedCourse = snapshot.Courses.FirstOrDefault(course => course.Id == issue.CourseId);
+        if (issue.Code == nameof(ConflictType.SectionConflict) && relatedCourse != null)
+        {
+            var baseId = DomainHelpers.BaseId(relatedCourse.Id);
+            if (description.StartsWith($"{baseId}의 분반", StringComparison.Ordinal))
+                description = relatedCourse.Name + description[baseId.Length..];
+        }
+        if (issue.Code == "PROFESSOR_UNAVAILABLE" && relatedCourse != null)
+            description = $"{relatedCourse.Name}: {description}";
+
+        return description.Trim();
     }
 
     private string NextCopySaveName(string requestedName)
@@ -3827,6 +3891,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     [RelayCommand(CanExecute = nameof(CanExport))]
     private void ExportXlsx(string path)
     {
+        if (!ValidateBeforeExport()) return;
         var rows = _working.Select(a => new TimetableAssignmentRow(a.CourseId, a.Day, a.Period, a.RoomId, a.AssignmentId)).ToList();
         var name = string.IsNullOrWhiteSpace(SaveName) ? "시간표" : SaveName.Trim();
         FormattedTimetableExporter.Export(
@@ -3842,7 +3907,16 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
     private bool CanExport() => BaseSolution != null;
 
-    public bool ValidateBeforeExport() => ValidateBeforeSave("내보내기 차단");
+    public bool ValidateBeforeExport()
+    {
+        if (!ValidateBeforeSave("내보내기 차단")) return false;
+        var snapshot = BuildSaveSnapshot();
+        var errorCount = TimetableValidator.Validate(_workspace, _working, _lunchPeriodsByDay, snapshot)
+            .Count(issue => issue.IsError);
+        if (errorCount == 0) return true;
+        StatusMessage = $"내보내기 차단: 시간표 오류 {errorCount}건을 해결해야 합니다.";
+        return false;
+    }
 
     private bool ValidateBeforeSave(string blockTitle = "저장 차단")
     {
@@ -3854,31 +3928,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             return false;
         }
 
-        RefreshConflicts(strictManualCrossValidation: true);
-        var blockingConflicts = GetManualEditVisibleConflicts(strictManualCrossValidation: true)
-            .Where(conflict => conflict.Severity == ConflictSeverity.Error)
-            .Select(BuildConflictDisplayItem)
-            .ToList();
-        var errorCount = blockingConflicts.Count;
-        if (errorCount == 0) return true;
-
-        var saveConflicts = blockingConflicts
-            .Select(c => c.Conflict with { Description = BuildUserConflictDescription(c.Conflict) })
-            .ToList();
-
-        if (_dialog.ConfirmSaveDespiteConflicts(saveConflicts))
-        {
-            StatusMessage = $"저장 경고 확인: 제약조건 위반 Error {errorCount}건을 포함해 저장합니다.";
-            return true;
-        }
-
-        var errorLines = blockingConflicts
-            .SelectMany(c => c.Lines.Select(line => line.Text))
-            .Where(text => !string.IsNullOrWhiteSpace(text));
-        StatusMessage = string.Join(
-            Environment.NewLine,
-            new[] { $"{blockTitle}: 제약조건 위반 Error {errorCount}건이 있어 저장을 취소했습니다." }.Concat(errorLines));
-        return false;
+        return true;
     }
 
     private bool TryMoveSelectedTo(int targetDay, int targetPeriod, int targetGrade, int targetSubColumnIdx)
@@ -6679,8 +6729,38 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             .Where(c => !IsAllowedExistingManualCrossSectionConflict(c, _working))
             .Select(ClassifyManualEditConflict));
 
-    private static ConflictItem ClassifyManualEditConflict(ConflictItem conflict) =>
-        ToManualEditError(conflict);
+    private ConflictItem ClassifyManualEditConflict(ConflictItem conflict)
+    {
+        if (conflict.Type == ConflictType.AcademicLevelTimeBandViolation)
+            return conflict with { Severity = ConflictSeverity.Warning };
+
+        if (conflict.Type == ConflictType.FixedTimeViolation
+            && conflict.Assignments is { Count: > 0 }
+            && ResolveCourseForAssignment(conflict.Assignments[0]) is { } fixedCourse
+            && _working.Where(assignment => assignment.CourseId == fixedCourse.Id)
+                .Select(assignment => (assignment.Day, assignment.Period))
+                .Distinct()
+                .Count() >= fixedCourse.FixedSlots.Count)
+            return conflict with { Severity = ConflictSeverity.Warning };
+
+        if (conflict.Type == ConflictType.BlockStartViolation
+            && (conflict.Period + 1 == SchedulePeriods.FirstNightPeriod
+                || conflict.Assignments?.Any(assignment =>
+                {
+                    var course = ResolveCourseForAssignment(assignment);
+                    return course != null && !AcademicLevelTimePolicy.AllowedPeriods(
+                        course.Grade, false, SessionSchedulePolicy).Contains(assignment.Period);
+                }) == true))
+            return conflict with
+            {
+                Severity = ConflictSeverity.Warning,
+                Description = conflict.Period + 1 == SchedulePeriods.FirstNightPeriod
+                    ? "2시간 블록이 주간·야간 경계를 가로지릅니다. 의도한 배치인지 확인해 주세요."
+                    : conflict.Description,
+            };
+
+        return ToManualEditError(conflict);
+    }
 
     private static ConflictItem ToManualEditError(ConflictItem conflict) =>
         conflict.Severity == ConflictSeverity.Error

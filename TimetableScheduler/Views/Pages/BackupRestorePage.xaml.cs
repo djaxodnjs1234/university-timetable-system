@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using TimetableScheduler.Services;
-using Windows.Storage;
 using Windows.Storage.Pickers;
 using WinRT.Interop;
 
@@ -51,19 +50,20 @@ public sealed partial class BackupRestorePage : Page
 
         try
         {
-            CachedFileManager.DeferUpdates(file);
             _context.Workspace.ExportDatabase(file.Path);
-            await CachedFileManager.CompleteUpdatesAsync(file);
-            BackupPathTextBlock.Text = file.Path;
-            BackupRestoreInfoBar.Severity = InfoBarSeverity.Success;
-            BackupRestoreInfoBar.Message = $"'{projectName}' 프로젝트의 백업 파일을 만들었습니다.";
-            BackupRestoreInfoBar.IsOpen = true;
-            await ShowMessageAsync("백업 완료", $"'{projectName}' 프로젝트를 백업했습니다.\n{file.Path}");
         }
         catch (Exception ex)
         {
-            await ShowMessageAsync("백업 실패", ex.Message);
+            BackupRestoreInfoBar.Severity = InfoBarSeverity.Error;
+            BackupRestoreInfoBar.Message = $"백업 실패: {ex.Message}";
+            BackupRestoreInfoBar.IsOpen = true;
+            return;
         }
+
+        BackupPathTextBlock.Text = file.Path;
+        BackupRestoreInfoBar.Severity = InfoBarSeverity.Success;
+        BackupRestoreInfoBar.Message = $"'{projectName}' 프로젝트의 백업 파일을 만들었습니다.";
+        BackupRestoreInfoBar.IsOpen = true;
     }
 
     private async Task RestoreFromFileAsync()

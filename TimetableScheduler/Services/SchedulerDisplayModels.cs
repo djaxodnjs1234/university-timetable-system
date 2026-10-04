@@ -59,7 +59,6 @@ public sealed class ProfessorDisplayRow
     public string Email => string.IsNullOrWhiteSpace(Source.Id) ? "-" : $"{Source.Id}@local";
     public string Status => Source.UnavailableSlots.Count > 0 ? "시간 입력" : "시간 미입력";
     public bool HasUnavailable => Source.UnavailableSlots.Count > 0;
-    public bool HasPreferred => false;
     public bool HasTeamTeaching { get; }
     public string SearchText { get; }
 
@@ -231,15 +230,13 @@ public sealed class SavedTimetableDisplayRow
         if (snapshot.Courses.Count == 0)
             snapshot = fallbackSnapshotFactory();
 
-        var conflicts = ConflictDetector.Detect(
+        var issues = TimetableValidator.Validate(workspace,
             SchedulerDisplayText.SavedAssignments(record),
-            snapshot.Courses,
-            snapshot.Professors,
-            snapshot.CrossGroups,
-            schedulePolicy: snapshot.SchedulePolicy,
-            lunchPeriodsByDay: record.LunchPeriodsByDay);
-        ErrorCount = conflicts.Count(conflict => conflict.Severity == ConflictSeverity.Error);
-        WarningCount = conflicts.Count(conflict => conflict.Severity == ConflictSeverity.Warning);
+            record.LunchPeriodsByDay,
+            snapshot,
+            checkProfessorPreferences: ProjectId == workspace.ActiveProjectId);
+        ErrorCount = issues.Count(issue => issue.IsError);
+        WarningCount = issues.Count(issue => !issue.IsError);
     }
 }
 

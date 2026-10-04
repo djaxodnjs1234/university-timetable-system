@@ -40,11 +40,7 @@ public sealed partial class ValidationReportPage : Page
 
     private IReadOnlyList<ReadinessIssueDisplayRow> BuildTimetableRows(TimetableScheduler.Data.SavedTimetableRecord timetable)
     {
-        var assignments = timetable.Assignments
-            .Select(row => new TimetableScheduler.Solver.SolutionAssignment(row.CourseId, row.Day, row.Period, row.RoomId, row.AssignmentId ?? ""))
-            .ToList();
-        var rows = TimetableScheduler.ViewModel.TimetableValidator
-            .Validate(_context.Workspace, assignments, timetable.LunchPeriodsByDay)
+        var rows = _context.Workspace.ValidateSavedTimetable(timetable)
             .Select((issue, index) => new ReadinessIssueDisplayRow
             {
                 Id = $"timetable:{timetable.Id}:{index}",
@@ -74,7 +70,7 @@ public sealed partial class ValidationReportPage : Page
                 TargetType = "시간표",
                 TargetDisplay = timetable.Name,
                 LocationDisplay = "저장 시간표",
-                Description = "최종 검증 통과: 저장과 확정을 차단하는 시간표 오류가 없습니다.",
+                Description = "최종 검증 통과: 확정을 차단하는 시간표 오류가 없습니다.",
                 Severity = "정보",
                 Status = "확정 가능",
                 BlocksSave = false,
@@ -153,7 +149,7 @@ public sealed partial class ValidationReportPage : Page
         ValidationIssueDetailLocationText.Text = row.LocationDisplay;
         ValidationIssueDetailResolutionText.Text = row.ResolutionHint;
         ValidationIssueDetailStateText.Text =
-            $"{(row.BlocksSave ? "저장 차단" : "저장 가능")} · {row.Status}";
+            $"{(row.BlocksSave ? "확정 차단" : "확정 가능")} · {row.Status}";
     }
 
 

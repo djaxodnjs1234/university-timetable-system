@@ -12,7 +12,7 @@ public sealed class SchedulerInputBuilderTests : IDisposable
     private readonly string _dbPath = Path.Combine(Path.GetTempPath(), $"scheduler-input_{Guid.NewGuid():N}.db");
 
     [Fact]
-    public void ProfessorTimePreferences_RoundTripAllFourStates()
+    public void ProfessorTimePreferences_StoreOnlyAvailableAndUnavailable()
     {
         var repository = new SqliteRepository(_dbPath);
         repository.EnsureCreated();
@@ -25,8 +25,6 @@ public sealed class SchedulerInputBuilderTests : IDisposable
         var states = new[]
         {
             ProjectInputState.Available,
-            ProjectInputState.Preferred,
-            ProjectInputState.Discouraged,
             ProjectInputState.Unavailable,
         };
 
@@ -34,6 +32,10 @@ public sealed class SchedulerInputBuilderTests : IDisposable
             new ProfessorTimePreferenceRecord(ProjectScope.LegacyProjectId, "P1", 0, index + 1, state)));
 
         Assert.Equal(states, repository.LoadProfessorTimePreferences(ProjectScope.LegacyProjectId, "P1").Select(row => row.State));
+        Assert.Throws<ArgumentException>(() => repository.SaveProfessorTimePreferences(ProjectScope.LegacyProjectId, "P1", new[]
+        {
+            new ProfessorTimePreferenceRecord(ProjectScope.LegacyProjectId, "P1", 0, 3, "PREFERRED"),
+        }));
     }
 
     [Fact]
@@ -47,10 +49,10 @@ public sealed class SchedulerInputBuilderTests : IDisposable
         workspace.AddCourse(new Course { Id = "C1", Name = "Course", Grade = 1, HoursPerWeek = 1, ProfessorId = "P1" });
         workspace.SaveProfessorTimePreferences("P1", new[]
         {
-            new ProfessorTimePreferenceRecord(workspace.ActiveProjectId, "P1", 0, 1, ProjectInputState.Preferred),
-            new ProfessorTimePreferenceRecord(workspace.ActiveProjectId, "P1", 0, 2, ProjectInputState.Discouraged),
+            new ProfessorTimePreferenceRecord(workspace.ActiveProjectId, "P1", 0, 1, ProjectInputState.Available),
             new ProfessorTimePreferenceRecord(workspace.ActiveProjectId, "P1", 0, 3, ProjectInputState.Unavailable),
         });
+        Assert.Contains(new TimeSlot(0, 3), workspace.SchedulingSnapshot().Professors.Single().UnavailableSlots);
         var projectA = workspace.ActiveProjectId;
         var projectB = workspace.CreateEmptyProject("Project B");
         workspace.AddProfessor(new Professor { Id = "P2", Name = "Other" });
@@ -64,27 +66,20 @@ public sealed class SchedulerInputBuilderTests : IDisposable
         Assert.Equal("C1", Assert.Single(input.Courses).Id);
         Assert.Equal("P1", Assert.Single(input.Professors).Id);
         Assert.Equal("R1", Assert.Single(input.Rooms).Id);
-        Assert.Equal(ProjectInputState.Preferred, input.ProfessorTimePreferences.Single(row => row.Period == 1).State);
-        Assert.Equal(ProjectInputState.Discouraged, input.ProfessorTimePreferences.Single(row => row.Period == 2).State);
+        Assert.Equal(ProjectInputState.Available, input.ProfessorTimePreferences.Single(row => row.Period == 1).State);
         Assert.Equal(ProjectInputState.Unavailable, input.ProfessorTimePreferences.Single(row => row.Period == 3).State);
         Assert.NotEqual(projectB.Id, input.ProjectId);
     }
 
     [Fact]
-    public void Scoring_PrefersPreferredAndPenalizesDiscouragedProfessorSlots()
+    public void Scoring_PenalizesOnlySpecialSlots()
     {
         var course = new Course { Id = "C1", Name = "Course", Grade = 1, HoursPerWeek = 1, ProfessorId = "P1" };
         var professor = new Professor { Id = "P1", Name = "Professor" };
-        var preferences = new[]
-        {
-            new SolverProfessorTimePreference("P1", 0, 2, ProjectInputState.Preferred),
-            new SolverProfessorTimePreference("P1", 0, 3, ProjectInputState.Discouraged),
-        };
+        var special = SolutionScoring.Score(new[] { new SolutionAssignment("C1", 0, 2, "R1") }, new[] { course }, new[] { professor });
+        var ordinary = SolutionScoring.Score(new[] { new SolutionAssignment("C1", 1, 2, "R1") }, new[] { course }, new[] { professor });
 
-        var preferred = SolutionScoring.Score(new[] { new SolutionAssignment("C1", 0, 2, "R1") }, new[] { course }, new[] { professor }, preferences);
-        var discouraged = SolutionScoring.Score(new[] { new SolutionAssignment("C1", 0, 3, "R1") }, new[] { course }, new[] { professor }, preferences);
-
-        Assert.True(preferred.Total > discouraged.Total);
+        Assert.True(ordinary.Sc01 > special.Sc01);
     }
 
     [Fact]

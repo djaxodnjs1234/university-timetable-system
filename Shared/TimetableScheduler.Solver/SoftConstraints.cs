@@ -37,8 +37,7 @@ public static class SoftConstraints
     public static readonly int Sc04SlackAbs = 0;
 
     public static LinearExpr Sc01PenaltyTerm(
-        XDict x, IReadOnlyList<Course> courses, IReadOnlyList<Room> rooms,
-        IReadOnlyList<SolverProfessorTimePreference>? professorTimePreferences = null)
+        XDict x, IReadOnlyList<Course> courses, IReadOnlyList<Room> rooms)
     {
         var terms = new List<BoolVar>();
         foreach (var c in courses)
@@ -46,29 +45,6 @@ public static class SoftConstraints
                 foreach (var (d, p) in PenalizedSlots)
                     terms.Add(x[(c.Id, d, p, r.Id)]);
 
-        if (professorTimePreferences is null)
-            return LinearExpr.Sum(terms);
-
-        var preferredByProfessor = professorTimePreferences
-            .Where(row => row.State == "PREFERRED")
-            .GroupBy(row => row.ProfessorId)
-            .ToDictionary(group => group.Key, group => group.Select(row => (row.Day, row.Period)).ToHashSet());
-        var discouraged = professorTimePreferences
-            .Where(row => row.State == "DISCOURAGED")
-            .Select(row => (row.ProfessorId, row.Day, row.Period))
-            .ToHashSet();
-        foreach (var course in courses)
-            foreach (var professorId in DomainHelpers.CourseProfIds(course))
-                for (var day = 0; day < Constants.Days; day++)
-                    foreach (var period in Constants.Periods)
-                        foreach (var room in rooms)
-                        {
-                            if (preferredByProfessor.TryGetValue(professorId, out var preferred)
-                                && !preferred.Contains((day, period)))
-                                terms.Add(x[(course.Id, day, period, room.Id)]);
-                            if (discouraged.Contains((professorId, day, period)))
-                                terms.Add(x[(course.Id, day, period, room.Id)]);
-                        }
         return LinearExpr.Sum(terms);
     }
 

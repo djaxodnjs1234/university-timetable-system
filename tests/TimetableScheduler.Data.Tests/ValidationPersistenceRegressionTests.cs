@@ -1,8 +1,11 @@
 using Microsoft.Data.Sqlite;
 using TimetableScheduler.Data;
 using TimetableScheduler.Domain;
+using TimetableScheduler.Scoring;
 using TimetableScheduler.Solver;
 using TimetableScheduler.ViewModel;
+using TimetableScheduler.ViewModel.Pages;
+using TimetableScheduler.ViewModel.Services;
 
 namespace TimetableScheduler.Data.Tests;
 
@@ -26,6 +29,182 @@ public sealed class ValidationPersistenceRegressionTests : IDisposable
         var workspace = CreateWorkspace();
         Assert.Throws<InvalidOperationException>(() => workspace.SaveTimetable("invalid", InvalidAssignments()));
         Assert.Empty(workspace.SavedTimetables);
+    }
+
+    [Fact]
+    public void ManualSaveErrorShowsNamesInsteadOfIds()
+    {
+        var repository = new SqliteRepository(_db);
+        repository.EnsureCreated();
+        repository.SaveAll(new AppData(
+            new List<Course>
+            {
+                new() { Id = "C101", Name = "자료구조", Grade = 1, HoursPerWeek = 1, ProfessorId = "17" },
+                new() { Id = "C102", Name = "운영체제", Grade = 2, HoursPerWeek = 1, ProfessorId = "17" },
+            },
+            new List<Professor>
+            {
+                new() { Id = "1", Name = "박교수" },
+                new() { Id = "17", Name = "김교수" },
+            },
+            new List<Room>
+            {
+                new() { Id = "30", Name = "소강의실" },
+                new() { Id = "301", Name = "대강의실" },
+            },
+            new List<CrossGroup>(), new List<RetakeScenario>()));
+        var workspace = new WorkspaceService(repository);
+        var manual = new ManualEditViewModel(workspace, new NullConflictDialogService());
+        manual.LoadFromSnapshot(workspace.SchedulingSnapshot(),
+            new RankedSolution(new[]
+            {
+                new SolutionAssignment("C101", 0, 1, "301"),
+                new SolutionAssignment("C102", 0, 1, "301"),
+            }, new SolutionScore(0, 0, 0, 0, 0)),
+            "conflicting timetable");
+
+        Assert.False(manual.TrySaveTimetable());
+        Assert.Contains("자료구조", manual.StatusMessage);
+        Assert.Contains("운영체제", manual.StatusMessage);
+        Assert.Contains("대강의실", manual.StatusMessage);
+        Assert.Contains("김교수", manual.StatusMessage);
+        Assert.DoesNotContain("C101", manual.StatusMessage);
+        Assert.DoesNotContain("C102", manual.StatusMessage);
+        Assert.DoesNotContain("교수 17", manual.StatusMessage);
+        Assert.DoesNotContain("강의실 301", manual.StatusMessage);
+        Assert.Empty(workspace.SavedTimetables);
+    }
+
+    [Fact]
+    public void LunchPlacementDependsOnTheSelectedPolicy()
+    {
+        var workspace = CreateWorkspace();
+        var assignment = new[] { new SolutionAssignment("C1", 0, 5, "R1") };
+        var noLunch = workspace.SchedulingSnapshot() with
+        {
+            SchedulePolicy = new SchedulePolicy { LunchMode = LunchPolicyMode.None },
+        };
+
+        Assert.DoesNotContain(TimetableValidator.Validate(workspace, assignment, savedSnapshot: noLunch),
+            issue => issue.IsError);
+        Assert.Contains(TimetableValidator.Validate(workspace, assignment),
+            issue => issue.Code == "LunchConflict" && issue.IsError);
+    }
+
+    [Fact]
+    public void ManualTimeBandAndFixedTimeWarningsCanBeSavedAndFinalized()
+    {
+        var workspace = CreateWorkspace();
+        var snapshot = workspace.SchedulingSnapshot();
+        var course = snapshot.Courses.Single(row => row.Id == "C1");
+        course.IsFixed = true;
+        course.FixedSlots = new List<TimeSlot> { new(0, 1) };
+        var manual = new ManualEditViewModel(workspace, new NullConflictDialogService());
+        manual.LoadFromSnapshot(snapshot,
+            new RankedSolution(new[] { new SolutionAssignment("C1", 0, 10, "R1") },
+                new SolutionScore(0, 0, 0, 0, 0)),
+            "intentional-night-class");
+
+        Assert.True(manual.TrySaveTimetable());
+        var saved = Assert.Single(workspace.SavedTimetables);
+        var issues = workspace.ValidateSavedTimetable(saved);
+        Assert.Contains(issues, issue => issue.Code == "AcademicLevelTimeBandViolation" && !issue.IsError);
+        Assert.Contains(issues, issue => issue.Code == "FixedTimeViolation" && !issue.IsError);
+        Assert.DoesNotContain(issues, issue => issue.IsError);
+
+        workspace.FinalizeSavedTimetable(saved.Id);
+        Assert.Equal(saved.Id, workspace.FinalizedTimetableId);
+    }
+
+    [Fact]
+    public void DayNightCrossingBlockWarnsAndCanBeSavedAndFinalized()
+    {
+        var workspace = CreateWorkspace();
+        var snapshot = workspace.SchedulingSnapshot();
+        var course = snapshot.Courses.Single(row => row.Id == "C1");
+        course.HoursPerWeek = 2;
+        course.BlockStructure = new List<int> { 2 };
+
+        var nightBlock = TimetableValidator.Validate(workspace,
+            new[] { new SolutionAssignment("C1", 0, 10, "R1"), new SolutionAssignment("C1", 0, 11, "R1") },
+            savedSnapshot: snapshot);
+        var crossingAssignments = new[]
+        {
+            new SolutionAssignment("C1", 0, 9, "R1", "crossing-block"),
+            new SolutionAssignment("C1", 0, 10, "R1", "crossing-block"),
+        };
+        var crossingBlock = TimetableValidator.Validate(workspace, crossingAssignments,
+            savedSnapshot: snapshot);
+
+        Assert.Contains(nightBlock, issue => issue.Code == "BlockStartViolation" && !issue.IsError);
+        Assert.DoesNotContain(nightBlock, issue => issue.IsError);
+        Assert.Contains(crossingBlock, issue => issue.Code == "BlockStartViolation" && !issue.IsError);
+        Assert.Contains(crossingBlock, issue => issue.Code == "AcademicLevelTimeBandViolation" && !issue.IsError);
+        Assert.DoesNotContain(crossingBlock, issue => issue.IsError);
+
+        var manual = new ManualEditViewModel(workspace, new NullConflictDialogService());
+        manual.LoadFromSnapshot(snapshot,
+            new RankedSolution(crossingAssignments, new SolutionScore(0, 0, 0, 0, 0)),
+            "crossing-day-night");
+
+        manual.ValidateAllCommand.Execute(null);
+        Assert.Contains("경고", manual.StatusMessage);
+        Assert.Contains("확정 가능", manual.StatusMessage);
+        Assert.True(manual.TrySaveTimetable(), manual.StatusMessage);
+        var saved = Assert.Single(workspace.SavedTimetables);
+        Assert.DoesNotContain(workspace.ValidateSavedTimetable(saved), issue => issue.IsError);
+        workspace.FinalizeSavedTimetable(saved.Id);
+        Assert.Equal(saved.Id, workspace.FinalizedTimetableId);
+    }
+
+    [Fact]
+    public void MissingFixedCourseIsStillAnError()
+    {
+        var workspace = CreateWorkspace();
+        var snapshot = workspace.SchedulingSnapshot();
+        var course = snapshot.Courses.Single(row => row.Id == "C1");
+        course.IsFixed = true;
+        course.FixedSlots = new List<TimeSlot> { new(0, 1) };
+
+        var issues = TimetableValidator.Validate(workspace, Array.Empty<SolutionAssignment>(),
+            savedSnapshot: snapshot);
+
+        Assert.Contains(issues, issue => issue.Code == "FixedTimeViolation" && issue.IsError);
+        Assert.Throws<InvalidOperationException>(() => workspace.SaveTimetable(
+            "missing-fixed-course", Array.Empty<SolutionAssignment>(), snapshot: snapshot));
+
+        var manual = new ManualEditViewModel(workspace, new NullConflictDialogService());
+        manual.LoadFromSnapshot(snapshot,
+            new RankedSolution(Array.Empty<SolutionAssignment>(), new SolutionScore(0, 0, 0, 0, 0)),
+            "missing fixed class");
+        Assert.False(manual.TrySaveTimetable());
+        Assert.Contains("One", manual.StatusMessage);
+        Assert.DoesNotContain("C1", manual.StatusMessage);
+    }
+
+    [Fact]
+    public void FinalizationChecksTheSavedCourseSnapshot()
+    {
+        var workspace = CreateWorkspace();
+        var assignments = new[]
+        {
+            new SolutionAssignment("C1", 0, 1, "R1"),
+            new SolutionAssignment("C2", 0, 1, "R2"),
+        };
+        var snapshot = workspace.SchedulingSnapshot();
+        snapshot.Courses.Single(course => course.Id == "C2").ProfessorId = "P1";
+        snapshot.Rooms.Add(new Room { Id = "R2", Name = "R2" });
+        var saved = new SavedTimetableRecord(
+            "snapshot-conflict", "snapshot-conflict", DateTime.UtcNow,
+            assignments.Select(row => new TimetableAssignmentRow(row.CourseId, row.Day, row.Period, row.RoomId, row.AssignmentId)).ToList(),
+            SnapshotJson: System.Text.Json.JsonSerializer.Serialize(snapshot));
+        new SqliteRepository(_db).UpsertSavedTimetable(saved, workspace.ActiveProjectId);
+        workspace.Reload();
+
+        Assert.DoesNotContain(TimetableValidator.Validate(workspace, assignments), issue => issue.Code == "ProfessorConflict");
+        Assert.Contains(workspace.ValidateSavedTimetable(Assert.Single(workspace.SavedTimetables)),
+            issue => issue.Code == "ProfessorConflict" && issue.IsError);
+        Assert.Throws<InvalidOperationException>(() => workspace.FinalizeSavedTimetable(saved.Id));
     }
 
     [Fact]

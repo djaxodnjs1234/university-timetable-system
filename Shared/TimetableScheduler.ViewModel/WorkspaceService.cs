@@ -2,6 +2,7 @@
 using TimetableScheduler.Data;
 using TimetableScheduler.Domain;
 using TimetableScheduler.Solver;
+using TimetableScheduler.ViewModel.Pages;
 
 namespace TimetableScheduler.ViewModel;
 
@@ -109,7 +110,7 @@ public sealed class WorkspaceService
     {
         if (TimetableNameValidator.ContainsEmoji(name))
             throw new InvalidOperationException("시간표 이름에는 이모지를 사용할 수 없습니다.");
-        var validation = TimetableValidator.Validate(this, assignments, lunchPeriodsByDay);
+        var validation = TimetableValidator.Validate(this, assignments, lunchPeriodsByDay, snapshot);
         if (validation.Any(issue => issue.IsError))
             throw new InvalidOperationException("시간표 검증 오류가 있어 저장할 수 없습니다.");
         var rows = assignments
@@ -163,14 +164,22 @@ public sealed class WorkspaceService
             return;
         if (!string.IsNullOrWhiteSpace(FinalizedTimetableId))
             throw new InvalidOperationException("이 프로젝트에는 이미 확정된 시간표가 있습니다.");
-        var assignments = timetable.Assignments
-            .Select(row => new SolutionAssignment(row.CourseId, row.Day, row.Period, row.RoomId, row.AssignmentId ?? ""))
-            .ToList();
-        if (TimetableValidator.Validate(this, assignments, timetable.LunchPeriodsByDay).Any(issue => issue.IsError))
+        if (ValidateSavedTimetable(timetable).Any(issue => issue.IsError))
             throw new InvalidOperationException("시간표 검증 오류를 해결한 뒤 확정할 수 있습니다.");
 
         _repo.FinalizeSavedTimetable(ActiveProjectId, id);
         Reload();
+    }
+
+    public IReadOnlyList<TimetableValidationIssue> ValidateSavedTimetable(
+        SavedTimetableRecord timetable, bool checkProfessorPreferences = true)
+    {
+        var assignments = timetable.Assignments
+            .Select(row => new SolutionAssignment(row.CourseId, row.Day, row.Period, row.RoomId, row.AssignmentId ?? ""))
+            .ToList();
+        var snapshot = SavedTimetableSnapshotResolver.Resolve(timetable.SnapshotJson);
+        return TimetableValidator.Validate(this, assignments, timetable.LunchPeriodsByDay,
+            snapshot.Courses.Count == 0 ? null : snapshot, checkProfessorPreferences);
     }
 
     public void UnfinalizeSavedTimetable(string id)
@@ -322,7 +331,14 @@ public sealed class WorkspaceService
     {
         if (_repo == null)
             throw new InvalidOperationException("세션 작업공간에서는 교수 시간 상태를 저장할 수 없습니다.");
-        _repo.SaveProfessorTimePreferences(ActiveProjectId, professorId, preferences);
+        var rows = preferences.ToList();
+        _repo.SaveProfessorTimePreferences(ActiveProjectId, professorId, rows);
+        var professor = Professors.FirstOrDefault(item => item.Id == professorId);
+        if (professor != null)
+            professor.UnavailableSlots = rows
+                .Where(row => row.State == ProjectInputState.Unavailable)
+                .Select(row => new TimeSlot((int)row.Day, (int)row.Period))
+                .ToList();
         RaiseChanged();
     }
 

@@ -88,10 +88,10 @@
                             <Grid ColumnSpacing="{StaticResource Space16}">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                 <StackPanel Spacing="{StaticResource Space4}">
-                                    <TextBlock Text="교수 선호·회피 시간 반영" Style="{StaticResource BodyStrongTextStyle}" />
-                                    <TextBlock Text="선호 시간에 우선 배치하고 회피 시간은 피합니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                                    <TextBlock Text="월요일 오전·금요일 오후 배치 줄이기" Style="{StaticResource BodyStrongTextStyle}" />
+                                    <TextBlock Text="월요일 1~4교시와 금요일 6~9교시 배치를 줄입니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                                 </StackPanel>
-                                <ToggleSwitch x:Name="UseSc01Toggle" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" AutomationProperties.Name="교수 선호·회피 시간 반영" />
+                                <ToggleSwitch x:Name="UseSc01Toggle" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" AutomationProperties.Name="월요일 오전·금요일 오후 배치 줄이기" />
                             </Grid>
                             <Grid ColumnSpacing="{StaticResource Space16}">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>

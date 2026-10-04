@@ -76,9 +76,13 @@ public sealed partial class ExportPage : Page
         ExportFileNameTextBox.Text = SafeFileBaseName(_record.Name);
         ExportFileFormatText.Text = "파일 형식: Excel (.xlsx)";
         ExportAssignmentCountText.Text = $"수업 {_record.Assignments.Count}개";
-        // The class count leads as a tile, so the sentence no longer repeats it.
-        ExportStatusText.Text = $"{_record.Name}를 Excel 통합 문서로 내보낼 수 있습니다.";
-        ExecuteExportButton.IsEnabled = true;
+        var blockingCount = _context.Workspace.ValidateSavedTimetable(
+            _record, checkProfessorPreferences: !_context.IsFinalizedTimetableCollectionActive)
+            .Count(issue => issue.IsError);
+        ExportStatusText.Text = blockingCount > 0
+            ? $"시간표 오류 {blockingCount}건을 해결한 뒤 내보낼 수 있습니다."
+            : $"{_record.Name}를 Excel 통합 문서로 내보낼 수 있습니다.";
+        ExecuteExportButton.IsEnabled = blockingCount == 0;
         PreviewExportButton.IsEnabled = !_context.IsFinalizedTimetableCollectionActive;
         ExportInfoBar.IsOpen = false;
     }
@@ -105,6 +109,13 @@ public sealed partial class ExportPage : Page
     {
         if (!HasRecord(out var record))
             return;
+        if (_context.Workspace.ValidateSavedTimetable(
+                record, checkProfessorPreferences: !_context.IsFinalizedTimetableCollectionActive)
+            .Any(issue => issue.IsError))
+        {
+            ExportStatusText.Text = "시간표 오류를 해결한 뒤 내보낼 수 있습니다.";
+            return;
+        }
 
         var picker = new FileSavePicker
         {

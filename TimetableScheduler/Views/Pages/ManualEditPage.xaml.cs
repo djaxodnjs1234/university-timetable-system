@@ -2039,13 +2039,14 @@ public sealed partial class ManualEditPage : Page
     {
         if (!_context.Manual.SaveTimetableCommand.CanExecute(null))
         {
-            ManualStatusText.Text = "저장할 배정이 필요합니다.";
+            await ShowManualSaveFailureAsync("시간표 이름과 저장할 배정이 필요합니다.");
             return;
         }
 
         if (!_context.Manual.TrySaveTimetable())
         {
             QueueUpdatePage();
+            await ShowManualSaveFailureAsync(_context.Manual.StatusMessage);
             return;
         }
         _context.RefreshWorkspace(force: true);
@@ -2089,7 +2090,7 @@ public sealed partial class ManualEditPage : Page
         _context.Manual.SaveName = requestedName;
         if (!_context.Manual.SaveCopyCommand.CanExecute(null))
         {
-            ManualStatusText.Text = "저장할 배정이 필요합니다.";
+            await ShowManualSaveFailureAsync("시간표 이름과 저장할 배정이 필요합니다.");
             return;
         }
 
@@ -2113,6 +2114,18 @@ public sealed partial class ManualEditPage : Page
         }
 
         QueueUpdatePage();
+        await ShowManualSaveFailureAsync(_context.Manual.StatusMessage);
+    }
+
+    private async Task ShowManualSaveFailureAsync(string message)
+    {
+        await new ContentDialog
+        {
+            Title = "시간표를 저장하지 못했습니다",
+            Content = message,
+            CloseButtonText = "확인",
+            XamlRoot = XamlRoot,
+        }.ShowAsync();
     }
 
 

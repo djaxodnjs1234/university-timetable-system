@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using TimetableScheduler.Data;
 using TimetableScheduler.Domain;
@@ -70,14 +71,66 @@ public sealed class ManualPlacementOverlayTests : IDisposable
         Assert.Contains("New Shared Room", edited.Assignment.RoomDisplayNames);
     }
 
-    private ManualEditViewModel CreateManual()
+    [Fact]
+    public void EditedBlockRoomCanBeSavedAndReloaded()
+    {
+        var manual = CreateManual(fixFirstCourseRoom: true);
+        var source = Assert.Single(manual.Grid.Cells, cell => cell.Assignment.CourseId == "A");
+        manual.SelectCell(source.Day, source.Period, source.Grade, source.SubColumnIdx, source.Assignment);
+
+        manual.NewBlockRoomName = "R2";
+        manual.ApplyBlockEditorToSelectionCommand.Execute(null);
+
+        Assert.Contains("변경했습니다", manual.ManualBlockStatusMessage);
+        Assert.True(manual.TrySaveTimetable(), manual.StatusMessage);
+        var saved = Assert.Single(new SqliteRepository(_dbPath).LoadSavedTimetables(ProjectScope.LegacyProjectId));
+        Assert.Contains(saved.Assignments, assignment => assignment.RoomId == "R2" && assignment.Period == 1);
+        var snapshot = JsonSerializer.Deserialize<AppData>(saved.SnapshotJson!)!;
+        Assert.Equal(new[] { "R2" }, Assert.Single(snapshot.Courses,
+            course => course.Id.StartsWith("manual-block-edit-", StringComparison.Ordinal)).FixedRooms);
+    }
+
+    [Fact]
+    public void WholeCourseRoomEditUpdatesFixedRoomForSave()
+    {
+        var manual = CreateManual(fixFirstCourseRoom: true);
+        var source = Assert.Single(manual.Grid.Cells, cell => cell.Assignment.CourseId == "A");
+        manual.SelectCell(source.Day, source.Period, source.Grade, source.SubColumnIdx, source.Assignment);
+
+        manual.NewBlockRoomName = "R2";
+        manual.ApplyBlockEditorToWholeCourse();
+
+        Assert.True(manual.TrySaveTimetable(), manual.StatusMessage);
+        var saved = Assert.Single(new SqliteRepository(_dbPath).LoadSavedTimetables(ProjectScope.LegacyProjectId));
+        Assert.Contains(saved.Assignments, assignment => assignment.CourseId == "A" && assignment.RoomId == "R2");
+        Assert.Equal(new[] { "R2" }, Assert.Single(
+            JsonSerializer.Deserialize<AppData>(saved.SnapshotJson!)!.Courses,
+            course => course.Id == "A").FixedRooms);
+    }
+
+    [Fact]
+    public void FailedSaveExplainsHiddenValidationError()
+    {
+        var manual = CreateManual();
+        var source = Assert.Single(manual.Grid.Cells, cell => cell.Assignment.CourseId == "A");
+        manual.SelectCell(source.Day, source.Period, source.Grade, source.SubColumnIdx, source.Assignment);
+
+        manual.NewBlockRoomName = "R2";
+        manual.ApplyBlockEditorToSelectionCommand.Execute(null);
+
+        Assert.False(manual.TrySaveTimetable());
+        Assert.Contains("점심", manual.StatusMessage);
+    }
+
+    private ManualEditViewModel CreateManual(bool fixFirstCourseRoom = false)
     {
         var repository = new SqliteRepository(_dbPath);
         repository.EnsureCreated();
         repository.SaveAll(new AppData(
             new List<Course>
             {
-                new() { Id = "A", Name = "A", Grade = 1, HoursPerWeek = 1, ProfessorId = "P1" },
+                new() { Id = "A", Name = "A", Grade = 1, HoursPerWeek = 1, ProfessorId = "P1",
+                    FixedRooms = fixFirstCourseRoom ? new List<string> { "R1" } : new List<string>() },
                 new() { Id = "B", Name = "B", Grade = 2, HoursPerWeek = 1, ProfessorId = "P1" },
                 new() { Id = "C", Name = "C", Grade = 3, HoursPerWeek = 1, ProfessorId = "P2" },
                 new() { Id = "D", Name = "D", Grade = 2, HoursPerWeek = 1, ProfessorId = "P3" },
@@ -98,7 +151,8 @@ public sealed class ManualPlacementOverlayTests : IDisposable
                 new SolutionAssignment("B", 0, 2, "R2", "b"),
                 new SolutionAssignment("C", 0, 3, "R1", "c"),
                 new SolutionAssignment("D", 0, 4, "R3", "d"),
-                new SolutionAssignment("E", 0, 5, "R4", "e"),
+                new SolutionAssignment("E", fixFirstCourseRoom ? 1 : 0,
+                    fixFirstCourseRoom ? 1 : 5, "R4", "e"),
                 new SolutionAssignment("F", 0, 6, "R1", "f"),
             },
             new SolutionScore(0, 0, 0, 0, 0)));

@@ -52,10 +52,10 @@ public sealed record ValidationCheckItem(
 
     public string TierTitle => "최종 검증";
 
-    public string CountText => ErrorCount > 0 ? $"{ErrorCount}건" : "";
+    public string CountText => ErrorCount > 0 ? $"오류 {ErrorCount}건" : WarningCount > 0 ? $"경고 {WarningCount}건" : "";
 
     public string StatusText =>
-        IsNormal ? "정상" : "비정상";
+        IsNormal ? "정상" : ErrorCount > 0 ? "비정상" : "경고";
 }
 
 public sealed record ConflictSelectionContext(

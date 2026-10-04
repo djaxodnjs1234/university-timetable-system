@@ -32,8 +32,8 @@ public sealed class ProjectInputMatrixModelTests
         model.Load(new[]
         {
             new ProfessorTimePreferenceRecord("project-a", "professor-a", 0, 1, ProjectInputState.Available),
-            new ProfessorTimePreferenceRecord("project-a", "professor-a", 1, 1, ProjectInputState.Preferred),
-            new ProfessorTimePreferenceRecord("project-a", "professor-a", 2, 1, ProjectInputState.Discouraged),
+            new ProfessorTimePreferenceRecord("project-a", "professor-a", 1, 1, "PREFERRED"),
+            new ProfessorTimePreferenceRecord("project-a", "professor-a", 2, 1, "DISCOURAGED"),
             new ProfessorTimePreferenceRecord("project-a", "professor-a", 3, 1, ProjectInputState.Unavailable),
         });
 

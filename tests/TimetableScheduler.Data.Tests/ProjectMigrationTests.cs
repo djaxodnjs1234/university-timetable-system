@@ -27,6 +27,39 @@ public sealed class ProjectMigrationTests : IDisposable
     }
 
     [Fact]
+    public void EnsureCreated_NormalizesLegacyProfessorTimeStatesAndEnforcesTwoStates()
+    {
+        var repo = Repository();
+        repo.EnsureCreated();
+        repo.SaveAll(SampleData());
+        using (var conn = Open())
+        {
+            Execute(conn, @"DROP TABLE ProfessorTimePreferences;
+                CREATE TABLE ProfessorTimePreferences (
+                    ProjectId TEXT NOT NULL, ProfessorId TEXT NOT NULL,
+                    Day INTEGER NOT NULL, Period INTEGER NOT NULL,
+                    State TEXT NOT NULL CHECK (State IN ('AVAILABLE','PREFERRED','DISCOURAGED','UNAVAILABLE')),
+                    PRIMARY KEY (ProjectId,ProfessorId,Day,Period),
+                    FOREIGN KEY (ProjectId,ProfessorId) REFERENCES Professors(ProjectId,ProfessorId) ON DELETE CASCADE
+                );
+                INSERT INTO ProfessorTimePreferences VALUES
+                    ('legacy-workspace','P1',0,1,'PREFERRED'),
+                    ('legacy-workspace','P1',0,2,'DISCOURAGED'),
+                    ('legacy-workspace','P1',0,3,'UNAVAILABLE');
+                DELETE FROM SchemaMigrations WHERE Version=16;");
+        }
+
+        repo.EnsureCreated();
+
+        Assert.Equal(new[] { ProjectInputState.Available, ProjectInputState.Available, ProjectInputState.Unavailable },
+            repo.LoadProfessorTimePreferences(ProjectScope.LegacyProjectId, "P1").Select(row => row.State));
+        using var migrated = Open();
+        Assert.Throws<SqliteException>(() => Execute(migrated,
+            "INSERT INTO ProfessorTimePreferences VALUES ('legacy-workspace','P1',0,4,'PREFERRED')"));
+        Assert.Empty(QueryForeignKeyIssues(migrated));
+    }
+
+    [Fact]
     public void EnsureCreated_UpgradesPopulatedVersionTenDatabaseWithoutDataLoss()
     {
         SeedVersionTenDatabase();
@@ -147,8 +180,8 @@ public sealed class ProjectMigrationTests : IDisposable
     public void ProfessorPreferences_AreProjectScopedAndForeignKeyProtected()
     {
         var repo=Repository();repo.EnsureCreated();repo.SaveAll(SampleData());
-        repo.SaveProfessorTimePreferences(ProjectScope.LegacyProjectId,"P1",new[]{new ProfessorTimePreferenceRecord(ProjectScope.LegacyProjectId,"P1",0,1,ProjectInputState.Preferred)});
-        Assert.Equal(ProjectInputState.Preferred,Assert.Single(repo.LoadProfessorTimePreferences(ProjectScope.LegacyProjectId,"P1")).State);
+        repo.SaveProfessorTimePreferences(ProjectScope.LegacyProjectId,"P1",new[]{new ProfessorTimePreferenceRecord(ProjectScope.LegacyProjectId,"P1",0,1,ProjectInputState.Unavailable)});
+        Assert.Equal(ProjectInputState.Unavailable,Assert.Single(repo.LoadProfessorTimePreferences(ProjectScope.LegacyProjectId,"P1")).State);
         Assert.Throws<SqliteException>(()=>repo.SaveProfessorTimePreferences(ProjectScope.LegacyProjectId,"missing",new[]{new ProfessorTimePreferenceRecord(ProjectScope.LegacyProjectId,"missing",0,1,ProjectInputState.Available)}));
     }
 

@@ -117,8 +117,9 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
 
     private static Border BuildValidationCheckRow(FrameworkElement themeSource, ValidationCheckItem check)
     {
-        var accentBrush = ThemeBrushes.Get(themeSource, check.IsNormal ? "SuccessBrush" : "ErrorBrush");
-        var backgroundBrush = ThemeBrushes.Get(themeSource, check.IsNormal ? "SuccessSurfaceBrush" : "ErrorSurfaceBrush");
+        var brushPrefix = check.IsNormal ? "Success" : check.ErrorCount > 0 ? "Error" : "Warning";
+        var accentBrush = ThemeBrushes.Get(themeSource, $"{brushPrefix}Brush");
+        var backgroundBrush = ThemeBrushes.Get(themeSource, $"{brushPrefix}SurfaceBrush");
         var header = BuildValidationCheckHeader(themeSource, check, accentBrush);
         UIElement child = check.IsNormal
             ? header
@@ -190,7 +191,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
         }
 
         header.Children.Add(textPanel);
-        if (check.IsNormal)
+        if (check.IsNormal || check.WarningCount > 0 && check.ErrorCount == 0)
         {
             var status = new TextBlock
             {
@@ -265,7 +266,8 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
         ConflictItem conflict,
         bool locationFirst)
     {
-        var accentBrush = ThemeBrushes.Get(themeSource, "ErrorBrush");
+        var brushPrefix = conflict.Severity == ConflictSeverity.Warning ? "Warning" : "Error";
+        var accentBrush = ThemeBrushes.Get(themeSource, $"{brushPrefix}Brush");
         var stack = new StackPanel();
         if (locationFirst)
         {
@@ -281,7 +283,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
         return new Border
         {
             MinHeight = 78,
-            Background = ThemeBrushes.Get(themeSource, "ErrorSurfaceBrush"),
+            Background = ThemeBrushes.Get(themeSource, $"{brushPrefix}SurfaceBrush"),
             BorderBrush = accentBrush,
             BorderThickness = new Thickness(4, 1, 1, 1),
             Padding = new Thickness(10, 7, 10, 7),
@@ -301,7 +303,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
         var row = new Grid { Margin = new Thickness(0, 1, 0, 0) };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        var accentBrush = ThemeBrushes.Get(themeSource, "ErrorBrush");
+        var accentBrush = valueBrush;
         row.Children.Add(new TextBlock
         {
             Text = label,

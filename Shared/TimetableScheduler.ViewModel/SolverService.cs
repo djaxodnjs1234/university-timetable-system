@@ -50,8 +50,7 @@ public class SolverService
     {
         var input = _inputBuilder.Build(workspace);
         var schedulableCourses = SchoolFixedTimePolicy.SchedulableCourses(input.Courses);
-        return SolutionScoring.Rank(result.Solutions, schedulableCourses, input.Professors, topM,
-            input.ProfessorTimePreferences);
+        return SolutionScoring.Rank(result.Solutions, schedulableCourses, input.Professors, topM);
     }
 
     private static DiverseSolverResult Cancelled() =>

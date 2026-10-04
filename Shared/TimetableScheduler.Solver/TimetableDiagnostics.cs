@@ -124,6 +124,9 @@ public static class TimetableDiagnostics
         AddRoomAndTimeCandidateInputErrors(
             issues, schedulableCourses, professors, rooms,
             allowGraduateDaytimeOverflow, schedulePolicy);
+        AddProfessorAggregateAvailabilityErrors(
+            issues, schedulableCourses, professors, "IE-044",
+            allowGraduateDaytimeOverflow, schedulePolicy);
         AddSectionAdjacencyErrors(
             issues, schedulableCourses, professors, "IE-041",
             inputLocation: true, allowGraduateDaytimeOverflow, schedulePolicy);
@@ -201,6 +204,9 @@ public static class TimetableDiagnostics
         AddFlexibleLunchFixedSlotErrors(issues, courses, "GE", schedulePolicy);
         AddTeamTeachingGenerationErrors(
             issues, schedulableCourses, professors, rooms,
+            allowGraduateDaytimeOverflow, schedulePolicy);
+        AddProfessorAggregateAvailabilityErrors(
+            issues, schedulableCourses, professors, "GE-035",
             allowGraduateDaytimeOverflow, schedulePolicy);
         AddSectionAdjacencyErrors(
             issues, schedulableCourses, professors, "GE-030",
@@ -425,6 +431,34 @@ public static class TimetableDiagnostics
 
                 }
             }
+        }
+    }
+
+    private static void AddProfessorAggregateAvailabilityErrors(
+        List<TimetableDiagnostic> issues,
+        IReadOnlyList<Course> courses,
+        IReadOnlyList<Professor> professors,
+        string id,
+        bool allowGraduateDaytimeOverflow,
+        SchedulePolicy schedulePolicy)
+    {
+        foreach (var professor in professors)
+        {
+            var assignedCourses = courses
+                .Where(course => DomainHelpers.CourseProfIds(course).Contains(professor.Id))
+                .ToList();
+            if (assignedCourses.Count < 2) continue;
+
+            var requiredSlots = assignedCourses.Sum(RequiredSlotCount);
+            var possibleSlots = assignedCourses
+                .SelectMany(course => AllowedPeriods(course, allowGraduateDaytimeOverflow, schedulePolicy)
+                    .SelectMany(period => Enumerable.Range(0, Constants.Days)
+                        .Select(day => new TimeSlot(day, period))))
+                .Distinct()
+                .Count(slot => !IsUnavailable(professor, slot));
+            if (requiredSlots > possibleSlots)
+                Add(issues, id,
+                    $"{professor.Name} 교수의 담당 수업은 최소 {requiredSlots}칸이 필요하지만 가능 시간은 {possibleSlots}칸뿐입니다. 교수 불가 시간을 줄이거나 담당 수업을 조정하세요.");
         }
     }
 

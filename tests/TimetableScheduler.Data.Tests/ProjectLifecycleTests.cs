@@ -24,7 +24,7 @@ public sealed class ProjectLifecycleTests : IDisposable
         repository.SaveAll(BuildSourceData());
         repository.SaveProfessorTimePreferences(ProjectScope.LegacyProjectId, "P1", new[]
         {
-            new ProfessorTimePreferenceRecord(ProjectScope.LegacyProjectId, "P1", 0, 1, ProjectInputState.Preferred),
+            new ProfessorTimePreferenceRecord(ProjectScope.LegacyProjectId, "P1", 0, 1, ProjectInputState.Unavailable),
         });
         repository.UpsertSavedTimetable(new SavedTimetableRecord(
             "saved-source", "원본 시간표", DateTime.UtcNow,
@@ -43,7 +43,7 @@ public sealed class ProjectLifecycleTests : IDisposable
         Assert.Single(clonedData.CrossGroups);
         Assert.Single(clonedData.RetakeScenarios);
         Assert.Equal(LunchPolicyMode.BanOneOfPeriods4And5, clonedData.SchedulePolicy.LunchMode);
-        Assert.Equal(ProjectInputState.Preferred,
+        Assert.Equal(ProjectInputState.Unavailable,
             Assert.Single(repository.LoadProfessorTimePreferences(clone.Id, "P1")).State);
         var sourceTimetable = Assert.Single(repository.LoadSavedTimetables(ProjectScope.LegacyProjectId));
         var clonedTimetable = Assert.Single(repository.LoadSavedTimetables(clone.Id));

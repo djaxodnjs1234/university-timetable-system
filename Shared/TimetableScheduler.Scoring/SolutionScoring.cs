@@ -27,36 +27,10 @@ public static class SolutionScoring
         new Dictionary<string, double> { ["SC01"] = 1, ["SC02"] = 1, ["SC03"] = 1, ["SC04"] = 1 };
 
     public static double Sc01SpecialSlots(
-        IReadOnlyList<SolutionAssignment> assignment,
-        IReadOnlyList<Course>? courses = null,
-        IReadOnlyList<SolverProfessorTimePreference>? professorTimePreferences = null)
+        IReadOnlyList<SolutionAssignment> assignment)
     {
         if (assignment.Count == 0) return 1.0;
         int bad = assignment.Count(a => SoftConstraints.PenalizedSlots.Contains((a.Day, a.Period)));
-        if (courses is not null && professorTimePreferences is not null)
-        {
-            var courseById = courses.ToDictionary(course => course.Id);
-            var preferredByProfessor = professorTimePreferences
-                .Where(row => row.State == "PREFERRED")
-                .GroupBy(row => row.ProfessorId)
-                .ToDictionary(group => group.Key, group => group.Select(row => (row.Day, row.Period)).ToHashSet());
-            var discouraged = professorTimePreferences
-                .Where(row => row.State == "DISCOURAGED")
-                .Select(row => (row.ProfessorId, row.Day, row.Period))
-                .ToHashSet();
-            foreach (var value in assignment)
-            {
-                if (!courseById.TryGetValue(value.CourseId, out var course)) continue;
-                foreach (var professorId in DomainHelpers.CourseProfIds(course))
-                {
-                    if (preferredByProfessor.TryGetValue(professorId, out var preferred)
-                        && !preferred.Contains((value.Day, value.Period)))
-                        bad++;
-                    if (discouraged.Contains((professorId, value.Day, value.Period)))
-                        bad++;
-                }
-            }
-        }
         return Math.Max(0.0, 1.0 - (double)bad / Sc01RawDenominator);
     }
 
@@ -205,10 +179,9 @@ public static class SolutionScoring
     public static SolutionScore Score(
         IReadOnlyList<SolutionAssignment> assignment,
         IReadOnlyList<Course> courses,
-        IReadOnlyList<Professor> professors,
-        IReadOnlyList<SolverProfessorTimePreference>? professorTimePreferences = null)
+        IReadOnlyList<Professor> professors)
     {
-        double sc01 = Sc01SpecialSlots(assignment, courses, professorTimePreferences);
+        double sc01 = Sc01SpecialSlots(assignment);
         double sc02 = Sc02ProfConcentration(assignment, professors, courses);
         double sc03 = Sc03MinGap(assignment, courses);
         double sc04 = Sc04FirstPeriodLimit(assignment, courses, professors);
@@ -224,13 +197,12 @@ public static class SolutionScoring
         IReadOnlyList<SolverSolution> solutions,
         IReadOnlyList<Course> courses,
         IReadOnlyList<Professor> professors,
-        int topM = 10,
-        IReadOnlyList<SolverProfessorTimePreference>? professorTimePreferences = null)
+        int topM = 10)
     {
         return solutions
             .Select(solution => new RankedSolution(
                 solution.Assignment,
-                Score(solution.Assignment, courses, professors, professorTimePreferences),
+                Score(solution.Assignment, courses, professors),
                 solution.LunchPeriodsByDay))
             .OrderByDescending(r => r.Score.Total)
             .Take(topM)

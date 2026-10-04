@@ -4,6 +4,12 @@ Codex-compatible project instructions. These preserve the useful guidance from
 `CLAUDE.md` without relying on Claude-specific commands, slash commands,
 agents, or tool assumptions.
 
+## Product policy
+
+`docs/policies/current-policy.md` is the canonical list of confirmed product
+policies, their scope, and unresolved conflicts. Change a policy only when the
+user explicitly requests it; update the policy ID and evidence in that document.
+
 Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
 
 **Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.

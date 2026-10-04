@@ -222,7 +222,7 @@ public sealed class NavigationRegressionTests
 
         Assert.Contains("OpenValidationReportButton_Click", viewer, StringComparison.Ordinal);
         Assert.Contains("_context.SelectSavedTimetable(_currentTimetable.Id)", viewer, StringComparison.Ordinal);
-        Assert.Contains("TimetableValidator", report, StringComparison.Ordinal);
+        Assert.Contains("ValidateSavedTimetable(timetable)", report, StringComparison.Ordinal);
         Assert.Contains("FinalizeSelectedSavedTimetable", report, StringComparison.Ordinal);
         Assert.Contains("ValidationReportHeader.Title = activeTimetable?.Name", report, StringComparison.Ordinal);
     }
@@ -743,7 +743,7 @@ public sealed class NavigationRegressionTests
         Assert.Equal(2, colors.Split("x:Key=\"ButtonForegroundDisabled\"", StringSplitOptions.None).Length - 1);
         Assert.Contains("<Setter Property=\"Foreground\" Value=\"{ThemeResource InkBrush}\" />", buttons, StringComparison.Ordinal);
         Assert.Contains("x:Key=\"AccentButtonTextStyle\"", buttons, StringComparison.Ordinal);
-        Assert.Contains("ThemeBrushes.Get(themeSource, \"ErrorSurfaceBrush\")", conflictDialog, StringComparison.Ordinal);
+        Assert.Contains("ThemeBrushes.Get(themeSource, $\"{brushPrefix}SurfaceBrush\")", conflictDialog, StringComparison.Ordinal);
         Assert.Contains("ThemeBrushes.Get(themeSource, \"InkSecondaryBrush\")", conflictDialog, StringComparison.Ordinal);
         Assert.DoesNotContain("0xFF, 0xF8, 0xF8", conflictDialog, StringComparison.Ordinal);
     }
@@ -785,8 +785,8 @@ public sealed class NavigationRegressionTests
         Assert.Contains("HorizontalContentAlignment=\"Stretch\"", page, StringComparison.Ordinal);
         Assert.Contains("ManualToolOverlayTransform", page, StringComparison.Ordinal);
         Assert.Contains("Content=\"새로운 블럭 만들기\"", page, StringComparison.Ordinal);
-        Assert.Contains("PrimaryButtonText = \"해당 블럭만 변경\"", codeBehind, StringComparison.Ordinal);
-        Assert.Contains("SecondaryButtonText = \"교과목 전체 변경\"", codeBehind, StringComparison.Ordinal);
+        Assert.Contains("Content = \"해당 블럭만 변경\"", codeBehind, StringComparison.Ordinal);
+        Assert.Contains("Content = \"교과목 전체 변경\"", codeBehind, StringComparison.Ordinal);
         Assert.Contains("ApplyBlockEditorToWholeCourse()", viewModel, StringComparison.Ordinal);
         Assert.Contains("GetStagedCardHeight(item.RowSpan)", codeBehind, StringComparison.Ordinal);
         Assert.Contains("AnimateManualToolOverlay(show: true)", codeBehind, StringComparison.Ordinal);

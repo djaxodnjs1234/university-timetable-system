@@ -51,8 +51,6 @@
             <SolidColorBrush x:Key="ManualCrossDisabledBrush" Color="#EFEFE9" />
             <SolidColorBrush x:Key="ManualCrossDisabledBorderBrush" Color="#E6E6DF" />
             <SolidColorBrush x:Key="ProfessorAvailableBrush" Color="#E9F2CE" />
-            <SolidColorBrush x:Key="ProfessorPreferredBrush" Color="#C9E265" />
-            <SolidColorBrush x:Key="ProfessorDiscouragedBrush" Color="#FEE2E2" />
             <SolidColorBrush x:Key="ProfessorUnavailableBrush" Color="#D08585" />
 
             <!-- Status: strong brush tints text/marks, Surface brush fills the badge. -->
@@ -106,8 +104,6 @@
             <SolidColorBrush x:Key="ManualCrossDisabledBrush" Color="#23281F" />
             <SolidColorBrush x:Key="ManualCrossDisabledBorderBrush" Color="#333A30" />
             <SolidColorBrush x:Key="ProfessorAvailableBrush" Color="#2F3A1C" />
-            <SolidColorBrush x:Key="ProfessorPreferredBrush" Color="#C9E265" />
-            <SolidColorBrush x:Key="ProfessorDiscouragedBrush" Color="#3A1F1F" />
             <SolidColorBrush x:Key="ProfessorUnavailableBrush" Color="#8C4B4B" />
 
             <SolidColorBrush x:Key="SuccessBrush" Color="#A7D8B4" />

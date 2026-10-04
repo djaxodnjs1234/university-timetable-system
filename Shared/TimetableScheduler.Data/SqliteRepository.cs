@@ -32,6 +32,7 @@ public sealed class SqliteRepository
         SHA256.HashData(Encoding.UTF8.GetBytes(SqliteSchema.TimetableAssignmentSlotsV13)));
     private const int SchoolOnboardingSettingsVersion = 14;
     private const int SchoolContactSettingsVersion = 15;
+    private const int ProfessorTimeStatesVersion = 16;
     private const int SnapshotSchemaVersion = 1;
     private const string LegacyProjectId = ProjectScope.LegacyProjectId;
     private const string LegacyDepartmentId = "legacy-department";
@@ -203,7 +204,12 @@ public sealed class SqliteRepository
                 ("SavedTimetableActivities", "SavedTimetableId IN (SELECT Id FROM project_backup.SavedTimetables WHERE ProjectId = @Id)"),
                 ("FinalizedTimetables", "ProjectId = @Id"),
             })
-                conn.Execute($"INSERT INTO main.{table} SELECT * FROM project_backup.{table} WHERE {filter}",
+                conn.Execute(table == "ProfessorTimePreferences"
+                        ? $@"INSERT INTO main.ProfessorTimePreferences (ProjectId,ProfessorId,Day,Period,State)
+                              SELECT ProjectId,ProfessorId,Day,Period,
+                                     CASE WHEN State='UNAVAILABLE' THEN 'UNAVAILABLE' ELSE 'AVAILABLE' END
+                              FROM project_backup.ProfessorTimePreferences WHERE {filter}"
+                        : $"INSERT INTO main.{table} SELECT * FROM project_backup.{table} WHERE {filter}",
                     new { project.Id }, tx);
 
             if (conn.Query("PRAGMA foreign_key_check", transaction: tx).Any())
@@ -232,7 +238,8 @@ public sealed class SqliteRepository
             var requiresAssignmentSlotsMigration = NeedsMigration(TimetableAssignmentSlotsVersion);
             var requiresSchoolOnboardingSettingsMigration = NeedsMigration(SchoolOnboardingSettingsVersion);
             var requiresSchoolContactSettingsMigration = NeedsMigration(SchoolContactSettingsVersion);
-            if (requiresActivityCategoryMigration || requiresAssignmentSlotsMigration || requiresSchoolOnboardingSettingsMigration || requiresSchoolContactSettingsMigration)
+            var requiresProfessorTimeStatesMigration = NeedsMigration(ProfessorTimeStatesVersion);
+            if (requiresActivityCategoryMigration || requiresAssignmentSlotsMigration || requiresSchoolOnboardingSettingsMigration || requiresSchoolContactSettingsMigration || requiresProfessorTimeStatesMigration)
                 LastMigrationBackupPath = CreatePreMigrationBackup();
             using var current = Open();
             current.Execute("PRAGMA journal_mode = WAL");
@@ -245,6 +252,8 @@ public sealed class SqliteRepository
                 MigrateSchoolOnboardingSettings(current);
             if (requiresSchoolContactSettingsMigration)
                 MigrateSchoolContactSettings(current);
+            if (requiresProfessorTimeStatesMigration)
+                MigrateProfessorTimeStates(current);
             ValidateUnifiedSchema(current);
             return;
         }
@@ -305,6 +314,7 @@ public sealed class SqliteRepository
         MigrateTimetableAssignmentSlots(unified);
         MigrateSchoolOnboardingSettings(unified);
         MigrateSchoolContactSettings(unified);
+        MigrateProfessorTimeStates(unified);
         ValidateUnifiedSchema(unified);
     }
 
@@ -1142,6 +1152,32 @@ public sealed class SqliteRepository
             tx.Rollback();
             throw;
         }
+    }
+
+    private static void MigrateProfessorTimeStates(SqliteConnection conn)
+    {
+        if (IsMigrationApplied(conn, ProfessorTimeStatesVersion))
+            return;
+
+        using var tx = conn.BeginTransaction();
+        conn.Execute(@"CREATE TABLE ProfessorTimePreferences_v16 (
+                           ProjectId TEXT NOT NULL, ProfessorId TEXT NOT NULL,
+                           Day INTEGER NOT NULL CHECK (Day BETWEEN 0 AND 6),
+                           Period INTEGER NOT NULL CHECK (Period BETWEEN 1 AND 24),
+                           State TEXT NOT NULL CHECK (State IN ('AVAILABLE','UNAVAILABLE')),
+                           PRIMARY KEY (ProjectId, ProfessorId, Day, Period),
+                           FOREIGN KEY (ProjectId, ProfessorId) REFERENCES Professors(ProjectId, ProfessorId) ON DELETE CASCADE
+                       );
+                       INSERT INTO ProfessorTimePreferences_v16 (ProjectId,ProfessorId,Day,Period,State)
+                       SELECT ProjectId,ProfessorId,Day,Period,
+                              CASE WHEN State='UNAVAILABLE' THEN 'UNAVAILABLE' ELSE 'AVAILABLE' END
+                       FROM ProfessorTimePreferences;
+                       DROP TABLE ProfessorTimePreferences;
+                       ALTER TABLE ProfessorTimePreferences_v16 RENAME TO ProfessorTimePreferences;
+                       INSERT INTO SchemaMigrations(Version,Name,Checksum,AppliedAt,AppVersion)
+                       VALUES(@Version,'professor-time-states','v16-professor-time-states',@AppliedAt,NULL)",
+            new { Version = ProfessorTimeStatesVersion, AppliedAt = DateTime.UtcNow.ToString("O") }, tx);
+        tx.Commit();
     }
 
     private static void MigrateSchedulingRunPersistence(SqliteConnection conn)
@@ -2016,7 +2052,7 @@ public sealed class SqliteRepository
     {
         var rows = preferences.ToList();
         if (rows.Any(row => row.ProjectId != projectId || row.ProfessorId != professorId || !ProjectInputState.IsValid(row.State)))
-            throw new ArgumentException("교수 시간 선호 데이터가 올바른 프로젝트, 교수 또는 상태를 사용하지 않습니다.", nameof(preferences));
+            throw new ArgumentException("교수 시간 데이터가 올바른 프로젝트, 교수 또는 상태를 사용하지 않습니다.", nameof(preferences));
 
         using var conn = Open();
         using var tx = conn.BeginTransaction();
