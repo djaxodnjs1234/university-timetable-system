@@ -690,14 +690,16 @@ public partial class UnifiedTimetableControl : UserControl
 
     internal static int NightSeparatorRow => GridRowForPeriod(SchedulePeriods.FirstNightPeriod);
 
-    internal static Border MakeChipBorder(CellAssignment a, Brush bg, string? crossLabel)
+    internal static Border MakeChipBorder(CellAssignment a, Brush bg, string? crossLabel, bool compact = false)
     {
         var titleLines = CardTitleLinesFor(a.RowSpan);
         var professorLines = CardProfessorLinesFor(a.RowSpan);
         var roomLines = CardRoomLinesFor(a.RowSpan);
+        var titleLineHeight = compact ? 11 : CardTitleLineHeight;
+        var metaLineHeight = compact ? 8 : CardMetaLineHeight;
         var content = new StackPanel
         {
-            Margin = new Thickness(5, 7, 5, 5),
+            Margin = compact ? new Thickness(3, 4, 3, 3) : new Thickness(5, 7, 5, 5),
         };
 
         var nameText = a.TitleLabel;
@@ -705,44 +707,46 @@ public partial class UnifiedTimetableControl : UserControl
         content.Children.Add(new TextBlock
         {
             Text = nameText,
-            FontSize = 11,
+            FontSize = compact ? 9 : 11,
             FontWeight = FontWeights.SemiBold,
             Foreground = CourseTitleText,
             TextAlignment = TextAlignment.Center,
             TextWrapping = TextWrapping.Wrap,
             TextTrimming = TextTrimming.CharacterEllipsis,
-            MaxHeight = CardTitleLineHeight * titleLines,
-            LineHeight = CardTitleLineHeight,
+            MaxHeight = titleLineHeight * titleLines,
+            LineHeight = titleLineHeight,
             LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
+            Margin = compact ? new Thickness(0, 1, 0, 0) : new Thickness(0),
         });
         if (!string.IsNullOrEmpty(a.ProfessorLine))
             content.Children.Add(new TextBlock
             {
                 Text = a.ProfessorLine,
-                FontSize = 7.5,
+                FontSize = compact ? 6.5 : 7.5,
                 FontWeight = FontWeights.Normal,
                 Foreground = CourseMetaText,
                 TextAlignment = TextAlignment.Center,
                 TextWrapping = TextWrapping.Wrap,
                 TextTrimming = TextTrimming.CharacterEllipsis,
-                MaxHeight = CardMetaLineHeight * professorLines,
-                LineHeight = CardMetaLineHeight,
+                MaxHeight = metaLineHeight * professorLines,
+                LineHeight = metaLineHeight,
                 LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
-                Margin = new Thickness(0, 2, 0, 0),
+                Margin = compact ? new Thickness(0, 1, 0, 0) : new Thickness(0, 2, 0, 0),
             });
         if (!string.IsNullOrEmpty(a.RoomsLabel))
             content.Children.Add(new TextBlock
             {
                 Text = FormatRoomsForCard(a.RoomsLabel),
-                FontSize = 7.5,
+                FontSize = compact ? 6.5 : 7.5,
                 FontWeight = FontWeights.Normal,
                 TextAlignment = TextAlignment.Center,
                 TextWrapping = roomLines == 1 ? TextWrapping.NoWrap : TextWrapping.Wrap,
                 TextTrimming = TextTrimming.CharacterEllipsis,
-                MaxHeight = CardMetaLineHeight * roomLines,
-                LineHeight = CardMetaLineHeight,
+                MaxHeight = metaLineHeight * roomLines,
+                LineHeight = metaLineHeight,
                 LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
                 Foreground = CourseMetaText,
+                Margin = compact ? new Thickness(0, 1, 0, 0) : new Thickness(0),
             });
 
         var cardBg = LightenBrush(bg);

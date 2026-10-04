@@ -20,7 +20,6 @@
                         </ComboBox>
                     </Grid>
                     <TextBox x:Name="DepartmentTextBox" Header="학과" IsEnabled="False" />
-                    <TextBox x:Name="ProjectIdTextBox" Header="Project ID" IsEnabled="False" />
                     <TextBox x:Name="CreatedAtTextBox" Header="생성일" IsEnabled="False" />
                     <TextBlock Text="학과·생성일은 현재 프로젝트 저장 정책상 읽기 전용입니다." Style="{StaticResource CaptionTextStyle}" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space8}">

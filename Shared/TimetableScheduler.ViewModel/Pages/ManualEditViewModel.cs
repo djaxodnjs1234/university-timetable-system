@@ -271,6 +271,9 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         _sessionData?.SchedulePolicy ?? _workspace.SchedulePolicy;
     private string GradeDisplayName(int grade) =>
         AcademicLevels.DisplayName(grade, SessionSchedulePolicy.AcademicLevels);
+
+    public string AcademicLevelColorHex(int grade) =>
+        AcademicLevels.ColorHex(grade, SessionSchedulePolicy.AcademicLevels);
     private IReadOnlyDictionary<int, int> _lunchPeriodsByDay =
         SchedulePolicyRules.StaticLunchPeriodsByDay(SchedulePolicy.Default, Constants.Days);
 
@@ -744,6 +747,23 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                 relatedTargets));
     }
 
+    public void ClearConflictSelection(ConflictDisplayItem? item)
+    {
+        if (item == null || SelectedAssignment == null)
+            return;
+
+        var selectedCourseId = SelectedAssignment.CourseId;
+        var selectedAssignmentId = SelectedAssignment.AssignmentId;
+        bool MatchesConflictAssignment(SolutionAssignment assignment) =>
+            string.Equals(assignment.CourseId, selectedCourseId, StringComparison.Ordinal)
+            && string.Equals(assignment.AssignmentId, selectedAssignmentId, StringComparison.Ordinal);
+        var belongsToConflict = item.RelatedAssignments.Any(MatchesConflictAssignment)
+            || item.SelectedAssignment is { } selectedConflictAssignment
+                && MatchesConflictAssignment(selectedConflictAssignment);
+        if (belongsToConflict)
+            ClearSelection();
+    }
+
     public UnifiedTimetableViewModel Grid { get; } = new();
     public ObservableCollection<NamedGridViewModel> GradeViews { get; } = new();
     public ObservableCollection<NamedGridViewModel> RoomViews { get; } = new();
@@ -884,11 +904,10 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     [ObservableProperty]
     private string newBlockStructureText = "";
 
-    public IReadOnlyList<string> NewBlockStructureOptions =>
-        BuildManualBlockStructureOptions(NewBlockRowSpan);
-
-    [ObservableProperty]
-    private bool isNewBlockStructureEnabled;
+    public IReadOnlyList<string> NewBlockStructureOptions
+    {
+        get => BuildManualBlockStructureOptions(NewBlockRowSpan);
+    }
 
     [ObservableProperty]
     private int newBlockSectionCount = 1;
@@ -1177,6 +1196,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     {
         OnPropertyChanged(nameof(HasSelection));
         OnPropertyChanged(nameof(HasNoSelection));
+        OnPropertyChanged(nameof(NewBlockStructureOptions));
         if (value != null)
         {
             DeleteEntireSelectedCourse = false;
@@ -1206,6 +1226,16 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         SyncInspectorControlSelections();
         NotifySelectionDetailChanged();
         UpdateStagedPlacementPreview();
+    }
+
+    public void ReloadBlockEditorFromInspectorSelection()
+    {
+        if (SelectedStagedBlock != null)
+            LoadManualBlockEditorFromStagedBlock(SelectedStagedBlock);
+        else if (SelectedAssignment != null)
+            LoadManualBlockEditorFromAssignment(SelectedAssignment);
+        else
+            InitializeManualBlockEditorDefaults(clearStatus: true);
     }
 
     private void SyncInspectorControlSelections()
@@ -1265,14 +1295,6 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             NewBlockRowSpan = ManualBlockMaxWeeklyHours;
         OnPropertyChanged(nameof(NewBlockStructureOptions));
         EnsureNewBlockStructureSelection();
-    }
-
-    partial void OnIsNewBlockStructureEnabledChanged(bool value)
-    {
-        if (!value)
-            NewBlockStructureText = "";
-        else
-            EnsureNewBlockStructureSelection();
     }
 
     partial void OnNewBlockSectionCountChanged(int value)
@@ -2447,18 +2469,39 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         }
 
         var snapshot = CaptureSnapshot();
-        if (!TryBuildManualStagedBlock(selected.Id, out var updated, out var reason))
-        {
-            RestoreManualBlockSessionOnly(snapshot);
-            SetManualBlockError(reason);
-            return;
-        }
-
         var index = StagedBlocks.IndexOf(selected);
         if (index < 0)
         {
             RestoreManualBlockSessionOnly(snapshot);
             SetManualBlockError("선택한 보관함 블럭을 찾을 수 없습니다.");
+            return;
+        }
+
+        if (HasSimpleManualBlockInput())
+        {
+            if (!TryBuildSimpleManualCourseStagedBlocks(selected.Id, out var updatedItems, out var reason))
+            {
+                RestoreManualBlockSessionOnly(snapshot);
+                SetManualBlockError(reason);
+                return;
+            }
+
+            StagedBlocks.RemoveAt(index);
+            for (var itemIndex = 0; itemIndex < updatedItems.Count; itemIndex++)
+                StagedBlocks.Insert(index + itemIndex, updatedItems[itemIndex]);
+            RemoveUnusedManualBlockCourses();
+            SelectedStagedBlock = updatedItems.FirstOrDefault();
+            NotifyStagedBlocksChanged();
+            MarkUserEditedAfterLoad();
+            PushUndoSnapshot(snapshot);
+            SetManualBlockSuccess("보관함 블럭 속성을 수정했습니다.");
+            return;
+        }
+
+        if (!TryBuildManualStagedBlock(selected.Id, out var updated, out var updateReason))
+        {
+            RestoreManualBlockSessionOnly(snapshot);
+            SetManualBlockError(updateReason);
             return;
         }
 
@@ -2542,9 +2585,27 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             return;
         }
 
-        course.Name = courseName;
+        if (!TryResolveManualBlockStructure(NewBlockRowSpan, out var blockStructure, out reason))
+        {
+            RestoreManualBlockSessionOnly(snapshot);
+            SetManualBlockError(reason);
+            return;
+        }
+
+        var sectionCount = NewBlockSectionCount;
+        if (!TryResolveManualBlockSectionCount(out sectionCount, out reason))
+        {
+            RestoreManualBlockSessionOnly(snapshot);
+            SetManualBlockError(reason);
+            return;
+        }
+
+        course.Grade = NormalizeManualBlockGrade(NewBlockGrade);
+        course.HoursPerWeek = NewBlockRowSpan;
+        course.BlockStructure = blockStructure.ToList();
         course.ProfessorId = professorId;
         course.CoteachProfs = coteachProfessorIds;
+        ApplyManualBlockSectionCount(course, sectionCount);
 
         var blockSlots = originalRows
             .Select(row => (row.Day, row.Period, row.AssignmentId))
@@ -2553,17 +2614,26 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             .Where(row => !string.Equals(row.CourseId, course.Id, StringComparison.Ordinal)
                 || !blockSlots.Contains((row.Day, row.Period, row.AssignmentId)))
             .ToList();
-        foreach (var slot in blockSlots)
+        if (NewBlockKind == ManualBlockKind.Course)
         {
-            foreach (var roomId in roomIds)
+            course.IsFixed = false;
+            course.IsSchoolFixed = false;
+            course.SchoolFixedTargetGrade = 0;
+            course.FixedSlots.Clear();
+            foreach (var slot in blockSlots)
             {
-                _working.Add(new SolutionAssignment(
-                    course.Id,
-                    slot.Day,
-                    slot.Period,
-                    roomId,
-                    slot.AssignmentId));
+                foreach (var roomId in roomIds)
+                    _working.Add(new SolutionAssignment(course.Id, slot.Day, slot.Period, roomId, slot.AssignmentId));
             }
+        }
+        else
+        {
+            course.IsFixed = true;
+            course.IsSchoolFixed = true;
+            course.SchoolFixedTargetGrade = NewBlockKind == ManualBlockKind.SchoolFixed
+                ? SchoolFixedTimePolicy.AllGrades
+                : course.Grade;
+            course.FixedSlots = blockSlots.Select(slot => new TimeSlot(slot.Day, slot.Period)).Distinct().ToList();
         }
 
         NotifyManualBlockCatalogChanged();
@@ -2572,6 +2642,142 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         RefreshSelectionAfterBlockEdit(course.Id, day, period, selectedAssignment.AssignmentId);
         PushUndoSnapshot(snapshot);
         SetManualBlockSuccess($"{course.Name} 블럭 정보를 변경했습니다.");
+    }
+
+    public void ApplyBlockEditorToWholeCourse()
+    {
+        var sourceAssignment = InspectorAssignment;
+        if (sourceAssignment == null)
+        {
+            SetManualBlockError("수정할 블럭을 선택하세요.");
+            return;
+        }
+
+        var courseName = NormalizeManualInput(NewBlockCourseName);
+        var professorName = NormalizeManualInput(NewBlockProfessorName);
+        var roomName = NormalizeManualInput(NewBlockRoomName);
+        if (string.IsNullOrWhiteSpace(courseName) || string.IsNullOrWhiteSpace(professorName) || string.IsNullOrWhiteSpace(roomName))
+        {
+            SetManualBlockError("교과목명, 교수명, 강의실을 모두 입력하세요.");
+            return;
+        }
+
+        EnsureManualEditSessionData();
+        var selectedCourse = ResolveCourseForCellAssignment(sourceAssignment);
+        if (selectedCourse == null)
+        {
+            SetManualBlockError("교과목 정보를 확인할 수 없습니다.");
+            return;
+        }
+
+        IReadOnlyList<int> updatedBlockStructure;
+        if (!TryResolveManualBlockStructure(NewBlockRowSpan, out updatedBlockStructure, out var structureReason))
+        {
+            SetManualBlockError(structureReason);
+            return;
+        }
+
+        if (!TryResolveManualBlockSectionCount(out var sectionCount, out var sectionReason))
+        {
+            SetManualBlockError(sectionReason);
+            return;
+        }
+
+        var snapshot = CaptureSnapshot();
+        var professorId = EnsureSessionProfessorByName(professorName);
+        var coteachProfessorIds = SplitManualInputList(NewBlockCoteachProfessorNames)
+            .Select(EnsureSessionProfessorByName)
+            .Where(id => !string.Equals(id, professorId, StringComparison.Ordinal))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        var roomIds = new[] { EnsureSessionRoomByName(roomName) }
+            .Concat(SplitManualInputList(NewBlockSharedRoomNames).Select(EnsureSessionRoomByName))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        var courses = SessionCourses
+            .Where(course => IsSameCourseFamily(selectedCourse, course))
+            .ToList();
+        if (courses.Count == 0)
+        {
+            RestoreManualBlockSessionOnly(snapshot);
+            SetManualBlockError("변경할 교과목을 찾을 수 없습니다.");
+            return;
+        }
+
+        foreach (var course in courses)
+        {
+            course.ProfessorId = professorId;
+            course.CoteachProfs = new List<string>(coteachProfessorIds);
+            course.Grade = NormalizeManualBlockGrade(NewBlockGrade);
+            course.HoursPerWeek = NewBlockRowSpan;
+            course.BlockStructure = updatedBlockStructure.ToList();
+        }
+
+        ApplyManualBlockSectionCount(selectedCourse, sectionCount);
+        courses = SessionCourses
+            .Where(course => IsSameCourseFamily(selectedCourse, course))
+            .ToList();
+        var courseIds = courses.Select(course => course.Id).ToHashSet(StringComparer.Ordinal);
+
+        var rowsToReplace = _working.Where(row => courseIds.Contains(row.CourseId)).ToList();
+        _working = _working.Where(row => !courseIds.Contains(row.CourseId)).ToList();
+        if (NewBlockKind == ManualBlockKind.Course)
+        {
+            foreach (var course in courses)
+            {
+                course.IsFixed = false;
+                course.IsSchoolFixed = false;
+                course.SchoolFixedTargetGrade = 0;
+                course.FixedSlots.Clear();
+            }
+            foreach (var slot in rowsToReplace
+                         .Select(row => (row.CourseId, row.Day, row.Period, row.AssignmentId))
+                         .Distinct())
+            {
+                foreach (var roomId in roomIds)
+                    _working.Add(new SolutionAssignment(slot.CourseId, slot.Day, slot.Period, roomId, slot.AssignmentId));
+            }
+        }
+        else
+        {
+            foreach (var course in courses)
+            {
+                course.IsFixed = true;
+                course.IsSchoolFixed = true;
+                course.SchoolFixedTargetGrade = NewBlockKind == ManualBlockKind.SchoolFixed
+                    ? SchoolFixedTimePolicy.AllGrades
+                    : course.Grade;
+                course.FixedSlots = rowsToReplace
+                    .Where(row => row.CourseId == course.Id)
+                    .Select(row => new TimeSlot(row.Day, row.Period))
+                    .Distinct()
+                    .ToList();
+            }
+        }
+
+        foreach (var staged in StagedBlocks.Where(block => courseIds.Contains(block.CourseId)).ToList())
+        {
+            var rows = staged.Assignments
+                .Select(row => (row.CourseId, row.Day, row.Period, row.AssignmentId))
+                .Distinct()
+                .SelectMany(slot => roomIds.Select(roomId => new SolutionAssignment(
+                    slot.CourseId, slot.Day, slot.Period, roomId, slot.AssignmentId)))
+                .ToList();
+            var index = StagedBlocks.IndexOf(staged);
+            if (index >= 0)
+                StagedBlocks[index] = BuildStagedBlockItemFromRows(staged, rows);
+        }
+
+        NotifyManualBlockCatalogChanged();
+        NotifyStagedBlocksChanged();
+        MarkUserEditedAfterLoad();
+        Rerender();
+        if (SelectedAssignment is { } selectedAssignment && SelectedDay is int day && SelectedPeriod is int period)
+            RefreshSelectionAfterBlockEdit(selectedAssignment.CourseId, day, period, selectedAssignment.AssignmentId);
+        else if (SelectedStagedBlock is { } selectedStaged)
+            SelectedStagedBlock = StagedBlocks.FirstOrDefault(block => block.Id == selectedStaged.Id);
+        PushUndoSnapshot(snapshot);
+        SetManualBlockSuccess($"{courseName} 교과목 전체 블럭 정보를 변경했습니다.");
     }
 
     [RelayCommand]
@@ -5502,9 +5708,6 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
     private void EnsureNewBlockStructureSelection()
     {
-        if (!IsNewBlockStructureEnabled)
-            return;
-
         var options = NewBlockStructureOptions;
         if (options.Count == 0)
         {
@@ -5519,7 +5722,9 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     private static IReadOnlyList<string> BuildManualBlockStructureOptions(int totalHours)
     {
         var normalized = Math.Min(ManualBlockMaxWeeklyHours, Math.Max(1, totalHours));
-        return DataInputViewModel.GenerateBlockStructureOptions(normalized);
+        return DataInputViewModel.GenerateBlockStructureOptions(normalized)
+            .Select(option => option.Replace(",", "+", StringComparison.Ordinal))
+            .ToList();
     }
 
     private bool TryResolveManualBlockStructure(
@@ -5528,14 +5733,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         out string reason)
     {
         reason = "";
-        if (!IsNewBlockStructureEnabled)
-        {
-            blockStructure = new[] { totalHours };
-            return true;
-        }
-
         EnsureNewBlockStructureSelection();
-        var text = NormalizeManualInput(NewBlockStructureText);
+        var text = NormalizeManualInput(NewBlockStructureText).Replace(",", "+", StringComparison.Ordinal);
         if (string.IsNullOrWhiteSpace(text))
         {
             blockStructure = Array.Empty<int>();
@@ -5549,7 +5748,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         if (values.Count == 0)
         {
             blockStructure = Array.Empty<int>();
-            reason = "블럭구조를 숫자로 입력하세요. 예: 2,1";
+            reason = "블럭구조를 숫자로 입력하세요. 예: 2+1";
             return false;
         }
 
@@ -5563,11 +5762,12 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         if (!DataInputViewModel.IsValidBlockStructure(values, totalHours))
         {
             blockStructure = Array.Empty<int>();
-            reason = $"블럭구조는 {string.Join(", ", DataInputViewModel.GenerateBlockStructureOptions(totalHours))} 중에서 선택해야 합니다.";
+            reason = $"블럭구조는 {string.Join(", ", BuildManualBlockStructureOptions(totalHours))} 중에서 선택해야 합니다.";
             return false;
         }
 
         blockStructure = values;
+        NewBlockStructureText = string.Join("+", values);
         return true;
     }
 
@@ -5588,6 +5788,47 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         }
 
         return true;
+    }
+
+    private void ApplyManualBlockSectionCount(Course template, int sectionCount)
+    {
+        EnsureManualEditSessionData();
+        var family = SessionCourses
+            .Where(course => IsSameCourseFamily(template, course))
+            .ToList();
+        var protectedCourse = family.FirstOrDefault(course => course.Id == template.Id) ?? family.FirstOrDefault();
+        if (protectedCourse == null)
+            return;
+
+        if (family.Count > sectionCount)
+        {
+            var removed = family
+                .Where(course => !ReferenceEquals(course, protectedCourse))
+                .OrderByDescending(course => course.Section)
+                .Take(family.Count - sectionCount)
+                .ToList();
+            var removedIds = removed.Select(course => course.Id).ToHashSet(StringComparer.Ordinal);
+            _sessionData!.Courses.RemoveAll(course => removedIds.Contains(course.Id));
+            _working.RemoveAll(row => removedIds.Contains(row.CourseId));
+            family = family.Except(removed).ToList();
+        }
+
+        var baseId = DomainHelpers.BaseId(template.Id);
+        while (family.Count < sectionCount)
+        {
+            var section = family.Count == 0 ? 1 : family.Max(course => course.Section) + 1;
+            var clone = CloneCourse(template);
+            clone.Id = $"{baseId}-{section:D2}";
+            while (_sessionData!.Courses.Any(course => course.Id == clone.Id))
+            {
+                section++;
+                clone.Id = $"{baseId}-{section:D2}";
+            }
+            clone.Section = section;
+            clone.FixedSlots.Clear();
+            _sessionData!.Courses.Add(clone);
+            family.Add(clone);
+        }
     }
 
     private bool TryBuildSimpleManualCourseStagedBlocks(
@@ -5700,8 +5941,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         NewBlockGrade = ManualBlockGradeOptions.First();
         NewBlockRoomId = ManualBlockRoomOptions.FirstOrDefault()?.RoomId ?? "";
         NewBlockRowSpan = 1;
-        IsNewBlockStructureEnabled = false;
-        NewBlockStructureText = "";
+        NewBlockStructureText = "1";
         NewBlockSectionCount = 1;
     }
 
@@ -5848,7 +6088,6 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     private void LoadManualBlockEditorFromStagedBlock(StagedBlockItem item)
     {
         LoadManualBlockEditorFromAssignment(item.Assignment);
-        NewBlockRowSpan = item.RowSpan;
         NewBlockGrade = NormalizeManualBlockGrade(item.Grade);
         NewBlockCourseId = item.Assignment.IsSchoolFixed
             ? ManualBlockCourseOptions.FirstOrDefault()?.Id ?? ""
@@ -5858,7 +6097,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     private void LoadManualBlockEditorFromAssignment(CellAssignment assignment)
     {
         ManualBlockStatusMessage = "";
-        NewBlockRowSpan = NormalizeManualBlockRowSpan(assignment.RowSpan);
+        var selectedCourse = ResolveCourseForCellAssignment(assignment);
+        NewBlockRowSpan = NormalizeManualBlockRowSpan(selectedCourse?.HoursPerWeek ?? assignment.RowSpan);
         NewBlockGrade = NormalizeManualBlockGrade(assignment.Grade);
         NewBlockCourseName = assignment.CourseName;
         NewBlockProfessorName = string.IsNullOrWhiteSpace(assignment.ProfessorDisplayName)
@@ -5866,13 +6106,28 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             : assignment.ProfessorDisplayName;
         NewBlockCoteachProfessorNames = string.Join(", ", assignment.CoteachProfLabels);
 
-        var rooms = assignment.RoomDisplayNames.Count == assignment.Rooms.Count
-            ? assignment.RoomDisplayNames
-            : assignment.Rooms;
+        var roomCatalog = BuildRoomCatalog();
+        var rooms = assignment.Rooms.Select((roomId, index) =>
+        {
+            var catalogName = roomCatalog.FirstOrDefault(room =>
+                string.Equals(NormalizeRoomId(room.Id), NormalizeRoomId(roomId), StringComparison.Ordinal))?.Name;
+            if (!string.IsNullOrWhiteSpace(catalogName))
+                return catalogName.Trim();
+
+            var displayName = index < assignment.RoomDisplayNames.Count
+                ? assignment.RoomDisplayNames[index]
+                : "";
+            return !string.IsNullOrWhiteSpace(displayName)
+                && !string.Equals(displayName, UnknownRoomDisplayName(roomId), StringComparison.Ordinal)
+                    ? displayName.Trim()
+                    : roomId;
+        }).ToList();
         NewBlockRoomName = rooms.FirstOrDefault() ?? "";
         NewBlockSharedRoomNames = string.Join(", ", rooms.Skip(1));
         NewBlockRoomId = assignment.Rooms.FirstOrDefault() ?? "";
-        NewBlockSectionCount = 1;
+        NewBlockSectionCount = selectedCourse == null
+            ? 1
+            : Math.Max(1, SessionCourses.Count(course => IsSameCourseFamily(selectedCourse, course)));
 
         if (assignment.IsSchoolFixed)
         {
@@ -5880,16 +6135,16 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                 ? ManualBlockKind.SchoolFixed
                 : ManualBlockKind.GradeFixed;
             NewBlockCourseId = ManualBlockCourseOptions.FirstOrDefault()?.Id ?? "";
-            IsNewBlockStructureEnabled = false;
             return;
         }
 
         NewBlockKind = ManualBlockKind.Course;
         NewBlockCourseId = assignment.CourseId;
-        var course = ResolveCourseForCellAssignment(assignment);
+        var course = selectedCourse;
         IReadOnlyList<int> structure = course?.BlockStructure ?? (IReadOnlyList<int>)Array.Empty<int>();
-        IsNewBlockStructureEnabled = structure.Count > 1;
-        NewBlockStructureText = structure.Count > 1 ? string.Join(", ", structure) : "";
+        if (structure.Count == 0)
+            structure = new[] { Math.Max(1, course?.HoursPerWeek ?? assignment.RowSpan) };
+        NewBlockStructureText = string.Join("+", structure);
     }
 
     private void EnsureManualEditSessionData()

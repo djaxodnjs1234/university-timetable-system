@@ -48,6 +48,28 @@ public sealed class ManualPlacementOverlayTests : IDisposable
         Assert.Equal(ManualMoveCellState.Movable, StateAt(manual, 4).State);
     }
 
+    [Fact]
+    public void SelectedBlock_ResolvesRoomAndSavesNewCoteacherAndSharedRoom()
+    {
+        var manual = CreateManual();
+        var source = Assert.Single(manual.Grid.Cells, cell => cell.Assignment.CourseId == "A");
+        var assignmentWithoutRoomLabel = source.Assignment with
+        {
+            RoomDisplayNames = new[] { "" },
+        };
+
+        manual.SelectCell(source.Day, source.Period, source.Grade, source.SubColumnIdx, assignmentWithoutRoomLabel);
+        Assert.Equal("R1", manual.NewBlockRoomName);
+
+        manual.NewBlockCoteachProfessorNames = "New Coteacher";
+        manual.NewBlockSharedRoomNames = "New Shared Room";
+        manual.ApplyBlockEditorToSelectionCommand.Execute(null);
+
+        var edited = Assert.Single(manual.Grid.Cells, cell => cell.Assignment.CourseName == "A");
+        Assert.Contains("New Coteacher", edited.Assignment.CoteachProfDisplayNames);
+        Assert.Contains("New Shared Room", edited.Assignment.RoomDisplayNames);
+    }
+
     private ManualEditViewModel CreateManual()
     {
         var repository = new SqliteRepository(_dbPath);

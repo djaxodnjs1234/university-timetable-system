@@ -771,6 +771,27 @@ public sealed class NavigationRegressionTests
         Assert.Contains("AccentButtonForegroundPointerOver\" Color=\"#FFFFFF\"", colors, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void ManualBlockEditorUsesCollapsibleStorageAndReadOnlyInspectorFlow()
+    {
+        var page = ReadAppFile("Views", "Pages", "ManualEditPage.xaml");
+        var codeBehind = ReadAppFile("Views", "Pages", "ManualEditPage.xaml.cs");
+        var viewModelPath = Path.Combine(RepositoryRoot(), "Shared", "TimetableScheduler.ViewModel", "Pages", "ManualEditViewModel.cs");
+        var viewModel = File.ReadAllText(viewModelPath);
+
+        Assert.Contains("Grid.Column=\"1\"", page, StringComparison.Ordinal);
+        Assert.Contains("Header=\"블럭 보관함\"", page, StringComparison.Ordinal);
+        Assert.Contains("Header=\"속성\"", page, StringComparison.Ordinal);
+        Assert.Contains("HorizontalContentAlignment=\"Stretch\"", page, StringComparison.Ordinal);
+        Assert.Contains("ManualToolOverlayTransform", page, StringComparison.Ordinal);
+        Assert.Contains("Content=\"새로운 블럭 만들기\"", page, StringComparison.Ordinal);
+        Assert.Contains("PrimaryButtonText = \"해당 블럭만 변경\"", codeBehind, StringComparison.Ordinal);
+        Assert.Contains("SecondaryButtonText = \"교과목 전체 변경\"", codeBehind, StringComparison.Ordinal);
+        Assert.Contains("ApplyBlockEditorToWholeCourse()", viewModel, StringComparison.Ordinal);
+        Assert.Contains("GetStagedCardHeight(item.RowSpan)", codeBehind, StringComparison.Ordinal);
+        Assert.Contains("AnimateManualToolOverlay(show: true)", codeBehind, StringComparison.Ordinal);
+    }
+
     private static string ReadAppFile(params string[] parts) => File.ReadAllText(AppPath(parts));
 
     private static string AppPath(params string[] parts) => Path.Combine(RepositoryRoot(), "TimetableScheduler", Path.Combine(parts));

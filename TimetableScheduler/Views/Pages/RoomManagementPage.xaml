@@ -13,6 +13,7 @@
             <c:PageHeader Title="강의실 관리" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space8}" VerticalAlignment="Center">
                 <Button Content="＋  새 강의실 추가" Style="{StaticResource AccentButtonStyle}" Click="AddRoomFloatingButton_Click" />
+                <Button x:Name="CompleteInputButton" Content="돌아가기" Style="{StaticResource PrimaryButtonStyle}" Click="CompleteInputButton_Click" Visibility="Collapsed" />
             </StackPanel>
         </Grid>
 
@@ -147,8 +148,5 @@
                     </ScrollViewer>
                 </Border>
             </Grid>
-        <StackPanel Grid.Row="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Orientation="Horizontal" Spacing="{StaticResource Space8}" Canvas.ZIndex="1">
-            <Button x:Name="CompleteInputButton" Content="완료" Style="{StaticResource PrimaryButtonStyle}" Click="CompleteInputButton_Click" Visibility="Collapsed" />
-        </StackPanel>
     </Grid>
 </Page>

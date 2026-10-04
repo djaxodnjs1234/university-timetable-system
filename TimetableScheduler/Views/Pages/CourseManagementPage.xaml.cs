@@ -852,6 +852,18 @@ public sealed partial class CourseManagementPage : Page
     private async void AddCourseFloatingButton_Click(object sender, RoutedEventArgs e)
     {
         var nameTextBox = new TextBox { Header = "교과목명 (필수)", PlaceholderText = "예: 자료구조" };
+        var originalBorderBrush = nameTextBox.BorderBrush;
+        var originalBorderThickness = nameTextBox.BorderThickness;
+        void UpdateDuplicateNameBorder()
+        {
+            var name = nameTextBox.Text.Trim();
+            var isDuplicate = name.Length > 0 && Input.Workspace.Courses.Any(course =>
+                string.Equals(course.Name?.Trim(), name, StringComparison.OrdinalIgnoreCase));
+            nameTextBox.BorderBrush = isDuplicate ? ThemeBrushes.Get(this, "ErrorBrush") : originalBorderBrush;
+            nameTextBox.BorderThickness = isDuplicate ? new Thickness(2) : originalBorderThickness;
+        }
+
+        nameTextBox.TextChanged += (_, _) => UpdateDuplicateNameBorder();
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
@@ -860,7 +872,15 @@ public sealed partial class CourseManagementPage : Page
             PrimaryButtonText = "추가",
             CloseButtonText = "취소",
         };
-        dialog.PrimaryButtonClick += (_, args) => args.Cancel = string.IsNullOrWhiteSpace(nameTextBox.Text);
+        dialog.PrimaryButtonClick += (_, args) =>
+        {
+            UpdateDuplicateNameBorder();
+            args.Cancel = string.IsNullOrWhiteSpace(nameTextBox.Text)
+                || Input.Workspace.Courses.Any(course => string.Equals(
+                    course.Name?.Trim(),
+                    nameTextBox.Text.Trim(),
+                    StringComparison.OrdinalIgnoreCase));
+        };
         if (await dialog.ShowAsync() != ContentDialogResult.Primary)
             return;
 

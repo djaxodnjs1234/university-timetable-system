@@ -203,10 +203,30 @@ public sealed partial class RealTimetableGrid : UserControl
     public void EndExternalDrag() => ClearDragState();
 
     public Border CreateStagedAssignmentCard(CellAssignment item, int rowSpan, int? grade)
+        => CreateAssignmentCard(item, rowSpan, grade, compact: true);
+
+    public double GetStagedCardHeight(int rowSpan)
     {
-        var card = CreateAssignmentCard(item, rowSpan, grade);
-        ApplyCompactCardStyle(card);
-        return card;
+        var periodHeight = TimetableRootGrid.RowDefinitions
+            .Skip(2)
+            .Select(row => row.ActualHeight)
+            .FirstOrDefault(height => height > 0);
+        if (periodHeight <= 0)
+            periodHeight = ScaleValue(PeriodRowHeight);
+        return periodHeight * Math.Max(1, rowSpan);
+    }
+
+    public bool HasMeasuredStagedCardLayout =>
+        TimetableRootGrid.RowDefinitions.Skip(2).Any(row => row.ActualHeight > 0)
+        && TimetableRootGrid.ColumnDefinitions.Skip(2).Any(column => column.ActualWidth > 0);
+
+    public double GetStagedCardWidth()
+    {
+        var dayColumnWidth = TimetableRootGrid.ColumnDefinitions
+            .Skip(2)
+            .Select(column => column.ActualWidth)
+            .FirstOrDefault(width => width > 0);
+        return dayColumnWidth > 0 ? dayColumnWidth : ScaleValue(DayColumnWidth);
     }
 
     public void SetGrid(TimetableGridViewModel? model, string title = "시간표")
@@ -1643,7 +1663,7 @@ public sealed partial class RealTimetableGrid : UserControl
         return GradeLightBrush(grade ?? item.Grade);
     }
 
-    private Border CreateAssignmentCard(CellAssignment item, int rowSpan, int? grade)
+    private Border CreateAssignmentCard(CellAssignment item, int rowSpan, int? grade, bool compact = false)
     {
         var titleLines = CardTitleLinesFor(rowSpan);
         var professorLines = CardProfessorLinesFor(rowSpan);
@@ -1651,18 +1671,20 @@ public sealed partial class RealTimetableGrid : UserControl
         var panel = new StackPanel
         {
             Spacing = ScaleValue(1),
-            Margin = new Thickness(ScaleValue(5), ScaleValue(7), ScaleValue(5), ScaleValue(5)),
+            Margin = compact
+                ? new Thickness(ScaleValue(3), ScaleValue(4), ScaleValue(3), ScaleValue(3))
+                : new Thickness(ScaleValue(5), ScaleValue(7), ScaleValue(5), ScaleValue(5)),
         };
         panel.Children.Add(new TextBlock
         {
             Text = item.TitleLabel,
-            FontSize = ScaleFont(ShowAssignmentDetails ? 11 : 15),
+            FontSize = ScaleFont(compact ? 9 : ShowAssignmentDetails ? 11 : 15),
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
             TextWrapping = TextWrapping.Wrap,
             TextTrimming = TextTrimming.CharacterEllipsis,
             MaxLines = titleLines,
             MaxHeight = ScaleValue((ShowAssignmentDetails ? CardTitleLineHeight : CardTitleLineHeight + 4) * titleLines),
-            LineHeight = ScaleValue(ShowAssignmentDetails ? CardTitleLineHeight : CardTitleLineHeight + 4),
+            LineHeight = ScaleValue(compact ? 11 : ShowAssignmentDetails ? CardTitleLineHeight : CardTitleLineHeight + 4),
             LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
             Foreground = _textBrush,
             TextAlignment = TextAlignment.Center,
@@ -1670,8 +1692,8 @@ public sealed partial class RealTimetableGrid : UserControl
 
         if (ShowAssignmentDetails)
         {
-            AddOptionalLine(panel, item.ProfessorLine, professorLines, wrap: true);
-            AddOptionalLine(panel, FormatRoomsForCard(item.RoomsLabel), roomLines, wrap: roomLines != 1);
+            AddOptionalLine(panel, item.ProfessorLine, professorLines, wrap: true, compact: compact);
+            AddOptionalLine(panel, FormatRoomsForCard(item.RoomsLabel), roomLines, wrap: roomLines != 1, compact: compact);
         }
 
         var cardGrid = new Grid();
@@ -1700,7 +1722,7 @@ public sealed partial class RealTimetableGrid : UserControl
         };
     }
 
-    private void AddOptionalLine(StackPanel panel, string text, int maxLines, bool wrap)
+    private void AddOptionalLine(StackPanel panel, string text, int maxLines, bool wrap, bool compact = false)
     {
         if (string.IsNullOrWhiteSpace(text))
             return;
@@ -1708,52 +1730,16 @@ public sealed partial class RealTimetableGrid : UserControl
         panel.Children.Add(new TextBlock
         {
             Text = text,
-            FontSize = ScaleFont(7.5),
+            FontSize = ScaleFont(compact ? 6.5 : 7.5),
             TextWrapping = wrap ? TextWrapping.Wrap : TextWrapping.NoWrap,
             TextTrimming = TextTrimming.CharacterEllipsis,
             MaxLines = maxLines,
             MaxHeight = ScaleValue(CardMetaLineHeight * maxLines),
-            LineHeight = ScaleValue(CardMetaLineHeight),
+            LineHeight = ScaleValue(compact ? 8 : CardMetaLineHeight),
             LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
             Foreground = _mutedBrush,
             TextAlignment = TextAlignment.Center,
         });
-    }
-
-    private static void ApplyCompactCardStyle(DependencyObject element)
-    {
-        switch (element)
-        {
-            case TextBlock text:
-                if (text.FontSize >= 10)
-                {
-                    text.FontSize = 9;
-                    text.LineHeight = 11;
-                }
-                else
-                {
-                    text.FontSize = 6.5;
-                    text.LineHeight = 8;
-                }
-
-                text.Margin = new Thickness(0, 1, 0, 0);
-                break;
-            case StackPanel stack:
-                stack.Margin = new Thickness(3, 4, 3, 3);
-                foreach (var child in stack.Children.OfType<DependencyObject>())
-                    ApplyCompactCardStyle(child);
-                break;
-            case Panel panel:
-                foreach (var child in panel.Children.OfType<DependencyObject>())
-                    ApplyCompactCardStyle(child);
-                break;
-            case Border border when border.Child is DependencyObject child:
-                ApplyCompactCardStyle(child);
-                break;
-            case ContentControl contentControl when contentControl.Content is DependencyObject content:
-                ApplyCompactCardStyle(content);
-                break;
-        }
     }
 
     private static int CardTitleLinesFor(int rowSpan) =>

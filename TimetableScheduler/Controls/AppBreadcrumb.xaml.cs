@@ -70,11 +70,18 @@ public sealed partial class AppBreadcrumb : UserControl
             : string.Empty;
     }
 
-    private void AllProjectsButton_Click(object sender, RoutedEventArgs e) =>
-        NavigationService.Instance.Navigate(AppRoute.ProjectList, new ProjectListRequest());
-
-    private void CurrentProjectButton_Click(object sender, RoutedEventArgs e)
+    private async void AllProjectsButton_Click(object sender, RoutedEventArgs e)
     {
+        if (!await ConfirmManualEditDiscardAsync())
+            return;
+        NavigationService.Instance.Navigate(AppRoute.ProjectList, new ProjectListRequest());
+    }
+
+    private async void CurrentProjectButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (!await ConfirmManualEditDiscardAsync())
+            return;
+
         var context = App.GetRequiredService<SchedulerAppContext>();
         if (context.IsFinalizedTimetableCollectionActive)
             context.BeginFinalizedTimetableCollection();
@@ -84,6 +91,28 @@ public sealed partial class AppBreadcrumb : UserControl
             context.IsFinalizedTimetableCollectionActive
                 ? new FinalizedTimetableCollectionRequest()
                 : null);
+    }
+
+    private async System.Threading.Tasks.Task<bool> ConfirmManualEditDiscardAsync()
+    {
+        var context = App.GetRequiredService<SchedulerAppContext>();
+        if (NavigationService.Instance.CurrentRouteKey != AppRoute.ManualEdit || !context.Manual.HasUnsavedChanges)
+            return true;
+
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = "저장하지 않은 변경사항이 있습니다",
+            Content = "화면을 나가면 수동 편집한 내용이 사라집니다. 계속하시겠습니까? 저장된 시간표는 유지됩니다.",
+            PrimaryButtonText = "변경사항 버리고 나가기",
+            CloseButtonText = "계속 편집",
+            DefaultButton = ContentDialogButton.Close,
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+            return false;
+
+        context.Manual.ResetSession();
+        return true;
     }
 
     private static bool IsProjectScopedRoute(string? routeKey) => routeKey switch
