@@ -249,8 +249,10 @@ public sealed partial class CourseManagementPage : Page
             return Surface(panel);
         }
 
+        item.SetRepresentativeProfessor(item.Sections[0].ProfessorId);
+        var sectionProfessorCombos = new List<(Course Section, ComboBox Combo)>();
         panel.Children.Add(SectionTitle("대표 교수"));
-        panel.Children.Add(BuildRepresentativeProfessorEditor(item.Sections[0]));
+        panel.Children.Add(BuildRepresentativeProfessorEditor(item, sectionProfessorCombos));
 
         panel.Children.Add(SectionTitle("공동강의 교수"));
         var coteachPicker = new CheckListPickerControl();
@@ -321,7 +323,8 @@ public sealed partial class CourseManagementPage : Page
             sections.Children.Add(BuildSectionProfessorRow(
                 section,
                 item.Sections[0].IsSchoolFixed,
-                ReferenceEquals(section, item.Sections[0])));
+                ReferenceEquals(section, item.Sections[0]),
+                sectionProfessorCombos));
         panel.Children.Add(new Expander
         {
             Header = "고급 기능 · 분반별 교수 지정",
@@ -330,8 +333,11 @@ public sealed partial class CourseManagementPage : Page
         return Surface(panel);
     }
 
-    private UIElement BuildRepresentativeProfessorEditor(Course representative)
+    private UIElement BuildRepresentativeProfessorEditor(
+        CourseGroupItem item,
+        IReadOnlyList<(Course Section, ComboBox Combo)> sectionProfessorCombos)
     {
+        var representative = item.Sections[0];
         var professorCombo = new ComboBox
         {
             ItemsSource = Input.Workspace.Professors,
@@ -344,7 +350,14 @@ public sealed partial class CourseManagementPage : Page
         professorCombo.SelectionChanged += (_, _) =>
         {
             if (!_isBuildingDetail && professorCombo.SelectedValue is string professorId)
-                representative.ProfessorId = professorId;
+            {
+                item.SetRepresentativeProfessor(professorId);
+                foreach (var (section, combo) in sectionProfessorCombos)
+                {
+                    if (!Equals(combo.SelectedValue, section.ProfessorId))
+                        combo.SelectedValue = section.ProfessorId;
+                }
+            }
         };
         return professorCombo;
     }
@@ -544,7 +557,11 @@ public sealed partial class CourseManagementPage : Page
         }
     }
 
-    private UIElement BuildSectionProfessorRow(Course section, bool isSchoolFixed, bool isRepresentativeSection)
+    private UIElement BuildSectionProfessorRow(
+        Course section,
+        bool isSchoolFixed,
+        bool isRepresentativeSection,
+        List<(Course Section, ComboBox Combo)> sectionProfessorCombos)
     {
         var grid = new Grid { ColumnSpacing = 8 };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(64) });
@@ -570,6 +587,7 @@ public sealed partial class CourseManagementPage : Page
             if (!_isBuildingDetail && professorCombo.SelectedValue is string professorId)
                 section.ProfessorId = professorId;
         };
+        sectionProfessorCombos.Add((section, professorCombo));
         Grid.SetColumn(professorCombo, 1);
         grid.Children.Add(professorCombo);
         return grid;

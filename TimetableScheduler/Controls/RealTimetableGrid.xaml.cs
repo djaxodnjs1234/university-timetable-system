@@ -75,6 +75,7 @@ public sealed partial class RealTimetableGrid : UserControl
     private bool _dragOperationErrorReported;
     private bool _dragPreviewStarted;
     private bool _suppressNextTap;
+    private Border? _lastHoverEvaluatedBorder;
     private Border? _dragHoverBorder;
     private Border? _dragHoverOverlay;
     private string _dragHoverSignature = "";
@@ -349,6 +350,7 @@ public sealed partial class RealTimetableGrid : UserControl
 
     private void ResetGrid()
     {
+        _lastHoverEvaluatedBorder = null;
         ResetConflictConnectorOverlayState();
         ClearDragState();
         _unifiedCellLocations.Clear();
@@ -853,7 +855,18 @@ public sealed partial class RealTimetableGrid : UserControl
         if (EnableCrossHover || EnableSwapHover)
         {
             border.PointerEntered += (_, _) => ShowCrossSwapBadges(border, args);
-            border.PointerExited += (_, _) => ClearHoverBadges(border);
+            // A rerender can replace the hovered border without a new entry event.
+            border.PointerMoved += (_, _) =>
+            {
+                if (!ReferenceEquals(_lastHoverEvaluatedBorder, border))
+                    ShowCrossSwapBadges(border, args);
+            };
+            border.PointerExited += (_, _) =>
+            {
+                ClearHoverBadges(border);
+                if (ReferenceEquals(_lastHoverEvaluatedBorder, border))
+                    _lastHoverEvaluatedBorder = null;
+            };
         }
         if (_unifiedModel?.EditStates.TryGetValue(key, out var stateWithReason) == true
             && !string.IsNullOrWhiteSpace(stateWithReason.Reason))
@@ -1389,6 +1402,8 @@ public sealed partial class RealTimetableGrid : UserControl
     {
         if (args.Assignment == null || border.Child is not Grid overlay)
             return;
+
+        _lastHoverEvaluatedBorder = border;
 
         var crossState = EnableCrossHover
             ? CrossHoverEvaluator?.Invoke(args) ?? CrossHoverState.Hidden()

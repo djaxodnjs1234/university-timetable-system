@@ -145,6 +145,19 @@ public sealed partial class CourseGroupItem : ObservableObject
     public string ReadOnlyCoteachProfessors => string.IsNullOrWhiteSpace(HeaderCoteachProfessors) ? "없음" : HeaderCoteachProfessors;
     public string ReadOnlyFixedTimes => string.IsNullOrWhiteSpace(HeaderFixedTimes) ? "없음" : HeaderFixedTimes;
 
+    public void SetRepresentativeProfessor(string professorId)
+    {
+        if (Sections.Count == 0) return;
+
+        var previousId = Sections[0].ProfessorId;
+        Sections[0].ProfessorId = professorId;
+        foreach (var section in Sections.Skip(1))
+        {
+            if (string.IsNullOrWhiteSpace(section.ProfessorId) || section.ProfessorId == previousId)
+                section.ProfessorId = professorId;
+        }
+    }
+
     [ObservableProperty]
     private bool isEditing;
 
@@ -726,6 +739,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     private void SaveGroup(CourseGroupItem item)
     {
         if (item is null || item.Sections.Count == 0) return;
+        item.SetRepresentativeProfessor(item.Sections[0].ProfessorId);
         NormalizeSchoolFixedFields(item.Sections);
         var saveError = FirstCourseSaveError(item.Sections) ?? FixedTimeOverlapSaveError(item);
         if (saveError != null)
@@ -764,6 +778,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         }
         _workspace.UpdateCourses(item.Sections);
         item.IsEditing = false;
+        StatusMessage = "";
     }
 
     /// <summary>Delete all sections in the group.</summary>
@@ -788,6 +803,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         }
         _workspace.UpdateCourse(item.Sections[0]);
         item.IsEditing = false;
+        StatusMessage = "";
     }
 
     [RelayCommand]
@@ -806,6 +822,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         item.FixedSlotEditor = FixedSlotEditorViewModel.Build(
             item, savedSections[0].IsFixed, _workspace.SchedulePolicy);
         item.IsEditing = false;
+        StatusMessage = "";
     }
 
     private TimetableDiagnostic? FirstCourseSaveError(IReadOnlyList<Course> sections)
