@@ -1740,7 +1740,10 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             return Exit(CrossHoverState.Hidden("현재 선택한 수업입니다."), "same-assignment-key");
         if (IsAlreadyCrossed(selectedKey, targetKey))
             return Exit(CrossHoverState.Hidden("이미 크로스가 설정된 수업입니다."), "already-crossed-pair");
-        var reasons = ValidateCrossMoveWithProvisionalLink(SelectedAssignment, target, day, period, grade, subColumnIdx, null);
+        if (IsAssignmentAlreadyCrossed(targetKey))
+            return Exit(CrossHoverState.Hidden("대상 수업은 이미 다른 크로스에 포함되어 있습니다."), "target-already-crossed");
+        var replacedLink = _workingCrossLinks.FirstOrDefault(link => link.Contains(selectedKey));
+        var reasons = ValidateCrossMoveWithProvisionalLink(SelectedAssignment, target, day, period, grade, subColumnIdx, replacedLink);
         if (reasons.Count > 0)
             return Exit(CrossHoverState.Hidden(reasons[0]), "validate-cross-move-failed");
 
@@ -1787,6 +1790,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             return Exit(CrossHoverState.Hidden("현재 선택한 수업입니다."), "same-assignment-key");
         if (IsAlreadyCrossed(sourceKey, targetKey))
             return Exit(CrossHoverState.Hidden("이미 크로스가 설정된 수업입니다."), "already-crossed-pair");
+        if (IsAssignmentAlreadyCrossed(targetKey))
+            return Exit(CrossHoverState.Hidden("대상 수업은 이미 다른 크로스에 포함되어 있습니다."), "target-already-crossed");
         // This method is called for every cell the pointer crosses during a drag.
         // The complete conflict check runs in HandleCrossDrop after the user drops.
         return Exit(CrossHoverState.Available(), "available");
@@ -8519,7 +8524,12 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             reason = "이미 크로스가 설정된 수업입니다.";
             return false;
         }
-        ManualCrossLink? replacedLink = null;
+        if (IsAssignmentAlreadyCrossed(targetKey))
+        {
+            reason = "대상 수업은 이미 다른 크로스에 포함되어 있습니다.";
+            return false;
+        }
+        var replacedLink = _workingCrossLinks.FirstOrDefault(link => link.Contains(selectedKey));
 
         var reasons = ValidateCrossMoveWithProvisionalLink(
             selected, target, day, targetPeriod, targetGrade, targetSubColumnIdx, replacedLink);

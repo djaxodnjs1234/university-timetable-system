@@ -120,7 +120,8 @@ public sealed class NavigationRegressionTests
         Assert.Contains("ProjectSearchBox", xaml, StringComparison.Ordinal);
         Assert.Contains("ProjectYearFilterComboBox", xaml, StringComparison.Ordinal);
         Assert.Contains("ProjectSemesterFilterComboBox", xaml, StringComparison.Ordinal);
-        Assert.Contains("ProjectPreviewContent", xaml, StringComparison.Ordinal);
+        Assert.Contains("x:Name=\"ProjectPreviewScrollViewer\"", xaml, StringComparison.Ordinal);
+        Assert.Contains("ProjectPreviewScrollViewer.Visibility = item is null ? Visibility.Collapsed : Visibility.Visible", page, StringComparison.Ordinal);
         Assert.Contains("ItemsSource=\"{x:Bind FilteredProjects", xaml, StringComparison.Ordinal);
         Assert.Contains("item.Name.Contains(search", page, StringComparison.Ordinal);
         Assert.Contains("item.AcademicYear.ToString() == year", page, StringComparison.Ordinal);
@@ -627,7 +628,7 @@ public sealed class NavigationRegressionTests
         Assert.Contains("ScrollViewer.VerticalScrollBarVisibility=\"Auto\"", readiness, StringComparison.Ordinal);
         Assert.Contains("ScrollViewer.VerticalScrollBarVisibility=\"Auto\"", rules, StringComparison.Ordinal);
         Assert.DoesNotContain("RecheckSchedulingDataButton", settings, StringComparison.Ordinal);
-        Assert.Contains("FitRowsToAvailableHeight = false", preview, StringComparison.Ordinal);
+        Assert.Contains("SolutionPreviewGrid.FitRowsToAvailableHeight = true", preview, StringComparison.Ordinal);
         Assert.Contains("ProfessorPreferenceMatrixControl.HasChanges", professor, StringComparison.Ordinal);
         Assert.Contains("ProfessorAvailableBrush", matrix, StringComparison.Ordinal);
         Assert.DoesNotContain("ProfessorPreferredBrush", matrix, StringComparison.Ordinal);
@@ -743,7 +744,8 @@ public sealed class NavigationRegressionTests
         Assert.Equal(2, colors.Split("x:Key=\"ButtonForegroundDisabled\"", StringSplitOptions.None).Length - 1);
         Assert.Contains("<Setter Property=\"Foreground\" Value=\"{ThemeResource InkBrush}\" />", buttons, StringComparison.Ordinal);
         Assert.Contains("x:Key=\"AccentButtonTextStyle\"", buttons, StringComparison.Ordinal);
-        Assert.Contains("ThemeBrushes.Get(themeSource, $\"{brushPrefix}SurfaceBrush\")", conflictDialog, StringComparison.Ordinal);
+        Assert.Contains("ThemeBrushes.Get(themeSource, \"BorderBrush\")", conflictDialog, StringComparison.Ordinal);
+        Assert.Contains("ThemeBrushes.Get(themeSource, \"InkBrush\")", conflictDialog, StringComparison.Ordinal);
         Assert.Contains("ThemeBrushes.Get(themeSource, \"InkSecondaryBrush\")", conflictDialog, StringComparison.Ordinal);
         Assert.DoesNotContain("0xFF, 0xF8, 0xF8", conflictDialog, StringComparison.Ordinal);
     }

@@ -62,6 +62,12 @@ U-05는 사용자가 현재 미커밋 코드 기준으로 정했다.
 - **예외·경계:** 해당 교수의 시간 정보를 저장하면 이 경고는 해소된다.
 - **근거:** 사용자 요청(2026-10-05, 교수 시간 정보 누락 경고 정책 추가); `Shared/TimetableScheduler.ViewModel/ProjectInputReadinessValidator.cs`; `TimetableScheduler/Services/SchedulerDisplayModels.cs`; `tests/TimetableScheduler.Data.Tests/ProjectInputReadinessValidatorTests.cs`
 
+### INP-04 · 분반별 대표교수 기본값
+
+- **규칙:** 대표교수를 선택하면 교수가 비어 있거나 이전 대표교수를 따르던 다른 분반에도 같은 교수를 지정한다. 고급 기능에서 첫 번째 분반의 교수는 대표교수로 고정하고, 두 번째 이후 분반의 교수는 별도로 변경할 수 있다.
+- **예외·경계:** 고급 기능에서 별도로 지정한 분반 교수는 대표교수를 바꿔도 유지한다. 학교 고정 과목의 교수 편집 제한은 유지한다.
+- **근거:** 사용자 요청(2026-10-06, 2개 분반의 대표교수 자동 입력과 고급 기능의 두 번째 교수 변경); `Shared/TimetableScheduler.ViewModel/Pages/DataInputViewModel.cs`; `TimetableScheduler/Views/Pages/CourseManagementPage.xaml.cs`; `tests/TimetableScheduler.Data.Tests/CourseGroupProfessorTests.cs`
+
 ### SCH-01 · 자동 편성
 
 - **규칙:** 강의실·교수 시간 중복, 교수 불가 시간, 점심, 고정 시간, 고정·불가 강의실을 편성 제약으로 적용한다.
