@@ -15,7 +15,7 @@ public sealed partial class SavedTimetablePage : Page
     private const double PreviewZoomScale = 0.4;
 
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
-    private readonly UnifiedTimetableViewModel _previewGrid = new() { ExpandAllGrades = true };
+    private readonly UnifiedTimetableViewModel _previewGrid = new() { ExpandAllGrades = false };
     private bool _isApplyingFilters;
     private bool _isRestoringSelection;
     private bool _isDeletingTimetable;
@@ -30,6 +30,9 @@ public sealed partial class SavedTimetablePage : Page
     public SavedTimetablePage()
     {
         InitializeComponent();
+        SavedTimetablePreviewGrid.ZoomScale = PreviewZoomScale;
+        SavedTimetablePreviewGrid.FitToAvailableWidth = true;
+        SavedTimetablePreviewGrid.FitRowsToAvailableHeight = true;
         NavigationIntent.Attach(this);
         Apply();
     }
@@ -193,7 +196,6 @@ public sealed partial class SavedTimetablePage : Page
             record.LunchPeriodsByDay);
         SavedTimetablePreviewGrid.MinimumTimetableColumns = _previewGrid.DayGroups
             .Sum(group => Math.Max(1, group.TotalWidth));
-        SavedTimetablePreviewGrid.ZoomScale = PreviewZoomScale;
         SavedTimetablePreviewGrid.SetGrid(_previewGrid, "");
         SavedTimetablePreviewGrid.Visibility = Visibility.Visible;
         SavedTimetablePreviewEmptyText.Visibility = Visibility.Collapsed;

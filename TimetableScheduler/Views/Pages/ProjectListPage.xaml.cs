@@ -6,12 +6,16 @@ using Microsoft.UI.Xaml.Navigation;
 using TimetableScheduler.Data;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
+using TimetableScheduler.ViewModel.Grid;
 
 namespace TimetableScheduler.Views.Pages;
 
 public sealed partial class ProjectListPage : Page
 {
+    private const double FinalizedPreviewZoomScale = 0.4;
+
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
+    private readonly UnifiedTimetableViewModel _finalizedPreviewGrid = new() { ExpandAllGrades = false };
     private readonly List<ProjectTimetableItem> _allProjects = new();
     private bool _isSelectingDuplicateSource;
     private bool _isInitialized;
@@ -24,6 +28,10 @@ public sealed partial class ProjectListPage : Page
     public ProjectListPage()
     {
         InitializeComponent();
+        ProjectFinalizedPreviewGrid.ZoomScale = FinalizedPreviewZoomScale;
+        ProjectFinalizedPreviewGrid.FitToAvailableWidth = true;
+        ProjectFinalizedPreviewGrid.FitRowsToAvailableHeight = true;
+        ProjectFinalizedPreviewGrid.ShowAssignmentDetails = false;
         _isInitialized = true;
         LoadProjects();
     }
@@ -140,8 +148,10 @@ public sealed partial class ProjectListPage : Page
             .Select(timetable => new { Timetable = timetable, LastModifiedAt = GetLastModifiedAt(timetable) })
             .OrderByDescending(item => item.LastModifiedAt)
             .FirstOrDefault();
+        var finalizedTimetableId = _context.Workspace.LoadFinalizedTimetableId(project.Id);
         return new ProjectTimetableItem(project, latest?.Timetable.Id, latest?.LastModifiedAt ?? project.CreatedAt,
-            savedTimetables.Count, string.Equals(project.Id, _context.Workspace.ActiveProjectId, StringComparison.Ordinal));
+            savedTimetables.Count, string.Equals(project.Id, _context.Workspace.ActiveProjectId, StringComparison.Ordinal),
+            finalizedTimetableId);
     }
 
     private DateTime GetLastModifiedAt(SavedTimetableRecord timetable)
@@ -194,7 +204,7 @@ public sealed partial class ProjectListPage : Page
     {
         var item = _selectedProject;
         ProjectPreviewEmptyState.Visibility = item is null ? Visibility.Visible : Visibility.Collapsed;
-        ProjectPreviewContent.Visibility = item is null ? Visibility.Collapsed : Visibility.Visible;
+        ProjectPreviewScrollViewer.Visibility = item is null ? Visibility.Collapsed : Visibility.Visible;
         if (item is null) return;
         ProjectPreviewNameText.Text = item.Name;
         ProjectTimetableCountText.Text = $"저장된 시간표 {item.TimetableCount}개";
@@ -208,6 +218,40 @@ public sealed partial class ProjectListPage : Page
             ? "저장된 시간표 없음"
             : string.Join(" · ", names.Take(3)) + (names.Count > 3 ? $" 외 {names.Count - 3}개" : "");
         ProjectLastActiveBadge.Visibility = item.IsLastActive ? Visibility.Visible : Visibility.Collapsed;
+        RenderFinalizedTimetablePreview(item);
+    }
+
+    private void RenderFinalizedTimetablePreview(ProjectTimetableItem item)
+    {
+        var record = string.IsNullOrWhiteSpace(item.FinalizedTimetableId)
+            ? null
+            : _context.Workspace.LoadProjectTimetables(item.ProjectId)
+                .FirstOrDefault(timetable => string.Equals(
+                    timetable.Id,
+                    item.FinalizedTimetableId,
+                    StringComparison.Ordinal));
+        if (record is null)
+        {
+            ProjectFinalizedPreviewPanel.Visibility = Visibility.Collapsed;
+            ProjectFinalizedPreviewGrid.MinimumTimetableColumns = 0;
+            ProjectFinalizedPreviewGrid.SetGrid((UnifiedTimetableViewModel?)null, "");
+            return;
+        }
+
+        var snapshot = SchedulerDisplayText.ResolveSavedSnapshot(record.SnapshotJson);
+        if (snapshot.Courses.Count == 0)
+            snapshot = _context.Workspace.LoadProjectSnapshot(item.ProjectId);
+        _finalizedPreviewGrid.Render(
+            SchedulerDisplayText.SavedAssignments(record),
+            snapshot.Courses,
+            snapshot.Professors,
+            snapshot.Rooms,
+            snapshot.SchedulePolicy,
+            record.LunchPeriodsByDay);
+        ProjectFinalizedPreviewGrid.MinimumTimetableColumns = _finalizedPreviewGrid.DayGroups
+            .Sum(group => Math.Max(1, group.TotalWidth));
+        ProjectFinalizedPreviewGrid.SetGrid(_finalizedPreviewGrid, "");
+        ProjectFinalizedPreviewPanel.Visibility = Visibility.Visible;
     }
 
     private void SelectDuplicateSource(ProjectTimetableItem item)
@@ -289,6 +333,11 @@ public sealed class ProjectTimetableItem
     public int AcademicYear { get; }
     public DateTime LastModifiedAt { get; }
     public string? LatestTimetableId { get; }
+    public string? FinalizedTimetableId { get; }
+    public string FinalizedStatus => "✓";
+    public Visibility FinalizedStatusVisibility => string.IsNullOrWhiteSpace(FinalizedTimetableId)
+        ? Visibility.Collapsed
+        : Visibility.Visible;
     public int TimetableCount { get; }
     public bool IsLastActive { get; }
     public string AcademicTermDisplay => $"{AcademicYear}년 · {SemesterName}";
@@ -297,13 +346,20 @@ public sealed class ProjectTimetableItem
     public string SummaryLine =>
         $"{AcademicTermDisplay}  |  {TimetableCountText}  |  최근 작업: {LastModifiedText}";
 
-    public ProjectTimetableItem(ProjectRecord project, string? latestTimetableId, DateTime lastModifiedAt, int timetableCount, bool isLastActive)
+    public ProjectTimetableItem(
+        ProjectRecord project,
+        string? latestTimetableId,
+        DateTime lastModifiedAt,
+        int timetableCount,
+        bool isLastActive,
+        string? finalizedTimetableId)
     {
         ProjectId = project.Id;
         Name = project.Name;
         SemesterName = string.IsNullOrWhiteSpace(project.SemesterName) ? "미지정 학기" : project.SemesterName;
         AcademicYear = project.AcademicYear;
         LatestTimetableId = latestTimetableId;
+        FinalizedTimetableId = finalizedTimetableId;
         TimetableCount = timetableCount;
         LastModifiedAt = lastModifiedAt;
         IsLastActive = isLastActive;

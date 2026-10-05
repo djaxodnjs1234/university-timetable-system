@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using TimetableScheduler.Solver;
 using TimetableScheduler.ViewModel.Services;
+using Windows.UI;
 
 namespace TimetableScheduler.Services;
 
@@ -117,24 +118,32 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
 
     private static Border BuildValidationCheckRow(FrameworkElement themeSource, ValidationCheckItem check)
     {
-        var brushPrefix = check.IsNormal ? "Success" : check.ErrorCount > 0 ? "Error" : "Warning";
-        var accentBrush = ThemeBrushes.Get(themeSource, $"{brushPrefix}Brush");
-        var backgroundBrush = ThemeBrushes.Get(themeSource, $"{brushPrefix}SurfaceBrush");
-        var header = BuildValidationCheckHeader(themeSource, check, accentBrush);
-        UIElement child = check.IsNormal
-            ? header
-            : new Expander
+        var header = BuildValidationCheckHeader(themeSource, check);
+        UIElement child;
+        if (check.IsNormal)
+        {
+            child = header;
+        }
+        else
+        {
+            child = new Expander
             {
                 Header = header,
                 Content = BuildValidationCheckDetails(themeSource, check),
                 IsExpanded = false,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                Background = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0)),
+                BorderThickness = new Thickness(0),
             };
+        }
 
         var row = new Border
         {
-            Background = backgroundBrush,
-            BorderBrush = accentBrush,
-            BorderThickness = new Thickness(4, 1, 1, 1),
+            Background = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0)),
+            BorderBrush = ThemeBrushes.Get(themeSource, "BorderBrush"),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(8),
             Padding = new Thickness(10, 7, 10, 7),
             Margin = new Thickness(0, 0, 0, 6),
             Child = child,
@@ -147,8 +156,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
 
     private static Grid BuildValidationCheckHeader(
         FrameworkElement themeSource,
-        ValidationCheckItem check,
-        Brush accentBrush)
+        ValidationCheckItem check)
     {
         var header = new Grid();
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -162,7 +170,9 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
         titlePanel.Children.Add(new TextBlock
         {
             Text = check.Name,
-            FontWeight = FontWeights.SemiBold,
+            FontFamily = (Microsoft.UI.Xaml.Media.FontFamily)Application.Current.Resources["AppFontRegular"],
+            FontSize = 14,
+            FontWeight = FontWeights.Normal,
             TextWrapping = TextWrapping.Wrap,
         });
         if (!string.IsNullOrWhiteSpace(check.CountText))
@@ -184,7 +194,9 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
             {
                 Text = check.Detail,
                 Foreground = ThemeBrushes.Get(themeSource, "InkSecondaryBrush"),
+                FontFamily = (Microsoft.UI.Xaml.Media.FontFamily)Application.Current.Resources["AppFontRegular"],
                 FontSize = 12,
+                FontWeight = FontWeights.Normal,
                 Margin = new Thickness(0, 2, 0, 0),
                 TextWrapping = TextWrapping.Wrap,
             });
@@ -196,8 +208,9 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
             var status = new TextBlock
             {
                 Text = check.StatusText,
-                Foreground = accentBrush,
-                FontWeight = FontWeights.Bold,
+                Foreground = ThemeBrushes.Get(themeSource, "InkSecondaryBrush"),
+                FontFamily = (Microsoft.UI.Xaml.Media.FontFamily)Application.Current.Resources["AppFontRegular"],
+                FontWeight = FontWeights.Normal,
                 Margin = new Thickness(14, 0, 0, 0),
                 VerticalAlignment = VerticalAlignment.Center,
             };
@@ -223,7 +236,10 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
             {
                 Text = check.Detail,
                 Foreground = ThemeBrushes.Get(themeSource, "InkSecondaryBrush"),
+                FontFamily = (Microsoft.UI.Xaml.Media.FontFamily)Application.Current.Resources["AppFontRegular"],
                 Margin = new Thickness(0, 0, 0, 6),
+                FontSize = 12,
+                FontWeight = FontWeights.Normal,
                 TextWrapping = TextWrapping.Wrap,
             });
         }
@@ -234,6 +250,9 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
             {
                 Text = "상세 위반 항목은 별도로 기록되지 않은 검증 항목입니다.",
                 Foreground = ThemeBrushes.Get(themeSource, "InkSecondaryBrush"),
+                FontFamily = (Microsoft.UI.Xaml.Media.FontFamily)Application.Current.Resources["AppFontRegular"],
+                FontSize = 12,
+                FontWeight = FontWeights.Normal,
                 TextWrapping = TextWrapping.Wrap,
             });
             return details;
@@ -266,56 +285,47 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
         ConflictItem conflict,
         bool locationFirst)
     {
-        var brushPrefix = conflict.Severity == ConflictSeverity.Warning ? "Warning" : "Error";
-        var accentBrush = ThemeBrushes.Get(themeSource, $"{brushPrefix}Brush");
         var stack = new StackPanel();
         if (locationFirst)
         {
-            AddLine(themeSource, stack, "위치:", BuildConflictLocationText(conflict), accentBrush, FontWeights.SemiBold);
-            AddLine(themeSource, stack, "사유:", KoreanLabel(conflict.Type), accentBrush, FontWeights.SemiBold);
+            AddLine(themeSource, stack, "위치:", BuildConflictLocationText(conflict));
+            AddLine(themeSource, stack, "사유:", KoreanLabel(conflict.Type));
         }
 
         foreach (var line in conflict.Description.Split(
                      new[] { "\r\n", "\n" },
                      StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-            AddLine(themeSource, stack, locationFirst ? "상세:" : "사유:", line, accentBrush, FontWeights.Normal);
+            AddLine(themeSource, stack, locationFirst ? "상세:" : "사유:", line);
 
-        return new Border
-        {
-            MinHeight = 78,
-            Background = ThemeBrushes.Get(themeSource, $"{brushPrefix}SurfaceBrush"),
-            BorderBrush = accentBrush,
-            BorderThickness = new Thickness(4, 1, 1, 1),
-            Padding = new Thickness(10, 7, 10, 7),
-            Margin = new Thickness(0, 0, 0, 6),
-            Child = stack,
-        };
+        stack.Margin = new Thickness(0, 0, 0, 6);
+        return new Border { Child = stack };
     }
 
     private static void AddLine(
         FrameworkElement themeSource,
         Panel stack,
         string label,
-        string text,
-        Brush valueBrush,
-        Windows.UI.Text.FontWeight valueWeight)
+        string text)
     {
         var row = new Grid { Margin = new Thickness(0, 1, 0, 0) };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        var accentBrush = valueBrush;
         row.Children.Add(new TextBlock
         {
             Text = label,
-            Foreground = accentBrush,
-            FontWeight = FontWeights.SemiBold,
+            Foreground = ThemeBrushes.Get(themeSource, "InkMutedBrush"),
+            FontFamily = (Microsoft.UI.Xaml.Media.FontFamily)Application.Current.Resources["AppFontRegular"],
+            FontSize = 12,
+            FontWeight = FontWeights.Normal,
             Margin = new Thickness(0, 0, 6, 0),
         });
         var value = new TextBlock
         {
             Text = text,
-            Foreground = valueBrush,
-            FontWeight = valueWeight,
+            Foreground = ThemeBrushes.Get(themeSource, "InkBrush"),
+            FontFamily = (Microsoft.UI.Xaml.Media.FontFamily)Application.Current.Resources["AppFontRegular"],
+            FontSize = 12,
+            FontWeight = FontWeights.Normal,
             TextWrapping = TextWrapping.Wrap,
         };
         Grid.SetColumn(value, 1);

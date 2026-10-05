@@ -58,11 +58,12 @@
                         <ListView.ItemTemplate>
                             <DataTemplate>
                                 <Grid Padding="{StaticResource StripPadding}" ColumnSpacing="{StaticResource Space8}">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                     <StackPanel Spacing="{StaticResource Space4}">
                                         <TextBlock Text="{Binding Name}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" />
                                         <TextBlock Text="{Binding SummaryLine}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
+                                    <c:StatusBadge Grid.Column="1" Value="{Binding FinalizedStatus}" Variant="Success" Visibility="{Binding FinalizedStatusVisibility}" VerticalAlignment="Center" />
                                 </Grid>
                             </DataTemplate>
                         </ListView.ItemTemplate>
@@ -74,31 +75,36 @@
             <Border Grid.Column="1" Style="{StaticResource InspectorPanelBorderStyle}" VerticalAlignment="Stretch">
                 <Grid>
                     <c:EmptyState x:Name="ProjectPreviewEmptyState" Glyph="&#xE8A5;" Title="프로젝트를 선택하세요" Description="왼쪽 목록에서 프로젝트를 선택하면 상세 정보를 확인할 수 있습니다." />
-                    <!-- The most valuable area on this screen answers "which project do I open":
-                         how many timetables it holds and when it was last touched, not a 72px icon. -->
-                    <StackPanel x:Name="ProjectPreviewContent" Visibility="Collapsed" Spacing="{StaticResource Space16}"
-                                VerticalAlignment="Top">
-                        <StackPanel Spacing="{StaticResource Space8}">
-                            <TextBlock x:Name="ProjectPreviewNameText" Style="{StaticResource CardTitleTextStyle}" TextWrapping="Wrap" />
-                            <c:StatusBadge x:Name="ProjectLastActiveBadge" Value="마지막 작업 프로젝트" Variant="Success" Visibility="Collapsed" HorizontalAlignment="Left" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="Collapsed" x:Name="ProjectPreviewScrollViewer">
+                        <StackPanel Spacing="{StaticResource Space16}" VerticalAlignment="Top" HorizontalAlignment="Stretch">
+                            <StackPanel Spacing="{StaticResource Space8}">
+                                <TextBlock x:Name="ProjectPreviewNameText" Style="{StaticResource CardTitleTextStyle}" TextWrapping="Wrap" />
+                                <c:StatusBadge x:Name="ProjectLastActiveBadge" Value="마지막 작업 프로젝트" Variant="Success" Visibility="Collapsed" HorizontalAlignment="Left" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space12}">
+                                <TextBlock x:Name="ProjectTimetableCountText" Style="{StaticResource CaptionTextStyle}" />
+                                <TextBlock x:Name="ProjectTermText" Style="{StaticResource CaptionTextStyle}" />
+                            </StackPanel>
+                            <StackPanel Spacing="{StaticResource Space4}">
+                                <TextBlock Text="최근 작업" Style="{StaticResource CaptionTextStyle}" />
+                                <TextBlock x:Name="ProjectPreviewModifiedText" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Spacing="{StaticResource Space4}">
+                                <TextBlock Text="시간표" Style="{StaticResource CaptionTextStyle}" />
+                                <TextBlock x:Name="ProjectPreviewTimetableNamesText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel x:Name="ProjectFinalizedPreviewPanel" Spacing="{StaticResource Space8}" Visibility="Collapsed">
+                                <TextBlock Text="확정 시간표 미리보기" Style="{StaticResource BodyStrongTextStyle}" />
+                                <Border Style="{StaticResource InsetSurfaceStyle}" Height="360" HorizontalAlignment="Stretch">
+                                    <c:RealTimetableGrid x:Name="ProjectFinalizedPreviewGrid" />
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space12}" Margin="0,8,0,0">
+                                <Button x:Name="OpenSelectedProjectButton" Content="프로젝트 열기" Style="{StaticResource PrimaryButtonStyle}" Click="OpenSelectedProjectButton_Click" />
+                                <Button x:Name="DeleteSelectedProjectButton" Content="삭제" Style="{StaticResource DangerButtonStyle}" Click="DeleteSelectedProjectButton_Click" />
+                            </StackPanel>
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space12}">
-                            <TextBlock x:Name="ProjectTimetableCountText" Style="{StaticResource CaptionTextStyle}" />
-                            <TextBlock x:Name="ProjectTermText" Style="{StaticResource CaptionTextStyle}" />
-                        </StackPanel>
-                        <StackPanel Spacing="{StaticResource Space4}">
-                            <TextBlock Text="최근 작업" Style="{StaticResource CaptionTextStyle}" />
-                            <TextBlock x:Name="ProjectPreviewModifiedText" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
-                        </StackPanel>
-                        <StackPanel Spacing="{StaticResource Space4}">
-                            <TextBlock Text="시간표" Style="{StaticResource CaptionTextStyle}" />
-                            <TextBlock x:Name="ProjectPreviewTimetableNamesText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space12}" Margin="0,8,0,0">
-                            <Button x:Name="OpenSelectedProjectButton" Content="프로젝트 열기" Style="{StaticResource PrimaryButtonStyle}" Click="OpenSelectedProjectButton_Click" />
-                            <Button x:Name="DeleteSelectedProjectButton" Content="삭제" Style="{StaticResource DangerButtonStyle}" Click="DeleteSelectedProjectButton_Click" />
-                        </StackPanel>
-                    </StackPanel>
+                    </ScrollViewer>
                 </Grid>
             </Border>
         </Grid>

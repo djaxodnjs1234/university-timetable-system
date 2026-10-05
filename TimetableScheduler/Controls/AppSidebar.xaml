@@ -49,7 +49,7 @@
                         CornerRadius="{StaticResource RadiusCircle18}"
                         Background="{ThemeResource AccentLimeBrush}"
                         VerticalAlignment="Top">
-                        <FontIcon Glyph="&#xE787;" FontSize="{StaticResource IconSizeInline}" Foreground="{ThemeResource InkOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Image Source="ms-appx:///Assets/Icons/calendar.svg" Width="{StaticResource IconSizeInline}" Height="{StaticResource IconSizeInline}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <StackPanel Spacing="{StaticResource Space4}" VerticalAlignment="Center">
                         <TextBlock x:Name="BrandText" Text="TIMETABLE AI" Style="{StaticResource BodyStrongTextStyle}" />

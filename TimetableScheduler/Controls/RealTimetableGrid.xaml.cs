@@ -55,6 +55,7 @@ public sealed partial class RealTimetableGrid : UserControl
     private TimetableGridViewModel? _model;
     private UnifiedTimetableViewModel? _unifiedModel;
     private double _zoomScale = 1.0;
+    private double _fitWidthScale = 1.0;
     private int _minimumTimetableColumns;
     private bool _fitRowsToAvailableHeight;
     private bool _fitToAvailableWidth;
@@ -565,10 +566,15 @@ public sealed partial class RealTimetableGrid : UserControl
 
     private void AddTimetableColumns(int visibleTimetableColumns, int widthTimetableColumns)
     {
-        AddLabelColumns();
-
         var visibleColumns = Math.Max(1, visibleTimetableColumns);
         var widthColumns = Math.Max(visibleColumns, widthTimetableColumns);
+        var naturalWidthAtZoom = _zoomScale * (PeriodColumnWidth + TimeColumnWidth + widthColumns * DayColumnWidth);
+        _fitWidthScale = _fitToAvailableWidth && TimetableScrollViewer.ActualWidth > 0
+            ? Math.Min(1.0, TimetableScrollViewer.ActualWidth / Math.Max(1, naturalWidthAtZoom))
+            : 1.0;
+
+        AddLabelColumns();
+
         var naturalWidth = ScaleValue(PeriodColumnWidth + TimeColumnWidth + widthColumns * DayColumnWidth);
         var targetWidth = _fitToAvailableWidth && TimetableScrollViewer.ActualWidth > 0
             ? Math.Max(naturalWidth, TimetableScrollViewer.ActualWidth)
@@ -1878,7 +1884,7 @@ public sealed partial class RealTimetableGrid : UserControl
     private static string DayLabel(int day) =>
         day >= 0 && day < DayNames.Length ? DayNames[day] : day.ToString();
 
-    private double ScaleValue(double value) => Math.Round(value * _zoomScale, 2);
+    private double ScaleValue(double value) => Math.Round(value * _zoomScale * _fitWidthScale, 2);
 
     private double ScaleFont(double value) => Math.Max(6, ScaleValue(value));
 

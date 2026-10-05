@@ -2,11 +2,17 @@
     x:Class="TimetableScheduler.Views.Pages.ManualEditPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:c="using:TimetableScheduler.Controls">
+    xmlns:c="using:TimetableScheduler.Controls"
+    xmlns:primitives="using:Microsoft.UI.Xaml.Controls.Primitives">
     <Page.Resources>
         <DataTemplate x:Key="ManualBlockPropertyHeaderTemplate">
             <TextBlock Text="{Binding}" FontSize="12" FontFamily="{StaticResource AppFontRegular}" Foreground="{ThemeResource InkMutedBrush}" />
         </DataTemplate>
+        <Style x:Key="ManualEditableComboTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource ComboBoxTextBoxStyle}">
+            <Setter Property="CornerRadius" Value="{StaticResource RadiusInput}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
         <Style x:Key="ManualCompactSecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
             <Setter Property="MinHeight" Value="32" />
             <Setter Property="MinWidth" Value="0" />
@@ -192,19 +198,19 @@
                                                 <ContentControl x:Name="BlockInspectorFields" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                                                     <Grid x:Name="ManualBlockPropertiesGrid" HorizontalAlignment="Stretch" ColumnSpacing="{StaticResource Space8}" RowSpacing="{StaticResource Space8}" SizeChanged="ManualBlockPropertiesGrid_SizeChanged">
                                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                                        <ComboBox x:Name="ManualBlockKindComboBox" Header="구분" HeaderTemplate="{StaticResource ManualBlockPropertyHeaderTemplate}" MinWidth="0" HorizontalAlignment="Stretch" DisplayMemberPath="DisplayName" />
-                                                        <TextBox x:Name="NewBlockCourseNameTextBox" Header="교과목명" HeaderTemplate="{StaticResource ManualBlockPropertyHeaderTemplate}" MinWidth="0" HorizontalAlignment="Stretch" />
-                                                        <ComboBox x:Name="NewBlockProfessorNameComboBox" Header="교수명" HeaderTemplate="{StaticResource ManualBlockPropertyHeaderTemplate}" MinWidth="0" HorizontalAlignment="Stretch" DisplayMemberPath="DisplayName" IsEditable="True" IsTextSearchEnabled="True" />
-                                                        <ComboBox x:Name="NewBlockGradeComboBox" Header="학년" HeaderTemplate="{StaticResource ManualBlockPropertyHeaderTemplate}" MinWidth="0" HorizontalAlignment="Stretch" />
-                                                        <ComboBox x:Name="NewBlockRowSpanComboBox" Header="수업시수" HeaderTemplate="{StaticResource ManualBlockPropertyHeaderTemplate}" MinWidth="0" HorizontalAlignment="Stretch" />
-                                                        <ComboBox x:Name="NewBlockRoomNameComboBox" Header="강의실" HeaderTemplate="{StaticResource ManualBlockPropertyHeaderTemplate}" MinWidth="0" HorizontalAlignment="Stretch" DisplayMemberPath="DisplayName" IsEditable="True" IsTextSearchEnabled="True" />
+                                                        <ComboBox x:Name="ManualBlockKindComboBox" Header="구분" HeaderTemplate="{StaticResource ManualBlockPropertyHeaderTemplate}" MinWidth="0" HorizontalAlignment="Stretch" CornerRadius="{StaticResource RadiusInput}" BorderThickness="1" BorderBrush="{ThemeResource BorderBrush}" DisplayMemberPath="DisplayName" />
+                                                        <TextBox x:Name="NewBlockCourseNameTextBox" Header="교과목명" HeaderTemplate="{StaticResource ManualBlockPropertyHeaderTemplate}" MinWidth="0" HorizontalAlignment="Stretch" CornerRadius="{StaticResource RadiusInput}" BorderThickness="1" BorderBrush="{ThemeResource BorderBrush}" />
+                                                        <ComboBox x:Name="NewBlockProfessorNameComboBox" Header="교수명" HeaderTemplate="{StaticResource ManualBlockPropertyHeaderTemplate}" MinWidth="0" HorizontalAlignment="Stretch" CornerRadius="{StaticResource RadiusInput}" BorderThickness="1" BorderBrush="{ThemeResource BorderBrush}" UseSystemFocusVisuals="False" TextBoxStyle="{StaticResource ManualEditableComboTextBoxStyle}" primitives:ComboBoxHelper.KeepInteriorCornersSquare="False" DisplayMemberPath="DisplayName" IsEditable="True" IsTextSearchEnabled="True" />
+                                                        <ComboBox x:Name="NewBlockGradeComboBox" Header="학년" HeaderTemplate="{StaticResource ManualBlockPropertyHeaderTemplate}" MinWidth="0" HorizontalAlignment="Stretch" CornerRadius="{StaticResource RadiusInput}" BorderThickness="1" BorderBrush="{ThemeResource BorderBrush}" />
+                                                        <ComboBox x:Name="NewBlockRowSpanComboBox" Header="수업시수" HeaderTemplate="{StaticResource ManualBlockPropertyHeaderTemplate}" MinWidth="0" HorizontalAlignment="Stretch" CornerRadius="{StaticResource RadiusInput}" BorderThickness="1" BorderBrush="{ThemeResource BorderBrush}" />
+                                                        <ComboBox x:Name="NewBlockRoomNameComboBox" Header="강의실" HeaderTemplate="{StaticResource ManualBlockPropertyHeaderTemplate}" MinWidth="0" HorizontalAlignment="Stretch" CornerRadius="{StaticResource RadiusInput}" BorderThickness="1" BorderBrush="{ThemeResource BorderBrush}" UseSystemFocusVisuals="False" TextBoxStyle="{StaticResource ManualEditableComboTextBoxStyle}" primitives:ComboBoxHelper.KeepInteriorCornersSquare="False" DisplayMemberPath="DisplayName" IsEditable="True" IsTextSearchEnabled="True" />
                                                         <Button x:Name="ToggleBlockEditorAdvancedButton" Content="고급 기능" Style="{StaticResource ManualCompactGhostButtonStyle}" HorizontalAlignment="Left" />
                                                         <StackPanel x:Name="BlockEditorAdvancedFields" Spacing="{StaticResource Space8}" HorizontalAlignment="Stretch" Visibility="Collapsed">
                                                             <StackPanel Spacing="{StaticResource Space4}" HorizontalAlignment="Stretch">
                                                                 <TextBlock Text="팀티칭 교수 (선택)" Style="{StaticResource CaptionTextStyle}" />
                                                                 <Grid ColumnSpacing="{StaticResource Space6}" HorizontalAlignment="Stretch">
                                                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                                                    <ComboBox x:Name="NewBlockCoteachProfessorAddComboBox" PlaceholderText="팀티칭 교수 선택" MinWidth="0" HorizontalAlignment="Stretch" DisplayMemberPath="DisplayName" />
+                                                                    <ComboBox x:Name="NewBlockCoteachProfessorAddComboBox" PlaceholderText="팀티칭 교수 선택" MinWidth="0" HorizontalAlignment="Stretch" CornerRadius="{StaticResource RadiusInput}" BorderThickness="1" BorderBrush="{ThemeResource BorderBrush}" DisplayMemberPath="DisplayName" />
                                                                     <Button x:Name="AddBlockCoteachProfessorButton" Grid.Column="1" Content="+" MinWidth="36" Style="{StaticResource ManualCompactOutlineButtonStyle}" AutomationProperties.Name="팀티칭 교수 추가" />
                                                                 </Grid>
                                                                 <StackPanel x:Name="NewBlockCoteachProfessorList" Spacing="{StaticResource Space4}" HorizontalAlignment="Stretch" />
@@ -213,14 +219,14 @@
                                                                 <TextBlock Text="공동 강의실 (선택)" Style="{StaticResource CaptionTextStyle}" />
                                                                 <Grid ColumnSpacing="{StaticResource Space6}" HorizontalAlignment="Stretch">
                                                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                                                    <ComboBox x:Name="NewBlockSharedRoomAddComboBox" PlaceholderText="공동 강의실 선택" MinWidth="0" HorizontalAlignment="Stretch" DisplayMemberPath="DisplayName" />
+                                                                    <ComboBox x:Name="NewBlockSharedRoomAddComboBox" PlaceholderText="공동 강의실 선택" MinWidth="0" HorizontalAlignment="Stretch" CornerRadius="{StaticResource RadiusInput}" BorderThickness="1" BorderBrush="{ThemeResource BorderBrush}" DisplayMemberPath="DisplayName" />
                                                                     <Button x:Name="AddBlockSharedRoomButton" Grid.Column="1" Content="+" MinWidth="36" Style="{StaticResource ManualCompactOutlineButtonStyle}" AutomationProperties.Name="공동 강의실 추가" />
                                                                 </Grid>
                                                                 <StackPanel x:Name="NewBlockSharedRoomList" Spacing="{StaticResource Space4}" HorizontalAlignment="Stretch" />
                                                             </StackPanel>
                                                         </StackPanel>
-                                                        <ComboBox x:Name="NewBlockStructureComboBox" Header="블럭구조" HeaderTemplate="{StaticResource ManualBlockPropertyHeaderTemplate}" MinWidth="0" HorizontalAlignment="Stretch" />
-                                                        <ComboBox x:Name="NewBlockSectionCountComboBox" Header="분반 갯수" HeaderTemplate="{StaticResource ManualBlockPropertyHeaderTemplate}" MinWidth="0" HorizontalAlignment="Stretch" />
+                                                        <ComboBox x:Name="NewBlockStructureComboBox" Header="블럭구조" HeaderTemplate="{StaticResource ManualBlockPropertyHeaderTemplate}" MinWidth="0" HorizontalAlignment="Stretch" CornerRadius="{StaticResource RadiusInput}" BorderThickness="1" BorderBrush="{ThemeResource BorderBrush}" />
+                                                        <ComboBox x:Name="NewBlockSectionCountComboBox" Header="분반 갯수" HeaderTemplate="{StaticResource ManualBlockPropertyHeaderTemplate}" MinWidth="0" HorizontalAlignment="Stretch" CornerRadius="{StaticResource RadiusInput}" BorderThickness="1" BorderBrush="{ThemeResource BorderBrush}" />
                                                     </Grid>
                                                 </ContentControl>
                                                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}" HorizontalAlignment="Right">

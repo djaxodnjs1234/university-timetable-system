@@ -122,6 +122,37 @@ public sealed class ManualPlacementOverlayTests : IDisposable
         Assert.Contains("점심", manual.StatusMessage);
     }
 
+    [Fact]
+    public void ManualBlockEditor_UsesLowestIdDefaultsForNewAndIncompleteBlocks()
+    {
+        var manual = CreateManual();
+
+        manual.ResetManualBlockEditorCommand.Execute(null);
+
+        Assert.Equal("P1", manual.NewBlockProfessorName);
+        Assert.Equal("R1", manual.NewBlockRoomName);
+        Assert.Equal("R1", manual.NewBlockRoomId);
+        Assert.Equal(1, manual.NewBlockGrade);
+        Assert.Equal(1, manual.NewBlockRowSpan);
+        Assert.Equal("1", manual.NewBlockStructureText);
+        Assert.Equal(1, manual.NewBlockSectionCount);
+
+        var source = Assert.Single(manual.Grid.Cells, cell => cell.Assignment.CourseId == "A");
+        var incompleteAssignment = source.Assignment with
+        {
+            ProfessorId = "",
+            ProfessorDisplayName = "",
+            Rooms = Array.Empty<string>(),
+            RoomDisplayNames = Array.Empty<string>(),
+        };
+
+        manual.SelectCell(source.Day, source.Period, source.Grade, source.SubColumnIdx, incompleteAssignment);
+
+        Assert.Equal("P1", manual.NewBlockProfessorName);
+        Assert.Equal("R1", manual.NewBlockRoomName);
+        Assert.Equal("R1", manual.NewBlockRoomId);
+    }
+
     private ManualEditViewModel CreateManual(bool fixFirstCourseRoom = false)
     {
         var repository = new SqliteRepository(_dbPath);

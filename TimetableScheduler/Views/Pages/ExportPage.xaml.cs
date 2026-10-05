@@ -18,16 +18,19 @@ namespace TimetableScheduler.Views.Pages;
 
 public sealed partial class ExportPage : Page
 {
-    private const double DefaultVisualZoomScale = 0.7;
+    private const double DefaultVisualZoomScale = 0.4;
 
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
-    private readonly UnifiedTimetableViewModel _previewGrid = new() { ExpandAllGrades = true };
+    private readonly UnifiedTimetableViewModel _previewGrid = new() { ExpandAllGrades = false };
     private SavedTimetableRecord? _record;
     private AppData _snapshot = AppData.Empty();
 
     public ExportPage()
     {
         InitializeComponent();
+        ExportTimetablePreviewGrid.FitToAvailableWidth = true;
+        ExportTimetablePreviewGrid.FitRowsToAvailableHeight = true;
+        ExportTimetablePreviewGrid.ZoomScale = DefaultVisualZoomScale;
         Render();
     }
 
@@ -70,7 +73,6 @@ public sealed partial class ExportPage : Page
             _record.LunchPeriodsByDay);
         ExportTimetablePreviewGrid.MinimumTimetableColumns = _previewGrid.DayGroups
             .Sum(group => Math.Max(1, group.TotalWidth));
-        ExportTimetablePreviewGrid.ZoomScale = DefaultVisualZoomScale;
         ExportTimetablePreviewGrid.SetGrid(_previewGrid, "");
 
         ExportFileNameTextBox.Text = SafeFileBaseName(_record.Name);

@@ -877,36 +877,43 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     public bool HasManualBlockStatusMessage => !string.IsNullOrWhiteSpace(ManualBlockStatusMessage);
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AddManualBlockToStagingCommand))]
     private ManualBlockKind newBlockKind = ManualBlockKind.Course;
 
     [ObservableProperty]
     private string newBlockCourseId = "";
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AddManualBlockToStagingCommand))]
     private string newBlockCourseName = "";
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AddManualBlockToStagingCommand))]
     private string newBlockProfessorName = "";
 
     [ObservableProperty]
     private string newBlockCoteachProfessorNames = "";
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AddManualBlockToStagingCommand))]
     private string newBlockRoomName = "";
 
     [ObservableProperty]
     private string newBlockSharedRoomNames = "";
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AddManualBlockToStagingCommand))]
     private int newBlockGrade = AcademicLevels.AllGrades[0];
 
     [ObservableProperty]
     private string newBlockRoomId = "";
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AddManualBlockToStagingCommand))]
     private int newBlockRowSpan = 1;
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AddManualBlockToStagingCommand))]
     private string newBlockStructureText = "";
 
     public IReadOnlyList<string> NewBlockStructureOptions
@@ -915,6 +922,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     }
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AddManualBlockToStagingCommand))]
     private int newBlockSectionCount = 1;
 
     [ObservableProperty]
@@ -2424,9 +2432,15 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         StatusMessage = "보관함 선택을 해제했습니다.";
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanAddManualBlockToStaging))]
     private void AddManualBlockToStaging()
     {
+        if (!CanAddManualBlockToStaging())
+        {
+            SetManualBlockError("고급 기능을 제외한 필수 항목을 모두 입력하세요.");
+            return;
+        }
+
         var snapshot = CaptureSnapshot();
         if (HasSimpleManualBlockInput())
         {
@@ -2461,6 +2475,31 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         MarkUserEditedAfterLoad();
         PushUndoSnapshot(snapshot);
         SetManualBlockSuccess($"{item.Title} 블럭을 보관함에 추가했습니다.");
+    }
+
+    private bool CanAddManualBlockToStaging()
+    {
+        if (!ManualBlockKindOptions.Any(option => option.Kind == NewBlockKind)
+            || !ManualBlockWeeklyHourOptions.Contains(NewBlockRowSpan))
+        {
+            return false;
+        }
+
+        if (NewBlockKind == ManualBlockKind.SchoolFixed)
+            return true;
+
+        if (!ManualBlockGradeOptions.Contains(NewBlockGrade))
+            return false;
+
+        if (NewBlockKind == ManualBlockKind.GradeFixed)
+            return true;
+
+        return NewBlockKind == ManualBlockKind.Course
+            && !string.IsNullOrWhiteSpace(NewBlockCourseName)
+            && !string.IsNullOrWhiteSpace(NewBlockProfessorName)
+            && !string.IsNullOrWhiteSpace(NewBlockRoomName)
+            && NewBlockStructureOptions.Contains(NewBlockStructureText, StringComparer.Ordinal)
+            && NewBlockSectionCount is >= 1 and <= 9;
     }
 
     [RelayCommand]
@@ -5988,11 +6027,31 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         NewBlockCoteachProfessorNames = "";
         NewBlockRoomName = "";
         NewBlockSharedRoomNames = "";
-        NewBlockGrade = ManualBlockGradeOptions.First();
-        NewBlockRoomId = ManualBlockRoomOptions.FirstOrDefault()?.RoomId ?? "";
+        NewBlockGrade = ManualBlockGradeOptions.Contains(1) ? 1 : ManualBlockGradeOptions.First();
+        NewBlockRoomId = "";
         NewBlockRowSpan = 1;
         NewBlockStructureText = "1";
         NewBlockSectionCount = 1;
+        ApplyManualBlockEditorDefaultsForMissingValues();
+    }
+
+    private void ApplyManualBlockEditorDefaultsForMissingValues()
+    {
+        if (string.IsNullOrWhiteSpace(NewBlockProfessorName))
+        {
+            NewBlockProfessorName = ProfessorOptions
+                .OrderBy(option => option.ProfessorId, StringComparer.Ordinal)
+                .FirstOrDefault()?.DisplayName ?? "";
+        }
+
+        if (string.IsNullOrWhiteSpace(NewBlockRoomName))
+        {
+            var room = ManualBlockRoomOptions
+                .OrderBy(option => option.RoomId, StringComparer.Ordinal)
+                .FirstOrDefault();
+            NewBlockRoomName = room?.DisplayName ?? "";
+            NewBlockRoomId = room?.RoomId ?? "";
+        }
     }
 
     private bool TryBuildManualCourseStagedBlock(
@@ -6178,6 +6237,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         NewBlockSectionCount = selectedCourse == null
             ? 1
             : Math.Max(1, SessionCourses.Count(course => IsSameCourseFamily(selectedCourse, course)));
+        ApplyManualBlockEditorDefaultsForMissingValues();
 
         if (assignment.IsSchoolFixed)
         {

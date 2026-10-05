@@ -65,6 +65,7 @@ public sealed partial class ManualEditPage : Page
     private bool _isBlockEditorAdvancedVisible;
     private bool _isBlockEditorEditing;
     private bool _isRebuildingConflictGroups;
+    private BlockEditorValues? _blockEditorBaseline;
     private string _inspectedBlockKey = "";
     private string _manualBlockPropertiesVisibilitySignature = "";
     private string _stagedCardsSignature = "";
@@ -74,6 +75,18 @@ public sealed partial class ManualEditPage : Page
     private double _manualToolResizeStartX;
     private double _manualToolResizeStartWidth;
     private Storyboard? _manualToolOverlayStoryboard;
+
+    private sealed record BlockEditorValues(
+        ManualEditViewModel.ManualBlockKind Kind,
+        string CourseName,
+        string ProfessorName,
+        string CoteachProfessorNames,
+        string RoomName,
+        string SharedRoomNames,
+        int Grade,
+        int RowSpan,
+        string Structure,
+        int SectionCount);
 
     public ManualEditPage()
     {
@@ -434,6 +447,7 @@ public sealed partial class ManualEditPage : Page
             {
                 _inspectedBlockKey = inspectedBlockKey;
                 _isBlockEditorEditing = false;
+                _blockEditorBaseline = null;
             }
             if (!_isStagedBlockDragActive)
                 RebuildStagedBlockCards();
@@ -514,8 +528,13 @@ public sealed partial class ManualEditPage : Page
             ApplyBlockEditorToSelectionButton.Visibility = hasSelection && canEditSelectedBlock && _isBlockEditorEditing
                 ? Visibility.Visible
                 : Visibility.Collapsed;
-            ApplyBlockEditorToSelectionButton.IsEnabled = hasSelection && canEditSelectedBlock && _isBlockEditorEditing;
-            AddManualBlockButton.IsEnabled = !hasSelection && _isBlockEditorEditing && manual.AddManualBlockToStagingCommand.CanExecute(null);
+            ApplyBlockEditorToSelectionButton.IsEnabled = hasSelection
+                && canEditSelectedBlock
+                && _isBlockEditorEditing
+                && CanSaveBlockEditorChanges(manual);
+            AddManualBlockButton.IsEnabled = !hasSelection
+                && _isBlockEditorEditing
+                && HasRequiredManualBlockFields(manual);
             CreateNewBlockButton.Visibility = !hasSelection && !_isBlockEditorEditing
                 ? Visibility.Visible
                 : Visibility.Collapsed;
@@ -651,6 +670,7 @@ public sealed partial class ManualEditPage : Page
             : Visibility.Collapsed;
         NewBlockRoomNameComboBox.Visibility = canEditCourseProperties ? Visibility.Visible : Visibility.Collapsed;
         NewBlockCourseNameTextBox.IsReadOnly = hasSelection;
+        NewBlockCourseNameTextBox.IsEnabled = !hasSelection;
         NewBlockCourseNameTextBox.Foreground = ThemeBrushes.Get(
             this,
             hasSelection ? "InkMutedBrush" : "InkBrush");
@@ -735,6 +755,9 @@ public sealed partial class ManualEditPage : Page
             ExecuteCommand(_context.Manual.ResetManualBlockEditorCommand);
 
         _isBlockEditorEditing = true;
+        _blockEditorBaseline = isNewBlock
+            ? null
+            : CaptureBlockEditorValues(_context.Manual);
         _isBlockEditorAdvancedVisible = false;
         UpdateBlockEditorAdvancedVisibility();
         BlockInspectorExpander.IsExpanded = true;
@@ -752,6 +775,7 @@ public sealed partial class ManualEditPage : Page
     {
         _context.Manual.ReloadBlockEditorFromInspectorSelection();
         _isBlockEditorEditing = false;
+        _blockEditorBaseline = null;
         _isBlockEditorAdvancedVisible = false;
         UpdateBlockEditorAdvancedVisibility();
         QueueUpdatePage();
@@ -760,7 +784,7 @@ public sealed partial class ManualEditPage : Page
     private async Task SaveBlockEditorChangesAsync()
     {
         var manual = _context.Manual;
-        if (manual.InspectorAssignment == null)
+        if (manual.InspectorAssignment == null || !CanSaveBlockEditorChanges(manual))
             return;
 
         var closeButton = CreateDialogCloseButton();
@@ -779,11 +803,17 @@ public sealed partial class ManualEditPage : Page
         ToolTipService.SetToolTip(closeButton, "닫기");
         var selectedScope = ContentDialogResult.None;
 
+        var content = CreateChangeRangeDialogContent(closeButton, blockOnlyButton, wholeCourseButton);
+        if (XamlRoot is not null)
+            content.Width = Math.Min(720, Math.Max(0, XamlRoot.Size.Width - 112));
+
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Content = CreateChangeRangeDialogContent(closeButton, blockOnlyButton, wholeCourseButton),
+            Content = content,
         };
+        dialog.Resources["ContentDialogMinWidth"] = 0d;
+        dialog.Resources["ContentDialogMaxWidth"] = 816d;
         closeButton.Click += (_, _) => dialog.Hide();
         blockOnlyButton.Click += (_, _) =>
         {
@@ -805,6 +835,7 @@ public sealed partial class ManualEditPage : Page
             manual.ApplyBlockEditorToWholeCourse();
 
         _isBlockEditorEditing = false;
+        _blockEditorBaseline = null;
         _isBlockEditorAdvancedVisible = false;
         UpdateBlockEditorAdvancedVisibility();
         QueueUpdatePage();
@@ -870,11 +901,12 @@ public sealed partial class ManualEditPage : Page
         VerticalAlignment = VerticalAlignment.Top,
     };
 
-    private UIElement CreateChangeRangeDialogContent(Button closeButton, Button blockOnlyButton, Button wholeCourseButton)
+    private Grid CreateChangeRangeDialogContent(Button closeButton, Button blockOnlyButton, Button wholeCourseButton)
     {
         var content = new Grid
         {
-            Width = 720,
+            MaxWidth = 720,
+            MinWidth = 0,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             RowSpacing = 12,
         };
@@ -1450,6 +1482,13 @@ public sealed partial class ManualEditPage : Page
     private void AddManualBlockToStaging()
     {
         var manual = _context.Manual;
+        if (!HasRequiredManualBlockFields(manual))
+        {
+            manual.ManualBlockStatusMessage = "고급 기능을 제외한 필수 항목을 모두 입력하세요.";
+            QueueUpdatePage();
+            return;
+        }
+
         var stagedCount = manual.StagedBlockCount;
         var knownProfessorNames = manual.ProfessorOptions
             .Select(option => option.DisplayName)
@@ -1479,6 +1518,74 @@ public sealed partial class ManualEditPage : Page
             RecordManualEditActivity($"블럭 편집기에서 '{professorName}' 교수를 추가했습니다.");
         }
     }
+
+    private bool HasRequiredManualBlockFields(ManualEditViewModel manual)
+    {
+        if (ManualBlockKindComboBox.SelectedItem is not ManualEditViewModel.ManualBlockKindOption)
+            return false;
+        if (NewBlockGradeComboBox.Visibility == Visibility.Visible
+            && NewBlockGradeComboBox.SelectedItem is not int)
+        {
+            return false;
+        }
+        if (NewBlockRowSpanComboBox.Visibility == Visibility.Visible
+            && NewBlockRowSpanComboBox.SelectedItem is not int)
+        {
+            return false;
+        }
+        if (NewBlockCourseNameTextBox.Visibility == Visibility.Visible
+            && string.IsNullOrWhiteSpace(NewBlockCourseNameTextBox.Text))
+        {
+            return false;
+        }
+        if (NewBlockProfessorNameComboBox.Visibility == Visibility.Visible
+            && string.IsNullOrWhiteSpace(NewBlockProfessorNameComboBox.Text))
+        {
+            return false;
+        }
+        if (NewBlockRoomNameComboBox.Visibility == Visibility.Visible
+            && string.IsNullOrWhiteSpace(NewBlockRoomNameComboBox.Text))
+        {
+            return false;
+        }
+        if (NewBlockStructureComboBox.Visibility == Visibility.Visible
+            && NewBlockStructureComboBox.SelectedItem is not string)
+        {
+            return false;
+        }
+        if (NewBlockSectionCountComboBox.Visibility == Visibility.Visible
+            && NewBlockSectionCountComboBox.SelectedItem is not int)
+        {
+            return false;
+        }
+
+        return manual.AddManualBlockToStagingCommand.CanExecute(null);
+    }
+
+    private bool CanSaveBlockEditorChanges(ManualEditViewModel manual) =>
+        _blockEditorBaseline is not null
+        && HasRequiredBlockEditorNames(manual)
+        && HasRequiredManualBlockFields(manual)
+        && !Equals(_blockEditorBaseline, CaptureBlockEditorValues(manual));
+
+    private static bool HasRequiredBlockEditorNames(ManualEditViewModel manual) =>
+        !string.IsNullOrWhiteSpace(manual.NewBlockCourseName)
+        && !string.IsNullOrWhiteSpace(manual.NewBlockProfessorName)
+        && !string.IsNullOrWhiteSpace(manual.NewBlockRoomName);
+
+    private static BlockEditorValues CaptureBlockEditorValues(ManualEditViewModel manual) => new(
+        manual.NewBlockKind,
+        NormalizeBlockEditorValue(manual.NewBlockCourseName),
+        NormalizeBlockEditorValue(manual.NewBlockProfessorName),
+        NormalizeBlockEditorValue(manual.NewBlockCoteachProfessorNames),
+        NormalizeBlockEditorValue(manual.NewBlockRoomName),
+        NormalizeBlockEditorValue(manual.NewBlockSharedRoomNames),
+        manual.NewBlockGrade,
+        manual.NewBlockRowSpan,
+        NormalizeBlockEditorValue(manual.NewBlockStructureText),
+        manual.NewBlockSectionCount);
+
+    private static string NormalizeBlockEditorValue(string value) => value.Trim();
 
     private void RecordManualEditActivity(string description) =>
         _context.RecordActivityForSelectedTimetable("수동 편집", description, AppRoute.ManualEdit);
