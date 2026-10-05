@@ -38,11 +38,17 @@ U-05는 사용자가 현재 미커밋 코드 기준으로 정했다.
 - **예외·경계:** U-02의 교수 시간 상태 변환은 이미 별도로 결정한 변경이다. 이후 저장 구조 변경은 사용자의 명시적인 요청에 따른다.
 - **근거:** 사용자 결정(2026-10-05, U-03); `docs/database/current-sqlite-schema.dbml`; `Shared/TimetableScheduler.Data/SqliteRepository.cs`; `docs/final-project-scoped-timetable-schema-plan.md`
 
+### DB-02 · 로컬 DB 파일 위치
+
+- **규칙:** 모든 프로젝트를 담는 하나의 `timetable.db`를 `%LocalAppData%\TimetableScheduler`에 저장한다.
+- **예외·경계:** 새 위치에 DB가 없을 때만 실행 파일 옆 `data` 폴더의 기존 DB를 우선 복사하고, 없으면 이전 `문서\TIMETABLE AI`의 DB를 복사한다. 새 위치의 DB는 덮어쓰지 않으며, 기존 파일은 복구용으로 남긴다. 프로젝트 한 개씩 내보내고 복원하는 BAK-01 동작은 유지한다.
+- **근거:** 사용자 요청(2026-10-05, `%LocalAppData%`로 DB 이동 및 여러 프로젝트 보존); `Shared/TimetableScheduler.Data/LocalDatabaseFile.cs`; `TimetableScheduler/Services/SchedulerAppContext.cs`; `tests/TimetableScheduler.Data.Tests/LocalDatabaseFileTests.cs`
+
 ### INP-01 · 교수 시간 입력·저장·편성·점수
 
-- **규칙:** 교수 시간 상태는 가능/불가 두 가지다. 불가 시간에는 자동 배정하지 않으며 저장 시간표 검증에서도 오류로 표시한다. 교수 선호·회피 점수는 계산하지 않는다.
-- **예외·경계:** 이전 DB의 선호·회피 값은 마이그레이션 시 가능으로 변환한다. 과거 스키마 정의는 이전 DB를 읽기 위해 남는다. SC01의 월요일 오전·금요일 오후 배치 점수는 별도 규칙이다.
-- **근거:** 사용자 결정(2026-10-05, U-02); `Shared/TimetableScheduler.Data/ProjectInputRecords.cs`; `Shared/TimetableScheduler.Data/SqliteRepository.cs`; `Shared/TimetableScheduler.Solver/SoftConstraints.cs`; `Shared/TimetableScheduler.Scoring/SolutionScoring.cs`; `tests/TimetableScheduler.Data.Tests/ProjectMigrationTests.cs`
+- **규칙:** 교수 시간 상태는 가능/불가 두 가지다. 교수 불가시간은 프로젝트 공통값으로 관리하며 저장 시간표마다 독립적으로 변경하지 않는다. 불가 시간에는 자동 배정하지 않으며 저장 시간표 검증에서도 오류로 표시한다. 교수 선호·회피 점수는 계산하지 않는다.
+- **예외·경계:** 이전 DB의 선호·회피 값은 마이그레이션 시 가능으로 변환한다. 각 저장 시간표에는 당시 교수 불가시간도 입력 사본으로 남는다. 과거 스키마 정의는 이전 DB를 읽기 위해 남는다. SC01의 월요일 오전·금요일 오후 배치 점수는 별도 규칙이다. 검증에서 당시 사본과 현재 공통값을 구분하는 방식은 U-07에 남긴다.
+- **근거:** 사용자 결정(2026-10-05, U-02 및 프로젝트 공통값); `Shared/TimetableScheduler.Data/ProjectInputRecords.cs`; `Shared/TimetableScheduler.Data/SqliteRepository.cs`; `Shared/TimetableScheduler.ViewModel/WorkspaceService.cs`; `Shared/TimetableScheduler.Solver/SoftConstraints.cs`; `Shared/TimetableScheduler.Scoring/SolutionScoring.cs`; `tests/TimetableScheduler.Data.Tests/ProjectMigrationTests.cs`
 
 ### INP-02 · 강의실 입력
 
@@ -59,7 +65,7 @@ U-05는 사용자가 현재 미커밋 코드 기준으로 정했다.
 ### SCH-01 · 자동 편성
 
 - **규칙:** 강의실·교수 시간 중복, 교수 불가 시간, 점심, 고정 시간, 고정·불가 강의실을 편성 제약으로 적용한다.
-- **예외·경계:** 수동 편집은 MAN-01의 오류·경고 구분을 따른다.
+- **예외·경계:** 수동 편집에서 고정시간 과목을 옮기려면 MAN-03에 따라 먼저 고정을 해제한다. 저장 검증은 MAN-01의 오류·경고 구분을 따른다.
 - **근거:** `Shared/TimetableScheduler.ViewModel/SchedulingRuleCatalog.cs`; `Shared/TimetableScheduler.Solver/ModelBuilder.cs`
 
 ### SCH-05 · 자동 Cross 입력·생성
@@ -94,15 +100,21 @@ U-05는 사용자가 현재 미커밋 코드 기준으로 정했다.
 
 ### MAN-01 · 수동 편집 저장
 
-- **규칙:** 저장 전에 검증하며 오류가 있으면 저장 및 새 버전 생성을 거부한다. 의도적으로 옮긴 고정 수업의 고정시간 이탈, 학년 허용 시간대 이탈, 2시간 블록의 주야간 경계(9~10교시) 횡단은 경고로 표시하고 저장·확정을 허용한다.
-- **예외·경계:** 허용 시간대 이탈로 생긴 블록 시작 위반도 경고다. 고정 수업 누락, 점심·강의실·교수 중복, 교수 불가시간 등은 계속 오류다.
-- **근거:** 사용자 결정(2026-10-05, U-05 및 주야간 경계 횡단 허용); `docs/implementation/archive/254-allow-intentional-time-placement-deviations.md`; `docs/implementation/archive/259-allow-day-night-crossing-manual-block.md`; `Shared/TimetableScheduler.ViewModel/TimetableValidator.cs`; `tests/TimetableScheduler.Data.Tests/ValidationPersistenceRegressionTests.cs`
+- **규칙:** 저장 전에 검증하며 오류가 있으면 저장 및 새 버전 생성을 거부한다. 학년 허용 시간대 이탈과 2시간 블록의 주야간 경계(9~10교시) 횡단은 경고로 표시하고 저장·확정을 허용한다. 고정시간 과목의 수동 이동은 MAN-03의 고정 해제가 선행되어야 한다.
+- **예외·경계:** 기존 저장본에 남아 있는 고정시간 이탈은 경고로 처리한다. 허용 시간대 이탈로 생긴 블록 시작 위반도 경고다. 고정 수업 누락, 점심·강의실·교수 중복, 교수 불가시간 등은 계속 오류다.
+- **근거:** 사용자 결정(2026-10-05, U-05 및 주야간 경계 횡단 허용); 사용자 결정(2026-10-05, 수동 이동 전 고정 해제); `docs/implementation/archive/254-allow-intentional-time-placement-deviations.md`; `docs/implementation/archive/259-allow-day-night-crossing-manual-block.md`; `Shared/TimetableScheduler.ViewModel/TimetableValidator.cs`; `tests/TimetableScheduler.Data.Tests/ValidationPersistenceRegressionTests.cs`
 
 ### MAN-02 · 수동 편집 배치 안내
 
 - **규칙:** 블록을 선택하거나 끌 때 일반 이동 가능 위치는 초록 오버레이, 강의실·교수 중복이 예상되는 위치와 배치 불가 위치는 빨간 오버레이로 표시한다.
 - **예외·경계:** 중복 예상 위치는 이동 자체는 가능하지만 MAN-01에 따라 중복을 해결하기 전에는 저장·확정할 수 없다. 기존 블록에 상시 빨간색을 덧씌우지 않는다.
 - **근거:** 사용자 정정(2026-10-05, 선택·드래그 위치 오버레이); `docs/implementation/archive/222-color-room-professor-placement-overlays.md`; `Shared/TimetableScheduler.ViewModel/Pages/ManualEditViewModel.cs`; `TimetableScheduler/Controls/RealTimetableGrid.xaml.cs`; `tests/TimetableScheduler.Data.Tests/ManualPlacementOverlayTests.cs`
+
+### MAN-03 · 수동 편집 고정시간 해제
+
+- **규칙:** 고정시간 과목은 선택 후 `고정 해제`를 눌러야 수동으로 옮길 수 있다. 해제하면 선택한 시간표의 과목 자료에서 고정 여부와 고정 슬롯을 제거하며, 저장본을 다시 열어도 해제 상태를 유지한다.
+- **예외·경계:** 프로젝트 원본의 고정시간 입력과 자동 편성 규칙은 바꾸지 않는다. 학교·학년 고정 블록은 이 해제 대상이 아니다. 해제와 이동은 실행 취소할 수 있다.
+- **근거:** 사용자 결정(2026-10-05, 고정시간 설정도 저장본에서 제거); `Shared/TimetableScheduler.ViewModel/Pages/ManualEditViewModel.cs`; `TimetableScheduler/Views/Pages/ManualEditPage.xaml`; `tests/TimetableScheduler.Data.Tests/ManualFixedTimeUnlockTests.cs`
 
 ### SAV-01 · 저장 시간표 조회·편집·복원
 
@@ -201,9 +213,9 @@ U-05는 사용자가 현재 미커밋 코드 기준으로 정했다.
 
 ### VAL-08 · 저장 시간표 검증 보고서·확정
 
-- **규칙:** 선택한 저장 시간표의 배정에 대해 오류·경고·대상·요일·교시·설명을 표시한다. 오류가 없으면 확정 가능 상태를 표시하며, 오류가 있으면 저장·확정·내보내기를 차단한다.
-- **예외·경계:** 경고는 MAN-01에 따라 차단하지 않는다. 검증 입력의 기준 시점은 U-07에서 결정한다.
-- **근거:** `TimetableScheduler/Views/Pages/ValidationReportPage.xaml.cs`; `Shared/TimetableScheduler.ViewModel/TimetableValidator.cs`; `Shared/TimetableScheduler.ViewModel/WorkspaceService.cs`; `TimetableScheduler/Views/Pages/ExportPage.xaml.cs`
+- **규칙:** 선택한 저장 시간표의 배정에 대해 오류·경고·대상·요일·교시·설명을 표시한다. 오류가 없으면 확정 가능 상태를 표시하며, 오류가 있으면 저장·확정·내보내기를 차단한다. 수동 편집 화면의 추가 검사 결과를 저장 시간표 검증 화면에 그대로 반복할 필요는 없으며, 사용자가 바꾼 입력을 원본 프로젝트 입력과 다르다는 이유만으로 오류로 취급하지 않는다.
+- **예외·경계:** 경고는 MAN-01에 따라 차단하지 않는다. 교수·강의실 중복, 점심, 교수 불가시간 등 MAN-01의 저장 차단 오류는 유지한다. 검증 입력의 기준 시점은 U-07에서 결정한다.
+- **근거:** 사용자 결정(2026-10-05, 수동 편집의 추가 검사 결과 재현 불필요); `TimetableScheduler/Views/Pages/ValidationReportPage.xaml.cs`; `Shared/TimetableScheduler.ViewModel/TimetableValidator.cs`; `Shared/TimetableScheduler.ViewModel/Pages/ManualEditViewModel.cs`; `Shared/TimetableScheduler.ViewModel/WorkspaceService.cs`; `TimetableScheduler/Views/Pages/ExportPage.xaml.cs`
 
 
 ## 확정된 후속 동작 계약 — 현행 구현과 구분
@@ -214,10 +226,22 @@ U-05는 사용자가 현재 미커밋 코드 기준으로 정했다.
 - **예외·경계:** 현재 앱의 프로젝트 전체 복제는 아직 이 계약과 다르다. 동일 프로젝트 안에서 시간표를 복제하는 SAV-02와 별개다.
 - **근거:** 사용자 결정(2026-10-05, U-04 및 U-03); `Shared/TimetableScheduler.Data/SqliteRepository.cs`; `tests/TimetableScheduler.Data.Tests/ProjectLifecycleTests.cs`
 
+### TGT-05 · 시간표 저장·확정 분리
+
+- **규칙:** 시간표 배정에 검증 오류가 있어도 저장과 새 버전 생성을 허용한다. 확정은 그 시점의 저장 시간표 입력과 프로젝트 공통 교수 불가시간을 기준으로 검증 오류가 없을 때만 허용한다.
+- **예외·경계:** 경고는 MAN-01에 따라 확정을 막지 않는다. 검증 오류 허용은 이름 등 저장 형식 오류나 DB 기록 실패를 허용한다는 뜻이 아니다. 보관함에만 남은 미배치 블록의 보존 방식은 별도로 정해야 한다. 현행 MAN-01·VAL-08의 오류 시 저장 차단은 이 계약과 다르다.
+- **근거:** 사용자 결정(2026-10-05, 저장·확정 분리 및 확정 당시 조건 적용); `Shared/TimetableScheduler.ViewModel/WorkspaceService.cs`; `Shared/TimetableScheduler.ViewModel/Pages/ManualEditViewModel.cs`; `TimetableScheduler/Views/Pages/ValidationReportPage.xaml.cs`
+
+### TGT-06 · 확정 뒤 교수 불가시간 변경
+
+- **규칙:** 확정 당시 오류 없이 통과한 시간표의 확정 기록은 이후 프로젝트 공통 교수 불가시간이 달라져도 유지한다. 확정 후의 변경을 확정 당시 검증 오류로 소급하지 않는다.
+- **예외·경계:** 현재 운영 가능성에 관한 별도 안내 및 내보내기 처리는 U-07에 남긴다. 이전에 기록한 ‘현재 사용 불가 표시’는 이후 사용자 정정에 따라 확정 정책에서 제외한다.
+- **근거:** 사용자 정정(2026-10-05, 확정 뒤 교수 불가시간 변경은 확정 오류로 보지 않음); `Shared/TimetableScheduler.ViewModel/WorkspaceService.cs`; `Shared/TimetableScheduler.Data/SqliteRepository.cs`; `TimetableScheduler/Views/Pages/ExportPage.xaml.cs`
+
 
 ## 미확정·충돌 — 확정 정책으로 해석하지 말 것
 
 ### U-07
 
-- **확인할 내용:** 저장 시간표 검증의 입력 기준: 현재 작업 코드의 충돌 검사는 저장 당시 과목·교수·Cross·점심을 읽지만, 교수 불가시간의 추가 검사는 현재 프로젝트 DB를 다시 읽는다. 확정 시간표 모아보기에서는 이 추가 검사를 생략해 결과가 달라질 수 있다. 검증 전체를 저장 당시 입력에 맞출지 현재 프로젝트 입력에 맞출지 확정해야 한다.
-- **근거:** `docs/final-project-scoped-timetable-schema-plan.md`; `Shared/TimetableScheduler.ViewModel/TimetableValidator.cs`; `Shared/TimetableScheduler.ViewModel/WorkspaceService.cs`; `TimetableScheduler/Views/Pages/ExportPage.xaml.cs`
+- **확인할 내용:** 교수 불가시간의 프로젝트 공통 관리는 INP-01, 저장·확정 분리는 TGT-05, 확정 뒤 변경을 확정 당시 오류로 소급하지 않는 범위는 TGT-06에서 확정했다. 남은 결정은 확정 전 저장 시간표의 당시 입력과 현재 프로젝트 교수 불가시간을 검증·표시에서 어떻게 구분할지, 저장 당시 과목·교수가 현재 프로젝트에 없을 때 어떻게 알릴지, 확정 뒤 현재 운영 가능성 안내와 내보내기를 어떻게 처리할지이다. 현재 코드는 저장 당시 교수 불가시간과 현재 프로젝트 값을 함께 검사하지만 확정 시간표 모아보기에서는 현재 값 검사를 생략해 결과가 달라질 수 있다.
+- **근거:** 사용자 결정 및 정정(2026-10-05, 교수 불가시간 프로젝트 공통값·저장/확정 분리·확정 당시 판정 유지); `Shared/TimetableScheduler.ViewModel/TimetableValidator.cs`; `Shared/TimetableScheduler.ViewModel/WorkspaceService.cs`; `TimetableScheduler/Views/Pages/ExportPage.xaml.cs`

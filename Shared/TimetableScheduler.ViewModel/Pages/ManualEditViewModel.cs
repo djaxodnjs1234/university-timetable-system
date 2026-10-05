@@ -25,6 +25,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         "Cross 표시용 열에는 일반 이동할 수 없습니다.";
     private const string BlockRangeOverlapBlockedReason =
         "수업 블록의 전체 점유 범위가 다른 수업과 겹칩니다.";
+    private const string FixedTimeUnlockRequiredReason =
+        "고정시간 과목은 고정 해제 후 이동할 수 있습니다.";
     private const string CrossDurationMismatchReason =
         "서로 다른 길이의 수업은 Cross할 수 없습니다.";
     private const string CrossTimeRangeMismatchReason =
@@ -1167,7 +1169,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
     public string SelectedMoveStateText => InspectorAssignment == null
         ? "-"
-        : SelectedAssignment == null ? "보관함" : "이동 가능";
+        : SelectedAssignment == null ? "보관함"
+        : CanUnlockSelectedFixedTime() ? "고정 해제 필요" : "이동 가능";
 
     public string SelectedBlockedReasonText => SelectedAssignment == null
         ? "-"
@@ -1223,6 +1226,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         NotifySelectionDetailChanged();
         ApplyRoomChangeCommand.NotifyCanExecuteChanged();
         StageSelectedBlockCommand.NotifyCanExecuteChanged();
+        UnlockSelectedFixedTimeCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnSelectedStagedBlockChanged(StagedBlockItem? value)
@@ -2373,6 +2377,12 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             return;
         }
 
+        if (CanUnlockSelectedFixedTime())
+        {
+            StatusMessage = FixedTimeUnlockRequiredReason;
+            return;
+        }
+
         if (!TryGetMovingAssignments(SelectedAssignment, day, period, out var rows, out var reason))
         {
             if (SelectedAssignment.IsSchoolFixed)
@@ -2422,6 +2432,27 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         PushUndoSnapshot(snapshot);
 
         StatusMessage = $"{staged.Title} 블럭을 보관함으로 뺐습니다. 보관함에서 다시 선택하거나 드래그하세요.";
+    }
+
+    [RelayCommand(CanExecute = nameof(CanUnlockSelectedFixedTime))]
+    private void UnlockSelectedFixedTime()
+    {
+        if (!CanUnlockSelectedFixedTime() || SelectedAssignment == null)
+            return;
+
+        var snapshot = CaptureSnapshot();
+        EnsureManualEditSessionData();
+        var course = ResolveCourseForCellAssignment(SelectedAssignment);
+        if (course == null)
+            return;
+
+        course.IsFixed = false;
+        course.FixedSlots.Clear();
+        MarkUserEditedAfterLoad();
+        Rerender();
+        RestoreSelectionFromSnapshot(snapshot);
+        PushUndoSnapshot(snapshot);
+        StatusMessage = $"{CourseSectionDisplayName(course)}의 고정시간을 해제했습니다. 이제 수동으로 이동할 수 있습니다.";
     }
 
     [RelayCommand]
@@ -2579,6 +2610,12 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             return;
         }
 
+        if (CanUnlockSelectedFixedTime())
+        {
+            SetManualBlockError(FixedTimeUnlockRequiredReason);
+            return;
+        }
+
         var courseName = NormalizeManualInput(NewBlockCourseName);
         var professorName = NormalizeManualInput(NewBlockProfessorName);
         var roomName = NormalizeManualInput(NewBlockRoomName);
@@ -2696,6 +2733,12 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         if (sourceAssignment == null)
         {
             SetManualBlockError("수정할 블럭을 선택하세요.");
+            return;
+        }
+
+        if (CanUnlockSelectedFixedTime())
+        {
+            SetManualBlockError(FixedTimeUnlockRequiredReason);
             return;
         }
 
@@ -4102,6 +4145,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         var targetCourse = ResolveCourseForCellAssignment(target);
         if (selectedCourse == null || targetCourse == null)
             return "수업 정보를 확인할 수 없습니다.";
+        if (RequiresFixedTimeUnlock(selectedCourse) || RequiresFixedTimeUnlock(targetCourse))
+            return FixedTimeUnlockRequiredReason;
         var selectedAtTarget = GetOccupiedPeriods(targetPeriod, selected.RowSpan);
         var targetAtSelected = GetOccupiedPeriods(selectedPeriod, target.RowSpan);
         if (selectedAtTarget.Concat(targetAtSelected).Any(p => !Constants.Periods.Contains(p)))
@@ -4829,7 +4874,6 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             targetSubColumnIdx,
             allowManualCrossOverlap: false,
             allowCrossDisplayColumn: false,
-            allowFixedCourseMove: true,
             ignoreFixedTimeViolation: false,
             allowRelaxedStartPeriods: false,
             useGeneralMovePolicy: true);
@@ -4849,8 +4893,11 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     {
         if (targetGrade != assignment.Grade)
             return "선택한 수업은 같은 학년 열 안에서만 이동할 수 있습니다.";
-        if (ResolveCourseForCellAssignment(assignment) == null)
+        var course = ResolveCourseForCellAssignment(assignment);
+        if (course == null)
             return "선택한 수업 정보를 정확히 확인할 수 없습니다.";
+        if (RequiresFixedTimeUnlock(course))
+            return FixedTimeUnlockRequiredReason;
 
         var rowSpan = Math.Max(1, assignment.RowSpan);
         if (!Constants.Periods.Contains(targetPeriod)
@@ -4926,7 +4973,6 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         out IReadOnlyList<ConflictItem> warnings,
         bool allowManualCrossOverlap = false,
         bool allowCrossDisplayColumn = false,
-        bool allowFixedCourseMove = true,
         bool ignoreFixedTimeViolation = true,
         bool allowRelaxedStartPeriods = true,
         bool useGeneralMovePolicy = false)
@@ -4941,7 +4987,6 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             targetSubColumnIdx,
             allowManualCrossOverlap,
             allowCrossDisplayColumn,
-            allowFixedCourseMove,
             ignoreFixedTimeViolation,
             allowRelaxedStartPeriods,
             useGeneralMovePolicy);
@@ -4971,7 +5016,6 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         int targetSubColumnIdx,
         bool allowManualCrossOverlap = false,
         bool allowCrossDisplayColumn = false,
-        bool allowFixedCourseMove = false,
         bool ignoreFixedTimeViolation = false,
         bool allowRelaxedStartPeriods = false,
         bool useGeneralMovePolicy = false)
@@ -4988,8 +5032,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         var course = ResolveCourseForCellAssignment(assignment);
         if (course == null)
             return Block("선택한 수업 정보를 정확히 확인할 수 없습니다.");
-        if (course.IsFixed && !allowFixedCourseMove)
-            return Block("고정된 수업은 이동할 수 없습니다.");
+        if (RequiresFixedTimeUnlock(course))
+            return Block(FixedTimeUnlockRequiredReason);
 
         var targetPeriods = GetOccupiedPeriods(targetPeriod, assignment.RowSpan);
         if (targetPeriods.Any(p => !Constants.Periods.Contains(p)))
@@ -8513,7 +8557,6 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                 out _,
                 allowManualCrossOverlap: true,
                 allowCrossDisplayColumn: true,
-                allowFixedCourseMove: true,
                 ignoreFixedTimeViolation: false,
                 allowRelaxedStartPeriods: false,
                 useGeneralMovePolicy: true))
@@ -9546,7 +9589,6 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             targetSubColumnIdx,
             allowManualCrossOverlap: true,
             allowCrossDisplayColumn: true,
-            allowFixedCourseMove: true,
             ignoreFixedTimeViolation: false,
             allowRelaxedStartPeriods: false,
             useGeneralMovePolicy: true).BlockingReasons;
@@ -9640,14 +9682,23 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
     private bool CanApplyBlockEditorToSelection() =>
         SelectedStagedBlock != null
-        || (SelectedAssignment != null && !SelectedAssignment.IsSchoolFixed);
+        || (SelectedAssignment != null && !SelectedAssignment.IsSchoolFixed && !CanUnlockSelectedFixedTime());
 
     private bool CanClearSelection() => SelectedAssignment != null;
 
     private bool CanStageSelectedBlock() =>
         SelectedAssignment != null
         && SelectedDay != null
-        && SelectedPeriod != null;
+        && SelectedPeriod != null
+        && !CanUnlockSelectedFixedTime();
+
+    private bool CanUnlockSelectedFixedTime() =>
+        SelectedAssignment != null
+        && ResolveCourseForCellAssignment(SelectedAssignment) is { } course
+        && RequiresFixedTimeUnlock(course);
+
+    private static bool RequiresFixedTimeUnlock(Course course) =>
+        course.IsFixed && !course.IsSchoolFixed;
 
     private bool CanUndo() => _undoStack.Count > 0;
 

@@ -517,8 +517,6 @@ public sealed record SchedulerActivityRecord(
 
 public static class SchedulerAppServices
 {
-    private const string DbFileName = "timetable.db";
-
     public static IServiceProvider Configure()
     {
         var dbPath = ResolveDatabasePath();
@@ -535,30 +533,9 @@ public static class SchedulerAppServices
 
     private static string ResolveDatabasePath()
     {
-        var appDataDir = Path.Combine(AppContext.BaseDirectory, "data");
-        Directory.CreateDirectory(appDataDir);
-        var appDatabasePath = Path.Combine(appDataDir, DbFileName);
-
-        var previousDocumentsPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-            "TIMETABLE AI",
-            DbFileName);
-        if (File.Exists(previousDocumentsPath))
-            MoveDatabase(previousDocumentsPath, appDatabasePath);
-
-        return appDatabasePath;
-    }
-
-    private static void MoveDatabase(string sourcePath, string destinationPath)
-    {
-        foreach (var suffix in new[] { "", "-wal", "-shm" })
-        {
-            var sourceSidecar = sourcePath + suffix;
-            var destinationSidecar = destinationPath + suffix;
-            if (File.Exists(sourceSidecar))
-                File.Move(sourceSidecar, destinationSidecar, overwrite: true);
-            else if (File.Exists(destinationSidecar))
-                File.Delete(destinationSidecar);
-        }
+        return LocalDatabaseFile.Resolve(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            AppContext.BaseDirectory,
+            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
     }
 }

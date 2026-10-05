@@ -230,6 +230,7 @@
                                                     </Grid>
                                                 </ContentControl>
                                                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}" HorizontalAlignment="Right">
+                                                    <Button x:Name="UnlockSelectedFixedTimeButton" Content="고정 해제" Style="{StaticResource ManualCompactOutlineButtonStyle}" Visibility="Collapsed" ToolTipService.ToolTip="이 시간표에서 선택한 과목의 고정시간을 해제합니다." />
                                                     <Button x:Name="EditSelectedBlockButton" Content="수정" Style="{StaticResource ManualCompactOutlineButtonStyle}" />
                                                     <Button x:Name="DeleteSelectedBlockButton" Content="선택 블럭 삭제" Style="{StaticResource ManualCompactDangerButtonStyle}" Visibility="Collapsed" />
                                                     <Button x:Name="CreateNewBlockButton" Content="새로운 블럭 만들기" Style="{StaticResource ManualCompactOutlineButtonStyle}" />

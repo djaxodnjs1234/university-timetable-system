@@ -220,6 +220,8 @@ public sealed partial class ManualEditPage : Page
         DeleteStagedBlockButton.Click += (_, _) =>
             ExecuteStorageCommand(_context.Manual.DeleteSelectedStagedBlockCommand, focusEditor: true);
         DeleteSelectedBlockButton.Click += async (_, _) => await ConfirmDeleteSelectedCourseAsync();
+        UnlockSelectedFixedTimeButton.Click += (_, _) =>
+            ExecuteStorageCommand(_context.Manual.UnlockSelectedFixedTimeCommand, focusEditor: true);
         EditSelectedBlockButton.Click += (_, _) => BeginBlockEditorEdit(isNewBlock: false);
         CreateNewBlockButton.Click += (_, _) => BeginBlockEditorEdit(isNewBlock: true);
         ApplyBlockEditorToSelectionButton.Click += async (_, _) => await SaveBlockEditorChangesAsync();
@@ -518,8 +520,11 @@ public sealed partial class ManualEditPage : Page
                 ? Visibility.Visible
                 : Visibility.Collapsed;
             DeleteSelectedBlockButton.IsEnabled = hasSelection && manual.DeleteSelectedBlockCommand.CanExecute(null);
+            UnlockSelectedFixedTimeButton.Visibility = manual.UnlockSelectedFixedTimeCommand.CanExecute(null)
+                && !_isBlockEditorEditing ? Visibility.Visible : Visibility.Collapsed;
             var canEditSelectedBlock = manual.SelectedStagedBlock is { Assignment.IsSchoolFixed: false }
-                || manual.SelectedStagedBlock == null && manual.SelectedAssignment is { IsSchoolFixed: false };
+                || manual.SelectedStagedBlock == null && manual.SelectedAssignment is { IsSchoolFixed: false }
+                    && !manual.UnlockSelectedFixedTimeCommand.CanExecute(null);
             EditSelectedBlockButton.Visibility = hasSelection && canEditSelectedBlock && !_isBlockEditorEditing
                 ? Visibility.Visible
                 : Visibility.Collapsed;
