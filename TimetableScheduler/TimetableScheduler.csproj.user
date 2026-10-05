@@ -5,6 +5,7 @@
   </PropertyGroup>
   <PropertyGroup>
     <ActiveDebugProfile>TimetableScheduler (Unpackaged)</ActiveDebugProfile>
+    <_LastSelectedProfileId>C:\Users\User\Desktop\WorkSpace\code\github\university-timetable-system\TimetableScheduler\Properties\PublishProfiles\win-x64.pubxml</_LastSelectedProfileId>
   </PropertyGroup>
   <ItemGroup>
     <None Update="App.xaml">

@@ -211,6 +211,37 @@ public sealed class ProjectMigrationTests : IDisposable
     }
 
     [Fact]
+    public void EnsureCreated_StoresLineEndingIndependentChecksums()
+    {
+        Repository().EnsureCreated();
+        using var conn=Open();
+        foreach(var (version,field) in ChecksummedMigrations)
+            Assert.Equal(SchemaHash(field,"\n"),Text(conn,"SELECT Checksum FROM SchemaMigrations WHERE Version="+version));
+    }
+
+    [Theory]
+    [InlineData("\n")]
+    [InlineData("\r\n")]
+    public void EnsureCreated_AcceptsChecksumsFromEitherLineEndingBuild(string newline)
+    {
+        var repo=Repository();repo.EnsureCreated();
+        using(var conn=Open())
+            foreach(var (version,field) in ChecksummedMigrations)
+                Execute(conn,$"UPDATE SchemaMigrations SET Checksum='{SchemaHash(field,newline)}' WHERE Version={version}");
+        repo.EnsureCreated();
+    }
+
+    private static readonly (int Version,string Field)[] ChecksummedMigrations=
+        {(11,"UnifiedSchemaV11"),(12,"SavedTimetableActivityCategoriesV12"),(13,"TimetableAssignmentSlotsV13")};
+
+    private static string SchemaHash(string field,string newline)
+    {
+        var schema=typeof(SqliteRepository).Assembly.GetType("TimetableScheduler.Data.SqliteSchema",throwOnError:true)!;
+        var sql=(string)schema.GetField(field)!.GetRawConstantValue()!;
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(sql.ReplaceLineEndings(newline))));
+    }
+
+    [Fact]
     public void SnapshotReadsUseStoredSchemaVersion()
     {
         var repo=Repository();repo.EnsureCreated();repo.SaveAll(SampleData());
