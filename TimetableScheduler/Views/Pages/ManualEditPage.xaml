@@ -6,7 +6,7 @@
     xmlns:primitives="using:Microsoft.UI.Xaml.Controls.Primitives">
     <Page.Resources>
         <DataTemplate x:Key="ManualBlockPropertyHeaderTemplate">
-            <TextBlock Text="{Binding}" FontSize="12" FontFamily="{StaticResource AppFontRegular}" Foreground="{ThemeResource InkMutedBrush}" />
+            <TextBlock Text="{Binding}" FontSize="{StaticResource SmallSize}" FontFamily="{StaticResource AppFontRegular}" Foreground="{ThemeResource InkMutedBrush}" />
         </DataTemplate>
         <Style x:Key="ManualEditableComboTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource ComboBoxTextBoxStyle}">
             <Setter Property="CornerRadius" Value="{StaticResource RadiusInput}" />
@@ -174,7 +174,7 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBlock x:Name="ManualToolOverlayTitle" Text="블럭 편집기" Style="{StaticResource SectionTitleTextStyle}" />
                                 <TextBlock x:Name="ManualToolOverlayCount" Grid.Column="1" Style="{StaticResource BodyStrongTextStyle}" VerticalAlignment="Center" Visibility="Collapsed" />
-                                <Button x:Name="CloseManualToolOverlayButton" Grid.Column="2" Width="28" Height="28" MinWidth="28" MinHeight="28" Padding="0" BorderThickness="0" Style="{StaticResource IconButtonStyle}" VerticalAlignment="Center" ToolTipService.ToolTip="편집 도구 닫기" AutomationProperties.Name="편집 도구 닫기"><FontIcon Glyph="&#xE711;" FontSize="14" /></Button>
+                                <Button x:Name="CloseManualToolOverlayButton" Grid.Column="2" Width="28" Height="28" MinWidth="28" MinHeight="28" Padding="0" BorderThickness="0" Style="{StaticResource IconButtonStyle}" VerticalAlignment="Center" ToolTipService.ToolTip="편집 도구 닫기" AutomationProperties.Name="편집 도구 닫기"><FontIcon Glyph="&#xE711;" FontSize="{StaticResource IconSizeInline}" /></Button>
                             </Grid>
 
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">

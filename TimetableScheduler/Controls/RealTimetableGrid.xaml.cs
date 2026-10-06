@@ -676,29 +676,43 @@ public sealed partial class RealTimetableGrid : UserControl
 
     private void AddTimeCell(int period, int row)
     {
-        var border = CreateLabelCell(WpfTimeRange(period), fontSize: 9);
+        var border = CreateLabelCell(WpfTimeRange(period), fontSize: 9, fitSingleLine: true);
         Grid.SetRow(border, row);
         Grid.SetColumn(border, 1);
         TimetableRootGrid.Children.Add(border);
     }
 
-    private Border CreateLabelCell(string text, double fontSize = 11) =>
-        new()
+    private Border CreateLabelCell(string text, double fontSize = 11, bool fitSingleLine = false)
+    {
+        var label = new TextBlock
+        {
+            Text = text,
+            FontSize = ScaleFont(fontSize),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            TextAlignment = TextAlignment.Center,
+            Foreground = _mutedBrush,
+            TextWrapping = fitSingleLine ? TextWrapping.NoWrap : TextWrapping.Wrap,
+        };
+
+        return new Border
         {
             Background = _headerBrush,
             BorderBrush = _lineBrush,
             BorderThickness = new Thickness(ScaleValue(0.5)),
-            Child = new TextBlock
-            {
-                Text = text,
-                FontSize = ScaleFont(fontSize),
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-                TextAlignment = TextAlignment.Center,
-                Foreground = _mutedBrush,
-                TextWrapping = TextWrapping.Wrap,
-            }
+            // A time range must stay on one line; when the column is narrower than the text
+            // (small preview zoom, minimum font size), shrink it to fit instead of wrapping.
+            Child = fitSingleLine
+                ? new Viewbox
+                {
+                    Child = label,
+                    Stretch = Stretch.Uniform,
+                    StretchDirection = StretchDirection.DownOnly,
+                    Margin = new Thickness(ScaleValue(2), 0, ScaleValue(2), 0),
+                }
+                : label,
         };
+    }
 
     private void AddSlotBackground(string text, int row, int column, bool isLunch)
     {
@@ -1348,7 +1362,7 @@ public sealed partial class RealTimetableGrid : UserControl
                 },
                 Foreground = state.State == ManualMoveCellState.Movable
                     ? _movableOverlayBorderBrush : _blockedOverlayBorderBrush,
-                FontSize = ScaleValue(11),
+                FontSize = ScaleFont(11),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             },
@@ -1449,7 +1463,7 @@ public sealed partial class RealTimetableGrid : UserControl
         if (crossState.CanCreate)
         {
             var crossBadge = CreateHoverBadge("+", HorizontalAlignment.Right, ThemeBrushes.Get(this, "InfoBrush"));
-            ToolTipService.SetToolTip(crossBadge, string.IsNullOrWhiteSpace(crossState.Reason) ? "Cross" : crossState.Reason);
+            ToolTipService.SetToolTip(crossBadge, string.IsNullOrWhiteSpace(crossState.Reason) ? "교차 과목" : crossState.Reason);
             crossBadge.Click += (sender, eventArgs) =>
             {
                 CrossAddRequested?.Invoke(this, args);
@@ -1716,16 +1730,21 @@ public sealed partial class RealTimetableGrid : UserControl
                 ? new Thickness(ScaleValue(3), ScaleValue(4), ScaleValue(3), ScaleValue(3))
                 : new Thickness(ScaleValue(5), ScaleValue(7), ScaleValue(5), ScaleValue(5)),
         };
+        var titleFontSize = ScaleFont(compact ? 9 : ShowAssignmentDetails ? 11 : 15);
+        var titleLineHeight = LineHeightFor(
+            titleFontSize,
+            authoredFontSize: compact ? 9 : ShowAssignmentDetails ? 11 : 15,
+            authoredLineHeight: compact ? 11 : ShowAssignmentDetails ? CardTitleLineHeight : CardTitleLineHeight + 4);
         panel.Children.Add(new TextBlock
         {
             Text = item.TitleLabel,
-            FontSize = ScaleFont(compact ? 9 : ShowAssignmentDetails ? 11 : 15),
+            FontSize = titleFontSize,
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
             TextWrapping = TextWrapping.Wrap,
             TextTrimming = TextTrimming.CharacterEllipsis,
             MaxLines = titleLines,
-            MaxHeight = ScaleValue((ShowAssignmentDetails ? CardTitleLineHeight : CardTitleLineHeight + 4) * titleLines),
-            LineHeight = ScaleValue(compact ? 11 : ShowAssignmentDetails ? CardTitleLineHeight : CardTitleLineHeight + 4),
+            MaxHeight = titleLineHeight * titleLines,
+            LineHeight = titleLineHeight,
             LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
             Foreground = _textBrush,
             TextAlignment = TextAlignment.Center,
@@ -1768,15 +1787,20 @@ public sealed partial class RealTimetableGrid : UserControl
         if (string.IsNullOrWhiteSpace(text))
             return;
 
+        var fontSize = ScaleFont(compact ? 6.5 : 7.5);
+        var lineHeight = LineHeightFor(
+            fontSize,
+            authoredFontSize: compact ? 6.5 : 7.5,
+            authoredLineHeight: compact ? 8 : CardMetaLineHeight);
         panel.Children.Add(new TextBlock
         {
             Text = text,
-            FontSize = ScaleFont(compact ? 6.5 : 7.5),
+            FontSize = fontSize,
             TextWrapping = wrap ? TextWrapping.Wrap : TextWrapping.NoWrap,
             TextTrimming = TextTrimming.CharacterEllipsis,
             MaxLines = maxLines,
-            MaxHeight = ScaleValue(CardMetaLineHeight * maxLines),
-            LineHeight = ScaleValue(compact ? 8 : CardMetaLineHeight),
+            MaxHeight = lineHeight * maxLines,
+            LineHeight = lineHeight,
             LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
             Foreground = _mutedBrush,
             TextAlignment = TextAlignment.Center,
@@ -1921,7 +1945,14 @@ public sealed partial class RealTimetableGrid : UserControl
 
     private double ScaleValue(double value) => Math.Round(value * _zoomScale * _fitWidthScale, 2);
 
-    private double ScaleFont(double value) => Math.Max(6, ScaleValue(value));
+    // Text follows the app-wide monitor scale (UiScale) on top of the grid's own zoom.
+    private double ScaleFont(double value) => Math.Max(6, Math.Round(ScaleValue(value) * UiScale.Factor, 2));
+
+    // Line height keeps the authored line/font ratio of the font size actually used. ScaleFont
+    // never goes below 6px, so at small preview zoom a zoom-scaled line height would be shorter
+    // than the text and stacked lines would overlap.
+    private static double LineHeightFor(double fontSize, double authoredFontSize, double authoredLineHeight) =>
+        Math.Round(fontSize * authoredLineHeight / authoredFontSize, 2);
 
     private static string WpfTimeRange(int period) => $"{8 + period:00}:00~{9 + period:00}:00";
 

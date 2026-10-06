@@ -180,7 +180,7 @@
                                                     BorderThickness="{StaticResource BorderThicknessThin}"
                                                     CornerRadius="{StaticResource RadiusCircle10}"
                                                     VerticalAlignment="Center">
-                                                    <FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="{Binding ForegroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding CheckmarkVisibility}" />
+                                                    <FontIcon Glyph="&#xE73E;" FontSize="{StaticResource IconSizeInline}" Foreground="{Binding ForegroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding CheckmarkVisibility}" />
                                                 </Border>
                                                 <TextBlock Grid.Column="1" Text="{Binding CourseName}" TextTrimming="CharacterEllipsis" Foreground="{Binding ForegroundBrush}" Style="{StaticResource BodyTextStyle}" />
                                                 <TextBlock Grid.Column="2" Text="{Binding BlockDisplay}" TextTrimming="CharacterEllipsis" Foreground="{Binding ForegroundBrush}" Style="{StaticResource BodyTextStyle}" />
@@ -193,7 +193,7 @@
                             </StackPanel>
 
                             <StackPanel Grid.Row="1" Spacing="{StaticResource Space8}">
-                                <TextBlock Text="등록된 Cross" Style="{StaticResource CaptionTextStyle}" />
+                                <TextBlock Text="등록된 교차 과목" Style="{StaticResource CaptionTextStyle}" />
                                 <ListView
                                     x:Name="ManualCrossGroupListView"
                                     MaxHeight="420"

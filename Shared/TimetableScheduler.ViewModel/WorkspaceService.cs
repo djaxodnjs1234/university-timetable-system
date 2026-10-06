@@ -187,7 +187,7 @@ public sealed class WorkspaceService
         if (_repo is null)
             throw new InvalidOperationException("세션 작업공간에서는 시간표 확정을 취소할 수 없습니다.");
         if (!string.Equals(FinalizedTimetableId, id, StringComparison.Ordinal))
-            throw new InvalidOperationException("현재 프로젝트의 확정 시간표만 확정을 취소할 수 있습니다.");
+            throw new InvalidOperationException("현재 프로젝트의 과거 시간표만 확정을 취소할 수 있습니다.");
 
         _repo.UnfinalizeSavedTimetable(ActiveProjectId, id);
         Reload();

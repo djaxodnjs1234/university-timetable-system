@@ -337,7 +337,7 @@ public sealed partial class ProfessorManagementPage : Page
         new()
         {
             Text = text,
-            FontSize = 13,
+            FontSize = UiScale.Font(13),
             FontWeight = FontWeights.SemiBold,
             Foreground = ThemeBrushes.Get(this, "InkSecondaryBrush"),
         };
@@ -368,7 +368,7 @@ public sealed partial class ProfessorManagementPage : Page
             Text = text,
             TextWrapping = TextWrapping.WrapWholeWords,
             Foreground = ThemeBrushes.Get(this, "ErrorBrush"),
-            FontSize = 12,
+            FontSize = UiScale.Font(12),
         };
 
     private async Task<bool> ConfirmAsync(string title, string message, string primaryButtonText)
@@ -463,7 +463,10 @@ public sealed partial class ProfessorManagementPage : Page
         }
 
         _context.InvalidateReadinessIssues();
-        RefreshList();
+        ProfessorSearchBox.Text = string.Empty;
+        RefreshList(addedProfessor?.Id, force: true);
+        if (ProfessorListView.SelectedItem is not null)
+            ProfessorListView.ScrollIntoView(ProfessorListView.SelectedItem);
         SuccessToastService.Show("교수가 추가되었습니다.");
     }
 

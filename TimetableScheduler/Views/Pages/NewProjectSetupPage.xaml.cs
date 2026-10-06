@@ -110,7 +110,7 @@ public sealed partial class NewProjectSetupPage : Page
             if (_request.Method == NewProjectStartMethod.Blank)
             {
                 SelectedStartMethodText.Text = "빈 프로젝트를 만들고 해당 프로젝트의 시간표 목록으로 이동합니다.";
-                SetupDataScopeText.Text = "교과목, 교수, 강의실, Cross 그룹, 재수강 조건은 모두 빈 상태에서 시작합니다.";
+                SetupDataScopeText.Text = "교과목, 교수, 강의실, 교차 과목 그룹, 재수강 조건은 모두 빈 상태에서 시작합니다.";
                 SetupDataStatusBadge.Value = "빈 프로젝트";
                 SetupDataStatusBadge.Variant = "Info";
                 return;
@@ -182,7 +182,7 @@ public sealed partial class NewProjectSetupPage : Page
                 $"교과목: {source.Courses.Count}개\n" +
                 $"교수: {source.Professors.Count}명 (불가 시간 {unavailableSlots}개)\n" +
                 $"강의실: {source.Rooms.Count}개\n" +
-                $"Cross 그룹: {source.CrossGroups.Count}개\n" +
+                $"교차 과목 그룹: {source.CrossGroups.Count}개\n" +
                 $"재수강 시나리오: {source.RetakeScenarios.Count}개";
             SetupDataStatusBadge.Value = "원본 데이터 복제";
             SetupDataStatusBadge.Variant = "Success";
@@ -191,7 +191,7 @@ public sealed partial class NewProjectSetupPage : Page
             CopyProfessorAvailabilityCheckBox.Content = $"교수 불가 시간 ({unavailableSlots})";
             CopyRoomsCheckBox.Content = $"강의실 ({source.Rooms.Count})";
             CopyRulesCheckBox.Content = "프로젝트별 시간·강의실 조건";
-            CopyCrossRelationsCheckBox.Content = $"Cross 그룹 ({source.CrossGroups.Count})";
+            CopyCrossRelationsCheckBox.Content = $"교차 과목 그룹 ({source.CrossGroups.Count})";
             CopyLunchPolicyCheckBox.Content = $"점심시간 정책 ({source.SchedulePolicy.LunchMode})";
             ShowAllCopyScopeItems();
         }

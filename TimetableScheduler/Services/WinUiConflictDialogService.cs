@@ -37,6 +37,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
         IReadOnlyList<ConflictItem> conflicts,
         IReadOnlyList<ValidationCheckItem> checks)
     {
+        checks = checks.Where(check => !check.IsNormal).ToArray();
         if (App.MainWindow?.Content is not FrameworkElement root || root.XamlRoot is null)
             return;
 
@@ -171,7 +172,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
         {
             Text = check.Name,
             FontFamily = (Microsoft.UI.Xaml.Media.FontFamily)Application.Current.Resources["AppFontRegular"],
-            FontSize = 14,
+            FontSize = UiScale.Font(14),
             FontWeight = FontWeights.Normal,
             TextWrapping = TextWrapping.Wrap,
         });
@@ -181,7 +182,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
             {
                 Text = check.CountText,
                 Foreground = ThemeBrushes.Get(themeSource, "InkMutedBrush"),
-                FontSize = 12,
+                FontSize = UiScale.Font(12),
                 Margin = new Thickness(8, 1, 0, 0),
                 VerticalAlignment = VerticalAlignment.Center,
             });
@@ -195,7 +196,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
                 Text = check.Detail,
                 Foreground = ThemeBrushes.Get(themeSource, "InkSecondaryBrush"),
                 FontFamily = (Microsoft.UI.Xaml.Media.FontFamily)Application.Current.Resources["AppFontRegular"],
-                FontSize = 12,
+                FontSize = UiScale.Font(12),
                 FontWeight = FontWeights.Normal,
                 Margin = new Thickness(0, 2, 0, 0),
                 TextWrapping = TextWrapping.Wrap,
@@ -238,7 +239,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
                 Foreground = ThemeBrushes.Get(themeSource, "InkSecondaryBrush"),
                 FontFamily = (Microsoft.UI.Xaml.Media.FontFamily)Application.Current.Resources["AppFontRegular"],
                 Margin = new Thickness(0, 0, 0, 6),
-                FontSize = 12,
+                FontSize = UiScale.Font(12),
                 FontWeight = FontWeights.Normal,
                 TextWrapping = TextWrapping.Wrap,
             });
@@ -251,7 +252,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
                 Text = "상세 위반 항목은 별도로 기록되지 않은 검증 항목입니다.",
                 Foreground = ThemeBrushes.Get(themeSource, "InkSecondaryBrush"),
                 FontFamily = (Microsoft.UI.Xaml.Media.FontFamily)Application.Current.Resources["AppFontRegular"],
-                FontSize = 12,
+                FontSize = UiScale.Font(12),
                 FontWeight = FontWeights.Normal,
                 TextWrapping = TextWrapping.Wrap,
             });
@@ -315,7 +316,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
             Text = label,
             Foreground = ThemeBrushes.Get(themeSource, "InkMutedBrush"),
             FontFamily = (Microsoft.UI.Xaml.Media.FontFamily)Application.Current.Resources["AppFontRegular"],
-            FontSize = 12,
+            FontSize = UiScale.Font(12),
             FontWeight = FontWeights.Normal,
             Margin = new Thickness(0, 0, 6, 0),
         });
@@ -324,7 +325,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
             Text = text,
             Foreground = ThemeBrushes.Get(themeSource, "InkBrush"),
             FontFamily = (Microsoft.UI.Xaml.Media.FontFamily)Application.Current.Resources["AppFontRegular"],
-            FontSize = 12,
+            FontSize = UiScale.Font(12),
             FontWeight = FontWeights.Normal,
             TextWrapping = TextWrapping.Wrap,
         };

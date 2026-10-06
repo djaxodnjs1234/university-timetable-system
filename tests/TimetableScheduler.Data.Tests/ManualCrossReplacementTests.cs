@@ -89,7 +89,7 @@ public sealed class ManualCrossReplacementTests
 
         var hover = manual.EvaluateCrossHover(target.Day, target.Period, target.Grade, target.SubColumnIdx, target.Assignment);
         Assert.False(hover.CanCreate);
-        Assert.Contains("이미 다른 크로스", hover.Reason);
+        Assert.Contains("이미 다른 교차 과목", hover.Reason);
 
         manual.HandleCrossAddRequested(target.Day, target.Period, target.Grade, target.SubColumnIdx, target.Assignment);
         Assert.True(Assert.Single(manual.WorkingCrossLinks).MatchesPair("WEB-2", "OTHER-1"));

@@ -49,6 +49,8 @@ public sealed partial class AutoScheduleFailurePage : Page
             FailureGuidanceText.Text = "중단은 준비 문제 건수에 포함하지 않습니다.";
             FailureRunLogText.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
             FailureIssueListView.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
+            FailureEmptyState.Title = "오류가 없습니다";
+            FailureEmptyState.Description = "사용자가 실행을 중단했습니다. 확인할 오류는 없습니다.";
             FailureEmptyState.Visibility = Microsoft.UI.Xaml.Visibility.Visible;
             return;
         }
@@ -88,6 +90,11 @@ public sealed partial class AutoScheduleFailurePage : Page
         FailureGuidanceText.Text = wasCancelled
             ? "실행 중단과 별개로 발견한 입력 문제입니다. 관련 입력을 확인하세요."
             : "영향을 받은 입력 데이터를 수정하고 준비 상태를 다시 확인한 뒤 자동 편성으로 돌아가세요.";
+        if (issues.Count == 0)
+        {
+            FailureEmptyState.Title = "오류가 없습니다";
+            FailureEmptyState.Description = "확인할 입력 오류나 경고가 없습니다.";
+        }
         FailureEmptyState.Visibility = issues.Count == 0 ? Microsoft.UI.Xaml.Visibility.Visible : Microsoft.UI.Xaml.Visibility.Collapsed;
         FailureIssueListView.Visibility = issues.Count == 0 ? Microsoft.UI.Xaml.Visibility.Collapsed : Microsoft.UI.Xaml.Visibility.Visible;
     }

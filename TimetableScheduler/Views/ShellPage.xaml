@@ -43,7 +43,8 @@
                         IsOpen="False"
                         IsClosable="False"
                         Severity="Success"
-                        Title="✓ 수정되었습니다." />
+                        Title="✓ 수정되었습니다."
+                        FontSize="{StaticResource CaptionSize}" />
                     <InfoBar
                         x:Name="NavigationErrorInfoBar"
                         Width="420"

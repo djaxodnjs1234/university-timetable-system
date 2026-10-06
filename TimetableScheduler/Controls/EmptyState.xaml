@@ -19,13 +19,13 @@
                     VerticalAlignment="Center" />
             </Border>
             <TextBlock
-                Text="{x:Bind Title}"
+                Text="{x:Bind Title, Mode=OneWay}"
                 Style="{StaticResource CardTitleTextStyle}"
                 HorizontalAlignment="Center"
                 TextAlignment="Center"
                 TextWrapping="WrapWholeWords" />
             <TextBlock
-                Text="{x:Bind Description}"
+                Text="{x:Bind Description, Mode=OneWay}"
                 Style="{StaticResource ExplanatoryTextStyle}"
                 HorizontalAlignment="Center"
                 TextAlignment="Center"

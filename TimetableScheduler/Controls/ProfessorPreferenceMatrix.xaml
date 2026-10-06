@@ -47,7 +47,7 @@
                                     <ItemsRepeater.Layout><UniformGridLayout MinItemWidth="48" MinItemHeight="34" MaximumRowsOrColumns="5" ItemsStretch="Fill" MinColumnSpacing="4" MinRowSpacing="4" /></ItemsRepeater.Layout>
                                     <ItemsRepeater.ItemTemplate>
                                         <DataTemplate x:DataType="vm:ProfessorPreferenceCell">
-                                            <Button Style="{StaticResource AvailabilityCellButtonStyle}" MinHeight="34" Padding="4,0" FontSize="11" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{x:Bind StateLabel, Mode=OneWay}"
+                                            <Button Style="{StaticResource AvailabilityCellButtonStyle}" MinHeight="34" Padding="4,0" FontSize="{StaticResource MicroSize}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{x:Bind StateLabel, Mode=OneWay}"
                                                     Tag="{x:Bind}"
                                                     Loaded="PreferenceCell_Loaded"
                                                     Unloaded="PreferenceCell_Unloaded"

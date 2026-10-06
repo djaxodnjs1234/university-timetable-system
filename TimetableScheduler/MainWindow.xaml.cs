@@ -19,6 +19,10 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         Title = "TIMETABLE AI";
         ApplyWindowChrome();
+        // Text/icon scale is fixed from this window's monitor before any page is created.
+        UiScale.Initialize(WindowNative.GetWindowHandle(this));
+        // Unstyled text inherits this instead of the WinUI 14px default.
+        RootFrame.FontSize = (double)Application.Current.Resources["ControlContentThemeFontSize"];
         _uiSettings.ColorValuesChanged += UiSettings_ColorValuesChanged;
         Closed += (_, _) => _uiSettings.ColorValuesChanged -= UiSettings_ColorValuesChanged;
         AppAppearanceSettings.ApplyTheme(this, AppAppearanceSettings.LoadTheme());
@@ -33,11 +37,11 @@ public sealed partial class MainWindow : Window
         var appWindow = AppWindow.GetFromWindowId(windowId);
         if (appWindow.Presenter is OverlappedPresenter presenter)
         {
-            presenter.PreferredMinimumWidth = 1024;
-            presenter.PreferredMinimumHeight = 720;
+            presenter.PreferredMinimumWidth = 1200;
+            presenter.PreferredMinimumHeight = 800;
         }
-        if (appWindow.Size.Width < 1024 || appWindow.Size.Height < 720)
-            appWindow.Resize(new Windows.Graphics.SizeInt32(Math.Max(1024, appWindow.Size.Width), Math.Max(720, appWindow.Size.Height)));
+        if (appWindow.Size.Width < 1200 || appWindow.Size.Height < 800)
+            appWindow.Resize(new Windows.Graphics.SizeInt32(Math.Max(1200, appWindow.Size.Width), Math.Max(800, appWindow.Size.Height)));
         var isWindowsThemeDark = AppAppearanceSettings.IsWindowsThemeDark();
         var iconFile = isWindowsThemeDark ? "app-dark.ico" : "app.ico";
         var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", iconFile);

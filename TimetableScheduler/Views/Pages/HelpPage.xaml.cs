@@ -77,7 +77,7 @@ public sealed partial class HelpPage : Page
             [
                 "시간표 조회에서 ‘최종 검증’을 누릅니다.",
                 "심각도, 규칙 코드, 대상으로 걸러 문제를 확인합니다.",
-                "오류가 0건이면 ‘확정’으로 프로젝트의 확정 시간표로 지정합니다.",
+                "오류가 0건이면 ‘확정’으로 프로젝트의 과거 시간표로 지정합니다.",
             ],
             "확정은 나중에 취소할 수 있으며, 취소 기록도 변경 이력에 남습니다."),
 
@@ -164,7 +164,7 @@ public sealed partial class HelpPage : Page
                 Child = new TextBlock
                 {
                     Text = (index + 1).ToString(),
-                    FontSize = 13,
+                    FontSize = UiScale.Font(13),
                     FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
                     Foreground = ThemeBrushesFor("PrimaryButtonForegroundBrush"),
                     HorizontalAlignment = HorizontalAlignment.Center,

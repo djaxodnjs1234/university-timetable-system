@@ -161,6 +161,6 @@ public sealed partial class StepIndicator : UserControl
         StepContainer.Padding = new Thickness(0);
         StepLabels.Spacing = 6;
         foreach (var text in new[] { Step1Text, Step2Text, Step3Text, Step4Text })
-            text.FontSize = 12;
+            text.FontSize = UiScale.Font(12);
     }
 }

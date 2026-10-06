@@ -87,7 +87,7 @@
                                                     IsEnabled="{Binding CanModify}"
                                                     Click="CloneSavedTimetableButton_Click"
                                                     AutomationProperties.Name="시간표 복제"
-                                                    ToolTipService.ToolTip="시간표 복제"><FontIcon Glyph="&#xE8C8;" FontSize="16" /></Button>
+                                                    ToolTipService.ToolTip="시간표 복제"><FontIcon Glyph="&#xE8C8;" FontSize="{StaticResource IconSizeControl}" /></Button>
                                                 <Button
                                                     Grid.Column="3"
                                                     Style="{StaticResource OutlineButtonStyle}"
@@ -95,7 +95,7 @@
                                                     IsEnabled="{Binding CanModify}"
                                                     Click="DeleteSavedTimetableButton_Click"
                                                     AutomationProperties.Name="시간표 삭제"
-                                                    ToolTipService.ToolTip="시간표 삭제"><FontIcon Glyph="&#xE74D;" FontSize="16" /></Button>
+                                                    ToolTipService.ToolTip="시간표 삭제"><FontIcon Glyph="&#xE74D;" FontSize="{StaticResource IconSizeControl}" /></Button>
                                         </Grid>
                                     </DataTemplate>
                                 </ListView.ItemTemplate>

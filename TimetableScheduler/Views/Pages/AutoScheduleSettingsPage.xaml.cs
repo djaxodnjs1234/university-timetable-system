@@ -230,7 +230,7 @@ public sealed partial class AutoScheduleSettingsPage : Page
                 : new ManualCrossCourseListItem(
                     option,
                     false,
-                    "이미 등록되었거나 Cross 등록 조건을 만족하지 않는 과목입니다.",
+                    "이미 등록되었거나 교차 과목 조건을 만족하지 않는 과목입니다.",
                     false);
         }
 
@@ -240,7 +240,7 @@ public sealed partial class AutoScheduleSettingsPage : Page
             return new ManualCrossCourseListItem(
                 option,
                 validation.CanAdd,
-                validation.CanAdd ? "" : "선택한 과목과 Cross로 묶을 수 없습니다.",
+                validation.CanAdd ? "" : "선택한 과목과 교차 과목으로 묶을 수 없습니다.",
                 false);
         }
 
@@ -275,7 +275,7 @@ public sealed partial class AutoScheduleSettingsPage : Page
         DeleteManualCrossButton.IsEnabled = canDelete;
         ToolTipService.SetToolTip(
             DeleteManualCrossButton,
-            canDelete ? "선택한 Cross를 삭제합니다." : "삭제할 Cross를 선택하세요.");
+            canDelete ? "선택한 교차 과목을 삭제합니다." : "삭제할 교차 과목을 선택하세요.");
     }
 
     private void ManualCrossGradeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -338,15 +338,15 @@ public sealed partial class AutoScheduleSettingsPage : Page
     {
         if (ManualCrossGroupListView.SelectedItem is not ManualCrossGroupOption selected)
         {
-            ManualCrossStatusText.Text = "삭제할 Cross를 선택하세요.";
+            ManualCrossStatusText.Text = "삭제할 교차 과목을 선택하세요.";
             UpdateManualCrossActionState();
             return;
         }
 
         var deleted = _manualCrossManager.DeleteCrossGroup(selected.Id);
         ManualCrossStatusText.Text = deleted
-            ? "선택한 Cross를 삭제했습니다."
-            : "삭제할 Cross를 찾을 수 없습니다.";
+            ? "선택한 교차 과목을 삭제했습니다."
+            : "삭제할 교차 과목을 찾을 수 없습니다.";
         RebuildManualCrossSection(resetCourseSelection: true);
         if (deleted)
             RefreshAfterManualCrossChange();

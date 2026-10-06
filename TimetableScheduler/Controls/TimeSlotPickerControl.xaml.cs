@@ -163,7 +163,7 @@ public sealed partial class TimeSlotPickerControl : UserControl
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
                 TextAlignment = TextAlignment.Center,
-                FontSize = fontSize,
+                FontSize = UiScale.Font(fontSize),
                 FontWeight = fontWeight,
                 Foreground = HeaderForeground,
             },
@@ -187,7 +187,7 @@ public sealed partial class TimeSlotPickerControl : UserControl
                 Text = "점심",
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
-                FontSize = 9,
+                FontSize = UiScale.Font(9),
                 Foreground = HeaderForeground,
             };
         }
@@ -200,7 +200,7 @@ public sealed partial class TimeSlotPickerControl : UserControl
             Text = "×",
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
-            FontSize = 22,
+            FontSize = UiScale.Font(22),
             FontWeight = FontWeights.SemiBold,
             Foreground = SelectedStroke,
         };

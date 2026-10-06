@@ -168,7 +168,7 @@ public sealed partial class CourseManagementPage : Page
         panel.Children.Add(new TextBlock
         {
             Text = "분반 수",
-            FontSize = 12,
+            FontSize = UiScale.Font(12),
             FontWeight = FontWeights.SemiBold,
             VerticalAlignment = VerticalAlignment.Center,
         });
@@ -726,7 +726,7 @@ public sealed partial class CourseManagementPage : Page
         panel.Children.Add(new TextBlock
         {
             Text = label,
-            FontSize = 13,
+            FontSize = UiScale.Font(13),
             Foreground = ThemeBrushes.Get(this, "InkSecondaryBrush"),
         });
         panel.Children.Add(editor);
@@ -768,7 +768,7 @@ public sealed partial class CourseManagementPage : Page
         new()
         {
             Text = text,
-            FontSize = 13,
+            FontSize = UiScale.Font(13),
             FontWeight = FontWeights.SemiBold,
             Foreground = ThemeBrushes.Get(this, "InkSecondaryBrush"),
         };
@@ -779,7 +779,7 @@ public sealed partial class CourseManagementPage : Page
             Text = text,
             TextWrapping = TextWrapping.WrapWholeWords,
             Foreground = ThemeBrushes.Get(this, "ErrorBrush"),
-            FontSize = 12,
+            FontSize = UiScale.Font(12),
         };
 
     // The inspector card around this panel is already the white surface, so sections are
@@ -926,11 +926,18 @@ public sealed partial class CourseManagementPage : Page
         if (await dialog.ShowAsync() != ContentDialogResult.Primary && !submittedByEnter)
             return;
 
+        var courseIds = Input.Workspace.Courses
+            .Select(course => course.Id)
+            .ToHashSet(StringComparer.Ordinal);
         Input.SelectCourseCommand.Execute(null);
         Input.NewName = nameTextBox.Text.Trim();
         Execute(Input.AddNewCommand, null);
+        var addedCourse = Input.Workspace.Courses.FirstOrDefault(course => !courseIds.Contains(course.Id));
         _context.InvalidateReadinessIssues();
-        RefreshList();
+        CourseSearchBox.Text = string.Empty;
+        RefreshList(addedCourse is null ? null : DomainHelpers.BaseId(addedCourse.Id), force: true);
+        if (CourseListView.SelectedItem is not null)
+            CourseListView.ScrollIntoView(CourseListView.SelectedItem);
         SuccessToastService.Show("교과목이 추가되었습니다.");
     }
 

@@ -380,7 +380,7 @@ public sealed partial class RoomManagementPage : Page
         new()
         {
             Text = text,
-            FontSize = 13,
+            FontSize = UiScale.Font(13),
             FontWeight = FontWeights.SemiBold,
             Foreground = ThemeBrushes.Get(this, "InkSecondaryBrush"),
         };
@@ -411,7 +411,7 @@ public sealed partial class RoomManagementPage : Page
             Text = text,
             TextWrapping = TextWrapping.WrapWholeWords,
             Foreground = ThemeBrushes.Get(this, "ErrorBrush"),
-            FontSize = 12,
+            FontSize = UiScale.Font(12),
         };
 
     private async Task<bool> ConfirmAsync(string title, string message, string primaryButtonText)
@@ -489,11 +489,18 @@ public sealed partial class RoomManagementPage : Page
         if (await dialog.ShowAsync() != ContentDialogResult.Primary && !submittedByEnter)
             return;
 
+        var roomIds = Input.Workspace.Rooms
+            .Select(room => room.Id)
+            .ToHashSet(StringComparer.Ordinal);
         Input.SelectRoomCommand.Execute(null);
         Input.NewName = nameTextBox.Text.Trim();
         Execute(Input.AddNewCommand, null);
+        var addedRoom = Input.Workspace.Rooms.FirstOrDefault(room => !roomIds.Contains(room.Id));
         _context.InvalidateReadinessIssues();
-        RefreshList();
+        RoomSearchBox.Text = string.Empty;
+        RefreshList(addedRoom?.Id, force: true);
+        if (RoomListView.SelectedItem is not null)
+            RoomListView.ScrollIntoView(RoomListView.SelectedItem);
         SuccessToastService.Show("강의실이 추가되었습니다.");
     }
 

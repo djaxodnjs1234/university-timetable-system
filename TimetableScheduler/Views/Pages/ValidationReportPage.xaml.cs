@@ -164,9 +164,9 @@ public sealed partial class ValidationReportPage : Page
         FinalizationStatusText.Text = hasErrors
             ? "오류를 해결한 뒤 확정할 수 있습니다."
             : string.Equals(finalizedTimetableId, timetable.Id, StringComparison.Ordinal)
-                ? "이 프로젝트의 확정 시간표입니다."
+                ? "이 프로젝트의 과거 시간표입니다."
                 : !string.IsNullOrWhiteSpace(finalizedTimetableId)
-                    ? "이 프로젝트에는 이미 다른 확정 시간표가 있습니다."
+                    ? "이 프로젝트에는 이미 다른 과거 시간표가 있습니다."
                     : "오류가 없어 확정할 수 있습니다.";
     }
 

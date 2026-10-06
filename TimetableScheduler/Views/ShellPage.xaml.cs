@@ -150,7 +150,6 @@ public sealed partial class ShellPage : Page
 
         // The title bar no longer spans the window; it only gets the content column.
         ShellTitleBar.SetAvailableWidth(e.NewSize.Width - SidebarColumn.Width.Value);
-        ResponsiveTypography.Apply((UIElement)sender, e.NewSize.Width + SidebarColumn.Width.Value);
     }
 
     /// <summary>
@@ -197,10 +196,6 @@ public sealed partial class ShellPage : Page
     private void NavigationService_Navigated(object? sender, NavigationChangedEventArgs e)
     {
         ApplyShellChrome(e.RouteKey);
-        DispatcherQueue.TryEnqueue(() => ResponsiveTypography.Apply(
-            ShellBody,
-            ShellBody.ActualWidth + SidebarColumn.Width.Value,
-            force: true));
     }
 
     private void ApplyShellChrome(string? routeKey)

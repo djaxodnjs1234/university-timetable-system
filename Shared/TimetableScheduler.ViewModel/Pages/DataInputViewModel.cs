@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -343,7 +343,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     {
         if (_selectedCrossCandidateIds.Count != 2)
         {
-            CrossStatusMessage = "Cross는 과목 2개만 선택할 수 있습니다.";
+            CrossStatusMessage = "교차 과목을 만들려면 과목 두 개를 선택하세요.";
             return;
         }
         var chosen = _selectedCrossCandidateIds.ToList();
@@ -351,21 +351,21 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         var groups = CourseBaseGroups();
         if (chosen.Any(id => !groups.TryGetValue(id, out var courses) || courses.Count < 2))
         {
-            CrossStatusMessage = "Cross는 분반이 2개 이상인 과목만 선택할 수 있습니다.";
+            CrossStatusMessage = "분반이 2개 이상인 과목만 교차 과목으로 묶을 수 있습니다.";
             return;
         }
 
         var sectionCounts = chosen.Select(id => groups[id].Count).Distinct().ToList();
         if (sectionCounts.Count > 1)
         {
-            CrossStatusMessage = "Cross로 묶으려면 각 과목의 분반 수가 같아야 합니다.";
+            CrossStatusMessage = "교차 과목으로 묶으려면 각 과목의 분반 수가 같아야 합니다.";
             return;
         }
 
         var hours = chosen.Select(id => groups[id][0].HoursPerWeek).Distinct().ToList();
         if (hours.Count > 1)
         {
-            CrossStatusMessage = "Cross로 묶으려면 총 시수가 동일해야 합니다.";
+            CrossStatusMessage = "교차 과목으로 묶으려면 총 시수가 동일해야 합니다.";
             return;
         }
 
@@ -377,7 +377,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         {
             var detail = string.Join(", ", chosen.Select(id =>
                 $"{id}: {FormatBlockStructure(EffectiveBlocks(groups[id][0]))}"));
-            CrossStatusMessage = $"Cross로 묶으려면 블록구조가 같아야 합니다. ({detail})";
+            CrossStatusMessage = $"교차 과목으로 묶으려면 블록 구조가 같아야 합니다. ({detail})";
             return;
         }
 
@@ -388,7 +388,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
             .ToList();
         if (alreadyUsed.Count > 0)
         {
-            CrossStatusMessage = $"이미 다른 Cross에 속한 과목이 있습니다: {string.Join(", ", alreadyUsed)}";
+            CrossStatusMessage = $"이미 다른 교차 과목에 속한 과목이 있습니다: {string.Join(", ", alreadyUsed)}";
             return;
         }
 
@@ -396,8 +396,8 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         if (sharedFixedRooms.Count > 0)
         {
             CrossStatusMessage =
-                $"IE-039: Cross를 추가할 수 없습니다. 선택한 두 과목이 공통 고정 강의실({string.Join(", ", sharedFixedRooms)})을 사용합니다. " +
-                "Cross는 두 과목을 같은 시간에 배치하므로 같은 강의실을 동시에 사용할 수 없습니다. " +
+                $"IE-039: 교차 과목을 추가할 수 없습니다. 선택한 두 과목이 공통 고정 강의실({string.Join(", ", sharedFixedRooms)})을 사용합니다. " +
+                "교차 과목은 두 과목을 같은 시간에 배치하므로 같은 강의실을 동시에 사용할 수 없습니다. " +
                 "둘 중 하나의 고정강의실을 다른 강의실로 바꾸거나 고정강의실을 비운 뒤 다시 추가하세요.";
             return;
         }
@@ -421,7 +421,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         }
 
         _workspace.AddCrossGroup(cross);
-        CrossStatusMessage = "Cross를 추가했습니다.";
+        CrossStatusMessage = "교차 과목을 추가했습니다.";
         RebuildCrossManager(clearCandidateSelection: true);
         RebuildCourseGroups();
     }
@@ -458,7 +458,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     {
         if (item is null) return;
         _workspace.DeleteCrossGroup(item.Id);
-        CrossStatusMessage = "선택한 Cross를 삭제했습니다.";
+        CrossStatusMessage = "선택한 교차 과목을 삭제했습니다.";
         SelectedCrossGroup = null;
         RebuildCrossManager();
         RebuildCourseGroups();
@@ -1739,7 +1739,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
                             itemToUncheck.IsChecked = false;
                             _selectedCrossCandidateIds.Remove(id);
                         }
-                        CrossStatusMessage = "Cross는 최대 2개의 과목만 선택할 수 있습니다.";
+                        CrossStatusMessage = "교차 과목은 최대 두 과목까지 선택할 수 있습니다.";
                     }
                     else
                     {
@@ -1759,7 +1759,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
 
         UpdateCrossCandidateEnabledState();
 
-        if (_selectedCrossCandidateIds.Count == 2 && CrossStatusMessage == "Cross는 최대 2개의 과목만 선택할 수 있습니다.")
+        if (_selectedCrossCandidateIds.Count == 2 && CrossStatusMessage == "교차 과목은 최대 두 과목까지 선택할 수 있습니다.")
             CrossStatusMessage = "";
     }
 
@@ -2368,7 +2368,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     }
 
     private static string InfeasibleFallbackMessage() =>
-        "INFEASIBLE: GE-025: 해를 찾지 못했습니다. 대부분 시간 고정, 교수 불가시간, 불가 강의실, 고정 강의실, Cross, 재수강 조건이 너무 빡빡할 때 발생합니다. 수정 후보: 시간 고정 해제, 교수 불가시간 축소, 불가/고정 강의실 완화, Cross/재수강 조건 축소 후 다시 생성해 보세요.";
+        "INFEASIBLE: GE-025: 해를 찾지 못했습니다. 대부분 시간 고정, 교수 불가시간, 불가 강의실, 고정 강의실, 교차 과목, 재수강 조건이 너무 빡빡할 때 발생합니다. 수정 후보: 시간 고정 해제, 교수 불가시간 축소, 불가/고정 강의실 완화, 교차 과목/재수강 조건 축소 후 다시 생성해 보세요.";
 
     private IReadOnlyList<string> GetUnsavedEditLabels() =>
         CourseGroups.Where(item => item.IsEditing)

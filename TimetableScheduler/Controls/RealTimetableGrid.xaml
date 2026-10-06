@@ -11,7 +11,7 @@
             <TextBlock
                 x:Name="TitleText"
                 Text="시간표"
-                FontSize="18"
+                FontSize="{StaticResource SectionTitleSize}"
                 FontWeight="SemiBold" />
             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                 <StackPanel x:Name="GradeLegendPanel" Orientation="Horizontal" Spacing="12" />

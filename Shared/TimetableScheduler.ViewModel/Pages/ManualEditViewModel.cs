@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Text.RegularExpressions;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -22,15 +22,15 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     private const string OneHourAboveTwoHourBlockedReason =
         "블록 시간 제약: 같은 과목·같은 분반의 1시간 수업 바로 아래에는 2시간 이상 블록을 배치할 수 없습니다.";
     private const string CrossDisplayColumnBlockedReason =
-        "Cross 표시용 열에는 일반 이동할 수 없습니다.";
+        "교차 과목 전용 열에는 일반 이동할 수 없습니다.";
     private const string BlockRangeOverlapBlockedReason =
         "수업 블록의 전체 점유 범위가 다른 수업과 겹칩니다.";
     private const string FixedTimeUnlockRequiredReason =
         "고정시간 과목은 고정 해제 후 이동할 수 있습니다.";
     private const string CrossDurationMismatchReason =
-        "서로 다른 길이의 수업은 Cross할 수 없습니다.";
+        "길이가 다른 수업은 교차 과목으로 묶을 수 없습니다.";
     private const string CrossTimeRangeMismatchReason =
-        "같은 수업시간의 수업끼리만 Cross할 수 있습니다.";
+        "수업 시간이 같은 수업끼리만 교차 과목으로 묶을 수 있습니다.";
     private static readonly Regex ConstraintCodeRegex = new(
         @"(?:\[(?:HC|SC)-?\d+\]\s*)?\b(?:HC|SC)-?\d+\b\s*(?:[:\-–]\s*)?",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
@@ -1624,7 +1624,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             SaveName = timetable.Name;
             StatusMessage = ignored == 0
                 ? $"저장된 시간표 '{timetable.Name}'을(를) 수정 모드로 열었습니다."
-                : $"저장된 시간표 '{timetable.Name}'을(를) 수정 모드로 열었습니다. 일부 Cross 관계 {ignored}건은 유효하지 않아 불러오지 않았습니다.";
+                : $"저장된 시간표 '{timetable.Name}'을(를) 수정 모드로 열었습니다. 일부 교차 과목 관계 {ignored}건은 유효하지 않아 불러오지 않았습니다.";
         }
         finally
         {
@@ -1680,7 +1680,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         {
             var selectedKey = BuildManualCrossAssignmentKey(SelectedAssignment, SelectedDay ?? day, SelectedPeriod ?? period);
             if (TryMoveSelectedTo(day, period, grade, subColumnIdx))
-                RemoveCrossForAssignment(selectedKey, "빈 칸 이동으로 기존 크로스가 해제되었습니다.", recordUndo: false);
+                RemoveCrossForAssignment(selectedKey, "빈 칸으로 이동하여 기존 교차 과목 연결을 해제했습니다.", recordUndo: false);
             return;
         }
 
@@ -1721,7 +1721,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                 selectedPeriod))
             return Exit(CrossHoverState.Hidden("현재 선택한 수업입니다."), "same-moving-cell");
         if (target.Grade != SelectedAssignment.Grade)
-            return Exit(CrossHoverState.Hidden("같은 학년 수업끼리만 크로스를 만들 수 있습니다."), "different-grade");
+            return Exit(CrossHoverState.Hidden("같은 학년 수업끼리만 교차 과목으로 묶을 수 있습니다."), "different-grade");
         if (!TryNormalizeCrossTarget(target, day, period, grade, subColumnIdx, out var normalizedTarget))
             return Exit(CrossHoverState.Hidden(CrossTimeRangeMismatchReason), "normalize-target-failed");
         target = normalizedTarget.Assignment;
@@ -1739,9 +1739,9 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         if (ManualCrossAssignmentMatches(selectedKey, targetKey))
             return Exit(CrossHoverState.Hidden("현재 선택한 수업입니다."), "same-assignment-key");
         if (IsAlreadyCrossed(selectedKey, targetKey))
-            return Exit(CrossHoverState.Hidden("이미 크로스가 설정된 수업입니다."), "already-crossed-pair");
+            return Exit(CrossHoverState.Hidden("이미 교차 과목으로 묶인 수업입니다."), "already-crossed-pair");
         if (IsAssignmentAlreadyCrossed(targetKey))
-            return Exit(CrossHoverState.Hidden("대상 수업은 이미 다른 크로스에 포함되어 있습니다."), "target-already-crossed");
+            return Exit(CrossHoverState.Hidden("대상 수업은 이미 다른 교차 과목에 포함되어 있습니다."), "target-already-crossed");
         var replacedLink = _workingCrossLinks.FirstOrDefault(link => link.Contains(selectedKey));
         var reasons = ValidateCrossMoveWithProvisionalLink(SelectedAssignment, target, day, period, grade, subColumnIdx, replacedLink);
         if (reasons.Count > 0)
@@ -1773,7 +1773,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                 sourcePeriod))
             return Exit(CrossHoverState.Hidden("현재 선택한 수업입니다."), "same-moving-cell");
         if (target.Grade != source.Grade)
-            return Exit(CrossHoverState.Hidden("같은 학년 수업끼리만 크로스를 만들 수 있습니다."), "different-grade");
+            return Exit(CrossHoverState.Hidden("같은 학년 수업끼리만 교차 과목으로 묶을 수 있습니다."), "different-grade");
         if (!TryNormalizeCrossTarget(target, targetDay, targetPeriod, targetGrade, targetSubColumnIdx, out var normalizedTarget))
             return Exit(CrossHoverState.Hidden(CrossTimeRangeMismatchReason), "normalize-target-failed");
         target = normalizedTarget.Assignment;
@@ -1789,9 +1789,9 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         if (ManualCrossAssignmentMatches(sourceKey, targetKey))
             return Exit(CrossHoverState.Hidden("현재 선택한 수업입니다."), "same-assignment-key");
         if (IsAlreadyCrossed(sourceKey, targetKey))
-            return Exit(CrossHoverState.Hidden("이미 크로스가 설정된 수업입니다."), "already-crossed-pair");
+            return Exit(CrossHoverState.Hidden("이미 교차 과목으로 묶인 수업입니다."), "already-crossed-pair");
         if (IsAssignmentAlreadyCrossed(targetKey))
-            return Exit(CrossHoverState.Hidden("대상 수업은 이미 다른 크로스에 포함되어 있습니다."), "target-already-crossed");
+            return Exit(CrossHoverState.Hidden("대상 수업은 이미 다른 교차 과목에 포함되어 있습니다."), "target-already-crossed");
         // This method is called for every cell the pointer crosses during a drag.
         // The complete conflict check runs in HandleCrossDrop after the user drops.
         return Exit(CrossHoverState.Available(), "available");
@@ -4055,7 +4055,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         PushUndoSnapshot(snapshot);
         var warning = GetSoftWarning(targetDay, targetPeriod);
         StatusMessage = removedLinks > 0
-            ? $"{movedCourseName} 이동 완료 — {DayName(targetDay)} {targetPeriod}교시. 기존 크로스가 해제되었습니다."
+            ? $"{movedCourseName} 이동 완료 — {DayName(targetDay)} {targetPeriod}교시. 기존 교차 과목 연결을 해제했습니다."
             : warning == null
             ? $"{movedCourseName} 이동 완료 — {DayName(targetDay)} {targetPeriod}교시"
             : $"{movedCourseName} 이동 완료 — {DayName(targetDay)} {targetPeriod}교시. {warning}";
@@ -4097,7 +4097,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         PushUndoSnapshot(snapshot);
         var removedLinks = RemoveInvalidCrossesAfterMove();
         StatusMessage = $"{selectedCourseName} ↔ {targetCourseName} 위치를 교환했습니다."
-            + (removedLinks > 0 ? " 기존 크로스가 해제되었습니다." : "");
+            + (removedLinks > 0 ? " 기존 교차 과목 연결을 해제했습니다." : "");
         ClearSelectionCore();
         return true;
     }
@@ -4477,7 +4477,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             target,
             out _);
         return reason == null
-            ? CrossHoverState.Available("크로스 가능: 보관함 블럭을 이 시간에 넣고 대상 수업과 Cross를 만듭니다.")
+            ? CrossHoverState.Available("교차 과목 가능: 보관함 블록을 이 시간에 넣어 대상 수업과 교차 과목으로 묶습니다.")
             : CrossHoverState.Hidden(reason);
     }
 
@@ -4519,7 +4519,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         PushUndoSnapshot(snapshot);
         StatusMessage = $"{item.Title} 블럭을 {DayName(targetDay)} {FormatPeriodRange(targetPeriod, targetPeriod + item.RowSpan - 1)}에 넣고 "
             + $"{targetStagedBlock.Title} 블럭을 보관함으로 뺐습니다."
-            + (removedLinks > 0 ? " 기존 크로스가 해제되었습니다." : "");
+            + (removedLinks > 0 ? " 기존 교차 과목 연결을 해제했습니다." : "");
         return true;
     }
 
@@ -4565,7 +4565,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         MarkUserEditedAfterLoad();
         Rerender();
         PushUndoSnapshot(snapshot);
-        StatusMessage = $"크로스가 설정되었습니다: {CourseSectionDisplayName(item.Assignment)} ↔ {CourseSectionDisplayName(normalizedTarget.Assignment)}";
+        StatusMessage = $"교차 과목으로 묶었습니다: {CourseSectionDisplayName(item.Assignment)} ↔ {CourseSectionDisplayName(normalizedTarget.Assignment)}";
         return true;
     }
 
@@ -4745,7 +4745,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         if (ManualCrossAssignmentMatches(stagedKey, targetKey))
             return "현재 선택한 수업입니다.";
         if (IsAlreadyCrossed(stagedKey, targetKey))
-            return "이미 크로스가 설정된 수업입니다.";
+            return "이미 교차 과목으로 묶인 수업입니다.";
         if (!TryBuildPlacedCandidate(item, normalizedTarget.Day, normalizedTarget.Period, out _, out var candidateReason))
             return candidateReason;
 
@@ -4765,7 +4765,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         var effectiveGrade = assignment.Grade > 0 ? assignment.Grade : targetGrade;
         if (target.Grade != effectiveGrade)
             return requireCrossReady
-                ? "같은 학년 수업끼리만 크로스를 만들 수 있습니다."
+                ? "같은 학년 수업끼리만 교차 과목으로 묶을 수 있습니다."
                 : "보관한 블럭은 같은 학년 칸에만 넣을 수 있습니다.";
 
         if (!string.IsNullOrWhiteSpace(assignment.AssignmentId)
@@ -8545,17 +8545,17 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         var targetKey = BuildManualCrossAssignmentKey(target, day, targetPeriod);
         if (ManualCrossAssignmentMatches(selectedKey, targetKey))
         {
-            reason = "같은 수업끼리는 크로스를 만들 수 없습니다.";
+            reason = "같은 수업끼리는 교차 과목으로 묶을 수 없습니다.";
             return false;
         }
         if (IsAlreadyCrossed(selectedKey, targetKey))
         {
-            reason = "이미 크로스가 설정된 수업입니다.";
+            reason = "이미 교차 과목으로 묶인 수업입니다.";
             return false;
         }
         if (IsAssignmentAlreadyCrossed(targetKey))
         {
-            reason = "대상 수업은 이미 다른 크로스에 포함되어 있습니다.";
+            reason = "대상 수업은 이미 다른 교차 과목에 포함되어 있습니다.";
             return false;
         }
         var replacedLink = _workingCrossLinks.FirstOrDefault(link => link.Contains(selectedKey));
@@ -8620,7 +8620,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                     _workingCrossLinks.Remove(provisionalLink);
                 if (replacedLink != null)
                     _workingCrossLinks.Add(replacedLink);
-                reason = moveReasons.FirstOrDefault() ?? "크로스 이동을 완료할 수 없습니다.";
+                reason = moveReasons.FirstOrDefault() ?? "교차 과목 이동을 완료할 수 없습니다.";
                 return false;
             }
         }
@@ -8636,7 +8636,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         OnPropertyChanged(nameof(SelectedSlotDisplayText));
         NotifySelectionDetailChanged();
         Grid.SetEditState(_selectedGridCell, BuildMoveStates(selected, day, targetPeriod));
-        StatusMessage = $"크로스가 설정되었습니다: {CourseSectionDisplayName(selected)} ↔ {CourseSectionDisplayName(target)}";
+        StatusMessage = $"교차 과목으로 묶었습니다: {CourseSectionDisplayName(selected)} ↔ {CourseSectionDisplayName(target)}";
         ClearSelectionCore();
         reason = "";
         return true;
@@ -9182,7 +9182,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
             if (ManualCrossAssignmentMatches(sourceEndpoint.Value.Key, targetEndpoint.Value.Key))
             {
-                _ignoredSavedCrossLinkReasons.Add($"{row.SourceCourseId} ↔ {row.TargetCourseId}: 같은 수업끼리는 Cross pair를 만들 수 없습니다.");
+                _ignoredSavedCrossLinkReasons.Add($"{row.SourceCourseId} ↔ {row.TargetCourseId}: 같은 수업끼리는 교차 과목 쌍을 만들 수 없습니다.");
                 ignored++;
                 continue;
             }
@@ -9191,7 +9191,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                 continue;
             if (_workingCrossLinks.Any(link => link.Contains(sourceEndpoint.Value.Key) || link.Contains(targetEndpoint.Value.Key)))
             {
-                _ignoredSavedCrossLinkReasons.Add($"{row.SourceCourseId} ↔ {row.TargetCourseId}: 이미 다른 Cross에 포함된 수업입니다.");
+                _ignoredSavedCrossLinkReasons.Add($"{row.SourceCourseId} ↔ {row.TargetCourseId}: 이미 다른 교차 과목에 포함된 수업입니다.");
                 ignored++;
                 continue;
             }
@@ -9597,7 +9597,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         int? sourcePeriod = null)
     {
         if (targetGrade != selected.Grade || target.Grade != selected.Grade)
-            return new[] { "같은 학년 수업끼리만 크로스를 만들 수 있습니다." };
+            return new[] { "같은 학년 수업끼리만 교차 과목으로 묶을 수 있습니다." };
         var selectedDay = sourceDay ?? SelectedDay ?? targetDay;
         var selectedPeriod = sourcePeriod ?? SelectedPeriod ?? targetPeriod;
         if (!TryNormalizeCrossTarget(target, targetDay, targetPeriod, targetGrade, targetSubColumnIdx, out var normalizedTarget))

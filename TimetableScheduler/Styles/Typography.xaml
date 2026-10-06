@@ -18,16 +18,7 @@
     <FontFamily x:Key="AppFontFamily">ms-appx:///Assets/Fonts/Pretendard-Regular.otf#Pretendard</FontFamily>
     <FontFamily x:Key="ContentControlThemeFontFamily">ms-appx:///Assets/Fonts/Pretendard-Regular.otf#Pretendard</FontFamily>
 
-    <x:Double x:Key="DisplaySize">34</x:Double>
-    <x:Double x:Key="PageTitleSize">30</x:Double>
-    <x:Double x:Key="SectionTitleSize">18</x:Double>
-    <x:Double x:Key="CardTitleSize">20</x:Double>
-    <x:Double x:Key="BodySize">15</x:Double>
-    <x:Double x:Key="BodyStrongSize">15</x:Double>
-    <x:Double x:Key="LabelSize">14</x:Double>
-    <x:Double x:Key="CaptionSize">13</x:Double>
-    <x:Double x:Key="MetricValueSize">28</x:Double>
-    <x:Double x:Key="CodeSize">13</x:Double>
+    <!-- Font sizes live in Sizes.xaml (scaled at startup by UiScale). -->
 
     <!-- Weight budget: bold ~5%, regular ~25%, light ~40%, extra-light ~30%. -->
     <Style x:Key="AppTextBaseStyle" TargetType="TextBlock">

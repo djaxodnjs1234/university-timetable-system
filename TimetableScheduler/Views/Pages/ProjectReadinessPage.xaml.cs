@@ -116,13 +116,13 @@ public sealed partial class ProjectReadinessPage : Page
                 ? new FontIcon
             {
                 Glyph = "",
-                FontSize = 12,
+                FontSize = UiScale.Font(12),
                 Foreground = ThemeBrushes.Get(this, "InkMutedBrush"),
             }
                 : new TextBlock
                 {
                     Text = "!",
-                    FontSize = 17,
+                    FontSize = UiScale.Font(17),
                     FontWeight = Microsoft.UI.Text.FontWeights.Bold,
                     Foreground = ThemeBrushes.Get(this, "InkOnAccentBrush"),
                     HorizontalAlignment = HorizontalAlignment.Center,

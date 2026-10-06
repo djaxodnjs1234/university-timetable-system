@@ -96,7 +96,7 @@ public sealed class ManualCrossManager
         if (string.IsNullOrWhiteSpace(secondBaseId))
             return ManualCrossValidationResult.Error("두 번째 과목을 선택하세요.");
         if (string.Equals(firstBaseId, secondBaseId, StringComparison.Ordinal))
-            return ManualCrossValidationResult.Error("서로 다른 두 과목만 Cross할 수 있습니다.");
+            return ManualCrossValidationResult.Error("서로 다른 과목 두 개를 선택하세요.");
 
         var groups = CourseBaseGroups();
         if (!groups.TryGetValue(firstBaseId, out var firstGroup) ||
@@ -104,24 +104,24 @@ public sealed class ManualCrossManager
             return ManualCrossValidationResult.Error("선택한 과목을 찾을 수 없습니다.");
 
         if (firstGroup.Count < 2 || secondGroup.Count < 2)
-            return ManualCrossValidationResult.Error("Cross는 분반이 2개 이상인 과목만 선택할 수 있습니다.");
+            return ManualCrossValidationResult.Error("분반이 2개 이상인 과목만 교차 과목으로 묶을 수 있습니다.");
 
         var allGrades = firstGroup.Concat(secondGroup)
             .Select(course => course.Grade)
             .Distinct()
             .ToList();
         if (allGrades.Count != 1 || !IsCrossCandidateGrade(allGrades[0]))
-            return ManualCrossValidationResult.Error("같은 학년 과목끼리만 Cross할 수 있습니다.");
+            return ManualCrossValidationResult.Error("같은 학년 과목끼리만 교차 과목으로 묶을 수 있습니다.");
 
         if (firstGroup.Count != secondGroup.Count)
-            return ManualCrossValidationResult.Error("Cross로 묶으려면 각 과목의 분반 수가 같아야 합니다.");
+            return ManualCrossValidationResult.Error("교차 과목으로 묶으려면 각 과목의 분반 수가 같아야 합니다.");
 
         var hourMismatch = FirstMismatchedPair(
             firstGroup,
             secondGroup,
             (left, right) => left.HoursPerWeek != right.HoursPerWeek);
         if (hourMismatch != null)
-            return ManualCrossValidationResult.Error("Cross로 묶으려면 총 시수가 동일해야 합니다.");
+            return ManualCrossValidationResult.Error("교차 과목으로 묶으려면 총 시수가 동일해야 합니다.");
 
         var blockMismatch = FirstMismatchedPair(
             firstGroup,
@@ -132,7 +132,7 @@ public sealed class ManualCrossManager
             var detail =
                 $"{CourseSectionLabel(blockMismatch.Value.Left)}: {FormatBlockStructure(EffectiveBlocks(blockMismatch.Value.Left))}, " +
                 $"{CourseSectionLabel(blockMismatch.Value.Right)}: {FormatBlockStructure(EffectiveBlocks(blockMismatch.Value.Right))}";
-            return ManualCrossValidationResult.Error($"Cross로 묶으려면 블록구조가 같아야 합니다. ({detail})");
+            return ManualCrossValidationResult.Error($"교차 과목으로 묶으려면 블록 구조가 같아야 합니다. ({detail})");
         }
 
         var alreadyUsed = UsedBaseIds()
@@ -142,17 +142,17 @@ public sealed class ManualCrossManager
             .ToList();
         if (alreadyUsed.Count > 0)
             return ManualCrossValidationResult.Error(
-                $"이미 다른 Cross에 속한 과목이 있습니다: {string.Join(", ", alreadyUsed)}");
+                $"이미 다른 교차 과목에 속한 과목이 있습니다: {string.Join(", ", alreadyUsed)}");
 
         if (HasFixedTimeConflict(firstGroup, secondGroup))
             return ManualCrossValidationResult.Error(
-                "IE-034: Cross를 추가할 수 없습니다. 대응 분반의 고정 시간이 서로 달라 Cross와 시간고정 조건을 동시에 만족할 수 없습니다.",
+                "IE-034: 교차 과목을 추가할 수 없습니다. 대응 분반의 고정 시간이 서로 달라 교차 과목과 시간 고정 조건을 동시에 만족할 수 없습니다.",
                 "IE-034");
 
         var sharedFixedRooms = SharedFixedRooms(firstGroup, secondGroup);
         if (sharedFixedRooms.Count > 0)
             return ManualCrossValidationResult.Error(
-                $"IE-039: Cross를 추가할 수 없습니다. 대응 분반이 공통 고정 강의실({string.Join(", ", sharedFixedRooms)})을 사용합니다.",
+                $"IE-039: 교차 과목을 추가할 수 없습니다. 대응 분반이 공통 고정 강의실({string.Join(", ", sharedFixedRooms)})을 사용합니다.",
                 "IE-039");
 
         return ManualCrossValidationResult.Success();
@@ -174,7 +174,7 @@ public sealed class ManualCrossManager
             },
         };
         _workspace.AddCrossGroup(cross);
-        return new ManualCrossAddResult(true, "Cross를 추가했습니다.", cross);
+        return new ManualCrossAddResult(true, "교차 과목을 추가했습니다.", cross);
     }
 
     public bool DeleteCrossGroup(string? crossGroupId)

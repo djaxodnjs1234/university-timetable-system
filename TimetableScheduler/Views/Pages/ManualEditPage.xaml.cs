@@ -889,7 +889,7 @@ public sealed partial class ManualEditPage : Page
         Content = new TextBlock
         {
             Text = "×",
-            FontSize = 24,
+            FontSize = UiScale.Font(24),
             Foreground = ThemeBrushes.Get(this, "InkBrush"),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
@@ -1097,7 +1097,7 @@ public sealed partial class ManualEditPage : Page
         host.Children.Add(new TextBlock
         {
             Text = text,
-            FontSize = 12,
+            FontSize = UiScale.Font(12),
             Foreground = ThemeBrushes.Get(this, "InkMutedBrush"),
             TextWrapping = TextWrapping.Wrap,
         });
@@ -1141,7 +1141,7 @@ public sealed partial class ManualEditPage : Page
         {
             Text = group.DisplayTitle,
             FontFamily = (FontFamily)Application.Current.Resources["AppFontRegular"],
-            FontSize = 14,
+            FontSize = UiScale.Font(14),
             FontWeight = FontWeights.Normal,
             Foreground = ThemeBrushes.Get(this, "InkBrush"),
             TextWrapping = TextWrapping.Wrap,
@@ -1218,7 +1218,7 @@ public sealed partial class ManualEditPage : Page
         {
             Text = line.Label,
             FontFamily = (FontFamily)Application.Current.Resources["AppFontRegular"],
-            FontSize = 12,
+            FontSize = UiScale.Font(12),
             FontWeight = FontWeights.Normal,
             Foreground = inkBrush,
             Margin = new Thickness(0, 1, 6, 0),
@@ -1229,7 +1229,7 @@ public sealed partial class ManualEditPage : Page
         {
             Text = line.Text,
             FontFamily = (FontFamily)Application.Current.Resources["AppFontRegular"],
-            FontSize = 12,
+            FontSize = UiScale.Font(12),
             FontWeight = FontWeights.Normal,
             Foreground = valueBrush,
             TextWrapping = TextWrapping.Wrap,
@@ -1667,7 +1667,7 @@ public sealed partial class ManualEditPage : Page
                     _context.Manual.HandleCrossAddRequested(args.Day, args.Period, args.Grade, args.SubColumnIdx, args.Assignment);
                 }
             },
-            "Cross 처리 중 오류가 발생했습니다.");
+            "교차 과목 처리 중 오류가 발생했습니다.");
     }
 
     private void ManualEditPreviewGrid_SwapRequested(object? sender, TimetableGridCellTappedEventArgs args)
@@ -1775,7 +1775,7 @@ public sealed partial class ManualEditPage : Page
                         args.Target.Assignment);
                 }
             },
-            "Cross 드롭 중 오류가 발생했습니다.");
+            "교차 과목 드롭 중 오류가 발생했습니다.");
     }
 
     private void ManualEditPreviewGrid_SwapDropRequested(object? sender, TimetableGridCellDropEventArgs args)

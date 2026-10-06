@@ -81,6 +81,7 @@ public sealed partial class ExcelImportPage : Page
             }
 
             SetSelectedFile(file.Path);
+            ExecuteExcelImportButton_Click(this, new RoutedEventArgs());
         }
         catch (Exception ex)
         {

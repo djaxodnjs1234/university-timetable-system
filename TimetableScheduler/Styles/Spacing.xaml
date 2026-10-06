@@ -25,11 +25,7 @@
     <CornerRadius x:Key="RadiusCircle32">32</CornerRadius>
     <CornerRadius x:Key="RadiusCircle36">36</CornerRadius>
 
-    <!-- Three icon sizes: inline with text, on a toolbar, and the feature icon of an
-         empty state or a choice card. -->
-    <x:Double x:Key="IconSizeInline">14</x:Double>
-    <x:Double x:Key="IconSizeToolbar">18</x:Double>
-    <x:Double x:Key="IconSizeFeature">24</x:Double>
+    <!-- Icon sizes live in Sizes.xaml (scaled at startup by UiScale). -->
 
     <Thickness x:Key="BorderThicknessThin">1</Thickness>
     <!-- Padding draws from the spacing scale above. A literal is allowed only where a

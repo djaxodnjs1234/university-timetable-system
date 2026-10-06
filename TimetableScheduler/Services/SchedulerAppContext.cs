@@ -376,7 +376,7 @@ public sealed class SchedulerAppContext
         RecordActivity(
             "시간표 확정",
             timetable.Name,
-            "최종 검증을 통과한 시간표를 프로젝트의 확정 시간표로 지정했습니다.",
+            "최종 검증을 통과한 시간표를 프로젝트의 과거 시간표로 지정했습니다.",
             AppRoute.ValidationReport,
             timetable.Id);
         return true;
@@ -395,7 +395,7 @@ public sealed class SchedulerAppContext
         RecordActivity(
             "시간표 확정 취소",
             timetable.Name,
-            "프로젝트의 확정 시간표 지정을 취소했습니다.",
+            "프로젝트의 과거 시간표 지정을 취소했습니다.",
             AppRoute.ValidationReport,
             timetable.Id);
         return true;
@@ -501,7 +501,7 @@ public sealed class SchedulerAppContext
                 record.CreatedAt,
                 "시간표 저장",
                 record.Name,
-                $"저장 시간표를 만들었습니다. 수업 {record.Assignments.Count}개 · Cross {record.ManualCrossLinks?.Count ?? 0}개.",
+                $"저장 시간표를 만들었습니다. 수업 {record.Assignments.Count}개 · 교차 과목 {record.ManualCrossLinks?.Count ?? 0}개.",
                 AppRoute.TimetableViewer,
                 record.Id));
 
