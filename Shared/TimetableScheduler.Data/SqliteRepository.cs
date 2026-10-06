@@ -22,14 +22,16 @@ public sealed class SqliteRepository
     private const int ObsoleteInputTableRemovalVersion = 9;
     private const int RelationalSchemaVersion = 10;
     private const int UnifiedSchemaVersion = 11;
-    private static readonly string UnifiedSchemaChecksum = Convert.ToHexString(
-        SHA256.HashData(Encoding.UTF8.GetBytes(SqliteSchema.UnifiedSchemaV11)));
+    // Checksums hash LF-normalized SQL so they do not depend on the checkout's line endings.
+    // CRLF variants are still accepted for databases migrated by CRLF-checkout builds.
+    private static readonly string UnifiedSchemaChecksum = SchemaChecksum(SqliteSchema.UnifiedSchemaV11);
+    private static readonly string LegacyCrlfUnifiedSchemaChecksum = SchemaChecksum(SqliteSchema.UnifiedSchemaV11, "\r\n");
     private const int SavedTimetableActivityCategoriesVersion = 12;
-    private static readonly string SavedTimetableActivityCategoriesChecksum = Convert.ToHexString(
-        SHA256.HashData(Encoding.UTF8.GetBytes(SqliteSchema.SavedTimetableActivityCategoriesV12)));
+    private static readonly string SavedTimetableActivityCategoriesChecksum = SchemaChecksum(SqliteSchema.SavedTimetableActivityCategoriesV12);
+    private static readonly string LegacyCrlfSavedTimetableActivityCategoriesChecksum = SchemaChecksum(SqliteSchema.SavedTimetableActivityCategoriesV12, "\r\n");
     private const int TimetableAssignmentSlotsVersion = 13;
-    private static readonly string TimetableAssignmentSlotsChecksum = Convert.ToHexString(
-        SHA256.HashData(Encoding.UTF8.GetBytes(SqliteSchema.TimetableAssignmentSlotsV13)));
+    private static readonly string TimetableAssignmentSlotsChecksum = SchemaChecksum(SqliteSchema.TimetableAssignmentSlotsV13);
+    private static readonly string LegacyCrlfTimetableAssignmentSlotsChecksum = SchemaChecksum(SqliteSchema.TimetableAssignmentSlotsV13, "\r\n");
     private const int SchoolOnboardingSettingsVersion = 14;
     private const int SchoolContactSettingsVersion = 15;
     private const int ProfessorTimeStatesVersion = 16;
@@ -359,7 +361,7 @@ public sealed class SqliteRepository
             : new SchoolOnboardingRecord(
                 (long)row.SchoolOnboardingCompleted != 0
                 && !string.IsNullOrWhiteSpace((string?)row.ContactPersonName),
-                (string?)row.SchoolName ?? "",
+                NormalizeSchoolOnboardingName((string?)row.SchoolName),
                 (string?)row.ContactPersonName ?? "");
     }
 
@@ -373,7 +375,7 @@ public sealed class SqliteRepository
             return existing;
 
         var savedSchoolName = string.IsNullOrWhiteSpace(existing.SchoolName)
-            ? schoolName.Trim()
+            ? NormalizeSchoolOnboardingName(schoolName)
             : existing.SchoolName;
         var savedContactPersonName = contactPersonName.Trim();
         conn.Execute(@"INSERT INTO AppSettings (Id, SchoolOnboardingCompleted, SchoolName, ContactPersonName)
@@ -405,14 +407,23 @@ public sealed class SqliteRepository
 
     public void ImportLegacySchoolName(string schoolName)
     {
-        if (string.IsNullOrWhiteSpace(schoolName) || !ShouldImportLegacySchoolName())
+        var normalizedSchoolName = NormalizeSchoolOnboardingName(schoolName);
+        if (string.IsNullOrWhiteSpace(normalizedSchoolName) || !ShouldImportLegacySchoolName())
             return;
 
         using var conn = Open();
         conn.Execute(@"INSERT INTO AppSettings (Id, SchoolOnboardingCompleted, SchoolName)
                        VALUES (1, 0, @SchoolName)
                        ON CONFLICT(Id) DO UPDATE SET SchoolName = excluded.SchoolName",
-            new { SchoolName = schoolName.Trim() });
+            new { SchoolName = normalizedSchoolName });
+    }
+
+    private static string NormalizeSchoolOnboardingName(string? schoolName)
+    {
+        var normalized = schoolName?.Trim() ?? "";
+        return string.Equals(normalized, "a", StringComparison.OrdinalIgnoreCase)
+            ? ""
+            : normalized;
     }
 
     private bool NeedsProjectMigration()
@@ -1020,20 +1031,27 @@ public sealed class SqliteRepository
     private static string NormalizeAssignmentId(string? assignmentId,string courseId,long sequence) =>
         string.IsNullOrWhiteSpace(assignmentId) ? $"legacy\u001f{courseId}\u001f{sequence}" : assignmentId;
 
+    private static string SchemaChecksum(string sql, string newline = "\n") =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sql.ReplaceLineEndings(newline))));
+
+    private static bool ChecksumMatches(string? applied, string checksum, string legacyCrlfChecksum) =>
+        string.Equals(applied, checksum, StringComparison.Ordinal)
+        || string.Equals(applied, legacyCrlfChecksum, StringComparison.Ordinal);
+
     private static void ValidateUnifiedSchema(SqliteConnection conn)
     {
         conn.Execute("PRAGMA foreign_keys = ON");
         var appliedChecksum = conn.QueryFirstOrDefault<string>(
             "SELECT Checksum FROM SchemaMigrations WHERE Version=@Version",
             new { Version = UnifiedSchemaVersion });
-        if (!string.Equals(appliedChecksum, UnifiedSchemaChecksum, StringComparison.Ordinal))
+        if (!ChecksumMatches(appliedChecksum, UnifiedSchemaChecksum, LegacyCrlfUnifiedSchemaChecksum))
             throw new InvalidOperationException("The applied unified database migration checksum does not match this application version.");
         if (IsMigrationApplied(conn, SavedTimetableActivityCategoriesVersion))
         {
             var activityChecksum = conn.QueryFirstOrDefault<string>(
                 "SELECT Checksum FROM SchemaMigrations WHERE Version=@Version",
                 new { Version = SavedTimetableActivityCategoriesVersion });
-            if (!string.Equals(activityChecksum, SavedTimetableActivityCategoriesChecksum, StringComparison.Ordinal))
+            if (!ChecksumMatches(activityChecksum, SavedTimetableActivityCategoriesChecksum, LegacyCrlfSavedTimetableActivityCategoriesChecksum))
                 throw new InvalidOperationException("The applied saved-timetable activity migration checksum does not match this application version.");
         }
         if (IsMigrationApplied(conn, TimetableAssignmentSlotsVersion))
@@ -1041,7 +1059,7 @@ public sealed class SqliteRepository
             var assignmentSlotsChecksum = conn.QueryFirstOrDefault<string>(
                 "SELECT Checksum FROM SchemaMigrations WHERE Version=@Version",
                 new { Version = TimetableAssignmentSlotsVersion });
-            if (!string.Equals(assignmentSlotsChecksum, TimetableAssignmentSlotsChecksum, StringComparison.Ordinal))
+            if (!ChecksumMatches(assignmentSlotsChecksum, TimetableAssignmentSlotsChecksum, LegacyCrlfTimetableAssignmentSlotsChecksum))
                 throw new InvalidOperationException("The applied timetable assignment-slot migration checksum does not match this application version.");
         }
         conn.Execute(@"DROP TABLE IF EXISTS RoomAvailability; DROP TABLE IF EXISTS AppUsers;

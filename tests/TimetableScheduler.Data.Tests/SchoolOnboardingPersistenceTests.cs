@@ -87,6 +87,27 @@ public sealed class SchoolOnboardingPersistenceTests : IDisposable
         Assert.Equal("김담당", reentered.ContactPersonName);
     }
 
+    [Fact]
+    public void PlaceholderSchoolName_IsClearedAndNotImported()
+    {
+        var repository = new SqliteRepository(_dbPath);
+        repository.EnsureCreated();
+
+        repository.ImportLegacySchoolName("a");
+
+        Assert.Equal("", repository.LoadSchoolOnboarding().SchoolName);
+
+        using (var connection = new SqliteConnection($"Data Source={_dbPath}"))
+        {
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = @"UPDATE AppSettings SET SchoolName = 'a' WHERE Id = 1";
+            command.ExecuteNonQuery();
+        }
+
+        Assert.Equal("", repository.LoadSchoolOnboarding().SchoolName);
+    }
+
     public void Dispose()
     {
         SqliteConnection.ClearAllPools();
