@@ -1,13 +1,12 @@
-Pretendard (https://github.com/orioncactus/pretendard)
-Licensed under the SIL Open Font License 1.1.
+Bundled fonts
 
-Only Pretendard-Regular.otf is bundled. The SemiBold file declares its own family name
-("Pretendard SemiBold"), so a "#Pretendard" reference would never load it - shipping it
-would have added 1.5 MB that nothing could use. The 44 places that set
-FontWeight="SemiBold" are rendered by DirectWrite from this single face.
+Pretendard-Bold.otf, Pretendard-ExtraLight.otf, Pretendard-Light.otf,
+Pretendard-Regular.otf
+Source: https://github.com/orioncactus/pretendard
+License: SIL Open Font License 1.1; see Pretendard-OFL.txt.
 
-To use the real SemiBold cut, add Pretendard-SemiBold.otf here and reference it as its own
-resource: ms-appx:///Assets/Fonts/Pretendard-SemiBold.otf#Pretendard SemiBold
+WantedSans-SemiBold.otf
+Source: https://github.com/wanteddev/wanted-sans
+License: SIL Open Font License 1.1; see WantedSans-OFL.txt.
 
-Redistributing the app must ship the full OFL.txt from the upstream project alongside this
-file; it is not included here yet.
+These fonts retain their own licenses and are not covered by the app's MIT license.

@@ -597,6 +597,17 @@ public sealed class NavigationRegressionTests
     }
 
     [Fact]
+    public void AutomaticSchedulingSettingsBindsProjectInputBeforeLoadingControls()
+    {
+        var settings = ReadAppFile("Views", "Pages", "AutoScheduleSettingsPage.xaml.cs");
+        var navigation = settings.IndexOf("protected override void OnNavigatedTo", StringComparison.Ordinal);
+        var projectInput = settings.IndexOf("_context.Input.UseProjectWorkspace();", navigation, StringComparison.Ordinal);
+        var loadControls = settings.IndexOf("LoadControlsFromInput();", navigation, StringComparison.Ordinal);
+
+        Assert.True(navigation >= 0 && projectInput > navigation && loadControls > projectInput);
+    }
+
+    [Fact]
     public void NewProjectDraftReturnsFromProjectListAndDuplicateSelectionCanExitToTheList()
     {
         var context = ReadAppFile("Services", "SchedulerAppContext.cs");

@@ -61,7 +61,7 @@
                                     </c:FormField.FieldContent>
                                 </c:FormField>
                             </StackPanel>
-                            <CheckBox x:Name="ConsiderRetakeStudentsCheckBox" Content="재수강 학생 고려" />
+                            <CheckBox x:Name="ConsiderRetakeStudentsCheckBox" Content="학년별 전필 충돌 회피" />
                         </StackPanel>
                     </c:DataPanel>
 
@@ -197,6 +197,8 @@
                                 <ListView
                                     x:Name="ManualCrossGroupListView"
                                     MaxHeight="420"
+                                    SelectionMode="Multiple"
+                                    IsMultiSelectCheckBoxEnabled="True"
                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
                                     AutomationProperties.Name="등록된 수동 교차 과목 목록">
                                     <ListView.ItemTemplate>

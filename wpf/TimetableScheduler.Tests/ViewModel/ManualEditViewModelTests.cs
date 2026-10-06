@@ -138,7 +138,7 @@ public class ManualEditViewModelTests : IDisposable
         Assert.Contains(checks, check => check.Name == "고정시간 이탈");
         Assert.Contains(checks, check => check.Name == "강의실 불일치");
         Assert.Contains(checks, check => check.Name == "시간대 위반");
-        Assert.Contains(checks, check => check.Name == "재수강생 고려");
+        Assert.Contains(checks, check => check.Name == "학년별 전필 충돌 회피");
         Assert.Contains(checks, check => check.Name == "교과목별 동일 강의실");
         Assert.Contains(checks, check => check.Name == "과목 불가강의실");
         Assert.DoesNotContain(checks, check => check.Name == "교수 불가 강의실");
@@ -203,7 +203,7 @@ public class ManualEditViewModelTests : IDisposable
         vm.ValidateAllCommand.Execute(null);
 
         var checks = Assert.Single(_dialog.ValidationCheckCalls);
-        var retakeCheck = Assert.Single(checks, check => check.Name == "재수강생 고려");
+        var retakeCheck = Assert.Single(checks, check => check.Name == "학년별 전필 충돌 회피");
         Assert.False(retakeCheck.IsNormal);
         Assert.Equal(2, retakeCheck.ErrorCount);
         var conflicts = retakeCheck.DetailConflicts
@@ -217,7 +217,7 @@ public class ManualEditViewModelTests : IDisposable
             Assert.Contains("\n겹치는 전필:", conflict.Description);
             Assert.Contains("현재학년전필 A분반", conflict.Description);
             Assert.DoesNotContain("현재 학년 전필:", conflict.Description);
-            Assert.DoesNotContain("재수강생 고려", conflict.Description);
+            Assert.DoesNotContain("학년별 전필 충돌 회피", conflict.Description);
             Assert.DoesNotContain("에러", conflict.Description);
             Assert.DoesNotContain("안전 분반", conflict.Description);
         });

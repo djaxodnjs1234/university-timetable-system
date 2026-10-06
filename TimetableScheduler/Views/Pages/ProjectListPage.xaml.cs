@@ -17,6 +17,7 @@ public sealed partial class ProjectListPage : Page
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
     private readonly UnifiedTimetableViewModel _finalizedPreviewGrid = new() { ExpandAllGrades = false };
     private readonly List<ProjectTimetableItem> _allProjects = new();
+    private readonly HashSet<string> _checkedProjectIds = new(StringComparer.Ordinal);
     private bool _isSelectingDuplicateSource;
     private bool _isInitialized;
     private bool _isApplyingFilters;
@@ -41,6 +42,8 @@ public sealed partial class ProjectListPage : Page
         base.OnNavigatedTo(e);
         _context.EndFinalizedTimetableCollection();
         _isSelectingDuplicateSource = e.Parameter is ProjectListRequest { SelectDuplicateSource: true };
+        if (_isSelectingDuplicateSource)
+            _checkedProjectIds.Clear();
         _selectedDuplicateSource = null;
         DuplicateSourceSelectionNotice.Visibility = _isSelectingDuplicateSource ? Visibility.Visible : Visibility.Collapsed;
         CreateProjectButton.Visibility = _isSelectingDuplicateSource ? Visibility.Collapsed : Visibility.Visible;
@@ -58,8 +61,15 @@ public sealed partial class ProjectListPage : Page
     {
         var previousId = _selectedProject?.ProjectId;
         var projects = _context.Workspace.LoadProjects();
+        _checkedProjectIds.IntersectWith(projects.Select(project => project.Id));
         _allProjects.Clear();
         _allProjects.AddRange(projects.Select(CreateProjectTimetableItem));
+        foreach (var item in _allProjects)
+        {
+            item.IsChecked = _checkedProjectIds.Contains(item.ProjectId);
+            item.CanDelete = !_isSelectingDuplicateSource;
+        }
+        UpdateProjectDeleteButton();
         _isApplyingFilters = true;
         try
         {
@@ -330,25 +340,45 @@ public sealed partial class ProjectListPage : Page
 
     private async void DeleteSelectedProjectButton_Click(object sender, RoutedEventArgs e)
     {
-        var item = _selectedProject;
-        if (_isSelectingDuplicateSource || item is null) return;
+        var items = _allProjects.Where(item => _checkedProjectIds.Contains(item.ProjectId)).ToList();
+        if (_isSelectingDuplicateSource || items.Count == 0) return;
         try
         {
             var dialog = new ContentDialog
             {
                 XamlRoot = XamlRoot,
                 Title = "프로젝트 삭제",
-                Content = new TextBlock { Text = $"‘{item.Name}’ 프로젝트와 포함된 시간표를 모두 삭제할까요? 이 작업은 되돌릴 수 없습니다.", TextWrapping = TextWrapping.WrapWholeWords },
+                Content = new TextBlock { Text = $"선택한 프로젝트 {items.Count}개와 포함된 시간표를 모두 삭제할까요? 이 작업은 되돌릴 수 없습니다.", TextWrapping = TextWrapping.WrapWholeWords },
                 PrimaryButtonText = "삭제",
                 CloseButtonText = "취소",
                 DefaultButton = ContentDialogButton.Close,
             };
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
-            _context.DeleteProject(item.ProjectId);
+            foreach (var item in items)
+            {
+                _context.DeleteProject(item.ProjectId);
+                _checkedProjectIds.Remove(item.ProjectId);
+            }
             _selectedProject = null;
             LoadProjects();
         }
-        catch (Exception ex) { ShowError("프로젝트를 삭제할 수 없습니다.", ex); }
+        catch (Exception ex) { LoadProjects(); ShowError("프로젝트를 삭제할 수 없습니다.", ex); }
+    }
+
+    private void ProjectDeleteCheckBox_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not CheckBox { DataContext: ProjectTimetableItem item } checkBox)
+            return;
+        if (checkBox.IsChecked == true)
+            _checkedProjectIds.Add(item.ProjectId);
+        else
+            _checkedProjectIds.Remove(item.ProjectId);
+        UpdateProjectDeleteButton();
+    }
+
+    private void UpdateProjectDeleteButton()
+    {
+        DeleteSelectedProjectButton.IsEnabled = !_isSelectingDuplicateSource && _checkedProjectIds.Count > 0;
     }
 
     private void ShowError(string title, Exception? exception = null)
@@ -361,6 +391,8 @@ public sealed partial class ProjectListPage : Page
 
 public sealed class ProjectTimetableItem
 {
+    public bool IsChecked { get; set; }
+    public bool CanDelete { get; set; } = true;
     public string ProjectId { get; }
     public string Name { get; }
     public string SemesterName { get; }

@@ -960,7 +960,7 @@ public static class TimetableDiagnostics
                 currentMajors.All(major =>
                     !section.FixedSlots.Any(slot => major.FixedSlots.Contains(slot))));
             if (!hasSafeSection)
-                Add(issues, "GE-021", $"{AcademicLevels.DisplayName(retake.CurrentGrade)} 재수강생 고려 조건 때문에 {retake.RetakeBaseId} 전필 안전 분반을 만들 수 없습니다. 재수강생 고려를 해제하거나 전필 시간 조건을 완화하세요.");
+                Add(issues, "GE-021", $"{AcademicLevels.DisplayName(retake.CurrentGrade)} 학년별 전필 충돌 회피 조건 때문에 {retake.RetakeBaseId} 전필 안전 분반을 만들 수 없습니다. 해당 조건을 해제하거나 전필 시간 조건을 완화하세요.");
         }
     }
 

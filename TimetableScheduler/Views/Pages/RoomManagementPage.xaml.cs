@@ -15,6 +15,7 @@ public sealed partial class RoomManagementPage : Page
 {
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
     private readonly ObservableCollection<RoomListRow> _roomsView = new();
+    private readonly HashSet<string> _checkedRoomIds = new(StringComparer.Ordinal);
     private bool _isRefreshing;
     private bool _hasRenderedList;
     private bool _isDeleteInProgress;
@@ -90,13 +91,16 @@ public sealed partial class RoomManagementPage : Page
                     || item.HeaderId.Contains(search, StringComparison.CurrentCultureIgnoreCase))
                     .ToList();
 
+            _checkedRoomIds.IntersectWith(all.Select(item => item.Room.Id));
+
             RoomResultCountText.Text = rows.Count == all.Count
                 ? $"{all.Count}개"
                 : $"{all.Count}개 중 {rows.Count}개";
 
             _roomsView.Clear();
             foreach (var row in rows)
-                _roomsView.Add(new RoomListRow(row));
+                _roomsView.Add(new RoomListRow(row, _checkedRoomIds.Contains(row.Room.Id)));
+            UpdateRoomDeleteButton();
 
             RoomEmptyState.Visibility = _roomsView.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             RoomListView.Visibility = _roomsView.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -128,7 +132,6 @@ public sealed partial class RoomManagementPage : Page
             RoomCapacityNumberBox.Value = double.NaN;
             _isLoadingRoomInfo = false;
             SaveRoomInfoButton.IsEnabled = false;
-            DeleteRoomButton.IsEnabled = false;
             return;
         }
         _isLoadingRoomInfo = true;
@@ -138,7 +141,6 @@ public sealed partial class RoomManagementPage : Page
         RoomCapacityNumberBox.Value = item.Room.Capacity;
         _isLoadingRoomInfo = false;
         UpdateRoomInfoSaveState();
-        DeleteRoomButton.IsEnabled = true;
     }
 
     private void RoomInfoEditor_Changed(object sender, object e)
@@ -213,12 +215,20 @@ public sealed partial class RoomManagementPage : Page
         }
     }
 
-    private async void DeleteRoomButton_Click(object sender, RoutedEventArgs e)
+    private void RoomDeleteCheckBox_Click(object sender, RoutedEventArgs e)
     {
-        var item = SelectedRoomItem;
-        if (item == null)
+        if (sender is not CheckBox { DataContext: RoomListRow row } checkBox)
             return;
-        await DeleteRoomAsync(item);
+        if (checkBox.IsChecked == true)
+            _checkedRoomIds.Add(row.Id);
+        else
+            _checkedRoomIds.Remove(row.Id);
+        UpdateRoomDeleteButton();
+    }
+
+    private void UpdateRoomDeleteButton()
+    {
+        DeleteCheckedRoomsButton.IsEnabled = _checkedRoomIds.Count > 0;
     }
 
     private UIElement BuildEditableFields(RoomItem item)
@@ -299,43 +309,48 @@ public sealed partial class RoomManagementPage : Page
             panel.Children.Add(cancel);
         }
 
-        var delete = new Button { Content = "삭제", Style = (Style)Application.Current.Resources["DangerButtonStyle"] };
-        delete.Click += async (_, _) => await DeleteRoomAsync(item);
-        panel.Children.Add(delete);
         return panel;
     }
 
-    private async Task DeleteRoomAsync(RoomItem item)
+    private async void DeleteCheckedRoomsButton_Click(object sender, RoutedEventArgs e)
     {
         if (_isDeleteInProgress)
+            return;
+
+        var items = Input.RoomItems.Where(item => _checkedRoomIds.Contains(item.Room.Id)).ToList();
+        if (items.Count == 0)
             return;
 
         _isDeleteInProgress = true;
         try
         {
-            var roomId = item.Room.Id;
             var fixedRoomCourseCount = Input.Workspace.Courses.Count(course =>
-                course.FixedRooms.Contains(roomId, StringComparer.Ordinal));
+                course.FixedRooms.Any(_checkedRoomIds.Contains));
             var unavailableRoomCourseCount = Input.Workspace.Courses.Count(course =>
-                course.UnavailableRooms.Contains(roomId, StringComparer.Ordinal));
+                course.UnavailableRooms.Any(_checkedRoomIds.Contains));
             var impact = $"\n\n고정 강의실 연결 {fixedRoomCourseCount}개와 불가 강의실 연결 {unavailableRoomCourseCount}개가 함께 정리됩니다. 교과목 자체는 삭제되지 않습니다.";
-            if (!await ConfirmAsync("삭제 확인", $"강의실 '{Fallback(item.Room.Name, roomId)}'을 삭제할까요?{impact}", "삭제"))
+            if (!await ConfirmAsync("삭제 확인", $"선택한 강의실 {items.Count}개를 삭제할까요?{impact}", "삭제"))
                 return;
 
-            var revision = Input.Workspace.Revision;
-            Execute(Input.DeleteRoomItemCommand, item);
-            if (Input.Workspace.Revision == revision)
+            foreach (var item in items)
             {
-                await ShowMessageAsync("삭제할 수 없음", string.IsNullOrWhiteSpace(Input.StatusMessage)
-                    ? "이 강의실은 현재 교과목의 고정 또는 불가 강의실로 사용 중입니다. 교과목 설정을 먼저 변경하세요."
-                    : Input.StatusMessage);
-                return;
+                var revision = Input.Workspace.Revision;
+                Input.StatusMessage = "";
+                Execute(Input.DeleteRoomItemCommand, item);
+                if (Input.Workspace.Revision == revision)
+                {
+                    await ShowMessageAsync("삭제할 수 없음", string.IsNullOrWhiteSpace(Input.StatusMessage)
+                        ? "이 강의실은 현재 교과목의 고정 또는 불가 강의실로 사용 중입니다. 교과목 설정을 먼저 변경하세요."
+                        : Input.StatusMessage);
+                    break;
+                }
+                _checkedRoomIds.Remove(item.Room.Id);
             }
 
             SelectedRoomItem = null;
             _context.RefreshInput();
             _context.InvalidateReadinessIssues();
-            RefreshList();
+            RefreshList(force: true);
         }
         catch (Exception ex)
         {
@@ -447,9 +462,6 @@ public sealed partial class RoomManagementPage : Page
             command.Execute(parameter);
     }
 
-    private static string Fallback(string? value, string fallback) =>
-        string.IsNullOrWhiteSpace(value) ? fallback : value;
-
     private static (int Kind, int Number, string Text) SortNumericFirst(string id) =>
         int.TryParse(id, out var number) ? (0, number, id) : (1, 0, id);
 
@@ -511,14 +523,16 @@ public sealed partial class RoomManagementPage : Page
     {
         internal RoomItem Item { get; }
         public string Id => Item.Room.Id;
+        public bool IsChecked { get; set; }
         public string HeaderId => Item.HeaderId;
         public string HeaderName => Item.HeaderName;
         public string HeaderLab => Item.HeaderLab;
         public string HeaderCapacity => Item.HeaderCapacity;
 
-        public RoomListRow(RoomItem item)
+        public RoomListRow(RoomItem item, bool isChecked)
         {
             Item = item;
+            IsChecked = isChecked;
         }
     }
 }

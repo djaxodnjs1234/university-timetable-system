@@ -14,7 +14,7 @@ public static class ProjectInputReadinessValidator
     public static IReadOnlyList<ProjectInputReadinessIssue> Validate(WorkspaceService workspace)
     {
         var rows = new List<ProjectInputReadinessIssue>();
-        foreach (var professor in workspace.Professors)
+        foreach (var professor in workspace.Professors.Where(professor => professor.IsActive))
         {
             if (workspace.GetProfessorTimePreferences(professor.Id).Count == 0)
                 rows.Add(new ProjectInputReadinessIssue(

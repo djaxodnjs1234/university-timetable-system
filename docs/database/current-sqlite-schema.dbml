@@ -38,6 +38,7 @@ Table Professors {
   ProjectId text
   ProfessorId text
   Name text
+  IsActive integer
   UpdatedAt text
   DeletedAt text
 }
@@ -72,6 +73,7 @@ Table ProjectCourseSections {
   IsFixed integer
   IsSchoolFixed integer
   SchoolFixedTargetGrade integer
+    UnavailableRoomRule integer
   UpdatedAt text
   DeletedAt text
 }

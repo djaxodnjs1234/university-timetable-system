@@ -53,6 +53,7 @@ public static class DomainHelpers
         Department = src.Department,
         FixedRooms = new List<string>(src.FixedRooms),
         UnavailableRooms = new List<string>(src.UnavailableRooms),
+        UnavailableRoomRule = src.UnavailableRoomRule,
         BlockStructure = new List<int>(src.BlockStructure),
         IsFixed = src.IsFixed,
         FixedSlots = new List<TimeSlot>(src.FixedSlots),

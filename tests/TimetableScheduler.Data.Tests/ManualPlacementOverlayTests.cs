@@ -187,6 +187,42 @@ public sealed class ManualPlacementOverlayTests : IDisposable
     }
 
     [Fact]
+    public void ResetAfterEditingSavedTimetableRestoresAssignmentsCourseDataAndStagedBlocks()
+    {
+        var manual = CreateManual(fixFirstCourseRoom: true);
+        var original = manual.BuildConstraintEditContext();
+        var record = new SavedTimetableRecord(
+            "saved", "Saved", DateTime.UtcNow,
+            original.Handoff.Solution.Assignment.Select(assignment => new TimetableAssignmentRow(
+                assignment.CourseId, assignment.Day, assignment.Period, assignment.RoomId, assignment.AssignmentId)).ToList(),
+            SnapshotJson: JsonSerializer.Serialize(original.Snapshot));
+        manual.LoadFromSavedTimetable(record);
+
+        var source = Assert.Single(manual.Grid.Cells, cell => cell.Assignment.CourseId == "A");
+        manual.SelectCell(source.Day, source.Period, source.Grade, source.SubColumnIdx, source.Assignment);
+        manual.NewBlockRoomName = "R2";
+        manual.ApplyBlockEditorToWholeCourse();
+        var edited = Assert.Single(manual.Grid.Cells, cell => cell.Assignment.CourseId == "A");
+        manual.SelectCell(edited.Day, edited.Period, edited.Grade, edited.SubColumnIdx, edited.Assignment);
+        manual.StageSelectedBlockCommand.Execute(null);
+        Assert.Single(manual.StagedBlocks);
+        Assert.True(manual.HasUnsavedChanges);
+
+        manual.ResetCommand.Execute(null);
+
+        Assert.Empty(manual.StagedBlocks);
+        Assert.Contains(manual.Grid.Cells, cell => cell.Assignment.CourseId == "A" && cell.Period == 1 && cell.Assignment.Rooms.Contains("R1"));
+        Assert.Equal(new[] { "R1" }, Assert.Single(manual.BuildConstraintEditContext().Snapshot.Courses,
+            course => course.Id == "A").FixedRooms);
+        Assert.False(manual.HasUnsavedChanges);
+
+        manual.UndoCommand.Execute(null);
+        Assert.Single(manual.StagedBlocks);
+        Assert.Equal(new[] { "R2" }, Assert.Single(manual.BuildConstraintEditContext().Snapshot.Courses,
+            course => course.Id == "A").FixedRooms);
+    }
+
+    [Fact]
     public void FailedSaveExplainsHiddenValidationError()
     {
         var manual = CreateManual();

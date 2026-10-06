@@ -1,5 +1,12 @@
 ﻿namespace TimetableScheduler.Domain;
 
+public enum CourseUnavailableRoomRule
+{
+    Manual = 0,
+    Lab = 1,
+    NonLab = 2,
+}
+
 public class Course
 {
     public string Id { get; set; } = "";
@@ -26,6 +33,28 @@ public class Course
     public List<string> FixedRooms { get; set; } = new();
 
     public List<string> UnavailableRooms { get; set; } = new();
+
+    public CourseUnavailableRoomRule UnavailableRoomRule { get; set; }
+
+    public void RefreshUnavailableRooms(IEnumerable<Room> rooms)
+    {
+        if (FixedRooms.Count > 0)
+        {
+            UnavailableRooms.Clear();
+            UnavailableRoomRule = CourseUnavailableRoomRule.Manual;
+            return;
+        }
+
+        if (UnavailableRoomRule == CourseUnavailableRoomRule.Manual)
+            return;
+
+        var matchingRoomIds = rooms
+            .Where(room => UnavailableRoomRule == CourseUnavailableRoomRule.Lab ? room.IsLab : !room.IsLab)
+            .Select(room => room.Id)
+            .ToList();
+        UnavailableRooms.Clear();
+        UnavailableRooms.AddRange(matchingRoomIds);
+    }
 
     public List<int> BlockStructure { get; set; } = new();
 

@@ -33,16 +33,24 @@ public sealed class InputEntityDeletionTests : IDisposable
     public void DeleteRoom_ClearsCourseRoomReferencesAndPersistsDeletion()
     {
         var workspace = CreateWorkspace();
+        workspace.AddCourse(new Course
+        {
+            Id = "C2",
+            Name = "불가 강의실 과목",
+            UnavailableRooms = new List<string> { "R1", "R2" },
+        });
 
         workspace.DeleteRoom("R1");
         workspace.Reload();
 
         Assert.DoesNotContain(workspace.Rooms, room => room.Id == "R1");
-        var course = Assert.Single(workspace.Courses);
-        Assert.DoesNotContain("R1", course.FixedRooms);
-        Assert.DoesNotContain("R1", course.UnavailableRooms);
-        Assert.Contains("R2", course.FixedRooms);
-        Assert.Contains("R2", course.UnavailableRooms);
+        var fixedCourse = Assert.Single(workspace.Courses, course => course.Id == "C1");
+        Assert.DoesNotContain("R1", fixedCourse.FixedRooms);
+        Assert.Contains("R2", fixedCourse.FixedRooms);
+        Assert.Empty(fixedCourse.UnavailableRooms);
+        var unavailableCourse = Assert.Single(workspace.Courses, course => course.Id == "C2");
+        Assert.DoesNotContain("R1", unavailableCourse.UnavailableRooms);
+        Assert.Contains("R2", unavailableCourse.UnavailableRooms);
     }
 
     private WorkspaceService CreateWorkspace()

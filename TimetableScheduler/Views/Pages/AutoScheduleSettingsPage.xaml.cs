@@ -54,6 +54,7 @@ public sealed partial class AutoScheduleSettingsPage : Page
     {
         base.OnNavigatedTo(e);
         _context.RefreshWorkspace();
+        _context.Input.UseProjectWorkspace();
         _context.RefreshInput();
         LoadControlsFromInput();
         RebuildManualCrossSection(resetCourseSelection: true);
@@ -108,7 +109,7 @@ public sealed partial class AutoScheduleSettingsPage : Page
         var workspace = _context.Workspace;
         var blockingIssues = issues.Count(issue => issue.BlocksSave);
         InputSummaryText.Text =
-            $"교과목 {workspace.Courses.Count}개 · 교수 {workspace.Professors.Count}명 · 강의실 {workspace.Rooms.Count}개\n" +
+            $"교과목 {workspace.Courses.Count}개 · 교수 {workspace.Professors.Count(professor => professor.IsActive)}명 · 강의실 {workspace.Rooms.Count}개\n" +
             $"후보 {Math.Max(1, _context.Input.TotalSolutions)}개 · 제한 {_context.Input.TimeLimitSec}초 · 수동 교차 과목 {workspace.CrossGroups.Count}개\n" +
             $"점심시간: {_context.Input.SelectedLunchPolicy?.Display ?? "미선택"}";
         InputStatusBadge.Value = blockingIssues == 0 ? "생성 가능" : "입력 확인 필요";
@@ -140,7 +141,7 @@ public sealed partial class AutoScheduleSettingsPage : Page
 
     private void RebuildManualCrossSection(
         bool resetCourseSelection = false,
-        string? selectedCrossGroupId = null,
+        bool resetGroupSelection = false,
         IReadOnlyList<string>? selectedCourseIds = null)
     {
         _isUpdatingManualCrossControls = true;
@@ -157,8 +158,12 @@ public sealed partial class AutoScheduleSettingsPage : Page
                         .OfType<ManualCrossCourseListItem>()
                         .Select(item => item.BaseId)
                         .ToArray();
-            var previousCrossGroupId = selectedCrossGroupId
-                ?? (ManualCrossGroupListView.SelectedItem as ManualCrossGroupOption)?.Id;
+            var checkedCrossGroupIds = resetGroupSelection
+                ? new HashSet<string>(StringComparer.Ordinal)
+                : ManualCrossGroupListView.SelectedItems
+                    .OfType<ManualCrossGroupOption>()
+                    .Select(option => option.Id)
+                    .ToHashSet(StringComparer.Ordinal);
 
             var allOptions = _manualCrossManager.GetCourseOptions(grade);
             var availableBaseIds = _manualCrossManager.GetFirstCourseOptions(grade)
@@ -175,9 +180,10 @@ public sealed partial class AutoScheduleSettingsPage : Page
                 ManualCrossCourseListView.SelectedItems.Add(item);
 
             var registered = _manualCrossManager.GetRegisteredCrossGroups();
+            ManualCrossGroupListView.SelectedItems.Clear();
             ManualCrossGroupListView.ItemsSource = registered;
-            ManualCrossGroupListView.SelectedItem = registered.FirstOrDefault(option =>
-                string.Equals(option.Id, previousCrossGroupId, StringComparison.Ordinal));
+            foreach (var option in registered.Where(option => checkedCrossGroupIds.Contains(option.Id)))
+                ManualCrossGroupListView.SelectedItems.Add(option);
         }
         finally
         {
@@ -271,7 +277,7 @@ public sealed partial class AutoScheduleSettingsPage : Page
             AddManualCrossButton,
             validation.CanAdd ? "선택한 두 과목을 수동 교차 과목으로 등록합니다." : validation.Message);
 
-        var canDelete = ManualCrossGroupListView.SelectedItem is ManualCrossGroupOption;
+        var canDelete = ManualCrossGroupListView.SelectedItems.Count > 0;
         DeleteManualCrossButton.IsEnabled = canDelete;
         ToolTipService.SetToolTip(
             DeleteManualCrossButton,
@@ -322,7 +328,7 @@ public sealed partial class AutoScheduleSettingsPage : Page
             return;
         }
 
-        RebuildManualCrossSection(resetCourseSelection: true, selectedCrossGroupId: result.CrossGroup?.Id);
+        RebuildManualCrossSection(resetCourseSelection: true, resetGroupSelection: true);
         RefreshAfterManualCrossChange();
     }
 
@@ -334,21 +340,34 @@ public sealed partial class AutoScheduleSettingsPage : Page
             .Take(2)
             .ToArray();
 
-    private void DeleteManualCrossButton_Click(object sender, RoutedEventArgs e)
+    private async void DeleteManualCrossButton_Click(object sender, RoutedEventArgs e)
     {
-        if (ManualCrossGroupListView.SelectedItem is not ManualCrossGroupOption selected)
+        var selected = ManualCrossGroupListView.SelectedItems.OfType<ManualCrossGroupOption>().ToList();
+        if (selected.Count == 0)
         {
             ManualCrossStatusText.Text = "삭제할 교차 과목을 선택하세요.";
             UpdateManualCrossActionState();
             return;
         }
 
-        var deleted = _manualCrossManager.DeleteCrossGroup(selected.Id);
-        ManualCrossStatusText.Text = deleted
-            ? "선택한 교차 과목을 삭제했습니다."
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = "교차 과목 삭제",
+            Content = $"선택한 교차 과목 {selected.Count}개를 삭제할까요?",
+            PrimaryButtonText = "삭제",
+            CloseButtonText = "취소",
+            DefaultButton = ContentDialogButton.Close,
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+            return;
+
+        var deleted = selected.Count(group => _manualCrossManager.DeleteCrossGroup(group.Id));
+        ManualCrossStatusText.Text = deleted > 0
+            ? $"교차 과목 {deleted}개를 삭제했습니다."
             : "삭제할 교차 과목을 찾을 수 없습니다.";
         RebuildManualCrossSection(resetCourseSelection: true);
-        if (deleted)
+        if (deleted > 0)
             RefreshAfterManualCrossChange();
     }
 

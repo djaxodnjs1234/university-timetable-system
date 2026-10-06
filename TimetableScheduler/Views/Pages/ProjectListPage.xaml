@@ -15,6 +15,7 @@
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space8}" VerticalAlignment="Center">
                 <Button x:Name="FinalizedTimetableCollectionButton" Style="{StaticResource FinalizedCollectionButtonStyle}" Click="FinalizedTimetableCollectionButton_Click"><StackPanel Orientation="Horizontal" Spacing="{StaticResource Space6}"><FontIcon Glyph="&#xE73E;" FontSize="{StaticResource IconSizeControl}" /><TextBlock Text="과거 시간표" /></StackPanel></Button>
                 <Button x:Name="CreateProjectButton" Content="＋  새 프로젝트" Style="{StaticResource AccentButtonStyle}" Click="CreateProjectButton_Click" />
+                <Button x:Name="DeleteSelectedProjectButton" Content="선택 삭제" Style="{StaticResource DangerButtonStyle}" IsEnabled="False" Click="DeleteSelectedProjectButton_Click" />
                 <Button x:Name="SelectDuplicateSourcePreviousButton" Content="전체 프로젝트 목록" Style="{StaticResource HeaderActionButtonStyle}" Visibility="Collapsed" Click="SelectDuplicateSourcePreviousButton_Click" />
                 <Button x:Name="SelectDuplicateSourceNextButton" Content="다음" Style="{StaticResource AccentButtonStyle}" IsEnabled="False" Visibility="Collapsed" Click="SelectDuplicateSourceNextButton_Click" />
             </StackPanel>
@@ -58,12 +59,13 @@
                         <ListView.ItemTemplate>
                             <DataTemplate>
                                 <Grid Padding="{StaticResource StripPadding}" ColumnSpacing="{StaticResource Space8}">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <StackPanel Spacing="{StaticResource Space4}">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="32" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" IsEnabled="{Binding CanDelete}" Click="ProjectDeleteCheckBox_Click" VerticalAlignment="Center" AutomationProperties.Name="프로젝트 삭제 선택" />
+                                    <StackPanel Grid.Column="1" Spacing="{StaticResource Space4}">
                                         <TextBlock Text="{Binding Name}" Style="{StaticResource BodyStrongTextStyle}" TextTrimming="CharacterEllipsis" />
                                         <TextBlock Text="{Binding SummaryLine}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
-                                    <c:StatusBadge Grid.Column="1" Value="{Binding FinalizedStatus}" Variant="Success" Visibility="{Binding FinalizedStatusVisibility}" VerticalAlignment="Center" />
+                                    <c:StatusBadge Grid.Column="2" Value="{Binding FinalizedStatus}" Variant="Success" Visibility="{Binding FinalizedStatusVisibility}" VerticalAlignment="Center" />
                                 </Grid>
                             </DataTemplate>
                         </ListView.ItemTemplate>
@@ -100,7 +102,6 @@
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space12}" Margin="0,8,0,0">
                                 <Button x:Name="OpenSelectedProjectButton" Content="프로젝트 열기" Style="{StaticResource PrimaryButtonStyle}" Click="OpenSelectedProjectButton_Click" />
-                                <Button x:Name="DeleteSelectedProjectButton" Content="삭제" Style="{StaticResource DangerButtonStyle}" Click="DeleteSelectedProjectButton_Click" />
                             </StackPanel>
                         </StackPanel>
                     </ScrollViewer>

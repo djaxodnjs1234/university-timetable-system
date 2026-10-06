@@ -21,6 +21,7 @@ public sealed partial class ProfessorManagementPage : Page
 
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
     private readonly ObservableCollection<ProfessorListRow> _professorsView = new();
+    private readonly HashSet<string> _checkedProfessorIds = new(StringComparer.Ordinal);
     private bool _isRefreshing;
     private bool _hasRenderedList;
     private bool _isDeleteInProgress;
@@ -96,9 +97,12 @@ public sealed partial class ProfessorManagementPage : Page
                     || item.HeaderId.Contains(search, StringComparison.CurrentCultureIgnoreCase))
                     .ToList();
 
+            _checkedProfessorIds.IntersectWith(all.Select(item => item.Professor.Id));
+
             _professorsView.Clear();
             foreach (var row in rows)
-                _professorsView.Add(new ProfessorListRow(row));
+                _professorsView.Add(new ProfessorListRow(row, _checkedProfessorIds.Contains(row.Professor.Id)));
+            UpdateProfessorDeleteButton();
 
             ProfessorResultCountText.Text = rows.Count == all.Count
                 ? $"{all.Count}명"
@@ -133,7 +137,7 @@ public sealed partial class ProfessorManagementPage : Page
             ProfessorNameText.Text = "-";
             ProfessorPreferenceMatrixControl.IsEnabled = false;
             SaveProfessorPreferencesButton.IsEnabled = false;
-            DeleteProfessorButton.IsEnabled = false;
+            ToggleProfessorActiveButton.IsEnabled = false;
             return;
         }
 
@@ -150,7 +154,8 @@ public sealed partial class ProfessorManagementPage : Page
         ProfessorCodeText.Text = item.Professor.Id;
         ProfessorNameText.Text = item.Professor.Name;
         ProfessorPreferenceMatrixControl.IsEnabled = true;
-        DeleteProfessorButton.IsEnabled = true;
+        ToggleProfessorActiveButton.IsEnabled = true;
+        ToggleProfessorActiveButton.Content = item.Professor.IsActive ? "비활성화" : "활성화";
         LoadProfessorPreferenceMatrix(item.Professor.Id);
     }
 
@@ -210,12 +215,44 @@ public sealed partial class ProfessorManagementPage : Page
         }
     }
 
-    private async void DeleteProfessorButton_Click(object sender, RoutedEventArgs e)
+    private void ProfessorDeleteCheckBox_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not CheckBox { DataContext: ProfessorListRow row } checkBox)
+            return;
+        if (checkBox.IsChecked == true)
+            _checkedProfessorIds.Add(row.Id);
+        else
+            _checkedProfessorIds.Remove(row.Id);
+        UpdateProfessorDeleteButton();
+    }
+
+    private void UpdateProfessorDeleteButton()
+    {
+        DeleteCheckedProfessorsButton.IsEnabled = _checkedProfessorIds.Count > 0;
+    }
+
+    private async void ToggleProfessorActiveButton_Click(object sender, RoutedEventArgs e)
     {
         var item = SelectedProfessorItem;
         if (item == null)
             return;
-        await DeleteProfessorAsync(item);
+
+        var professorId = item.Professor.Id;
+        var activate = !item.Professor.IsActive;
+        if (!activate)
+        {
+            var affectedCount = Input.Workspace.Courses.Count(course =>
+                string.Equals(course.ProfessorId, professorId, StringComparison.Ordinal)
+                || course.CoteachProfs.Contains(professorId, StringComparer.Ordinal));
+            if (!await ConfirmAsync("교수 비활성화", $"'{item.Professor.Name}' 교수를 비활성화할까요? 연결된 교과목 {affectedCount}개에서 담당 교수와 팀티칭 지정이 해제됩니다.", "비활성화"))
+                return;
+        }
+
+        Input.Workspace.SetProfessorActive(professorId, activate);
+        _context.InvalidateReadinessIssues();
+        _context.RefreshInput();
+        RefreshList(professorId, force: true);
+        SuccessToastService.Show(activate ? "교수를 활성화했습니다." : "교수를 비활성화하고 교과목 연결을 해제했습니다.");
     }
 
     private UIElement BuildActionPanel(ProfessorItem item)
@@ -255,44 +292,49 @@ public sealed partial class ProfessorManagementPage : Page
             panel.Children.Add(cancel);
         }
 
-        var delete = new Button { Content = "삭제", Style = (Style)Application.Current.Resources["DangerButtonStyle"] };
-        delete.Click += async (_, _) => await DeleteProfessorAsync(item);
-        panel.Children.Add(delete);
         return panel;
     }
 
-    private async Task DeleteProfessorAsync(ProfessorItem item)
+    private async void DeleteCheckedProfessorsButton_Click(object sender, RoutedEventArgs e)
     {
         if (_isDeleteInProgress)
+            return;
+
+        var items = Input.ProfessorItems.Where(item => _checkedProfessorIds.Contains(item.Professor.Id)).ToList();
+        if (items.Count == 0)
             return;
 
         _isDeleteInProgress = true;
         try
         {
-            var professorId = item.Professor.Id;
             var primaryCourseCount = Input.Workspace.Courses.Count(course =>
-                string.Equals(course.ProfessorId, professorId, StringComparison.Ordinal));
+                _checkedProfessorIds.Contains(course.ProfessorId));
             var coteachCourseCount = Input.Workspace.Courses.Count(course =>
-                course.CoteachProfs.Contains(professorId, StringComparer.Ordinal));
-            var preferenceCount = Input.Workspace.GetProfessorTimePreferences(professorId).Count;
+                course.CoteachProfs.Any(_checkedProfessorIds.Contains));
+            var preferenceCount = items.Sum(item => Input.Workspace.GetProfessorTimePreferences(item.Professor.Id).Count);
             var impact = $"\n\n담당 교수 연결 {primaryCourseCount}개, 팀티칭 연결 {coteachCourseCount}개, 가능·불가 시간 설정 {preferenceCount}개가 함께 정리됩니다. 교과목 자체는 삭제되지 않습니다.";
-            if (!await ConfirmAsync("삭제 확인", $"교수 '{Fallback(item.Professor.Name, professorId)}'를 삭제할까요?{impact}", "삭제"))
+            if (!await ConfirmAsync("삭제 확인", $"선택한 교수 {items.Count}명을 삭제할까요?{impact}", "삭제"))
                 return;
 
-            var revision = Input.Workspace.Revision;
-            Execute(Input.DeleteProfessorItemCommand, item);
-            if (Input.Workspace.Revision == revision)
+            foreach (var item in items)
             {
-                await ShowMessageAsync("삭제할 수 없음", string.IsNullOrWhiteSpace(Input.StatusMessage)
-                    ? "이 교수는 현재 교과목에서 사용 중입니다. 담당 교수를 먼저 변경하세요."
-                    : Input.StatusMessage);
-                return;
+                var revision = Input.Workspace.Revision;
+                Input.StatusMessage = "";
+                Execute(Input.DeleteProfessorItemCommand, item);
+                if (Input.Workspace.Revision == revision)
+                {
+                    await ShowMessageAsync("삭제할 수 없음", string.IsNullOrWhiteSpace(Input.StatusMessage)
+                        ? "이 교수는 현재 교과목에서 사용 중입니다. 담당 교수를 먼저 변경하세요."
+                        : Input.StatusMessage);
+                    break;
+                }
+                _checkedProfessorIds.Remove(item.Professor.Id);
             }
 
             SelectedProfessorItem = null;
             _context.RefreshInput();
             _context.InvalidateReadinessIssues();
-            RefreshList();
+            RefreshList(force: true);
         }
         catch (Exception ex)
         {
@@ -404,9 +446,6 @@ public sealed partial class ProfessorManagementPage : Page
             command.Execute(parameter);
     }
 
-    private static string Fallback(string? value, string fallback) =>
-        string.IsNullOrWhiteSpace(value) ? fallback : value;
-
     private static (int Kind, int Number, string Text) SortNumericFirst(string id) =>
         int.TryParse(id, out var number) ? (0, number, id) : (1, 0, id);
 
@@ -479,14 +518,17 @@ public sealed partial class ProfessorManagementPage : Page
     {
         internal ProfessorItem Item { get; }
         public string Id => Item.Professor.Id;
+        public bool IsChecked { get; set; }
         public string HeaderId => Item.HeaderId;
         public string HeaderName => Item.HeaderName;
         public string HeaderUnavailableSlots => Item.HeaderUnavailableSlots;
-        public string SourceLabel => Item.SourceLabel;
+        public string ActiveLabel => Item.Professor.IsActive ? "활성" : "비활성";
+        public string StatusVariant => Item.Professor.IsActive ? "Success" : "Neutral";
 
-        public ProfessorListRow(ProfessorItem item)
+        public ProfessorListRow(ProfessorItem item, bool isChecked)
         {
             Item = item;
+            IsChecked = isChecked;
         }
     }
 }

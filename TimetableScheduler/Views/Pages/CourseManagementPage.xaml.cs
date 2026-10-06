@@ -19,6 +19,10 @@ public sealed partial class CourseManagementPage : Page
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
     private readonly List<CheckListItem> _unavailableRoomItems = new();
     private readonly List<CheckListItem> _fixedRoomItems = new();
+    private readonly List<Button> _unavailableRoomPresetButtons = new();
+    private TextBlock? _unavailableRoomRuleText;
+    private bool _isApplyingUnavailableRoomRule;
+    private readonly HashSet<string> _checkedCourseKeys = new(StringComparer.Ordinal);
     private bool _isRefreshing;
     private bool _isBuildingDetail;
     private bool _hasRenderedList;
@@ -95,9 +99,12 @@ public sealed partial class CourseManagementPage : Page
                     || item.HeaderCode.Contains(search, StringComparison.CurrentCultureIgnoreCase))
                     .ToList();
 
+            _checkedCourseKeys.IntersectWith(all.Select(CourseDeletionKey));
+
             CourseGroupsView.Clear();
             foreach (var row in rows)
-                CourseGroupsView.Add(new CourseGroupListRow(row));
+                CourseGroupsView.Add(new CourseGroupListRow(row, _checkedCourseKeys.Contains(CourseDeletionKey(row))));
+            UpdateCourseDeleteButton();
 
             CourseResultCountText.Text = rows.Count == all.Count
                 ? $"{all.Count}개"
@@ -127,6 +134,8 @@ public sealed partial class CourseManagementPage : Page
         _fixedSlotEditor = null;
         _unavailableRoomItems.Clear();
         _fixedRoomItems.Clear();
+        _unavailableRoomPresetButtons.Clear();
+        _unavailableRoomRuleText = null;
         CourseDetailEditorPanel.Children.Clear();
 
         try
@@ -263,32 +272,27 @@ public sealed partial class CourseManagementPage : Page
         panel.Children.Add(SectionTitle("공동강의 교수"));
         var coteachPicker = new CheckListPickerControl();
         coteachPicker.SetItems(CheckListBinder.Bind(
-            Input.Workspace.Professors.ToList(),
+            Input.Workspace.Professors.Where(professor => professor.IsActive).ToList(),
             professor => professor.Id,
             professor => professor.Name,
             item.Sections[0].CoteachProfs));
         coteachPicker.IsEnabled = !item.Sections[0].IsSchoolFixed;
         panel.Children.Add(coteachPicker);
 
-        panel.Children.Add(BuildUnavailableRoomHeader(item));
         var unavailablePicker = new CheckListPickerControl();
-        var fixedItems = _fixedRoomItems;
         _unavailableRoomItems.AddRange(CheckListBinder.Bind(
             Input.Workspace.Rooms.ToList(),
             room => room.Id,
             RoomDisplayLabel,
             item.Sections[0].UnavailableRooms,
-            (id, isChecked) =>
+            (_, _) =>
             {
-                if (!isChecked)
+                if (_isApplyingUnavailableRoomRule)
                     return;
-                var fixedItem = fixedItems.FirstOrDefault(entry => entry.Id == id);
-                if (fixedItem != null)
-                    fixedItem.IsChecked = false;
+                item.Sections[0].UnavailableRoomRule = CourseUnavailableRoomRule.Manual;
+                UpdateUnavailableRoomRuleText(item);
             }));
-        SetItemsEnabled(_unavailableRoomItems, !item.Sections[0].IsSchoolFixed);
         unavailablePicker.SetItems(_unavailableRoomItems);
-        panel.Children.Add(unavailablePicker);
 
         panel.Children.Add(SectionTitle("강의실 (다중 선택 가능)"));
         var fixedPicker = new CheckListPickerControl();
@@ -297,17 +301,27 @@ public sealed partial class CourseManagementPage : Page
             room => room.Id,
             RoomDisplayLabel,
             item.Sections[0].FixedRooms,
-            (id, isChecked) =>
-            {
-                if (!isChecked)
-                    return;
-                var unavailableItem = _unavailableRoomItems.FirstOrDefault(entry => entry.Id == id);
-                if (unavailableItem != null)
-                    unavailableItem.IsChecked = false;
-            }));
+            (_, _) => UpdateUnavailableRoomSelectionState(item)));
         SetItemsEnabled(_fixedRoomItems, !item.Sections[0].IsSchoolFixed);
         fixedPicker.SetItems(_fixedRoomItems);
         panel.Children.Add(fixedPicker);
+
+        var unavailableRoomContent = new StackPanel { Spacing = 8 };
+        unavailableRoomContent.Children.Add(BuildUnavailableRoomHeader(item));
+        _unavailableRoomRuleText = new TextBlock
+        {
+            Style = (Style)Application.Current.Resources["CaptionTextStyle"],
+            TextWrapping = TextWrapping.Wrap,
+        };
+        unavailableRoomContent.Children.Add(_unavailableRoomRuleText);
+        unavailableRoomContent.Children.Add(unavailablePicker);
+        UpdateUnavailableRoomSelectionState(item);
+        panel.Children.Add(new Expander
+        {
+            Header = "불가 강의실",
+            Content = unavailableRoomContent,
+            IsExpanded = false,
+        });
 
         var fixedCheck = new CheckBox
         {
@@ -346,7 +360,7 @@ public sealed partial class CourseManagementPage : Page
         var representative = item.Sections[0];
         var professorCombo = new ComboBox
         {
-            ItemsSource = Input.Workspace.Professors,
+            ItemsSource = Input.Workspace.Professors.Where(professor => professor.IsActive).ToList(),
             DisplayMemberPath = nameof(Professor.Name),
             SelectedValuePath = nameof(Professor.Id),
             SelectedValue = representative.ProfessorId,
@@ -371,15 +385,14 @@ public sealed partial class CourseManagementPage : Page
     private UIElement BuildUnavailableRoomHeader(CourseGroupItem item)
     {
         var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
-        panel.Children.Add(SectionTitle("불가 강의실"));
         var enabled = !item.Sections[0].IsSchoolFixed;
-        panel.Children.Add(QuickRoomButton("실습실", enabled, room => room.IsLab));
-        panel.Children.Add(QuickRoomButton("비실습실", enabled, room => !room.IsLab));
-        panel.Children.Add(QuickRoomButton("전체 해제", enabled, null));
+        panel.Children.Add(QuickRoomButton("실습실", enabled, item, CourseUnavailableRoomRule.Lab));
+        panel.Children.Add(QuickRoomButton("비실습실", enabled, item, CourseUnavailableRoomRule.NonLab));
+        panel.Children.Add(QuickRoomButton("전체 해제", enabled, item, CourseUnavailableRoomRule.Manual));
         return panel;
     }
 
-    private Button QuickRoomButton(string label, bool enabled, Func<Room, bool>? includeRoom)
+    private Button QuickRoomButton(string label, bool enabled, CourseGroupItem item, CourseUnavailableRoomRule rule)
     {
         var button = new Button
         {
@@ -389,20 +402,54 @@ public sealed partial class CourseManagementPage : Page
         };
         button.Click += (_, _) =>
         {
+            var section = item.Sections[0];
+            section.UnavailableRoomRule = rule;
+            if (rule == CourseUnavailableRoomRule.Manual)
+                section.UnavailableRooms.Clear();
+            else
+                section.RefreshUnavailableRooms(Input.Workspace.Rooms);
+            var unavailableIds = section.UnavailableRooms.ToHashSet(StringComparer.Ordinal);
+            _isApplyingUnavailableRoomRule = true;
             foreach (var entry in _unavailableRoomItems)
-            {
-                if (includeRoom == null)
-                {
-                    entry.IsChecked = false;
-                    continue;
-                }
-
-                var room = Input.Workspace.Rooms.FirstOrDefault(room => room.Id == entry.Id);
-                if (room != null && includeRoom(room))
-                    entry.IsChecked = true;
-            }
+                entry.IsChecked = unavailableIds.Contains(entry.Id);
+            _isApplyingUnavailableRoomRule = false;
+            UpdateUnavailableRoomRuleText(item);
         };
+        _unavailableRoomPresetButtons.Add(button);
         return button;
+    }
+
+    private void UpdateUnavailableRoomSelectionState(CourseGroupItem item)
+    {
+        var hasFixedRoom = _fixedRoomItems.Any(entry => entry.IsChecked);
+        if (hasFixedRoom)
+        {
+            _isApplyingUnavailableRoomRule = true;
+            foreach (var entry in _unavailableRoomItems)
+                entry.IsChecked = false;
+            _isApplyingUnavailableRoomRule = false;
+            item.Sections[0].UnavailableRoomRule = CourseUnavailableRoomRule.Manual;
+        }
+
+        var isEnabled = !item.Sections[0].IsSchoolFixed && !hasFixedRoom;
+        SetItemsEnabled(_unavailableRoomItems, isEnabled);
+        foreach (var button in _unavailableRoomPresetButtons)
+            button.IsEnabled = isEnabled;
+        UpdateUnavailableRoomRuleText(item);
+    }
+
+    private void UpdateUnavailableRoomRuleText(CourseGroupItem item)
+    {
+        if (_unavailableRoomRuleText == null)
+            return;
+        _unavailableRoomRuleText.Text = _fixedRoomItems.Any(entry => entry.IsChecked)
+            ? "강의실 선택 중에는 불가 강의실을 설정할 수 없습니다."
+            : item.Sections[0].UnavailableRoomRule switch
+            {
+                CourseUnavailableRoomRule.Lab => "실습실 유형 변경 시 자동으로 반영됩니다.",
+                CourseUnavailableRoomRule.NonLab => "비실습실 유형 변경 시 자동으로 반영됩니다.",
+                _ => "개별 강의실을 직접 선택할 수 있습니다.",
+            };
     }
 
     private UIElement BuildActionPanel(CourseGroupItem item)
@@ -413,7 +460,7 @@ public sealed partial class CourseManagementPage : Page
         panel.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
         Button primary;
-        Button secondary;
+        Button? secondary = null;
         if (!item.IsEditing)
         {
             primary = new Button
@@ -423,9 +470,6 @@ public sealed partial class CourseManagementPage : Page
                 HorizontalAlignment = HorizontalAlignment.Stretch,
             };
             primary.Click += async (_, _) => await BeginCourseEditAsync(item);
-            secondary = new Button { Content = "삭제", Style = (Style)Application.Current.Resources["OutlineButtonStyle"] };
-            secondary.Foreground = ThemeBrushes.Get(this, "ErrorBrush");
-            secondary.Click += async (_, _) => await DeleteCourseAsync(item);
         }
         else
         {
@@ -444,9 +488,12 @@ public sealed partial class CourseManagementPage : Page
             };
         }
 
-        Grid.SetColumn(secondary, 1);
         panel.Children.Add(primary);
-        panel.Children.Add(secondary);
+        if (secondary != null)
+        {
+            Grid.SetColumn(secondary, 1);
+            panel.Children.Add(secondary);
+        }
         return panel;
     }
 
@@ -530,30 +577,59 @@ public sealed partial class CourseManagementPage : Page
         }
     }
 
-    private async Task DeleteCourseAsync(CourseGroupItem item)
+    private static string CourseDeletionKey(CourseGroupItem item) =>
+        item.IsFixedIndividual ? $"section:{item.BaseId}:{item.Sections[0].Section}" : $"group:{item.BaseId}";
+
+    private void CourseDeleteCheckBox_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not CheckBox { DataContext: CourseGroupListRow row } checkBox)
+            return;
+        var key = CourseDeletionKey(row.Item);
+        if (checkBox.IsChecked == true)
+            _checkedCourseKeys.Add(key);
+        else
+            _checkedCourseKeys.Remove(key);
+        UpdateCourseDeleteButton();
+    }
+
+    private void UpdateCourseDeleteButton()
+    {
+        DeleteCheckedCoursesButton.IsEnabled = _checkedCourseKeys.Count > 0;
+    }
+
+    private async void DeleteCheckedCoursesButton_Click(object sender, RoutedEventArgs e)
     {
         if (_isDeleteInProgress)
+            return;
+
+        var items = Input.CourseGroups.Where(item => _checkedCourseKeys.Contains(CourseDeletionKey(item))).ToList();
+        if (items.Count == 0)
             return;
 
         _isDeleteInProgress = true;
         try
         {
-            var impact = Input.PreviewCourseDeletion(item);
-            var impactText = impact == null
-                ? ""
-                : $"\n\n시간표 배정 {impact.TimetableAssignmentCount}개, 수동 교차 과목 연결 {impact.ManualCrossLinkCount}개, 관련 조건 {impact.RelatedConstraintCount}개도 함께 정리됩니다.";
-            if (!await ConfirmAsync("삭제 확인", $"교과목 '{Fallback(item.HeaderName, item.BaseId)}'을 삭제할까요?{impactText}", "삭제"))
+            var impactText = items.Count == 1 && Input.PreviewCourseDeletion(items[0]) is { } impact
+                ? $"\n\n시간표 배정 {impact.TimetableAssignmentCount}개, 수동 교차 과목 연결 {impact.ManualCrossLinkCount}개, 관련 조건 {impact.RelatedConstraintCount}개도 함께 정리됩니다."
+                : "\n\n연결된 시간표 배정과 관련 조건도 함께 정리될 수 있습니다.";
+            if (!await ConfirmAsync("삭제 확인", $"선택한 교과목 {items.Count}개를 삭제할까요?{impactText}", "삭제"))
                 return;
 
-            Execute(item.IsFixedIndividual ? Input.DeleteSectionCommand : Input.DeleteGroupCommand, item);
-            if (!string.IsNullOrWhiteSpace(Input.StatusMessage))
+            foreach (var item in items)
             {
-                await ShowMessageAsync("삭제할 수 없음", Input.StatusMessage);
-                return;
+                Input.StatusMessage = "";
+                Execute(item.IsFixedIndividual ? Input.DeleteSectionCommand : Input.DeleteGroupCommand, item);
+                if (!string.IsNullOrWhiteSpace(Input.StatusMessage))
+                {
+                    await ShowMessageAsync("삭제할 수 없음", Input.StatusMessage);
+                    break;
+                }
+                _checkedCourseKeys.Remove(CourseDeletionKey(item));
             }
 
             _context.InvalidateReadinessIssues();
-            RefreshList();
+            _context.RefreshInput();
+            RefreshList(force: true);
         }
         catch (Exception ex)
         {
@@ -583,7 +659,7 @@ public sealed partial class CourseManagementPage : Page
 
         var professorCombo = new ComboBox
         {
-            ItemsSource = Input.Workspace.Professors,
+            ItemsSource = Input.Workspace.Professors.Where(professor => professor.IsActive).ToList(),
             DisplayMemberPath = nameof(Professor.Name),
             SelectedValuePath = nameof(Professor.Id),
             SelectedValue = section.ProfessorId,
@@ -861,9 +937,6 @@ public sealed partial class CourseManagementPage : Page
     private static string SectionLetter(int section) =>
         section > 0 && section <= 26 ? ((char)('A' + section - 1)).ToString() : section.ToString();
 
-    private static string Fallback(string? value, string fallback = "없음") =>
-        string.IsNullOrWhiteSpace(value) || value == "-" ? fallback : value;
-
     private static (int Kind, int Number, string Text) SortNumericFirst(string id) =>
         int.TryParse(id, out var number) ? (0, number, id) : (1, 0, id);
 
@@ -950,6 +1023,7 @@ public sealed partial class CourseManagementPage : Page
     {
         internal CourseGroupItem Item { get; }
         public string BaseId => Item.BaseId;
+        public bool IsChecked { get; set; }
         public string HeaderFixedMarker => Item.HeaderFixedMarker;
         public string HeaderCode => Item.HeaderCode;
         public string HeaderName => Item.HeaderName;
@@ -967,9 +1041,10 @@ public sealed partial class CourseManagementPage : Page
             _ => "Neutral",
         };
 
-        public CourseGroupListRow(CourseGroupItem item)
+        public CourseGroupListRow(CourseGroupItem item, bool isChecked)
         {
             Item = item;
+            IsChecked = isChecked;
         }
     }
 }

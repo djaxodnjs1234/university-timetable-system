@@ -13,6 +13,7 @@
             <c:PageHeader Title="교과목 관리" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space8}" VerticalAlignment="Center">
                 <Button Content="＋  교과목 추가" Style="{StaticResource AccentButtonStyle}" Click="AddCourseFloatingButton_Click" />
+                <Button x:Name="DeleteCheckedCoursesButton" Content="선택 삭제" Style="{StaticResource DangerButtonStyle}" IsEnabled="False" Click="DeleteCheckedCoursesButton_Click" />
                 <Button x:Name="CompleteInputButton" Content="돌아가기" Style="{StaticResource PrimaryButtonStyle}" Click="CompleteInputButton_Click" Visibility="Collapsed" />
             </StackPanel>
         </Grid>
@@ -53,6 +54,7 @@
                         <Border Grid.Row="1" Style="{StaticResource TableHeaderStyle}">
                             <Grid ColumnSpacing="{StaticResource Space12}">
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="32" />
                                     <ColumnDefinition Width="44" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="100" />
@@ -60,12 +62,12 @@
                                     <ColumnDefinition Width="72" />
                                     <ColumnDefinition Width="84" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="코드" Style="{StaticResource TableHeaderTextStyle}" />
-                                <TextBlock Grid.Column="1" Text="교과목명" Style="{StaticResource TableHeaderTextStyle}" />
-                                <TextBlock Grid.Column="2" Text="담당 교수" Style="{StaticResource TableHeaderTextStyle}" />
-                                <TextBlock Grid.Column="3" Text="분반" Style="{StaticResource TableHeaderTextStyle}" />
-                                <TextBlock Grid.Column="4" Text="시수" Style="{StaticResource TableHeaderTextStyle}" />
-                                <TextBlock Grid.Column="5" Text="이수구분" Style="{StaticResource TableHeaderTextStyle}" />
+                                <TextBlock Grid.Column="1" Text="코드" Style="{StaticResource TableHeaderTextStyle}" />
+                                <TextBlock Grid.Column="2" Text="교과목명" Style="{StaticResource TableHeaderTextStyle}" />
+                                <TextBlock Grid.Column="3" Text="담당 교수" Style="{StaticResource TableHeaderTextStyle}" />
+                                <TextBlock Grid.Column="4" Text="분반" Style="{StaticResource TableHeaderTextStyle}" />
+                                <TextBlock Grid.Column="5" Text="시수" Style="{StaticResource TableHeaderTextStyle}" />
+                                <TextBlock Grid.Column="6" Text="이수구분" Style="{StaticResource TableHeaderTextStyle}" />
                             </Grid>
                         </Border>
 
@@ -78,6 +80,7 @@
                                     <Border Style="{StaticResource TableRowStyle}">
                                         <Grid ColumnSpacing="{StaticResource Space12}">
                                             <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="32" />
                                                 <ColumnDefinition Width="44" />
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="100" />
@@ -85,17 +88,18 @@
                                                 <ColumnDefinition Width="72" />
                                                 <ColumnDefinition Width="84" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{Binding HeaderCode}" Style="{StaticResource TableCellTextStyle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                            <StackPanel Grid.Column="1" Spacing="{StaticResource Space4}" VerticalAlignment="Center">
+                                            <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Click="CourseDeleteCheckBox_Click" VerticalAlignment="Center" AutomationProperties.Name="교과목 삭제 선택" />
+                                            <TextBlock Grid.Column="1" Text="{Binding HeaderCode}" Style="{StaticResource TableCellTextStyle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            <StackPanel Grid.Column="2" Spacing="{StaticResource Space4}" VerticalAlignment="Center">
                                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                                     <TextBlock Text="{Binding HeaderFixedMarker}" Foreground="{ThemeResource AccentLimeBrush}" FontWeight="Normal" />
                                                     <TextBlock Text="{Binding HeaderName}" Style="{StaticResource TablePrimaryTextStyle}" />
                                                 </StackPanel>
                                             </StackPanel>
-                                            <TextBlock Grid.Column="2" Text="{Binding HeaderProfessor}" Style="{StaticResource TableCellTextStyle}" />
-                                            <TextBlock Grid.Column="3" Text="{Binding HeaderSectionInfo}" Style="{StaticResource TableCellTextStyle}" />
-                                            <TextBlock Grid.Column="4" Text="{Binding HeaderHours}" Style="{StaticResource TableCellTextStyle}" />
-                                            <c:StatusBadge Grid.Column="5" Value="{Binding HeaderCourseType}" Variant="{Binding HeaderCourseTypeVariant}" HorizontalAlignment="Left" />
+                                            <TextBlock Grid.Column="3" Text="{Binding HeaderProfessor}" Style="{StaticResource TableCellTextStyle}" />
+                                            <TextBlock Grid.Column="4" Text="{Binding HeaderSectionInfo}" Style="{StaticResource TableCellTextStyle}" />
+                                            <TextBlock Grid.Column="5" Text="{Binding HeaderHours}" Style="{StaticResource TableCellTextStyle}" />
+                                            <c:StatusBadge Grid.Column="6" Value="{Binding HeaderCourseType}" Variant="{Binding HeaderCourseTypeVariant}" HorizontalAlignment="Left" />
                                         </Grid>
                                     </Border>
                                 </DataTemplate>

@@ -195,11 +195,32 @@ public sealed partial class DataInputViewModel : PageViewModelBase
 
     public bool IsSessionMode => _workspace.IsSession;
 
-    /// <summary>Returns data-management pages to the active project's persistent workspace.</summary>
+    /// <summary>Returns project-input and automatic-scheduling pages to the active project's persistent workspace.</summary>
     public void UseProjectWorkspace()
     {
+        var wasSession = IsSessionMode;
         SwitchWorkspace(_globalWorkspace);
         IsExistingMode = false;
+        if (wasSession)
+        {
+            _editBaseAssignments = null;
+            _editBaseLunchPeriodsByDay = null;
+            _editBaseManualCrossLinks = Array.Empty<SavedManualCrossLinkRow>();
+            _editBaseId = null;
+            _editBaseName = "";
+            ClearGeneratedSolutions();
+            SetBackBaseline(_workspace.Snapshot());
+        }
+    }
+
+    public void PrepareForSchedulingRun()
+    {
+        ClearGeneratedSolutions();
+        CandidateValidationLogMessages = Array.Empty<string>();
+        StatusMessage = "";
+        ProgressCurrent = 0;
+        ProgressTotal = 0;
+        UniqueSolutionsFound = 0;
     }
 
     /// <summary>True when editing an existing timetable's snapshot (session workspace).</summary>
@@ -767,6 +788,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
                     sec.FixedSlots.Clear();
                 sec.FixedRooms = new List<string>(rep.FixedRooms);
                 sec.UnavailableRooms = new List<string>(rep.UnavailableRooms);
+                sec.UnavailableRoomRule = rep.UnavailableRoomRule;
                 sec.BlockStructure = new List<int>(rep.BlockStructure);
                 sec.CoteachProfs = new List<string>(rep.CoteachProfs);
                 // FixedSlots intentionally not copied — each section has its own slots
@@ -963,6 +985,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
             BlockStructure = new List<int>(rep.BlockStructure),
             FixedRooms = new List<string>(rep.FixedRooms),
             UnavailableRooms = new List<string>(rep.UnavailableRooms),
+            UnavailableRoomRule = rep.UnavailableRoomRule,
             CoteachProfs = new List<string>(rep.CoteachProfs),
         });
     }
@@ -1586,11 +1609,14 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         if (!promoteListValues)
             return;
 
-        if (rep.UnavailableRooms.Count == 0)
+        if (rep.UnavailableRooms.Count == 0 && rep.UnavailableRoomRule == CourseUnavailableRoomRule.Manual)
         {
-            var unavailableRooms = sections.FirstOrDefault(s => s.UnavailableRooms.Count > 0)?.UnavailableRooms;
-            if (unavailableRooms != null)
-                rep.UnavailableRooms = new List<string>(unavailableRooms);
+            var source = sections.FirstOrDefault(s => s.UnavailableRooms.Count > 0);
+            if (source != null)
+            {
+                rep.UnavailableRooms = new List<string>(source.UnavailableRooms);
+                rep.UnavailableRoomRule = source.UnavailableRoomRule;
+            }
         }
 
         if (rep.FixedRooms.Count == 0)
@@ -1624,6 +1650,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         Department = src.Department,
         FixedRooms = new List<string>(src.FixedRooms),
         UnavailableRooms = new List<string>(src.UnavailableRooms),
+        UnavailableRoomRule = src.UnavailableRoomRule,
         BlockStructure = new List<int>(src.BlockStructure),
         IsFixed = src.IsFixed,
         FixedSlots = new List<TimeSlot>(src.FixedSlots),
@@ -1636,6 +1663,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     {
         Id = src.Id,
         Name = src.Name,
+        IsActive = src.IsActive,
         UnavailableSlots = new List<TimeSlot>(src.UnavailableSlots),
         UnavailableRooms = new List<string>(),
     };
@@ -2098,7 +2126,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     [RelayCommand(CanExecute = nameof(CanSolve))]
     private async Task SolveAsync()
     {
-        CandidateValidationLogMessages = Array.Empty<string>();
+        PrepareForSchedulingRun();
         var scheduleSnapshot = _workspace.SchedulingSnapshot();
         var unsavedEditLabels = GetUnsavedEditLabels();
         var inputErrors = TimetableDiagnostics.GetInputErrors(
@@ -2451,6 +2479,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
                     course.Department,
                     FixedRooms = course.FixedRooms.OrderBy(id => id, StringComparer.Ordinal).ToList(),
                     UnavailableRooms = course.UnavailableRooms.OrderBy(id => id, StringComparer.Ordinal).ToList(),
+                    course.UnavailableRoomRule,
                     BlockStructure = course.BlockStructure.ToList(),
                     course.IsFixed,
                     FixedSlots = course.FixedSlots.OrderBy(slot => slot.Day).ThenBy(slot => slot.Period).ToList(),

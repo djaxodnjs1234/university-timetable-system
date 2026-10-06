@@ -13,6 +13,7 @@
             <c:PageHeader Title="강의실 관리" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space8}" VerticalAlignment="Center">
                 <Button Content="＋  새 강의실 추가" Style="{StaticResource AccentButtonStyle}" Click="AddRoomFloatingButton_Click" />
+                <Button x:Name="DeleteCheckedRoomsButton" Content="선택 삭제" Style="{StaticResource DangerButtonStyle}" IsEnabled="False" Click="DeleteCheckedRoomsButton_Click" />
                 <Button x:Name="CompleteInputButton" Content="돌아가기" Style="{StaticResource PrimaryButtonStyle}" Click="CompleteInputButton_Click" Visibility="Collapsed" />
             </StackPanel>
         </Grid>
@@ -70,15 +71,16 @@
                         <Border Grid.Row="1" Style="{StaticResource TableHeaderStyle}">
                             <Grid ColumnSpacing="{StaticResource Space12}">
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="32" />
                                     <ColumnDefinition Width="44" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="80" />
                                     <ColumnDefinition Width="88" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="코드" Style="{StaticResource TableHeaderTextStyle}" />
-                                <TextBlock Grid.Column="1" Text="강의실" Style="{StaticResource TableHeaderTextStyle}" />
-                                <TextBlock Grid.Column="2" Text="정원" Style="{StaticResource TableHeaderTextStyle}" />
-                                <TextBlock Grid.Column="3" Text="유형" Style="{StaticResource TableHeaderTextStyle}" />
+                                <TextBlock Grid.Column="1" Text="코드" Style="{StaticResource TableHeaderTextStyle}" />
+                                <TextBlock Grid.Column="2" Text="강의실" Style="{StaticResource TableHeaderTextStyle}" />
+                                <TextBlock Grid.Column="3" Text="정원" Style="{StaticResource TableHeaderTextStyle}" />
+                                <TextBlock Grid.Column="4" Text="유형" Style="{StaticResource TableHeaderTextStyle}" />
                             </Grid>
                         </Border>
 
@@ -91,17 +93,19 @@
                                     <Border Style="{StaticResource TableRowStyle}">
                                         <Grid ColumnSpacing="{StaticResource Space12}">
                                             <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="32" />
                                                 <ColumnDefinition Width="44" />
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="80" />
                                                 <ColumnDefinition Width="88" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{Binding HeaderId}" Style="{StaticResource TableCellTextStyle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                            <StackPanel Grid.Column="1" Spacing="{StaticResource Space4}" VerticalAlignment="Center">
+                                            <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Click="RoomDeleteCheckBox_Click" VerticalAlignment="Center" AutomationProperties.Name="강의실 삭제 선택" />
+                                            <TextBlock Grid.Column="1" Text="{Binding HeaderId}" Style="{StaticResource TableCellTextStyle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            <StackPanel Grid.Column="2" Spacing="{StaticResource Space4}" VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding HeaderName}" Style="{StaticResource TablePrimaryTextStyle}" />
                                             </StackPanel>
-                                            <TextBlock Grid.Column="2" Text="{Binding HeaderCapacity}" Style="{StaticResource TableCellTextStyle}" />
-                                            <c:StatusBadge Grid.Column="3" Value="{Binding HeaderLab}" Variant="Neutral" HorizontalAlignment="Left" />
+                                            <TextBlock Grid.Column="3" Text="{Binding HeaderCapacity}" Style="{StaticResource TableCellTextStyle}" />
+                                            <c:StatusBadge Grid.Column="4" Value="{Binding HeaderLab}" Variant="Neutral" HorizontalAlignment="Left" />
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
@@ -143,7 +147,6 @@
                             </Grid>
 
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space8}">
-                                <Button x:Name="DeleteRoomButton" Content="삭제" Style="{StaticResource DangerButtonStyle}" Click="DeleteRoomButton_Click" />
                                 <Button x:Name="SaveRoomInfoButton" Content="기본 정보 저장" Style="{StaticResource PrimaryButtonStyle}" Click="SaveRoomInfoButton_Click" AutomationProperties.Name="강의실 기본 정보 저장" />
                             </StackPanel>
                         </StackPanel>

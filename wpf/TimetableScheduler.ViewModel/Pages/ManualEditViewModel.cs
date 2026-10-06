@@ -699,7 +699,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             ("분반 중복", ValidationCheckTier.Critical, new[] { ConflictType.SectionConflict }, "같은 과목의 여러 분반이 같은 시간에 겹치는지 확인합니다."),
             ("학년 중복", ValidationCheckTier.Critical, new[] { ConflictType.GradeConflict }, "같은 학년 수업이 같은 시간에 겹치는지 확인합니다."),
             ("같은 요일 중복", ValidationCheckTier.Critical, new[] { ConflictType.SameCourseSameDayConflict }, "같은 과목/분반/교수의 블록이 같은 요일에 반복되는지 확인합니다."),
-            ("재수강생 고려", ValidationCheckTier.Critical, new[] { ConflictType.RetakeConflict }, "재수강 대상 전필과 현재 학년 전필이 같은 시간에 겹치는지 확인합니다."),
+            ("학년별 전필 충돌 회피", ValidationCheckTier.Critical, new[] { ConflictType.RetakeConflict }, "재수강 대상 전필과 현재 학년 전필이 같은 시간에 겹치는지 확인합니다."),
             ("교과목별 동일 강의실", ValidationCheckTier.Critical, new[] { ConflictType.CourseRoomInconsistent }, "방을 직접 고정하지 않은 같은 교과목이 여러 강의실로 흩어졌는지 확인합니다."),
             ("점심시간 배치", ValidationCheckTier.Important, new[] { ConflictType.LunchConflict }, "점심시간으로 비워야 하는 교시에 수업이 들어갔는지 확인합니다."),
             ("교수 불가시간", ValidationCheckTier.Important, new[] { ConflictType.ProfUnavailable }, "교수님이 수업할 수 없다고 지정한 시간에 배치됐는지 확인합니다."),
@@ -5756,7 +5756,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         ConflictType.ProfRoomInconsistent => "강의실 불일치",
         ConflictType.SameCourseSameDayConflict => "같은 요일 중복",
         ConflictType.AcademicLevelTimeBandViolation => "시간대 위반",
-        ConflictType.RetakeConflict => "재수강생 고려",
+        ConflictType.RetakeConflict => "학년별 전필 충돌 회피",
         ConflictType.CourseRoomInconsistent => "교과목별 동일 강의실",
         _ => "제약 위반",
     };
@@ -6112,7 +6112,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         ConflictType.SameCourseSameDayConflict => "같은 요일 중복",
         ConflictType.ProfRoomInconsistent => "강의실 불일치",
         ConflictType.AcademicLevelTimeBandViolation => "시간대 위반",
-        ConflictType.RetakeConflict => "재수강생 고려",
+        ConflictType.RetakeConflict => "학년별 전필 충돌 회피",
         ConflictType.CourseRoomInconsistent => "교과목별 동일 강의실",
         _ => "제약조건 위반",
     };

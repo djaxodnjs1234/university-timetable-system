@@ -18,6 +18,7 @@ public sealed partial class AutoScheduleProgressPage : Page
     private readonly DispatcherTimer _elapsedTimer;
     private DateTimeOffset _startedAt;
     private bool _started;
+    private string? _startedRunId;
     private string _lastLoggedStatus = "";
     public ObservableCollection<string> RunLogLines { get; } = new();
 
@@ -44,10 +45,11 @@ public sealed partial class AutoScheduleProgressPage : Page
         ReloadRunLogs();
         UpdateProgressUi();
 
-        if (_started)
+        if (_started && _startedRunId == _context.CurrentRunId)
             return;
 
         _started = true;
+        _startedRunId = _context.CurrentRunId;
         await RunGenerationAsync();
     }
 
@@ -154,7 +156,7 @@ public sealed partial class AutoScheduleProgressPage : Page
         RunSummaryText.Text =
             $"후보 {input.TotalSolutions}개 · 제한 {input.TimeLimitSec}초\n" +
             $"점심시간: {input.SelectedLunchPolicy?.Display ?? "미선택"}\n" +
-            $"재수강 고려: {(input.ConsiderRetakeStudents ? "사용" : "사용 안 함")} · 선호 조건 {enabledSoftRules}개 · 수동 교차 과목 {_context.Workspace.CrossGroups.Count}개";
+            $"학년별 전필 충돌 회피: {(input.ConsiderRetakeStudents ? "사용" : "사용 안 함")} · 선호 조건 {enabledSoftRules}개 · 수동 교차 과목 {_context.Workspace.CrossGroups.Count}개";
     }
 
     private void ApplyResponsiveLayout(double width)

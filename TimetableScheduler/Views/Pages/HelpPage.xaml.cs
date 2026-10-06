@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -103,6 +104,20 @@ public sealed partial class HelpPage : Page
                 "데이터가 꼬였다면 백업·복원에서 이전 백업 파일로 되돌립니다.",
             ],
             "복원은 현재 데이터를 백업 파일 내용으로 교체하며 되돌릴 수 없습니다. 먼저 현재 상태를 백업해 두세요."),
+
+        new("라이선스 정보",
+            [
+                "앱 자체 라이선스: MIT License · Copyright (c) 2026 엄태원, 류승빈.",
+                "MIT 라이선스는 저작권 및 허가 고지를 함께 포함하는 조건으로 앱의 이용, 복제, 수정, 배포를 허용합니다. 앱은 보증 없이 제공됩니다.",
+                "포함된 Pretendard와 Wanted Sans 글꼴은 각각 SIL Open Font License 1.1을 따릅니다. 글꼴에는 앱의 MIT 라이선스가 적용되지 않습니다.",
+            ],
+            [],
+            "앱과 글꼴의 라이선스 전문은 배포 폴더의 LICENSE와 Assets/Fonts 폴더에서 확인할 수 있습니다.",
+            [
+                new("MIT 라이선스 원문", "https://opensource.org/license/mit"),
+                new("Pretendard 라이선스", "https://github.com/orioncactus/pretendard/blob/main/LICENSE"),
+                new("Wanted Sans 라이선스", "https://github.com/wanteddev/wanted-sans/blob/main/OFL.txt"),
+            ]),
     ];
 
     public HelpPage()
@@ -133,6 +148,18 @@ public sealed partial class HelpPage : Page
 
         if (!string.IsNullOrWhiteSpace(topic.Closing))
             HelpTopicBodyPanel.Children.Add(BodyText(topic.Closing!));
+
+        if (topic.Links is not null)
+        {
+            foreach (var link in topic.Links)
+            {
+                HelpTopicBodyPanel.Children.Add(new HyperlinkButton
+                {
+                    Content = link.Title,
+                    NavigateUri = new Uri(link.Url),
+                });
+            }
+        }
     }
 
     private TextBlock BodyText(string text) => new()
@@ -201,4 +228,7 @@ public sealed record HelpTopic(
     string Title,
     IReadOnlyList<string> Paragraphs,
     IReadOnlyList<string> Steps,
-    string? Closing);
+    string? Closing,
+    IReadOnlyList<HelpLink>? Links = null);
+
+public sealed record HelpLink(string Title, string Url);

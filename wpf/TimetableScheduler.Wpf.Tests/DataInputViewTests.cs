@@ -25,7 +25,7 @@ public class DataInputViewTests
 
         Assert.Contains("x:Name=\"ConsiderRetakeStudentsCheckBox\"", xaml);
         Assert.Contains("IsChecked=\"{Binding ConsiderRetakeStudents}\"", xaml);
-        Assert.Contains("재수강생 고려", xaml);
+        Assert.Contains("학년별 전필 충돌 회피", xaml);
         Assert.Contains("전필-전필 시간이 모두 겹치면 시간표가 생성되지 않을 수 있습니다.", xaml);
         Assert.Contains("설정한 강의실은 배정되지 않습니다.", xaml);
     }

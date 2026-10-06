@@ -35,6 +35,8 @@ public sealed class SqliteRepository
     private const int SchoolOnboardingSettingsVersion = 14;
     private const int SchoolContactSettingsVersion = 15;
     private const int ProfessorTimeStatesVersion = 16;
+    private const int ProfessorActiveStatusVersion = 17;
+    private const int CourseUnavailableRoomRuleVersion = 18;
     private const int SnapshotSchemaVersion = 1;
     private const string LegacyProjectId = ProjectScope.LegacyProjectId;
     private const string LegacyDepartmentId = "legacy-department";
@@ -206,7 +208,18 @@ public sealed class SqliteRepository
                 ("SavedTimetableActivities", "SavedTimetableId IN (SELECT Id FROM project_backup.SavedTimetables WHERE ProjectId = @Id)"),
                 ("FinalizedTimetables", "ProjectId = @Id"),
             })
-                conn.Execute(table == "ProfessorTimePreferences"
+                conn.Execute(table == "ProjectCourseSections" && !conn.Query<dynamic>("PRAGMA project_backup.table_info(ProjectCourseSections)")
+                        .Any(column => string.Equals((string)column.name, "UnavailableRoomRule", StringComparison.OrdinalIgnoreCase))
+                        ? $@"INSERT INTO main.ProjectCourseSections
+                              (ProjectId,CourseSectionId,ProjectCourseId,Section,HoursPerWeek,Enrollment,IsFixed,IsSchoolFixed,SchoolFixedTargetGrade,UpdatedAt,DeletedAt)
+                              SELECT ProjectId,CourseSectionId,ProjectCourseId,Section,HoursPerWeek,Enrollment,IsFixed,IsSchoolFixed,SchoolFixedTargetGrade,UpdatedAt,DeletedAt
+                              FROM project_backup.ProjectCourseSections WHERE {filter}"
+                        : table == "Professors" && !conn.Query<dynamic>("PRAGMA project_backup.table_info(Professors)")
+                        .Any(column => string.Equals((string)column.name, "IsActive", StringComparison.OrdinalIgnoreCase))
+                        ? $@"INSERT INTO main.Professors (ProjectId,ProfessorId,Name,UpdatedAt,DeletedAt,IsActive)
+                              SELECT ProjectId,ProfessorId,Name,UpdatedAt,DeletedAt,1
+                              FROM project_backup.Professors WHERE {filter}"
+                        : table == "ProfessorTimePreferences"
                         ? $@"INSERT INTO main.ProfessorTimePreferences (ProjectId,ProfessorId,Day,Period,State)
                               SELECT ProjectId,ProfessorId,Day,Period,
                                      CASE WHEN State='UNAVAILABLE' THEN 'UNAVAILABLE' ELSE 'AVAILABLE' END
@@ -241,7 +254,9 @@ public sealed class SqliteRepository
             var requiresSchoolOnboardingSettingsMigration = NeedsMigration(SchoolOnboardingSettingsVersion);
             var requiresSchoolContactSettingsMigration = NeedsMigration(SchoolContactSettingsVersion);
             var requiresProfessorTimeStatesMigration = NeedsMigration(ProfessorTimeStatesVersion);
-            if (requiresActivityCategoryMigration || requiresAssignmentSlotsMigration || requiresSchoolOnboardingSettingsMigration || requiresSchoolContactSettingsMigration || requiresProfessorTimeStatesMigration)
+            var requiresProfessorActiveStatusMigration = NeedsMigration(ProfessorActiveStatusVersion);
+            var requiresCourseUnavailableRoomRuleMigration = NeedsMigration(CourseUnavailableRoomRuleVersion);
+            if (requiresActivityCategoryMigration || requiresAssignmentSlotsMigration || requiresSchoolOnboardingSettingsMigration || requiresSchoolContactSettingsMigration || requiresProfessorTimeStatesMigration || requiresProfessorActiveStatusMigration || requiresCourseUnavailableRoomRuleMigration)
                 LastMigrationBackupPath = CreatePreMigrationBackup();
             using var current = Open();
             current.Execute("PRAGMA journal_mode = WAL");
@@ -256,6 +271,10 @@ public sealed class SqliteRepository
                 MigrateSchoolContactSettings(current);
             if (requiresProfessorTimeStatesMigration)
                 MigrateProfessorTimeStates(current);
+            if (requiresProfessorActiveStatusMigration)
+                MigrateProfessorActiveStatus(current);
+            if (requiresCourseUnavailableRoomRuleMigration)
+                MigrateCourseUnavailableRoomRule(current);
             ValidateUnifiedSchema(current);
             return;
         }
@@ -317,6 +336,8 @@ public sealed class SqliteRepository
         MigrateSchoolOnboardingSettings(unified);
         MigrateSchoolContactSettings(unified);
         MigrateProfessorTimeStates(unified);
+        MigrateProfessorActiveStatus(unified);
+        MigrateCourseUnavailableRoomRule(unified);
         ValidateUnifiedSchema(unified);
     }
 
@@ -1198,6 +1219,32 @@ public sealed class SqliteRepository
         tx.Commit();
     }
 
+    private static void MigrateProfessorActiveStatus(SqliteConnection conn)
+    {
+        if (IsMigrationApplied(conn, ProfessorActiveStatusVersion))
+            return;
+
+        using var tx = conn.BeginTransaction();
+        conn.Execute(@"ALTER TABLE Professors ADD COLUMN IsActive INTEGER NOT NULL DEFAULT 1 CHECK (IsActive IN (0,1));
+                       INSERT INTO SchemaMigrations(Version,Name,Checksum,AppliedAt,AppVersion)
+                       VALUES(@Version,'professor-active-status','v17-professor-active-status',@AppliedAt,NULL)",
+            new { Version = ProfessorActiveStatusVersion, AppliedAt = DateTime.UtcNow.ToString("O") }, tx);
+        tx.Commit();
+    }
+
+    private static void MigrateCourseUnavailableRoomRule(SqliteConnection conn)
+    {
+        if (IsMigrationApplied(conn, CourseUnavailableRoomRuleVersion))
+            return;
+
+        using var tx = conn.BeginTransaction();
+        conn.Execute(@"ALTER TABLE ProjectCourseSections ADD COLUMN UnavailableRoomRule INTEGER NOT NULL DEFAULT 0 CHECK (UnavailableRoomRule IN (0,1,2));
+                       INSERT INTO SchemaMigrations(Version,Name,Checksum,AppliedAt,AppVersion)
+                       VALUES(@Version,'course-unavailable-room-rule','v18-course-unavailable-room-rule',@AppliedAt,NULL)",
+            new { Version = CourseUnavailableRoomRuleVersion, AppliedAt = DateTime.UtcNow.ToString("O") }, tx);
+        tx.Commit();
+    }
+
     private static void MigrateSchedulingRunPersistence(SqliteConnection conn)
     {
         using var tx = conn.BeginTransaction();
@@ -1839,8 +1886,8 @@ public sealed class SqliteRepository
         using var conn = Open();
 
         var courses = LoadNormalizedCourses(conn, projectId);
-        var profs = conn.Query<dynamic>("SELECT ProfessorId,Name FROM Professors WHERE ProjectId=@ProjectId AND DeletedAt IS NULL",new { ProjectId=projectId })
-            .Select(p=>new Professor { Id=(string)p.ProfessorId,Name=(string)p.Name,
+        var profs = conn.Query<dynamic>("SELECT ProfessorId,Name,IsActive FROM Professors WHERE ProjectId=@ProjectId AND DeletedAt IS NULL",new { ProjectId=projectId })
+            .Select(p=>new Professor { Id=(string)p.ProfessorId,Name=(string)p.Name,IsActive=(long)p.IsActive!=0,
                 UnavailableSlots=conn.Query<TimeSlot>("SELECT Day,Period FROM ProfessorTimePreferences WHERE ProjectId=@P AND ProfessorId=@Id AND State='UNAVAILABLE'",new { P=projectId,Id=(string)p.ProfessorId }).ToList() }).ToList();
         var rooms = conn.Query<Room>("SELECT RoomId AS Id,Name,IsLab,COALESCE(Capacity,0) AS Capacity,IsImportedFromExcel FROM Rooms WHERE ProjectId=@ProjectId AND DeletedAt IS NULL",new { ProjectId=projectId }).ToList();
         var crosses = conn.Query<dynamic>("SELECT CrossGroupId FROM ProjectCrossGroups WHERE ProjectId=@ProjectId",new { ProjectId=projectId })
@@ -1934,9 +1981,9 @@ public sealed class SqliteRepository
                        UPDATE ProjectCourseSections SET DeletedAt=@Now,UpdatedAt=@Now WHERE ProjectId=@ProjectId;
                        UPDATE ProjectCourseBlocks SET DeletedAt=@Now,UpdatedAt=@Now WHERE ProjectId=@ProjectId;",new { ProjectId=projectId,Now=now },tx);
         foreach(var p in data.Professors)
-            conn.Execute(@"INSERT INTO Professors(ProjectId,ProfessorId,Name,UpdatedAt,DeletedAt) VALUES(@P,@Id,@Name,@Now,NULL)
-                ON CONFLICT(ProjectId,ProfessorId) DO UPDATE SET Name=excluded.Name,UpdatedAt=excluded.UpdatedAt,DeletedAt=NULL",
-                new { P=projectId,p.Id,p.Name,Now=now },tx);
+            conn.Execute(@"INSERT INTO Professors(ProjectId,ProfessorId,Name,IsActive,UpdatedAt,DeletedAt) VALUES(@P,@Id,@Name,@IsActive,@Now,NULL)
+                ON CONFLICT(ProjectId,ProfessorId) DO UPDATE SET Name=excluded.Name,IsActive=excluded.IsActive,UpdatedAt=excluded.UpdatedAt,DeletedAt=NULL",
+                new { P=projectId,p.Id,p.Name,IsActive=p.IsActive?1:0,Now=now },tx);
         foreach(var r in data.Rooms)
             conn.Execute(@"INSERT INTO Rooms(ProjectId,RoomId,Name,IsLab,Capacity,IsImportedFromExcel,UpdatedAt,DeletedAt)
                 VALUES(@P,@Id,@Name,@Lab,@Capacity,@Imported,@Now,NULL)
@@ -2094,12 +2141,14 @@ public sealed class SqliteRepository
                 ON CONFLICT(ProjectId,ProjectCourseId) DO UPDATE SET Name=excluded.Name,Grade=excluded.Grade,CourseType=excluded.CourseType,
                     Department=excluded.Department,UpdatedAt=excluded.UpdatedAt,DeletedAt=NULL",
                 new { P=projectId,Id=courseId,Legacy=course.Id,course.Name,Grade=Math.Clamp(course.Grade,1,6),Type=course.CourseType,course.Department,Now=now },tx);
-            conn.Execute(@"INSERT INTO ProjectCourseSections(ProjectId,CourseSectionId,ProjectCourseId,Section,HoursPerWeek,Enrollment,IsFixed,IsSchoolFixed,SchoolFixedTargetGrade,UpdatedAt,DeletedAt)
-                VALUES(@P,@Id,@CourseId,@Section,@Hours,@Enrollment,@Fixed,@SchoolFixed,@Target,@Now,NULL)
+            conn.Execute(@"INSERT INTO ProjectCourseSections(ProjectId,CourseSectionId,ProjectCourseId,Section,HoursPerWeek,Enrollment,IsFixed,IsSchoolFixed,SchoolFixedTargetGrade,UnavailableRoomRule,UpdatedAt,DeletedAt)
+                VALUES(@P,@Id,@CourseId,@Section,@Hours,@Enrollment,@Fixed,@SchoolFixed,@Target,@UnavailableRoomRule,@Now,NULL)
                 ON CONFLICT(ProjectId,CourseSectionId) DO UPDATE SET HoursPerWeek=excluded.HoursPerWeek,Enrollment=excluded.Enrollment,
-                    IsFixed=excluded.IsFixed,IsSchoolFixed=excluded.IsSchoolFixed,SchoolFixedTargetGrade=excluded.SchoolFixedTargetGrade,UpdatedAt=excluded.UpdatedAt,DeletedAt=NULL",
+                    IsFixed=excluded.IsFixed,IsSchoolFixed=excluded.IsSchoolFixed,SchoolFixedTargetGrade=excluded.SchoolFixedTargetGrade,
+                    UnavailableRoomRule=excluded.UnavailableRoomRule,UpdatedAt=excluded.UpdatedAt,DeletedAt=NULL",
                 new { P=projectId,Id=sectionId,CourseId=courseId,course.Section,Hours=Math.Max(1,course.HoursPerWeek),Enrollment=course.ExpectedEnrollment,
-                    Fixed=course.IsFixed?1:0,SchoolFixed=course.IsSchoolFixed?1:0,Target=course.SchoolFixedTargetGrade is >=1 and <=6?course.SchoolFixedTargetGrade:(int?)null,Now=now },tx);
+                    Fixed=course.IsFixed?1:0,SchoolFixed=course.IsSchoolFixed?1:0,Target=course.SchoolFixedTargetGrade is >=1 and <=6?course.SchoolFixedTargetGrade:(int?)null,
+                    UnavailableRoomRule=(int)course.UnavailableRoomRule,Now=now },tx);
             conn.Execute("DELETE FROM ProjectCourseSectionProfessors WHERE ProjectId=@P AND CourseSectionId=@S; DELETE FROM ProjectCourseSectionRooms WHERE ProjectId=@P AND CourseSectionId=@S; DELETE FROM ProjectCourseSectionFixedSlots WHERE ProjectId=@P AND CourseSectionId=@S",new { P=projectId,S=sectionId },tx);
             AddCurrentProfessorLink(conn,tx,projectId,sectionId,course.ProfessorId,true);
             foreach(var id in course.CoteachProfs.Distinct(StringComparer.Ordinal)) AddCurrentProfessorLink(conn,tx,projectId,sectionId,id,false);
@@ -2121,7 +2170,7 @@ public sealed class SqliteRepository
     private static List<Course> LoadNormalizedCourses(SqliteConnection conn,string projectId)
     {
         return conn.Query<dynamic>(@"SELECT c.CourseCode,c.Name,c.Grade,c.CourseType,c.Department,s.CourseSectionId,s.Section,
-                s.HoursPerWeek,s.Enrollment,s.IsFixed,s.IsSchoolFixed,s.SchoolFixedTargetGrade
+                s.HoursPerWeek,s.Enrollment,s.IsFixed,s.IsSchoolFixed,s.SchoolFixedTargetGrade,s.UnavailableRoomRule
             FROM ProjectCourses c JOIN ProjectCourseSections s ON s.ProjectId=c.ProjectId AND s.ProjectCourseId=c.ProjectCourseId
             WHERE c.ProjectId=@P AND c.DeletedAt IS NULL AND s.DeletedAt IS NULL ORDER BY c.CourseCode,s.Section",new { P=projectId })
             .Select(r=>
@@ -2131,6 +2180,7 @@ public sealed class SqliteRepository
                     Department=(string)r.Department,Section=(int)(long)r.Section,HoursPerWeek=(int)(long)r.HoursPerWeek,
                     ExpectedEnrollment=(int?)(long?)r.Enrollment,IsFixed=(long)r.IsFixed!=0,IsSchoolFixed=(long)r.IsSchoolFixed!=0,
                     SchoolFixedTargetGrade=(int?)((long?)r.SchoolFixedTargetGrade)??0,
+                    UnavailableRoomRule=(CourseUnavailableRoomRule)(long)r.UnavailableRoomRule,
                     ProfessorId=conn.QueryFirstOrDefault<string>("SELECT ProfessorId FROM ProjectCourseSectionProfessors WHERE ProjectId=@P AND CourseSectionId=@S AND IsPrimary=1",new { P=projectId,S=sid })??"",
                     CoteachProfs=conn.Query<string>("SELECT ProfessorId FROM ProjectCourseSectionProfessors WHERE ProjectId=@P AND CourseSectionId=@S AND IsPrimary=0",new { P=projectId,S=sid }).ToList(),
                     FixedRooms=conn.Query<string>("SELECT RoomId FROM ProjectCourseSectionRooms WHERE ProjectId=@P AND CourseSectionId=@S AND RelationType='FIXED'",new { P=projectId,S=sid }).ToList(),
@@ -2142,7 +2192,7 @@ public sealed class SqliteRepository
 
     private static void AddCurrentProfessorLink(SqliteConnection conn,SqliteTransaction tx,string projectId,string sectionId,string? professorId,bool primary)
     {
-        if(string.IsNullOrWhiteSpace(professorId) || conn.QueryFirst<long>("SELECT COUNT(*) FROM Professors WHERE ProjectId=@P AND ProfessorId=@Id AND DeletedAt IS NULL",new { P=projectId,Id=professorId },tx)==0)return;
+        if(string.IsNullOrWhiteSpace(professorId) || conn.QueryFirst<long>("SELECT COUNT(*) FROM Professors WHERE ProjectId=@P AND ProfessorId=@Id AND DeletedAt IS NULL AND IsActive=1",new { P=projectId,Id=professorId },tx)==0)return;
         conn.Execute("INSERT OR IGNORE INTO ProjectCourseSectionProfessors VALUES(@P,@S,@Id,@Primary)",new { P=projectId,S=sectionId,Id=professorId,Primary=primary?1:0 },tx);
     }
 

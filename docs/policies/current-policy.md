@@ -68,6 +68,18 @@ U-05는 사용자가 현재 미커밋 코드 기준으로 정했다.
 - **예외·경계:** 고급 기능에서 별도로 지정한 분반 교수는 대표교수를 바꿔도 유지한다. 학교 고정 과목의 교수 편집 제한은 유지한다.
 - **근거:** 사용자 요청(2026-10-06, 2개 분반의 대표교수 자동 입력과 고급 기능의 두 번째 교수 변경); `Shared/TimetableScheduler.ViewModel/Pages/DataInputViewModel.cs`; `TimetableScheduler/Views/Pages/CourseManagementPage.xaml.cs`; `tests/TimetableScheduler.Data.Tests/CourseGroupProfessorTests.cs`
 
+### INP-05 · 교수 비활성화
+
+- **규칙:** 교수는 활성·비활성 상태를 프로젝트별로 저장한다. 비활성화하면 현재 프로젝트 교과목의 담당 교수와 팀티칭 연결에서 해당 교수를 즉시 제거하고, 새 교과목 배정과 자동 편성 입력에서 제외한다. 다시 활성화해도 제거된 교과목 연결은 자동 복원하지 않는다.
+- **예외·경계:** 이미 저장된 시간표의 당시 입력 자료와 배정 기록은 변경하지 않는다. 비활성 교수는 교수 관리 목록에 남아 다시 활성화하거나 삭제할 수 있다.
+- **근거:** 사용자 결정(2026-10-06, 비활성화 시 기존 담당·팀티칭 연결 해제); `Shared/TimetableScheduler.ViewModel/WorkspaceService.cs`; `Shared/TimetableScheduler.Data/SqliteRepository.cs`; `TimetableScheduler/Views/Pages/ProfessorManagementPage.xaml.cs`; `tests/TimetableScheduler.Data.Tests/ProjectInputReadinessValidatorTests.cs`
+
+### INP-06 · 교과목 불가 강의실의 유형 규칙
+
+- **규칙:** 교과목에 고정 강의실을 하나 이상 선택하면 불가 강의실 선택을 모두 지우고 비활성화한다. 고정 강의실 선택을 모두 해제하면 불가 강의실을 다시 설정할 수 있다. 불가 강의실의 `실습실`·`비실습실` 빠른 선택은 강의실 유형이나 목록이 바뀌어도 자동 반영한다.
+- **예외·경계:** 유형 규칙을 적용한 뒤 개별 강의실 체크를 바꾸면 직접 선택으로 전환한다. 기존에 직접 선택한 강의실 목록은 유형 변경만으로 바꾸지 않는다. 저장된 과거 시간표의 당시 입력은 소급 변경하지 않는다.
+- **근거:** 사용자 요청 및 개별 수정 방식 결정(2026-10-06); `Shared/TimetableScheduler.Domain/Course.cs`; `Shared/TimetableScheduler.ViewModel/WorkspaceService.cs`; `TimetableScheduler/Views/Pages/CourseManagementPage.xaml.cs`; `tests/TimetableScheduler.Data.Tests/RoomExclusionRuleTests.cs`
+
 ### SCH-01 · 자동 편성
 
 - **규칙:** 강의실·교수 시간 중복, 교수 불가 시간, 점심, 고정 시간, 고정·불가 강의실을 편성 제약으로 적용한다.
@@ -100,9 +112,9 @@ U-05는 사용자가 현재 미커밋 코드 기준으로 정했다.
 
 ### SCH-04 · 자동 편성 결과
 
-- **규칙:** 실행·후보와 저장 시간표를 구별한다. 후보를 명시적으로 저장할 때 시간표와 첫 버전을 만들고, 같은 후보의 재저장은 중복 생성하지 않는다.
-- **예외·경계:** 다른 후보는 각각 저장 가능하다. 실행·후보·버전 자료는 DB-01에 따라 현재 구조에 남긴다.
-- **근거:** `docs/implementation/archive/68-persist-auto-scheduling-runs-and-candidates.md`; `tests/TimetableScheduler.Data.Tests/SchedulingRunPersistenceTests.cs`
+- **규칙:** 새 자동 편성은 현재 프로젝트의 교과목·교수·강의실·Cross 등 최신 입력을 사용한다. 이전 저장 시간표를 편집하면서 불러온 당시 입력이나 이전 실행 후보를 새 실행 결과로 표시하지 않는다. 실행·후보와 저장 시간표를 구별한다. 후보를 명시적으로 저장할 때 시간표와 첫 버전을 만들고, 같은 후보의 재저장은 중복 생성하지 않는다.
+- **예외·경계:** 다른 후보는 각각 저장 가능하다. 입력과 조건이 같은 경우 다시 계산한 배치가 과거 배치와 같을 수 있다. 실행·후보·버전 자료는 DB-01에 따라 현재 구조에 남긴다.
+- **근거:** 사용자 오류 보고 및 기대 동작(2026-10-06, Cross 해제 후 새 자동 편성에 이전 시간표가 재등장); `TimetableScheduler/Services/SchedulerAppContext.cs`; `TimetableScheduler/Views/Pages/AutoScheduleSettingsPage.xaml.cs`; `Shared/TimetableScheduler.ViewModel/Pages/DataInputViewModel.cs`; `tests/TimetableScheduler.Data.Tests/ProjectSessionRegressionTests.cs`; `docs/implementation/archive/68-persist-auto-scheduling-runs-and-candidates.md`; `tests/TimetableScheduler.Data.Tests/SchedulingRunPersistenceTests.cs`
 
 ### MAN-01 · 수동 편집 저장
 
@@ -121,6 +133,18 @@ U-05는 사용자가 현재 미커밋 코드 기준으로 정했다.
 - **규칙:** 고정시간 과목은 선택 후 `고정 해제`를 눌러야 수동으로 옮길 수 있다. 해제하면 선택한 시간표의 과목 자료에서 고정 여부와 고정 슬롯을 제거하며, 저장본을 다시 열어도 해제 상태를 유지한다.
 - **예외·경계:** 프로젝트 원본의 고정시간 입력과 자동 편성 규칙은 바꾸지 않는다. 학교·학년 고정 블록은 이 해제 대상이 아니다. 해제와 이동은 실행 취소할 수 있다.
 - **근거:** 사용자 결정(2026-10-05, 고정시간 설정도 저장본에서 제거); `Shared/TimetableScheduler.ViewModel/Pages/ManualEditViewModel.cs`; `TimetableScheduler/Views/Pages/ManualEditPage.xaml`; `tests/TimetableScheduler.Data.Tests/ManualFixedTimeUnlockTests.cs`
+
+### MAN-04 · 수동 편집 위반 표시·블록 열기
+
+- **규칙:** 수동 편집의 위반사항 버튼 오른쪽 위에 오류 건수를 빨간 고정 크기 배지로 겹쳐 표시한다. 건수 변화로 버튼이나 주변 도구 모음의 가로 크기가 바뀌지 않아야 한다. 보관함에 남은 블록도 각각 위반사항으로 세고 목록에 표시한다. 시간표 블록을 두 번 누르면 해당 블록 편집기를 연다.
+- **예외·경계:** 배지에는 최대 `999+`로 표시하고 정확한 건수는 버튼 설명에 표시한다. 한 번 누르는 선택 동작은 유지한다. 보관함 블록이 모두 다시 배치되면 해당 위반사항은 사라진다.
+- **근거:** 사용자 요청(2026-10-06, 위반 건수·보관함 위반·더블클릭 편집 및 고정 크기 겹침 배지); `TimetableScheduler/Views/Pages/ManualEditPage.xaml`; `TimetableScheduler/Views/Pages/ManualEditPage.xaml.cs`; `Shared/TimetableScheduler.ViewModel/Pages/ManualEditViewModel.cs`
+
+### MAN-05 · 수동 편집 초기화
+
+- **규칙:** 초기화는 현재 수동 편집에서 마지막으로 불러왔거나 저장한 시간표의 배정, 교과목·강의실 입력, 보관함 블록, 수동 교차 연결을 복원한다. 초기화 직전 상태는 실행 취소로 되돌릴 수 있다.
+- **예외·경계:** 초기화는 프로젝트 원본 입력이나 다른 저장 시간표를 변경하지 않는다.
+- **근거:** 사용자 오류 보고 및 기대 동작(2026-10-06); `Shared/TimetableScheduler.ViewModel/Pages/ManualEditViewModel.cs`; `tests/TimetableScheduler.Data.Tests/ManualPlacementOverlayTests.cs`
 
 ### SAV-01 · 저장 시간표 조회·편집·복원
 
@@ -170,12 +194,30 @@ U-05는 사용자가 현재 미커밋 코드 기준으로 정했다.
 - **예외·경계:** exe·바로가기·작업 표시줄 고정 아이콘은 빌드 시 포함된 `app.ico`로 고정된다. WinUI 앱만 적용하며 WPF 앱은 제외한다.
 - **근거:** 사용자 요청(2026-10-05, OS 다크모드에서 흰색 앱 아이콘); `docs/implementation/archive/269-os-dark-mode-app-icon.md`; `TimetableScheduler/MainWindow.xaml.cs`
 
+### APP-02 · 앱 라이선스 정보
+
+- **규칙:** 앱 자체의 라이선스는 MIT이며, 저작권 표시는 2026년 엄태원·류승빈이다. 도움말 마지막 항목에 라이선스 정보와 원문 링크를 둔다. 배포 폴더에 앱 라이선스 전문을 포함한다.
+- **예외·경계:** 함께 제공되는 Pretendard와 Wanted Sans 글꼴은 각각 SIL Open Font License 1.1을 따르며, 해당 고지와 전문을 별도로 포함한다. 출처와 권리 상태가 확인되지 않은 이미지 자산에 대한 권리 판단은 `docs/audits/visual-asset-license-audit.md`에 남아 있다.
+- **근거:** 사용자 결정(2026-10-06, 앱 라이선스 MIT, 저작권자 엄태원·류승빈, 연도 2026); `LICENSE`; `TimetableScheduler/Views/Pages/HelpPage.xaml.cs`; `TimetableScheduler/Assets/Fonts/`
+
 
 ### UI-01 · 현재 앱 표시·입력 흐름
 
 - **규칙:** 미완료 준비 항목은 연두색 느낌표, 완료 항목은 회색 체크로 표시한다. 사용자 편성 중단은 취소 상태이며 실제 입력·생성 문제만 집계한다. 정상 검증 결과는 문제 행으로 만들지 않는다. 화면 용어는 `수동 교차 과목`, `담당 교수`, `과거 시간표 모아보기`, `최적`, `1교시 제한`을 사용한다. 최소 창 크기는 1024×720이다.
 - **예외·경계:** 내부 식별자, 편성 기본값과 규칙, 교수 배정 의미는 유지한다. Excel 끌어 놓기는 기존 미리보기·확인 절차를 시작한다. 현재 WinUI 앱에 적용한다.
 - **근거:** 사용자 구현 요청(2026-10-06); `docs/implementation/archive/287-ui-and-scheduling-workflow-polish.md`; `TimetableScheduler/MainWindow.xaml.cs`; `TimetableScheduler/Views/Pages/AutoScheduleFailurePage.xaml.cs`
+
+### UI-02 · 삭제 가능한 목록의 체크 선택
+
+- **규칙:** 프로젝트·저장 시간표·교과목·교수·강의실·등록된 교차 과목 목록은 체크박스로 삭제 대상을 고른다. 하나 이상 체크했을 때만 선택 삭제 버튼을 활성화하며, 체크 수에 따라 버튼의 문구나 크기를 바꾸지 않는다. 행 클릭으로 상세 정보 조회를 유지한다. 교과목 편집의 불가 강의실 설정은 강의실 선택 아래의 접힌 영역에서 펼쳐 사용한다.
+- **예외·경계:** 과거 시간표 모아보기는 읽기 전용이다. 프로젝트 복제 원본을 고르는 목록에서는 삭제 체크를 비활성화한다. 도움말·이력·검증 결과처럼 삭제 동작이 없는 목록에는 적용하지 않는다.
+- **근거:** 사용자 결정(2026-10-06, 삭제 가능한 목록 전체의 체크 선택 및 불가 강의실 접기); 사용자 요청(2026-10-06, 체크 후 선택 삭제 버튼 크기 유지); `TimetableScheduler/Views/Pages/CourseManagementPage.xaml.cs`; `TimetableScheduler/Views/Pages/ProfessorManagementPage.xaml.cs`; `TimetableScheduler/Views/Pages/RoomManagementPage.xaml.cs`; `TimetableScheduler/Views/Pages/ProjectListPage.xaml.cs`; `TimetableScheduler/Views/Pages/SavedTimetablePage.xaml.cs`; `TimetableScheduler/Views/Pages/AutoScheduleSettingsPage.xaml.cs`
+
+### UI-03 · 전필 충돌 회피 문구
+
+- **규칙:** 자동 편성 설정과 관련 위반·오류 표시에서 재수강 제약의 이름을 `학년별 전필 충돌 회피`로 표시한다. WinUI와 WPF의 사용자 화면에 적용한다.
+- **예외·경계:** 제약 계산과 저장 형식, 내부 코드 식별자는 변경하지 않는다.
+- **근거:** 사용자 요청 및 범위 지정(2026-10-06, 문구 순화·앱 전체); `TimetableScheduler/Views/Pages/AutoScheduleSettingsPage.xaml`; `Shared/TimetableScheduler.ViewModel/Pages/ManualEditViewModel.cs`; `wpf/TimetableScheduler.Wpf/Views/DataInputView.xaml`; `wpf/TimetableScheduler.ViewModel/Pages/ManualEditViewModel.cs`
 
 ### EXP-01 · Excel 시간표 인쇄·범례
 

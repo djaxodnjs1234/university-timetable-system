@@ -663,7 +663,7 @@ public sealed class MessageBoxConflictDialogService : IConflictDialogService
         ConflictType.SameCourseSameDayConflict => "같은 요일 중복",
         ConflictType.ProfRoomInconsistent => "강의실 불일치",
         ConflictType.AcademicLevelTimeBandViolation => "시간대 위반",
-        ConflictType.RetakeConflict => "재수강생 고려",
+        ConflictType.RetakeConflict => "학년별 전필 충돌 회피",
         ConflictType.CourseRoomInconsistent => "교과목별 동일 강의실",
         _ => "제약조건 위반",
     };

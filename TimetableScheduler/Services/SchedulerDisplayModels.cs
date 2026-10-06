@@ -188,6 +188,7 @@ public sealed class SolutionDisplayRow
 
 public sealed class SavedTimetableDisplayRow
 {
+    public bool IsChecked { get; set; }
     public SavedTimetableRecord Record { get; }
     public string Id => Record.Id;
     public string ProjectId { get; }

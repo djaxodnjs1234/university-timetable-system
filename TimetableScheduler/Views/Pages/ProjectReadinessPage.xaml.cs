@@ -36,7 +36,7 @@ public sealed partial class ProjectReadinessPage : Page
         ReadinessStepsPanel.Children.Clear();
 
         var courses = _context.Workspace.Courses.Count;
-        var professors = _context.Workspace.Professors.Count;
+        var professors = _context.Workspace.Professors.Count(professor => professor.IsActive);
         var rooms = _context.Workspace.Rooms.Count;
         var blockingIssues = _context.GetReadinessIssues(force: true).Count(issue => issue.BlocksSave);
 

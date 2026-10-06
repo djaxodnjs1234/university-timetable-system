@@ -68,6 +68,7 @@ public sealed class WorkspaceService
         foreach (var p in data.Professors) Professors.Add(CloneProfessor(p));
         Rooms.Clear();
         foreach (var r in data.Rooms) Rooms.Add(CloneRoom(r));
+        RefreshUnavailableRoomRules();
         _importedRoomIds.Clear();
         CrossGroups.Clear();
         foreach (var g in data.CrossGroups) CrossGroups.Add(CloneCrossGroup(g));
@@ -87,6 +88,7 @@ public sealed class WorkspaceService
         foreach (var p in data.Professors) Professors.Add(p);
         Rooms.Clear();
         foreach (var r in data.Rooms) Rooms.Add(r);
+        RefreshUnavailableRoomRules();
         _importedRoomIds.Clear();
         CrossGroups.Clear();
         foreach (var g in data.CrossGroups) CrossGroups.Add(g);
@@ -500,7 +502,7 @@ public sealed class WorkspaceService
         Reload();
     }
 
-    public void AddCourse(Course c) { Courses.Add(c); Persist(); }
+    public void AddCourse(Course c) { c.RefreshUnavailableRooms(Rooms); Courses.Add(c); Persist(); }
     public void DeleteCourse(Course course)
     {
         var c = Courses.FirstOrDefault(x => x.Id == course.Id && x.Section == course.Section);
@@ -561,7 +563,9 @@ public sealed class WorkspaceService
     {
         var idx = IndexOfCourse(c.Id, c.Section);
         if (idx < 0) return;
-        Courses[idx] = CloneCourse(c);
+        var updated = CloneCourse(c);
+        updated.RefreshUnavailableRooms(Rooms);
+        Courses[idx] = updated;
         Persist();
     }
 
@@ -574,7 +578,11 @@ public sealed class WorkspaceService
         {
             var idx = IndexOfCourse(course.Id, course.Section);
             if (idx >= 0)
-                Courses[idx] = CloneCourse(course);
+            {
+                var updated = CloneCourse(course);
+                updated.RefreshUnavailableRooms(Rooms);
+                Courses[idx] = updated;
+            }
         }
         Persist();
     }
@@ -601,7 +609,24 @@ public sealed class WorkspaceService
         Persist();
     }
 
-    public void AddRoom(Room r) { Rooms.Add(r); Persist(); }
+    public void SetProfessorActive(string id, bool isActive)
+    {
+        var professor = Professors.FirstOrDefault(item => item.Id == id);
+        if (professor == null || professor.IsActive == isActive) return;
+        professor.IsActive = isActive;
+        if (!isActive)
+        {
+            foreach (var course in Courses)
+            {
+                if (string.Equals(course.ProfessorId, id, StringComparison.Ordinal))
+                    course.ProfessorId = "";
+                course.CoteachProfs.RemoveAll(professorId => string.Equals(professorId, id, StringComparison.Ordinal));
+            }
+        }
+        Persist();
+    }
+
+    public void AddRoom(Room r) { Rooms.Add(r); RefreshUnavailableRoomRules(); Persist(); }
     public void DeleteRoom(string id)
     {
         var r = Rooms.FirstOrDefault(x => x.Id == id);
@@ -612,6 +637,7 @@ public sealed class WorkspaceService
             course.UnavailableRooms.RemoveAll(roomId => string.Equals(roomId, id, StringComparison.Ordinal));
         }
         Rooms.Remove(r);
+        RefreshUnavailableRoomRules();
         Persist();
     }
     public void UpdateRoom(Room r)
@@ -619,7 +645,14 @@ public sealed class WorkspaceService
         var idx = Rooms.IndexOf(Rooms.FirstOrDefault(x => x.Id == r.Id) ?? r);
         if (idx < 0) return;
         Rooms[idx] = r;
+        RefreshUnavailableRoomRules();
         Persist();
+    }
+
+    private void RefreshUnavailableRoomRules()
+    {
+        foreach (var course in Courses)
+            course.RefreshUnavailableRooms(Rooms);
     }
 
     public void AddCrossGroup(CrossGroup g) { CrossGroups.Add(g); Persist(); }
@@ -737,7 +770,7 @@ public sealed class WorkspaceService
 
     public AppData SchedulingSnapshot() => new(
         NormalizeCourseGroupsForScheduling(Courses),
-        Professors.Select(CloneProfessor).ToList(),
+        Professors.Where(professor => professor.IsActive).Select(CloneProfessor).ToList(),
         Rooms.Select(CloneRoom).ToList(),
         CrossGroups.Select(CloneCrossGroup).ToList(),
         RetakeScenarios.Select(CloneRetakeScenario).ToList())
@@ -768,6 +801,7 @@ public sealed class WorkspaceService
                     section.FixedSlots.Clear();
                 section.FixedRooms = new List<string>(rep.FixedRooms);
                 section.UnavailableRooms = new List<string>(rep.UnavailableRooms);
+                section.UnavailableRoomRule = rep.UnavailableRoomRule;
                 section.BlockStructure = new List<int>(rep.BlockStructure);
                 section.CoteachProfs = new List<string>(rep.CoteachProfs);
             }
@@ -789,6 +823,7 @@ public sealed class WorkspaceService
         Department = src.Department,
         FixedRooms = new List<string>(src.FixedRooms),
         UnavailableRooms = new List<string>(src.UnavailableRooms),
+        UnavailableRoomRule = src.UnavailableRoomRule,
         BlockStructure = new List<int>(src.BlockStructure),
         IsFixed = src.IsFixed,
         FixedSlots = new List<TimeSlot>(src.FixedSlots),
@@ -801,6 +836,7 @@ public sealed class WorkspaceService
     {
         Id = src.Id,
         Name = src.Name,
+        IsActive = src.IsActive,
         UnavailableSlots = new List<TimeSlot>(src.UnavailableSlots),
         UnavailableRooms = new List<string>(),
     };

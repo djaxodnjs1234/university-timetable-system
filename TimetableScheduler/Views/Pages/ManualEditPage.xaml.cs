@@ -71,6 +71,8 @@ public sealed partial class ManualEditPage : Page
     private string _stagedCardsSignature = "";
     private readonly HashSet<string> _expandedConflictGroupKeys = new(StringComparer.Ordinal);
     private bool _hadStagedBlocks;
+    private TimetableGridCellTappedEventArgs? _lastTappedAssignment;
+    private DateTimeOffset _lastAssignmentTapAt;
     private int _manualBlockPropertiesColumnCount;
     private double _manualToolResizeStartX;
     private double _manualToolResizeStartWidth;
@@ -1069,8 +1071,11 @@ public sealed partial class ManualEditPage : Page
         {
             ManualConflictGroupsHost.Children.Clear();
             var groups = _context.Manual.ConflictGroups.ToList();
+            var stagedBlocks = _context.Manual.StagedBlocks.ToList();
             _expandedConflictGroupKeys.IntersectWith(groups.Select(ConflictGroupKey));
             UpdateValidationTitleCount();
+            foreach (var stagedBlock in stagedBlocks)
+                ManualConflictGroupsHost.Children.Add(CreateStagedBlockViolation(stagedBlock.Title));
             if (groups.Count == 0)
             {
                 return;
@@ -1092,6 +1097,20 @@ public sealed partial class ManualEditPage : Page
         }
     }
 
+    private UIElement CreateStagedBlockViolation(string title) => new Border
+    {
+        Background = ThemeBrushes.Get(this, "ErrorSurfaceBrush"),
+        CornerRadius = new CornerRadius(8),
+        Padding = new Thickness(12, 8, 12, 8),
+        Margin = new Thickness(0, 0, 0, 6),
+        Child = new TextBlock
+        {
+            Text = $"보관함 블록 배치 · {title}\n시간표에 다시 배치해야 저장할 수 있습니다.",
+            Foreground = ThemeBrushes.Get(this, "ErrorBrush"),
+            TextWrapping = TextWrapping.Wrap,
+        },
+    };
+
     private void AddInlineStatusText(Panel host, string text)
     {
         host.Children.Add(new TextBlock
@@ -1106,13 +1125,17 @@ public sealed partial class ManualEditPage : Page
     private void UpdateValidationStatusButton()
     {
         var manual = _context.Manual;
-        var violationCount = manual.ConflictGroups.Count;
+        var violationCount = ViolationCount;
         var hasViolations = violationCount > 0;
         OpenValidationStatusIcon.Glyph = hasViolations ? "\uE814" : "\uE73E";
+        OpenValidationCountText.Text = violationCount > 999
+            ? "999+"
+            : violationCount.ToString(CultureInfo.CurrentCulture);
+        OpenValidationCountBadge.Visibility = hasViolations ? Visibility.Visible : Visibility.Collapsed;
         ToolTipService.SetToolTip(
             OpenValidationStatusButton,
             hasViolations
-                ? "위반사항이 있습니다. 클릭하여 확인하세요."
+                ? $"위반사항 {violationCount}건이 있습니다. 클릭하여 확인하세요."
                 : "위반사항이 없습니다.");
     }
 
@@ -1125,14 +1148,16 @@ public sealed partial class ManualEditPage : Page
             return;
         }
 
-        var violationCount = _context.Manual.ConflictGroups.Count;
+        var violationCount = ViolationCount;
         ManualStatusText.Text = violationCount == 0
             ? "위반사항이 없습니다."
             : $"위반사항 {violationCount}건을 확인하세요.";
     }
 
     private void UpdateValidationTitleCount() =>
-        ManualToolOverlayCount.Text = $"{_context.Manual.ConflictGroups.Count}건";
+        ManualToolOverlayCount.Text = $"{ViolationCount}건";
+
+    private int ViolationCount => _context.Manual.ConflictGroups.Count + _context.Manual.StagedBlocks.Count;
 
     private UIElement CreateConflictGroupExpander(ConflictDisplayItem group)
     {
@@ -1640,6 +1665,30 @@ public sealed partial class ManualEditPage : Page
 
     private void ManualEditPreviewGrid_CellTapped(object? sender, TimetableGridCellTappedEventArgs args)
     {
+        var now = DateTimeOffset.UtcNow;
+        if (args.Assignment != null
+            && _lastTappedAssignment is { Assignment: not null } previous
+            && now - _lastAssignmentTapAt <= TimeSpan.FromMilliseconds(500)
+            && args.Day == previous.Day
+            && args.Period == previous.Period
+            && args.Grade == previous.Grade
+            && args.SubColumnIdx == previous.SubColumnIdx
+            && args.Assignment.CourseId == previous.Assignment.CourseId
+            && args.Assignment.AssignmentId == previous.Assignment.AssignmentId)
+        {
+            _lastTappedAssignment = null;
+            if (_context.Manual.SelectedAssignment is not { } selected
+                || selected.CourseId != args.Assignment.CourseId
+                || selected.AssignmentId != args.Assignment.AssignmentId)
+                RunManualEditAction(
+                    () => _context.Manual.HandleCellClick(args.Day, args.Period, args.Grade, args.SubColumnIdx, args.Assignment),
+                    "블록 선택 중 오류가 발생했습니다.");
+            ShowManualToolOverlay(ManualToolOverlayKind.BlockEditor);
+            return;
+        }
+
+        _lastTappedAssignment = args.Assignment == null ? null : args;
+        _lastAssignmentTapAt = now;
         RunManualEditAction(
             () => _context.Manual.HandleCellClick(args.Day, args.Period, args.Grade, args.SubColumnIdx, args.Assignment),
             "셀 선택 중 오류가 발생했습니다.");

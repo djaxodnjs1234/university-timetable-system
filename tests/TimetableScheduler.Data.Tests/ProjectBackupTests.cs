@@ -50,6 +50,66 @@ public sealed class ProjectBackupTests : IDisposable
     }
 
     [Fact]
+    public void RestoreProjectDatabase_AddsActiveStatusForOlderProfessorTable()
+    {
+        Directory.CreateDirectory(_directory);
+        var source = new SqliteRepository(Path.Combine(_directory, "status-source.db"));
+        source.EnsureCreated();
+        var project = source.CreateProject("이전 상태 프로젝트", 2026, "1학기");
+        source.SaveAll(new AppData(new List<Course>(),
+            new List<Professor> { new() { Id = "P1", Name = "Professor" } },
+            new List<Room>(), new List<CrossGroup>(), new List<RetakeScenario>()), project.Id);
+        var backupPath = Path.Combine(_directory, "status-backup.db");
+        source.ExportProjectTo(backupPath, project.Id);
+
+        using (var backup = new SqliteConnection($"Data Source={backupPath}"))
+        {
+            backup.Open();
+            using var command = backup.CreateCommand();
+            command.CommandText = "ALTER TABLE Professors DROP COLUMN IsActive; DELETE FROM SchemaMigrations WHERE Version=17;";
+            command.ExecuteNonQuery();
+        }
+
+        var target = new SqliteRepository(Path.Combine(_directory, "status-target.db"));
+        target.EnsureCreated();
+        target.RestoreProjectFrom(backupPath);
+
+        Assert.True(Assert.Single(target.LoadAll(project.Id).Professors).IsActive);
+    }
+
+    [Fact]
+    public void RestoreProjectDatabase_DefaultsRoomRuleForOlderCourseSectionTable()
+    {
+        Directory.CreateDirectory(_directory);
+        var source = new SqliteRepository(Path.Combine(_directory, "room-rule-source.db"));
+        source.EnsureCreated();
+        var project = source.CreateProject("이전 강의실 프로젝트", 2026, "1학기");
+        source.SaveAll(new AppData(
+            new List<Course> { new() { Id = "C1", Name = "Course", UnavailableRooms = new List<string> { "R1" } } },
+            new List<Professor>(),
+            new List<Room> { new() { Id = "R1", Name = "R1" } },
+            new List<CrossGroup>(), new List<RetakeScenario>()), project.Id);
+        var backupPath = Path.Combine(_directory, "room-rule-backup.db");
+        source.ExportProjectTo(backupPath, project.Id);
+
+        using (var backup = new SqliteConnection($"Data Source={backupPath}"))
+        {
+            backup.Open();
+            using var command = backup.CreateCommand();
+            command.CommandText = "ALTER TABLE ProjectCourseSections DROP COLUMN UnavailableRoomRule; DELETE FROM SchemaMigrations WHERE Version=18;";
+            command.ExecuteNonQuery();
+        }
+
+        var target = new SqliteRepository(Path.Combine(_directory, "room-rule-target.db"));
+        target.EnsureCreated();
+        target.RestoreProjectFrom(backupPath);
+
+        var restored = Assert.Single(target.LoadAll(project.Id).Courses);
+        Assert.Equal(CourseUnavailableRoomRule.Manual, restored.UnavailableRoomRule);
+        Assert.Equal(new[] { "R1" }, restored.UnavailableRooms);
+    }
+
+    [Fact]
     public void ExportDatabase_ContainsOnlyActiveProjectAndRestoresWithoutRemovingOthers()
     {
         Directory.CreateDirectory(_directory);
