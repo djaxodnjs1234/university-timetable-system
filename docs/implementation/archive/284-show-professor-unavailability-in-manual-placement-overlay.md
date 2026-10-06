@@ -8,4 +8,4 @@
 
 - Selected and staged placement overlays now warn for primary and coteaching professors' unavailable slots across the full block.
 - The data test suite passed (259 tests), and the app build passed with no errors or warnings.
-- The canonical policy edit was rejected by automatic approval review because the user requested an overlay behavior change without explicitly authorizing a policy document change. The policy file was left untouched.
+- The canonical policy edit was initially rejected by automatic approval review. The user subsequently approved the policy document change, and MAN-02 was updated with the new rule and evidence.

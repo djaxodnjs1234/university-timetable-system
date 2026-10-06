@@ -112,9 +112,9 @@ U-05는 사용자가 현재 미커밋 코드 기준으로 정했다.
 
 ### MAN-02 · 수동 편집 배치 안내
 
-- **규칙:** 블록을 선택하거나 끌 때 일반 이동 가능 위치는 초록 오버레이, 강의실·교수 중복이 예상되는 위치와 배치 불가 위치는 빨간 오버레이로 표시한다.
-- **예외·경계:** 중복 예상 위치는 이동 자체는 가능하지만 MAN-01에 따라 중복을 해결하기 전에는 저장·확정할 수 없다. 기존 블록에 상시 빨간색을 덧씌우지 않는다.
-- **근거:** 사용자 정정(2026-10-05, 선택·드래그 위치 오버레이); `docs/implementation/archive/222-color-room-professor-placement-overlays.md`; `Shared/TimetableScheduler.ViewModel/Pages/ManualEditViewModel.cs`; `TimetableScheduler/Controls/RealTimetableGrid.xaml.cs`; `tests/TimetableScheduler.Data.Tests/ManualPlacementOverlayTests.cs`
+- **규칙:** 블록을 선택하거나 끌 때 일반 이동 가능 위치는 초록 오버레이, 강의실·교수 중복이나 교수 불가시간이 예상되는 위치와 배치 불가 위치는 빨간 오버레이로 표시한다. 여러 교시 블록은 포함된 모든 교시를 확인한다.
+- **예외·경계:** 중복·교수 불가시간 예상 위치는 이동 자체는 가능하지만 MAN-01에 따라 오류를 해결하기 전에는 저장·확정할 수 없다. 기존 블록에 상시 빨간색을 덧씌우지 않는다.
+- **근거:** 사용자 정정(2026-10-05, 선택·드래그 위치 오버레이); 사용자 요청 및 정책 문서 변경 승인(2026-10-06, 교수 불가시간 빨간 오버레이); `docs/implementation/archive/222-color-room-professor-placement-overlays.md`; `docs/implementation/archive/284-show-professor-unavailability-in-manual-placement-overlay.md`; `Shared/TimetableScheduler.ViewModel/Pages/ManualEditViewModel.cs`; `TimetableScheduler/Controls/RealTimetableGrid.xaml.cs`; `tests/TimetableScheduler.Data.Tests/ManualPlacementOverlayTests.cs`
 
 ### MAN-03 · 수동 편집 고정시간 해제
 
