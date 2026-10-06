@@ -75,15 +75,15 @@
 
                                         <StackPanel x:Name="ViewerGradeFilterPanel" Orientation="Horizontal" Spacing="{StaticResource Space6}" VerticalAlignment="Center">
                                             <TextBlock Text="학년" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
-                                            <ComboBox x:Name="ViewerGradeFilterComboBox" Width="120" SelectionChanged="ViewerFilterComboBox_SelectionChanged"><ComboBoxItem Content="전체 학년" IsSelected="True" /><ComboBoxItem Content="1학년" /><ComboBoxItem Content="2학년" /><ComboBoxItem Content="3학년" /><ComboBoxItem Content="4학년" /><ComboBoxItem Content="대학원" /></ComboBox>
+                                            <c:BelowComboBox x:Name="ViewerGradeFilterComboBox" Width="120" MaxDropDownHeight="280" SelectionChanged="ViewerFilterComboBox_SelectionChanged"><ComboBoxItem Content="전체 학년" IsSelected="True" /><ComboBoxItem Content="1학년" /><ComboBoxItem Content="2학년" /><ComboBoxItem Content="3학년" /><ComboBoxItem Content="4학년" /><ComboBoxItem Content="대학원" /></c:BelowComboBox>
                                         </StackPanel>
                                         <StackPanel x:Name="ViewerProfessorFilterPanel" Orientation="Horizontal" Spacing="{StaticResource Space6}" VerticalAlignment="Center">
                                             <TextBlock Text="교수" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
-                                            <ComboBox x:Name="ViewerProfessorFilterComboBox" Width="150" SelectionChanged="ViewerFilterComboBox_SelectionChanged"><ComboBoxItem Content="전체 교수" IsSelected="True" /></ComboBox>
+                                            <c:BelowComboBox x:Name="ViewerProfessorFilterComboBox" Width="150" MaxDropDownHeight="280" SelectionChanged="ViewerFilterComboBox_SelectionChanged"><ComboBoxItem Content="전체 교수" IsSelected="True" /></c:BelowComboBox>
                                         </StackPanel>
                                         <StackPanel x:Name="ViewerRoomFilterPanel" Orientation="Horizontal" Spacing="{StaticResource Space6}" VerticalAlignment="Center">
                                             <TextBlock Text="강의실" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
-                                            <ComboBox x:Name="ViewerRoomFilterComboBox" Width="150" SelectionChanged="ViewerFilterComboBox_SelectionChanged"><ComboBoxItem Content="전체 강의실" IsSelected="True" /></ComboBox>
+                                            <c:BelowComboBox x:Name="ViewerRoomFilterComboBox" Width="150" MaxDropDownHeight="280" SelectionChanged="ViewerFilterComboBox_SelectionChanged"><ComboBoxItem Content="전체 강의실" IsSelected="True" /></c:BelowComboBox>
                                         </StackPanel>
 
                                         <AutoSuggestBox

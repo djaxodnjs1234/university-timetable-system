@@ -285,6 +285,9 @@ public static class FormattedTimetableExporter
         WriteTimetableSheet(
             ws, RemoveExamplePrefix(timetableName), assignments, courses, professors,
             rooms, expandAllGrades, splitByGrade, schedulePolicy, lunchPeriodsByDay);
+        ws.PageSetup.PaperSize = XLPaperSize.A4Paper;
+        ws.PageSetup.PageOrientation = XLPageOrientation.Landscape;
+        ws.PageSetup.FitToPages(1, 1);
     }
 
     private static void WriteTimetableSheet(
@@ -361,10 +364,12 @@ public static class FormattedTimetableExporter
             }
 
         WriteCourses(ws, assignments, cMap, pMap, courses, dayStart, dayLayouts, academicLevels);
+        WriteLunchLabels(ws, lunchPeriodsByDay, dayStart, dayLayouts);
         WriteRemarks(ws, assignments, cMap, roomNameMap, dayStart, dayLayouts, totalCols);
         ApplyDayGroupBorders(ws, dayStart, dayLayouts);
         ApplyNightSeparator(ws, totalCols);
         WriteLegend(ws, academicLevels.Where(level => cMap.Values.Any(course => course.Grade == level.Grade)).ToList());
+        ws.PageSetup.PrintAreas.Add(ws.RangeUsed()!.RangeAddress.ToString());
 
         ws.SheetView.Freeze(5, 1);
     }
@@ -630,14 +635,14 @@ public static class FormattedTimetableExporter
         IReadOnlyList<AcademicLevelDefinition> academicLevels)
     {
         int row = LegendRow;
-        ws.Cell(row, 1).Value = "범례";
-        ws.Cell(row, 1).Style.Font.Bold = true;
-        ws.Cell(row, 1).Style.Font.FontColor = TextMuted;
-        ws.Cell(row, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+        ws.Cell(row, 2).Value = "범례";
+        ws.Cell(row, 2).Style.Font.Bold = true;
+        ws.Cell(row, 2).Style.Font.FontColor = TextMuted;
+        ws.Cell(row, 2).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
 
         for (int i = 0; i < academicLevels.Count; i++)
         {
-            int swatchCol = 2 + (i * 2);
+            int swatchCol = 3 + (i * 2);
             var swatch = ws.Cell(row, swatchCol).AsRange();
             swatch.Style.Fill.BackgroundColor = XLColor.FromHtml(academicLevels[i].ColorHex);
             ApplyCourseBorder(swatch);
@@ -688,6 +693,34 @@ public static class FormattedTimetableExporter
             right.Style.Alignment.Vertical   = XLAlignmentVerticalValues.Center;
             right.Style.Alignment.WrapText   = true;
             ApplyHeaderBorder(right.AsRange());
+        }
+    }
+
+    private static void WriteLunchLabels(
+        IXLWorksheet ws,
+        IReadOnlyDictionary<int, int> lunchPeriodsByDay,
+        int[] dayStart,
+        DayLayout[] dayLayouts)
+    {
+        for (var day = 0; day < DayNames.Length; day++)
+        {
+            if (!lunchPeriodsByDay.TryGetValue(day, out var period)
+                || !SchedulePeriods.All.Contains(period))
+                continue;
+
+            var startColumn = dayStart[day];
+            var endColumn = startColumn + dayLayouts[day].SubColCount - 1;
+            var lunchRange = ws.Range(PeriodRow(period), startColumn, PeriodRow(period), endColumn);
+            if (startColumn != endColumn)
+                lunchRange.Merge();
+
+            lunchRange.Value = "점심시간";
+            lunchRange.Style.Font.Bold = true;
+            lunchRange.Style.Font.FontColor = TextMuted;
+            lunchRange.Style.Fill.BackgroundColor = GradeHeaderBg;
+            lunchRange.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            lunchRange.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+            ApplyGridBorder(lunchRange);
         }
     }
 

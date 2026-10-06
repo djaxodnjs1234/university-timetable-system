@@ -22,10 +22,10 @@
     <x:Double x:Key="PageTitleSize">30</x:Double>
     <x:Double x:Key="SectionTitleSize">18</x:Double>
     <x:Double x:Key="CardTitleSize">20</x:Double>
-    <x:Double x:Key="BodySize">14</x:Double>
+    <x:Double x:Key="BodySize">15</x:Double>
     <x:Double x:Key="BodyStrongSize">15</x:Double>
-    <x:Double x:Key="LabelSize">13</x:Double>
-    <x:Double x:Key="CaptionSize">12</x:Double>
+    <x:Double x:Key="LabelSize">14</x:Double>
+    <x:Double x:Key="CaptionSize">13</x:Double>
     <x:Double x:Key="MetricValueSize">28</x:Double>
     <x:Double x:Key="CodeSize">13</x:Double>
 
@@ -70,20 +70,20 @@
     </Style>
     <Style x:Key="LabelTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
         <Setter Property="FontSize" Value="{StaticResource LabelSize}" />
-        <Setter Property="FontFamily" Value="{StaticResource AppFontExtraLight}" />
-        <Setter Property="FontWeight" Value="ExtraLight" />
+        <Setter Property="FontFamily" Value="{StaticResource AppFontRegular}" />
+        <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="Foreground" Value="{ThemeResource InkSecondaryBrush}" />
     </Style>
     <Style x:Key="CaptionTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
         <Setter Property="FontSize" Value="{StaticResource CaptionSize}" />
-        <Setter Property="FontFamily" Value="{StaticResource AppFontExtraLight}" />
-        <Setter Property="FontWeight" Value="ExtraLight" />
+        <Setter Property="FontFamily" Value="{StaticResource AppFontRegular}" />
+        <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="Foreground" Value="{ThemeResource InkMutedBrush}" />
     </Style>
     <Style x:Key="ExplanatoryTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
         <Setter Property="FontSize" Value="{StaticResource BodySize}" />
-        <Setter Property="FontFamily" Value="{StaticResource AppFontExtraLight}" />
-        <Setter Property="FontWeight" Value="ExtraLight" />
+        <Setter Property="FontFamily" Value="{StaticResource AppFontLight}" />
+        <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="Foreground" Value="{ThemeResource InkMutedBrush}" />
     </Style>
     <Style x:Key="MetricValueTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">

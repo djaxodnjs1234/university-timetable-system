@@ -76,9 +76,19 @@ public sealed partial class ProjectListPage : Page
     {
         SetFilterOptions(ProjectYearFilterComboBox,
             _allProjects.Select(item => item.AcademicYear.ToString()).Distinct().OrderByDescending(value => value));
-        SetFilterOptions(ProjectSemesterFilterComboBox,
-            _allProjects.Select(item => item.SemesterName).Where(value => !string.IsNullOrWhiteSpace(value)).Distinct()
-                .OrderByDescending(SemesterOrder));
+        UpdateSemesterFilterOptions();
+    }
+
+    private void UpdateSemesterFilterOptions()
+    {
+        var selectedYear = FilterValue(ProjectYearFilterComboBox);
+        var semesters = _allProjects
+            .Where(item => IsAll(selectedYear) || item.AcademicYear.ToString() == selectedYear)
+            .Select(item => item.SemesterName)
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .Distinct()
+            .OrderByDescending(SemesterOrder);
+        SetFilterOptions(ProjectSemesterFilterComboBox, semesters);
     }
 
     private static void SetFilterOptions(ComboBox comboBox, IEnumerable<string> values)
@@ -174,10 +184,34 @@ public sealed partial class ProjectListPage : Page
     private static bool IsAll(string value) => value.Contains("전체", StringComparison.Ordinal);
 
     private void ProjectSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) => ApplyFilters();
-    private void ProjectFilter_SelectionChanged(object sender, SelectionChangedEventArgs e) => ApplyFilters();
+    private void ProjectFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isApplyingFilters)
+            return;
 
-    private void CreateProjectButton_Click(object sender, RoutedEventArgs e) =>
-        NavigationService.Instance.Navigate(AppRoute.NewProjectMethod);
+        if (ReferenceEquals(sender, ProjectYearFilterComboBox))
+        {
+            _isApplyingFilters = true;
+            try
+            {
+                UpdateSemesterFilterOptions();
+            }
+            finally
+            {
+                _isApplyingFilters = false;
+            }
+        }
+
+        ApplyFilters();
+    }
+
+    private void CreateProjectButton_Click(object sender, RoutedEventArgs e)
+    {
+        var draft = _context.NewProjectDraft;
+        NavigationService.Instance.Navigate(
+            draft is null ? AppRoute.NewProjectMethod : AppRoute.NewProjectSetup,
+            draft?.Request);
+    }
 
     private void FinalizedTimetableCollectionButton_Click(object sender, RoutedEventArgs e)
     {
@@ -292,7 +326,7 @@ public sealed partial class ProjectListPage : Page
     }
 
     private void SelectDuplicateSourcePreviousButton_Click(object sender, RoutedEventArgs e) =>
-        NavigationService.Instance.NavigateReplacingCurrent(AppRoute.NewProjectMethod);
+        NavigationService.Instance.NavigateReplacingCurrent(AppRoute.ProjectList);
 
     private async void DeleteSelectedProjectButton_Click(object sender, RoutedEventArgs e)
     {

@@ -7,6 +7,7 @@ namespace TimetableScheduler.Controls;
 public sealed partial class AppTitleBar : UserControl
 {
     private bool _hasProjectNavigationContext;
+    private bool _isBreadcrumbSuppressed;
     private double _availableWidth;
     public AppTitleBar()
     {
@@ -33,7 +34,7 @@ public sealed partial class AppTitleBar : UserControl
     {
         _availableWidth = width;
         var compact = width < 1120;
-        TitleBreadcrumb.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        TitleBreadcrumb.Visibility = compact || _isBreadcrumbSuppressed ? Visibility.Collapsed : Visibility.Visible;
         TitleWorkflowSteps.SetHostVisible(!compact);
         RecentActivityButton.Visibility = !compact && _hasProjectNavigationContext
             ? Visibility.Visible
@@ -43,6 +44,12 @@ public sealed partial class AppTitleBar : UserControl
     }
 
     public void SetAvailableWidth(double width) => ApplyWidth(width);
+
+    public void SetBreadcrumbSuppressed(bool suppressed)
+    {
+        _isBreadcrumbSuppressed = suppressed;
+        ApplyWidth(_availableWidth);
+    }
 
     private void BackButton_Click(object sender, RoutedEventArgs e) => BackRequested?.Invoke(this, EventArgs.Empty);
     private void AppPaneToggleButton_Click(object sender, RoutedEventArgs e) => PaneToggleRequested?.Invoke(this, EventArgs.Empty);

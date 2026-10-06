@@ -4,7 +4,10 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:TimetableScheduler.Controls">
     <!-- The sidebar owns the full window height; the title bar sits inside the content column. -->
-    <Grid Background="{ThemeResource CanvasBrush}" SizeChanged="ShellBody_SizeChanged">
+    <Grid
+        x:Name="ShellBody"
+        Background="{ThemeResource CanvasBrush}"
+        SizeChanged="ShellBody_SizeChanged">
         <Grid.ColumnDefinitions>
             <ColumnDefinition x:Name="SidebarColumn" Width="280" />
             <ColumnDefinition Width="*" />
@@ -34,6 +37,13 @@
                     VerticalAlignment="Top"
                     Margin="{StaticResource InputPadding}"
                     Spacing="{StaticResource Space8}">
+                    <InfoBar
+                        x:Name="SuccessToastInfoBar"
+                        Width="420"
+                        IsOpen="False"
+                        IsClosable="False"
+                        Severity="Success"
+                        Title="✓ 수정되었습니다." />
                     <InfoBar
                         x:Name="NavigationErrorInfoBar"
                         Width="420"

@@ -7,33 +7,30 @@ using WinRT.Interop;
 
 namespace TimetableScheduler.Views.Pages;
 
-public enum NewProjectStartMethod
-{
-    Blank,
-    Duplicate,
-    Excel,
-}
-
-public sealed record NewProjectSetupRequest(
-    NewProjectStartMethod Method,
-    string? SourceProjectId = null,
-    string? ExcelFilePath = null);
 public sealed record ProjectListRequest(bool SelectDuplicateSource = false);
 public sealed record FinalizedTimetableCollectionRequest;
 
 public sealed partial class NewProjectMethodPage : Page
 {
+    private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
+
     public NewProjectMethodPage()
     {
         InitializeComponent();
         NavigationIntent.Attach(this);
     }
 
-    private void SelectBlankProjectMethodButton_Click(object sender, RoutedEventArgs e) =>
+    private void SelectBlankProjectMethodButton_Click(object sender, RoutedEventArgs e)
+    {
+        _context.ClearNewProjectDraft();
         OpenSetup(NewProjectStartMethod.Blank);
+    }
 
-    private void SelectDuplicateProjectMethodButton_Click(object sender, RoutedEventArgs e) =>
+    private void SelectDuplicateProjectMethodButton_Click(object sender, RoutedEventArgs e)
+    {
+        _context.ClearNewProjectDraft();
         NavigationService.Instance.Navigate(AppRoute.ProjectList, new ProjectListRequest(SelectDuplicateSource: true));
+    }
 
     private async void SelectExcelImportMethodButton_Click(object sender, RoutedEventArgs e)
     {
@@ -46,6 +43,7 @@ public sealed partial class NewProjectMethodPage : Page
         if (file is null)
             return;
 
+        _context.ClearNewProjectDraft();
         NavigationService.Instance.Navigate(
             AppRoute.NewProjectSetup,
             new NewProjectSetupRequest(NewProjectStartMethod.Excel, ExcelFilePath: file.Path));

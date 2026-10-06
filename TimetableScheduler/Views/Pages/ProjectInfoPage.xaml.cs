@@ -71,6 +71,7 @@ public sealed partial class ProjectInfoPage : Page
             _project = updated;
             LoadProject();
             ShowMessage("프로젝트 정보를 저장했습니다.", InfoBarSeverity.Success);
+            SuccessToastService.Show("프로젝트 정보가 수정되었습니다.");
             NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
         }
         catch (Exception ex)

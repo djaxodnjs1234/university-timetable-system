@@ -128,13 +128,17 @@ public sealed class ReadinessIssueDisplayRow
     public string Id { get; set; } = "";
     public string? TimetableId { get; set; }
     public string Title { get; set; } = "";
+    public string TitleDisplay => SchedulerDisplayText.UserFacingSchedulerText(Title);
     public string RuleCode { get; set; } = "";
+    public string RuleCodeDisplay => SchedulerDisplayText.UserFacingSchedulerText(RuleCode);
     public string TargetType { get; set; } = "데이터";
     public string TargetTypeLabel => string.IsNullOrWhiteSpace(TargetType) ? "데이터" : TargetType;
     public string TargetDisplay { get; set; } = "";
     public string LocationDisplay { get; set; } = "";
     public string Description { get; set; } = "";
+    public string DescriptionDisplay => SchedulerDisplayText.UserFacingSchedulerText(Description);
     public string ResolutionHint { get; set; } = "입력 데이터를 확인하세요.";
+    public string ResolutionHintDisplay => SchedulerDisplayText.UserFacingSchedulerText(ResolutionHint);
     public string Severity { get; set; } = "오류";
     public string Status { get; set; } = "미해결";
     public bool BlocksSave { get; set; } = true;
@@ -284,6 +288,10 @@ public static class SchedulerDisplayText
     private const string ManualBlockCourseIdPrefix = "manual-block-";
     private static readonly string ManualBlockDefaultCourseType = new Course().CourseType;
     private static readonly string[] DayNames = { "월", "화", "수", "목", "금" };
+
+    public static string UserFacingSchedulerText(string value) =>
+        value.Replace("OPTIMAL", "최적", StringComparison.OrdinalIgnoreCase)
+            .Replace("SC-04", "1교시 제한", StringComparison.OrdinalIgnoreCase);
 
     public static string Blocks(IEnumerable<int> blocks)
     {

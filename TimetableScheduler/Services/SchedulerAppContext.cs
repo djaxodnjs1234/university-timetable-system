@@ -35,6 +35,7 @@ public sealed class SchedulerAppContext
     public string? CurrentTimetableId => Selection.SelectedTimetable?.Id;
     public bool IsTimetableCreationWorkflowActive { get; private set; }
     public bool IsFinalizedTimetableCollectionActive { get; private set; }
+    public NewProjectSetupDraft? NewProjectDraft { get; private set; }
     private int _runLogSequence;
 
     public SchedulerAppContext(
@@ -74,6 +75,10 @@ public sealed class SchedulerAppContext
     }
 
     public void EndFinalizedTimetableCollection() => IsFinalizedTimetableCollectionActive = false;
+
+    public void SaveNewProjectDraft(NewProjectSetupDraft draft) => NewProjectDraft = draft;
+
+    public void ClearNewProjectDraft() => NewProjectDraft = null;
 
     public ProjectRecord StartBlankProject(string name) =>
         StartBlankProject(name, DateTime.Now.Year, "미지정 학기");

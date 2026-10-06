@@ -1073,7 +1073,6 @@ public sealed partial class ManualEditPage : Page
             UpdateValidationTitleCount();
             if (groups.Count == 0)
             {
-                AddInlineStatusText(ManualConflictGroupsHost, "현재 제약조건 위반이 없습니다.");
                 return;
             }
 
@@ -1717,6 +1716,15 @@ public sealed partial class ManualEditPage : Page
             return;
         }
 
+        if (args.Source.Day == args.Target.Day
+            && args.Source.Period == args.Target.Period
+            && args.Source.Grade == args.Target.Grade
+            && args.Source.SubColumnIdx == args.Target.SubColumnIdx)
+        {
+            manual.DismissSelection();
+            return;
+        }
+
         var moved = false;
         RunManualEditAction(
             () => moved = manual.HandleDropMove(
@@ -2164,6 +2172,7 @@ public sealed partial class ManualEditPage : Page
         _context.RefreshWorkspace(force: true);
         _context.InvalidateReadinessIssues();
         _context.EndTimetableCreationWorkflow();
+        SuccessToastService.Show("시간표가 저장되었습니다.");
         await Task.Yield();
         NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
     }
@@ -2220,6 +2229,7 @@ public sealed partial class ManualEditPage : Page
         {
             _context.RefreshWorkspace(force: true);
             _context.EndTimetableCreationWorkflow();
+            SuccessToastService.Show("시간표가 저장되었습니다.");
             await Task.Yield();
             NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
             return;

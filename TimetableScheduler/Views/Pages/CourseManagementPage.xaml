@@ -95,7 +95,7 @@
                                             <TextBlock Grid.Column="2" Text="{Binding HeaderProfessor}" Style="{StaticResource TableCellTextStyle}" />
                                             <TextBlock Grid.Column="3" Text="{Binding HeaderSectionInfo}" Style="{StaticResource TableCellTextStyle}" />
                                             <TextBlock Grid.Column="4" Text="{Binding HeaderHours}" Style="{StaticResource TableCellTextStyle}" />
-                                            <c:StatusBadge Grid.Column="5" Value="{Binding HeaderCourseType}" Variant="Neutral" HorizontalAlignment="Left" />
+                                            <c:StatusBadge Grid.Column="5" Value="{Binding HeaderCourseType}" Variant="{Binding HeaderCourseTypeVariant}" HorizontalAlignment="Left" />
                                         </Grid>
                                     </Border>
                                 </DataTemplate>

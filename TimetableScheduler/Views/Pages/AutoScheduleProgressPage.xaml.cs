@@ -71,6 +71,7 @@ public sealed partial class AutoScheduleProgressPage : Page
                 || !solveCommand.CanExecute(null))
             {
                 SolverStatusText.Text = "자동 편성을 실행할 수 있는 입력 데이터가 없습니다.";
+                _context.FinishSchedulingRun("FAILED", SolverStatusText.Text);
                 NavigationService.Instance.Navigate(AppRoute.AutoScheduleFailure);
                 return;
             }
@@ -84,7 +85,7 @@ public sealed partial class AutoScheduleProgressPage : Page
             if (_context.Input.IsSolveComplete && _context.Results.SelectedSolution is not null)
             {
                 _context.Results.SelectedSolution = _context.Results.Solutions.FirstOrDefault();
-                SolverStatusText.Text = "후보 생성이 완료되었습니다. 다음을 눌러 후보 1을 확인하세요.";
+                SolverStatusText.Text = $"후보 {_context.Results.Solutions.Count}개 생성됨. 다음을 눌러 후보 1을 확인하세요.";
                 return;
             }
 
@@ -124,11 +125,15 @@ public sealed partial class AutoScheduleProgressPage : Page
         RemainingTimeBadge.Value = input.IsSolving
             ? $"남은 시간 {TimeSpan.FromSeconds(remainingSeconds):mm\\:ss}"
             : input.IsSolveComplete ? "생성 완료" : "대기";
-        GeneratedSolutionBadge.Value = $"생성 후보 {input.RankedResults.Count} / {input.TotalSolutions}";
-        CurrentStatusText.Text = $"진행 단계 {current} / {total} · {input.RankedResults.Count}개 후보가 생성되었습니다.";
+        GeneratedSolutionBadge.Value = input.IsSolving
+            ? $"후보 {input.RankedResults.Count}개 생성 중"
+            : $"후보 {input.RankedResults.Count}개 생성됨";
+        CurrentStatusText.Text = input.IsSolveComplete
+            ? $"후보 {input.RankedResults.Count}개 생성됨"
+            : $"진행 단계 {current} / {total} · 후보 {input.RankedResults.Count}개 생성 중";
         SolverStatusText.Text = string.IsNullOrWhiteSpace(input.StatusMessage)
             ? "계산 엔진 상태를 기다리는 중입니다."
-            : input.StatusMessage;
+            : ToUserFacingStatus(input.StatusMessage);
         if (!string.IsNullOrWhiteSpace(input.StatusMessage) && input.StatusMessage != _lastLoggedStatus)
         {
             _lastLoggedStatus = input.StatusMessage;
@@ -149,8 +154,7 @@ public sealed partial class AutoScheduleProgressPage : Page
         RunSummaryText.Text =
             $"후보 {input.TotalSolutions}개 · 제한 {input.TimeLimitSec}초\n" +
             $"점심시간: {input.SelectedLunchPolicy?.Display ?? "미선택"}\n" +
-            $"재수강 고려: {(input.ConsiderRetakeStudents ? "사용" : "사용 안 함")} · 선호 조건 {enabledSoftRules}개 · 수동 Cross {_context.Workspace.CrossGroups.Count}개";
-        RunSummaryText.Text += $"\n다양성 {input.DiversityLevel} · 시드 {input.RandomSeed} · 유지율 {input.ExistingTimetableRetentionRate:0.#}% · 선호 가중치 {input.PreferenceWeight:0.##}";
+            $"재수강 고려: {(input.ConsiderRetakeStudents ? "사용" : "사용 안 함")} · 선호 조건 {enabledSoftRules}개 · 수동 교차 과목 {_context.Workspace.CrossGroups.Count}개";
     }
 
     private void ApplyResponsiveLayout(double width)
@@ -168,8 +172,12 @@ public sealed partial class AutoScheduleProgressPage : Page
         foreach (var log in (_context.CurrentSchedulingRun?.Logs ?? Array.Empty<TimetableScheduler.Data.SchedulingRunLogRecord>())
                      .OrderByDescending(log => log.Sequence)
                      .ThenByDescending(log => log.CreatedAt))
-            RunLogLines.Add($"{log.CreatedAt:HH:mm:ss}  [{log.Level}] {log.Message}");
+            RunLogLines.Add($"{log.CreatedAt:HH:mm:ss}  [{log.Level}] {ToUserFacingStatus(log.Message)}");
     }
+
+    private static string ToUserFacingStatus(string message) =>
+        message.Replace("OPTIMAL", "최적", StringComparison.OrdinalIgnoreCase)
+            .Replace("SC-04", "1교시 제한", StringComparison.OrdinalIgnoreCase);
 
     private void Input_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {

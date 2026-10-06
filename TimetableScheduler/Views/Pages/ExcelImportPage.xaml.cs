@@ -9,6 +9,8 @@ using TimetableScheduler.Domain;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
 using TimetableScheduler.ViewModel;
+using Windows.ApplicationModel.DataTransfer;
+using Windows.Storage;
 using Windows.Storage.Pickers;
 using WinRT.Interop;
 
@@ -53,6 +55,37 @@ public sealed partial class ExcelImportPage : Page
             return;
 
         SetSelectedFile(file.Path);
+    }
+
+    private void ExcelDropZone_DragOver(object sender, DragEventArgs e)
+    {
+        e.AcceptedOperation = DataPackageOperation.Copy;
+        e.DragUIOverride.Caption = "Excel 파일 가져오기";
+        e.Handled = true;
+    }
+
+    private async void ExcelDropZone_Drop(object sender, DragEventArgs e)
+    {
+        if (!e.DataView.Contains(StandardDataFormats.StorageItems))
+            return;
+
+        try
+        {
+            var items = await e.DataView.GetStorageItemsAsync();
+            var file = items.OfType<StorageFile>()
+                .FirstOrDefault(item => string.Equals(item.FileType, ".xlsx", StringComparison.OrdinalIgnoreCase));
+            if (file is null)
+            {
+                ShowStatus(InfoBarSeverity.Warning, "지원하는 .xlsx 파일을 놓아 주세요.");
+                return;
+            }
+
+            SetSelectedFile(file.Path);
+        }
+        catch (Exception ex)
+        {
+            ShowStatus(InfoBarSeverity.Error, $"Excel 파일을 열지 못했습니다: {ex.Message}");
+        }
     }
 
     private void SetSelectedFile(string path)

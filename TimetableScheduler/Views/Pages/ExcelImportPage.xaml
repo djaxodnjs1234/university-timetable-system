@@ -47,6 +47,9 @@
                 BorderBrush="{ThemeResource BorderBrush}"
                 BorderThickness="{StaticResource BorderThicknessThin}"
                 CornerRadius="{StaticResource RadiusCard}"
+                AllowDrop="True"
+                DragOver="ExcelDropZone_DragOver"
+                Drop="ExcelDropZone_Drop"
                 AutomationProperties.Name="Excel 파일 선택">
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="{StaticResource Space12}">
                     <Border Width="64" Height="64" CornerRadius="{StaticResource RadiusCircle32}" Background="{ThemeResource SurfaceSubtleBrush}" HorizontalAlignment="Center">

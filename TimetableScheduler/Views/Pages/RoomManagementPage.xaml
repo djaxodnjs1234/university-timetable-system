@@ -123,14 +123,16 @@
                                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                                 <c:FormField Label="강의실 코드">
                                     <c:FormField.FieldContent>
-                                        <Border Style="{StaticResource InsetSurfaceStyle}">
-                                            <TextBlock x:Name="RoomCodeText" Style="{StaticResource BodyTextStyle}" TextTrimming="CharacterEllipsis" />
+                                        <Border Style="{StaticResource InsetSurfaceStyle}" MinHeight="56">
+                                            <TextBlock x:Name="RoomCodeText" Style="{StaticResource BodyTextStyle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                         </Border>
                                     </c:FormField.FieldContent>
                                 </c:FormField>
                                 <c:FormField Grid.Column="1" Label="수용 인원">
                                     <c:FormField.FieldContent>
-                                        <NumberBox x:Name="RoomCapacityNumberBox" Minimum="0" SpinButtonPlacementMode="Compact" AutomationProperties.Name="강의실 수용 인원" />
+                                        <Border Style="{StaticResource InsetSurfaceStyle}" MinHeight="56">
+                                            <NumberBox x:Name="RoomCapacityNumberBox" Minimum="0" SpinButtonPlacementMode="Hidden" Padding="0" Background="Transparent" BorderThickness="0" AutomationProperties.Name="강의실 수용 인원" />
+                                        </Border>
                                     </c:FormField.FieldContent>
                                 </c:FormField>
                                 <c:FormField Grid.Row="1" Label="강의실 유형">

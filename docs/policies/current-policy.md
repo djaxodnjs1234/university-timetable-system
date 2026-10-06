@@ -28,9 +28,9 @@ U-05는 사용자가 현재 미커밋 코드 기준으로 정했다.
 
 ### PRJ-03 · 프로젝트 이름
 
-- **규칙:** 학기와 관계없이 모든 프로젝트 사이에서 이름 중복을 거부한다. 양끝 공백을 정리하고 대소문자를 구별하지 않는다. 기본 이름의 숫자 접미사는 저장 전에 제안한다.
+- **규칙:** 학기와 관계없이 모든 프로젝트 사이에서 이름 중복을 거부한다. 양끝 공백을 정리하고 대소문자를 구별하지 않는다. 기본 이름의 숫자 접미사는 저장 전에 제안한다. 새 프로젝트의 기본 제안명은 학년도·학기 변경을 따르며 사용자가 직접 수정한 이름은 보존한다.
 - **예외·경계:** 이전 16개 테이블 계획의 학기별 유일성은 적용하지 않는다.
-- **근거:** 사용자 결정(2026-10-05, U-01 및 U-03); `docs/implementation/archive/121-suggest-project-names-and-restore-finalized-collection.md`; `tests/TimetableScheduler.Data.Tests/ProjectLifecycleTests.cs`; `Shared/TimetableScheduler.Data/SqliteRepository.cs`
+- **근거:** 사용자 결정(2026-10-05, U-01 및 U-03); 사용자 구현 요청(2026-10-06, 프로젝트 제안명 연동); `docs/implementation/archive/121-suggest-project-names-and-restore-finalized-collection.md`; `tests/TimetableScheduler.Data.Tests/ProjectLifecycleTests.cs`; `Shared/TimetableScheduler.Data/SqliteRepository.cs`; `TimetableScheduler/Views/Pages/NewProjectSetupPage.xaml.cs`
 
 ### DB-01 · SQLite 저장 구조
 
@@ -52,9 +52,9 @@ U-05는 사용자가 현재 미커밋 코드 기준으로 정했다.
 
 ### INP-02 · 강의실 입력
 
-- **규칙:** 시간대별 강의실 가용성은 관리하지 않는다. 수용 인원, 중복, 수업의 고정·불가 강의실 조건은 유지한다.
+- **규칙:** 시간대별 강의실 가용성은 관리하지 않는다. 수용 인원, 중복, 수업의 고정·불가 강의실 조건은 유지한다. 현재 앱의 강의실 유형 토글은 변경 즉시 저장하고, 저장하지 않은 수용 인원 입력은 보존한다.
 - **예외·경계:** 수업별 불가 강의실은 시간대별 가용성과 별개다.
-- **근거:** `docs/implementation/archive/122-remove-room-availability-concept.md`; `Shared/TimetableScheduler.Solver/BlockHcs.cs`; `Shared/TimetableScheduler.Solver/BasicHcs.cs`
+- **근거:** 사용자 구현 요청(2026-10-06, 유형 즉시 저장); `docs/implementation/archive/122-remove-room-availability-concept.md`; `Shared/TimetableScheduler.Solver/BlockHcs.cs`; `Shared/TimetableScheduler.Solver/BasicHcs.cs`; `TimetableScheduler/Views/Pages/RoomManagementPage.xaml.cs`
 
 ### INP-03 · 교수 가능·불가 시간 정보 누락
 
@@ -170,6 +170,18 @@ U-05는 사용자가 현재 미커밋 코드 기준으로 정했다.
 - **예외·경계:** exe·바로가기·작업 표시줄 고정 아이콘은 빌드 시 포함된 `app.ico`로 고정된다. WinUI 앱만 적용하며 WPF 앱은 제외한다.
 - **근거:** 사용자 요청(2026-10-05, OS 다크모드에서 흰색 앱 아이콘); `docs/implementation/archive/269-os-dark-mode-app-icon.md`; `TimetableScheduler/MainWindow.xaml.cs`
 
+
+### UI-01 · 현재 앱 표시·입력 흐름
+
+- **규칙:** 미완료 준비 항목은 연두색 느낌표, 완료 항목은 회색 체크로 표시한다. 사용자 편성 중단은 취소 상태이며 실제 입력·생성 문제만 집계한다. 정상 검증 결과는 문제 행으로 만들지 않는다. 화면 용어는 `수동 교차 과목`, `담당 교수`, `과거 시간표 모아보기`, `최적`, `1교시 제한`을 사용한다. 최소 창 크기는 1024×720이다.
+- **예외·경계:** 내부 식별자, 편성 기본값과 규칙, 교수 배정 의미는 유지한다. Excel 끌어 놓기는 기존 미리보기·확인 절차를 시작한다. 현재 WinUI 앱에 적용한다.
+- **근거:** 사용자 구현 요청(2026-10-06); `docs/implementation/archive/287-ui-and-scheduling-workflow-polish.md`; `TimetableScheduler/MainWindow.xaml.cs`; `TimetableScheduler/Views/Pages/AutoScheduleFailurePage.xaml.cs`
+
+### EXP-01 · Excel 시간표 인쇄·범례
+
+- **규칙:** 시간표 시트의 학년 범례는 B열에서 시작한다. 각 시간표 시트는 A4 가로 방향 한 장에 맞춰 인쇄하며, 추가하거나 이름을 바꾼 학년 정의를 출력에 반영한다.
+- **예외·경계:** 숨긴 데이터 시트의 가져오기 형식은 유지한다.
+- **근거:** 사용자 구현 요청(2026-10-06); `Shared/TimetableScheduler.Data/FormattedTimetableExporter.cs`; `tests/TimetableScheduler.Data.Tests/FormattedTimetableExporterTests.cs`
 
 ## 입력·생성·저장 시간표 검증
 

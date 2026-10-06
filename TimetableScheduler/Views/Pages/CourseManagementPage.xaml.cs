@@ -49,7 +49,13 @@ public sealed partial class CourseManagementPage : Page
         CompleteInputButton.Visibility = _context.IsTimetableCreationWorkflowActive ? Visibility.Visible : Visibility.Collapsed;
         _context.RefreshInput();
         Input.SelectCourseCommand.Execute(null);
-        RefreshList();
+        var entityId = (e.Parameter as InputManagementRequest)?.EntityId
+            ?? (e.Parameter as InputEntityNavigationIntent)?.EntityId;
+        if (!string.IsNullOrWhiteSpace(entityId))
+            CourseSearchBox.Text = string.Empty;
+        RefreshList(string.IsNullOrWhiteSpace(entityId) ? null : DomainHelpers.BaseId(entityId), force: !string.IsNullOrWhiteSpace(entityId));
+        if (!string.IsNullOrWhiteSpace(entityId) && CourseListView.SelectedItem != null)
+            CourseListView.ScrollIntoView(CourseListView.SelectedItem);
     }
 
     private void CourseSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
@@ -240,7 +246,7 @@ public sealed partial class CourseManagementPage : Page
             for (var i = 0; i < 3; i++)
                 summary.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
-            AddField(summary, "대표 교수", ReadOnlyValue(representativeName), 0, 0);
+            AddField(summary, "담당 교수", ReadOnlyValue(representativeName), 0, 0);
             AddField(summary, "공동강의 교수", ReadOnlyValue(item.ReadOnlyCoteachProfessors), 0, 1);
             AddField(summary, "불가 강의실", ReadOnlyValue(item.ReadOnlyUnavailableRooms), 1, 0);
             AddField(summary, "고정 강의실", ReadOnlyValue(item.ReadOnlyFixedRooms), 1, 1);
@@ -251,7 +257,7 @@ public sealed partial class CourseManagementPage : Page
 
         item.SetRepresentativeProfessor(item.Sections[0].ProfessorId);
         var sectionProfessorCombos = new List<(Course Section, ComboBox Combo)>();
-        panel.Children.Add(SectionTitle("대표 교수"));
+        panel.Children.Add(SectionTitle("담당 교수"));
         panel.Children.Add(BuildRepresentativeProfessorEditor(item, sectionProfessorCombos));
 
         panel.Children.Add(SectionTitle("공동강의 교수"));
@@ -492,6 +498,8 @@ public sealed partial class CourseManagementPage : Page
             _context.InvalidateReadinessIssues();
             if (item.IsEditing && !string.IsNullOrWhiteSpace(Input.StatusMessage))
                 await ShowMessageAsync("저장 불가", Input.StatusMessage);
+            else
+                SuccessToastService.Show("교과목 정보가 수정되었습니다.");
             RefreshList(item.BaseId);
         }
         catch (Exception ex)
@@ -533,7 +541,7 @@ public sealed partial class CourseManagementPage : Page
             var impact = Input.PreviewCourseDeletion(item);
             var impactText = impact == null
                 ? ""
-                : $"\n\n시간표 배정 {impact.TimetableAssignmentCount}개, 수동 Cross {impact.ManualCrossLinkCount}개, 관련 조건 {impact.RelatedConstraintCount}개도 함께 정리됩니다.";
+                : $"\n\n시간표 배정 {impact.TimetableAssignmentCount}개, 수동 교차 과목 연결 {impact.ManualCrossLinkCount}개, 관련 조건 {impact.RelatedConstraintCount}개도 함께 정리됩니다.";
             if (!await ConfirmAsync("삭제 확인", $"교과목 '{Fallback(item.HeaderName, item.BaseId)}'을 삭제할까요?{impactText}", "삭제"))
                 return;
 
@@ -890,6 +898,22 @@ public sealed partial class CourseManagementPage : Page
             PrimaryButtonText = "추가",
             CloseButtonText = "취소",
         };
+        var submittedByEnter = false;
+        nameTextBox.KeyDown += (_, args) =>
+        {
+            if (args.Key != Windows.System.VirtualKey.Enter)
+                return;
+
+            args.Handled = true;
+            UpdateDuplicateNameBorder();
+            var name = nameTextBox.Text.Trim();
+            if (name.Length == 0 || Input.Workspace.Courses.Any(course =>
+                    string.Equals(course.Name?.Trim(), name, StringComparison.OrdinalIgnoreCase)))
+                return;
+
+            submittedByEnter = true;
+            dialog.Hide();
+        };
         dialog.PrimaryButtonClick += (_, args) =>
         {
             UpdateDuplicateNameBorder();
@@ -899,7 +923,7 @@ public sealed partial class CourseManagementPage : Page
                     nameTextBox.Text.Trim(),
                     StringComparison.OrdinalIgnoreCase));
         };
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary && !submittedByEnter)
             return;
 
         Input.SelectCourseCommand.Execute(null);
@@ -907,6 +931,7 @@ public sealed partial class CourseManagementPage : Page
         Execute(Input.AddNewCommand, null);
         _context.InvalidateReadinessIssues();
         RefreshList();
+        SuccessToastService.Show("교과목이 추가되었습니다.");
     }
 
     private void CompleteInputButton_Click(object sender, RoutedEventArgs e) =>
@@ -927,6 +952,13 @@ public sealed partial class CourseManagementPage : Page
         public string HeaderBlockStructure => Item.HeaderBlockStructure;
         public string HeaderHours => Item.HeaderHours;
         public string HeaderCourseType => Item.HeaderCourseType;
+        public string HeaderCourseTypeVariant => HeaderCourseType switch
+        {
+            "전필" => "Info",
+            "전선" => "Success",
+            "교양" => "Warning",
+            _ => "Neutral",
+        };
 
         public CourseGroupListRow(CourseGroupItem item)
         {

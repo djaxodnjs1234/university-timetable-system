@@ -64,7 +64,7 @@ public sealed partial class AppBreadcrumb : UserControl
         if (!showProjectDetails || string.IsNullOrWhiteSpace(routeKey))
             return;
 
-        CurrentProjectButton.Content = isFinalizedCollection ? "확정 시간표 모아보기" : project!.Name;
+        CurrentProjectButton.Content = isFinalizedCollection ? "과거 시간표 모아보기" : project!.Name;
         CurrentPageText.Text = AppRouteRegistry.TryGetByKey(routeKey, out var route)
             ? route.Title
             : string.Empty;

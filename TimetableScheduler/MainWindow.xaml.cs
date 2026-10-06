@@ -31,6 +31,13 @@ public sealed partial class MainWindow : Window
         var windowHandle = WindowNative.GetWindowHandle(this);
         var windowId = Win32Interop.GetWindowIdFromWindow(windowHandle);
         var appWindow = AppWindow.GetFromWindowId(windowId);
+        if (appWindow.Presenter is OverlappedPresenter presenter)
+        {
+            presenter.PreferredMinimumWidth = 1024;
+            presenter.PreferredMinimumHeight = 720;
+        }
+        if (appWindow.Size.Width < 1024 || appWindow.Size.Height < 720)
+            appWindow.Resize(new Windows.Graphics.SizeInt32(Math.Max(1024, appWindow.Size.Width), Math.Max(720, appWindow.Size.Height)));
         var isWindowsThemeDark = AppAppearanceSettings.IsWindowsThemeDark();
         var iconFile = isWindowsThemeDark ? "app-dark.ico" : "app.ico";
         var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", iconFile);

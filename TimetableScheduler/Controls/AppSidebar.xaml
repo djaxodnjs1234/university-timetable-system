@@ -48,7 +48,7 @@
                         Height="36"
                         CornerRadius="{StaticResource RadiusCircle18}"
                         Background="{ThemeResource AccentLimeBrush}"
-                        VerticalAlignment="Top">
+                        VerticalAlignment="Center">
                         <Image Source="ms-appx:///Assets/Icons/calendar.svg" Width="{StaticResource IconSizeInline}" Height="{StaticResource IconSizeInline}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <StackPanel Spacing="{StaticResource Space4}" VerticalAlignment="Center">
@@ -91,7 +91,7 @@
                         </Button>
                     </StackPanel>
 
-                    <StackPanel x:Name="DataNavigationSection">
+                    <StackPanel x:Name="DataNavigationSection" Margin="0,-8,0,0">
                         <Button x:Name="CourseManagementNavigationButton" Tag="data.courses" Click="NavigationButton_Click" AutomationProperties.Name="교과목 관리" ToolTipService.ToolTip="교과목 관리">
                             <Grid ColumnSpacing="{StaticResource Space12}">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>

@@ -3,6 +3,19 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:TimetableScheduler.ViewModel">
+    <UserControl.Resources>
+        <Style x:Key="AvailabilityCellButtonStyle" TargetType="Button">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}">
+                            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Padding="{TemplateBinding Padding}" Foreground="{TemplateBinding Foreground}" FontSize="{TemplateBinding FontSize}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
     <StackPanel Spacing="12" HorizontalAlignment="Stretch">
         <TextBlock Text="상태: 가능 · 불가 (셀을 누르면 상태 변경)" />
         <StackPanel Spacing="4" HorizontalAlignment="Stretch">
@@ -34,7 +47,7 @@
                                     <ItemsRepeater.Layout><UniformGridLayout MinItemWidth="48" MinItemHeight="34" MaximumRowsOrColumns="5" ItemsStretch="Fill" MinColumnSpacing="4" MinRowSpacing="4" /></ItemsRepeater.Layout>
                                     <ItemsRepeater.ItemTemplate>
                                         <DataTemplate x:DataType="vm:ProfessorPreferenceCell">
-                                            <Button MinHeight="34" Padding="4,0" FontSize="11" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{x:Bind StateLabel, Mode=OneWay}"
+                                            <Button Style="{StaticResource AvailabilityCellButtonStyle}" MinHeight="34" Padding="4,0" FontSize="11" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{x:Bind StateLabel, Mode=OneWay}"
                                                     Tag="{x:Bind}"
                                                     Loaded="PreferenceCell_Loaded"
                                                     Unloaded="PreferenceCell_Unloaded"

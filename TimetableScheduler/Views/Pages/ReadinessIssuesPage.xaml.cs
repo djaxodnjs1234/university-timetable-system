@@ -100,13 +100,13 @@ public sealed partial class ReadinessIssuesPage : Page
             "경고" => "Warning",
             _ => "Info",
         };
-        ReadinessIssueDetailName.Text = row.Title;
-        ReadinessIssueDetailDescription.Text = row.Description;
+        ReadinessIssueDetailName.Text = row.TitleDisplay;
+        ReadinessIssueDetailDescription.Text = row.DescriptionDisplay;
         ReadinessIssueDetailTargetText.Text = $"{row.TargetTypeLabel}: {row.TargetDisplay}";
         ReadinessIssueDetailLocationText.Text = row.LocationDisplay;
-        ReadinessIssueDetailResolutionText.Text = row.ResolutionHint;
+        ReadinessIssueDetailResolutionText.Text = row.ResolutionHintDisplay;
         ReadinessIssueDetailStateText.Text =
-            $"{(row.BlocksSave ? "저장 차단" : "저장 가능")} · {row.Status} · {row.RuleCode}";
+            $"{(row.BlocksSave ? "저장 차단" : "저장 가능")} · {row.Status} · {row.RuleCodeDisplay}";
         MoveToIssueTargetButton.IsEnabled = row.CanNavigate;
         MoveToIssueTargetButton.Visibility = row.CanNavigate
             ? Microsoft.UI.Xaml.Visibility.Visible

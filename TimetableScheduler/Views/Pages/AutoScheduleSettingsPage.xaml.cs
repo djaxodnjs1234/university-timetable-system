@@ -109,7 +109,7 @@ public sealed partial class AutoScheduleSettingsPage : Page
         var blockingIssues = issues.Count(issue => issue.BlocksSave);
         InputSummaryText.Text =
             $"교과목 {workspace.Courses.Count}개 · 교수 {workspace.Professors.Count}명 · 강의실 {workspace.Rooms.Count}개\n" +
-            $"후보 {Math.Max(1, _context.Input.TotalSolutions)}개 · 제한 {_context.Input.TimeLimitSec}초 · 수동 Cross {workspace.CrossGroups.Count}개\n" +
+            $"후보 {Math.Max(1, _context.Input.TotalSolutions)}개 · 제한 {_context.Input.TimeLimitSec}초 · 수동 교차 과목 {workspace.CrossGroups.Count}개\n" +
             $"점심시간: {_context.Input.SelectedLunchPolicy?.Display ?? "미선택"}";
         InputStatusBadge.Value = blockingIssues == 0 ? "생성 가능" : "입력 확인 필요";
         InputStatusBadge.Variant = blockingIssues == 0 ? "Success" : "Warning";
@@ -164,11 +164,8 @@ public sealed partial class AutoScheduleSettingsPage : Page
             var availableBaseIds = _manualCrossManager.GetFirstCourseOptions(grade)
                 .Select(option => option.BaseId)
                 .ToHashSet(StringComparer.Ordinal);
-            var retainedCourseIds = previousCourseIds
-                .Where(id => allOptions.Any(option => string.Equals(option.BaseId, id, StringComparison.Ordinal)))
-                .Distinct(StringComparer.Ordinal)
-                .Take(2)
-                .ToArray();
+            var retainedCourseIds = RetainEligibleManualCrossCourseIds(
+                previousCourseIds, allOptions, availableBaseIds);
             var courseItems = allOptions
                 .Select(option => BuildManualCrossCourseListItem(option, retainedCourseIds, availableBaseIds))
                 .ToList();
@@ -188,6 +185,34 @@ public sealed partial class AutoScheduleSettingsPage : Page
         }
 
         UpdateManualCrossActionState();
+    }
+
+    private IReadOnlyList<string> RetainEligibleManualCrossCourseIds(
+        IEnumerable<string> requestedCourseIds,
+        IReadOnlyList<ManualCrossCourseOption> allOptions,
+        IReadOnlySet<string> availableBaseIds)
+    {
+        var retained = new List<string>(2);
+        foreach (var courseId in requestedCourseIds.Distinct(StringComparer.Ordinal))
+        {
+            if (!allOptions.Any(option => string.Equals(option.BaseId, courseId, StringComparison.Ordinal)))
+                continue;
+
+            if (retained.Count == 0)
+            {
+                if (availableBaseIds.Contains(courseId))
+                    retained.Add(courseId);
+                continue;
+            }
+
+            if (retained.Count == 1 && _manualCrossManager.ValidatePair(retained[0], courseId).CanAdd)
+                retained.Add(courseId);
+
+            if (retained.Count == 2)
+                break;
+        }
+
+        return retained;
     }
 
     private ManualCrossCourseListItem BuildManualCrossCourseListItem(
@@ -236,11 +261,7 @@ public sealed partial class AutoScheduleSettingsPage : Page
 
     private void UpdateManualCrossActionState()
     {
-        var selectedCourseIds = ManualCrossCourseListView.SelectedItems
-            .OfType<ManualCrossCourseListItem>()
-            .Select(item => item.BaseId)
-            .Take(2)
-            .ToArray();
+        var selectedCourseIds = SelectedEnabledManualCrossCourseIds();
         var validation = _manualCrossManager.ValidatePair(
             selectedCourseIds.ElementAtOrDefault(0),
             selectedCourseIds.ElementAtOrDefault(1));
@@ -248,7 +269,7 @@ public sealed partial class AutoScheduleSettingsPage : Page
         AddManualCrossButton.IsEnabled = validation.CanAdd;
         ToolTipService.SetToolTip(
             AddManualCrossButton,
-            validation.CanAdd ? "선택한 두 과목을 수동 Cross로 등록합니다." : validation.Message);
+            validation.CanAdd ? "선택한 두 과목을 수동 교차 과목으로 등록합니다." : validation.Message);
 
         var canDelete = ManualCrossGroupListView.SelectedItem is ManualCrossGroupOption;
         DeleteManualCrossButton.IsEnabled = canDelete;
@@ -274,6 +295,7 @@ public sealed partial class AutoScheduleSettingsPage : Page
         ManualCrossStatusText.Text = "";
         var selectedCourseIds = ManualCrossCourseListView.SelectedItems
             .OfType<ManualCrossCourseListItem>()
+            .Where(item => item.IsEnabled)
             .Select(item => item.BaseId)
             .Distinct(StringComparer.Ordinal)
             .Take(2)
@@ -289,11 +311,7 @@ public sealed partial class AutoScheduleSettingsPage : Page
 
     private void AddManualCrossButton_Click(object sender, RoutedEventArgs e)
     {
-        var selectedCourseIds = ManualCrossCourseListView.SelectedItems
-            .OfType<ManualCrossCourseListItem>()
-            .Select(item => item.BaseId)
-            .Take(2)
-            .ToArray();
+        var selectedCourseIds = SelectedEnabledManualCrossCourseIds();
         var result = _manualCrossManager.TryAddCross(
             selectedCourseIds.ElementAtOrDefault(0),
             selectedCourseIds.ElementAtOrDefault(1));
@@ -307,6 +325,14 @@ public sealed partial class AutoScheduleSettingsPage : Page
         RebuildManualCrossSection(resetCourseSelection: true, selectedCrossGroupId: result.CrossGroup?.Id);
         RefreshAfterManualCrossChange();
     }
+
+    private string[] SelectedEnabledManualCrossCourseIds() => ManualCrossCourseListView.SelectedItems
+            .OfType<ManualCrossCourseListItem>()
+            .Where(item => item.IsEnabled)
+            .Select(item => item.BaseId)
+            .Distinct(StringComparer.Ordinal)
+            .Take(2)
+            .ToArray();
 
     private void DeleteManualCrossButton_Click(object sender, RoutedEventArgs e)
     {

@@ -33,7 +33,7 @@ public sealed partial class ProjectReadinessPage : Page
     /// </summary>
     private void BuildChecklist()
     {
-        ReadinessChecklistPanel.Children.Clear();
+        ReadinessStepsPanel.Children.Clear();
 
         var courses = _context.Workspace.Courses.Count;
         var professors = _context.Workspace.Professors.Count;
@@ -47,7 +47,6 @@ public sealed partial class ProjectReadinessPage : Page
                 new (string Label, Action Navigate)[]
                 {
                     ("교과목 관리 이동", () => OpenInputManagement(AppRoute.CourseManagement)),
-                    ("Excel 가져오기", () => NavigationService.Instance.Navigate(AppRoute.ExcelImport)),
                 }),
             new("강의실 입력", rooms > 0,
                 rooms > 0 ? $"강의실 {rooms}개가 등록되어 있습니다." : "등록된 강의실이 없습니다.",
@@ -78,7 +77,7 @@ public sealed partial class ProjectReadinessPage : Page
         };
 
         foreach (var step in steps)
-            ReadinessChecklistPanel.Children.Add(BuildChecklistRow(step));
+            ReadinessStepsPanel.Children.Add(BuildChecklistRow(step));
 
         var allDone = steps.All(step => step.IsDone);
         OpenAutoScheduleSettingsButton.IsEnabled = allDone;
@@ -102,6 +101,7 @@ public sealed partial class ProjectReadinessPage : Page
         var layout = new Grid { ColumnSpacing = 14 };
         layout.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        layout.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
         var marker = new Border
         {
@@ -110,16 +110,24 @@ public sealed partial class ProjectReadinessPage : Page
             CornerRadius = AppRadii.Small,
             VerticalAlignment = VerticalAlignment.Top,
             Background = step.IsDone
-                ? ThemeBrushes.Get(this, "AccentLimeBrush")
-                : ThemeBrushes.Get(this, "SurfaceSubtleBrush"),
-            Child = new FontIcon
+                ? ThemeBrushes.Get(this, "SurfaceSubtleBrush")
+                : ThemeBrushes.Get(this, "AccentLimeBrush"),
+            Child = step.IsDone
+                ? new FontIcon
             {
-                Glyph = step.IsDone ? "" : "",
-                FontSize = step.IsDone ? 12 : 8,
-                Foreground = step.IsDone
-                    ? ThemeBrushes.Get(this, "InkOnAccentBrush")
-                    : ThemeBrushes.Get(this, "InkMutedBrush"),
-            },
+                Glyph = "",
+                FontSize = 12,
+                Foreground = ThemeBrushes.Get(this, "InkMutedBrush"),
+            }
+                : new TextBlock
+                {
+                    Text = "!",
+                    FontSize = 17,
+                    FontWeight = Microsoft.UI.Text.FontWeights.Bold,
+                    Foreground = ThemeBrushes.Get(this, "InkOnAccentBrush"),
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center,
+                },
         };
         layout.Children.Add(marker);
 
@@ -136,13 +144,13 @@ public sealed partial class ProjectReadinessPage : Page
             TextWrapping = TextWrapping.WrapWholeWords,
         });
 
-        // These read as plain text as hyperlinks, so they are real buttons: the checklist is
-        // the only way into each input screen from here.
+        // Keep step actions beside their title and description.
         var links = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 8,
-            Margin = new Thickness(0, 8, 0, 0),
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Center,
         };
         foreach (var (label, navigate) in step.Links)
         {
@@ -155,13 +163,16 @@ public sealed partial class ProjectReadinessPage : Page
             link.Click += (_, _) => navigate();
             links.Children.Add(link);
         }
-        text.Children.Add(links);
-
         Grid.SetColumn(text, 1);
+        Grid.SetColumn(links, 2);
         layout.Children.Add(text);
+        layout.Children.Add(links);
         row.Child = layout;
         return row;
     }
+
+    private void ExcelImportButton_Click(object sender, RoutedEventArgs e) =>
+        NavigationService.Instance.Navigate(AppRoute.ExcelImport);
 
     private static void OpenInputManagement(string routeKey) =>
         NavigationService.Instance.Navigate(routeKey, new InputManagementRequest(ReturnToReadiness: true));

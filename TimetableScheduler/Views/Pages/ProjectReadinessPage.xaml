@@ -13,7 +13,16 @@
                         <TextBlock Text="자동 편성 전에 필요한 입력과 차단 오류를 확인합니다." Style="{StaticResource BodyTextStyle}" Foreground="{ThemeResource InkSecondaryBrush}" HorizontalAlignment="Center" />
                     </StackPanel>
 
-                    <StackPanel x:Name="ReadinessChecklistPanel" Spacing="{StaticResource Space12}" HorizontalAlignment="Stretch" MaxWidth="820" />
+                    <StackPanel x:Name="ReadinessChecklistPanel" Spacing="{StaticResource Space12}" HorizontalAlignment="Stretch">
+                        <StackPanel x:Name="ReadinessStepsPanel" Spacing="{StaticResource Space12}" HorizontalAlignment="Stretch" />
+                        <Button
+                        x:Name="ExcelImportButton"
+                        Content="Excel 가져오기"
+                        Style="{StaticResource OutlineButtonStyle}"
+                        HorizontalAlignment="Stretch"
+                        Click="ExcelImportButton_Click"
+                        AutomationProperties.Name="Excel 가져오기" />
+                    </StackPanel>
 
                     <Button
                         x:Name="OpenAutoScheduleSettingsButton"

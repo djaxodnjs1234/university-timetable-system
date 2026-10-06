@@ -85,7 +85,7 @@
                                             <Button x:Name="ManualRoomViewButton" Content="강의실별" Style="{StaticResource SegmentedButtonStyle}" />
                                         </StackPanel>
                                     </Border>
-                                    <ComboBox x:Name="ManualScopeComboBox" Width="130" MinWidth="0" Height="40" DisplayMemberPath="Name" />
+                                    <c:BelowComboBox x:Name="ManualScopeComboBox" Width="130" MinWidth="0" Height="40" MaxDropDownHeight="280" DisplayMemberPath="Name" />
 
                                 </StackPanel>
                             </ScrollViewer>

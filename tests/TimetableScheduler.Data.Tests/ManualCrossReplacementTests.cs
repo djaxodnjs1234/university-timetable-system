@@ -11,6 +11,32 @@ namespace TimetableScheduler.Data.Tests;
 public sealed class ManualCrossReplacementTests
 {
     [Fact]
+    public void DismissingDragSelectionPreservesAssignmentsAndCrossLinks()
+    {
+        var data = TestData();
+        var manual = new ManualEditViewModel(WorkspaceService.CreateSession(data), new NullConflictDialogService());
+        manual.LoadFromSnapshot(data, Solution(), "selection dismissal", new[]
+        {
+            Link("NET-1", 1, 8, "R1", "CPP-2", 2, 8, "R2", "NET", "CPP"),
+        });
+        var originalLink = Assert.Single(manual.WorkingCrossLinks);
+        var placements = manual.Grid.Cells.Select(cell => (cell.Day, cell.Period, cell.Assignment.AssignmentId)).ToArray();
+        var source = manual.Grid.Cells.Single(cell => cell.Assignment.CourseId == "NET-1");
+        manual.BeginDragMovePreview(source.Day, source.Period, source.Grade, source.SubColumnIdx, source.Assignment);
+
+        manual.DismissSelection();
+        manual.EndDragMovePreview();
+
+        Assert.Null(manual.SelectedAssignment);
+        Assert.Null(manual.SelectedDay);
+        Assert.Null(manual.SelectedPeriod);
+        Assert.Empty(manual.Grid.EditStates);
+        Assert.Equal(originalLink, Assert.Single(manual.WorkingCrossLinks));
+        Assert.Equal(placements, manual.Grid.Cells.Select(cell => (cell.Day, cell.Period, cell.Assignment.AssignmentId)).ToArray());
+        Assert.False(manual.HasUnsavedChanges);
+    }
+
+    [Fact]
     public void ExistingSourceCrossIsReplacedWhenCrossingAtAnotherTime()
     {
         var data = TestData();

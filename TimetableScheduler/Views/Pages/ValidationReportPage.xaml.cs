@@ -56,26 +56,7 @@ public sealed partial class ValidationReportPage : Page
                 BlocksSave = issue.IsError,
             }).ToList();
 
-        if (rows.Count > 0)
-            return rows;
-
-        return new[]
-        {
-            new ReadinessIssueDisplayRow
-            {
-                Id = $"timetable:{timetable.Id}:valid",
-                TimetableId = timetable.Id,
-                Title = timetable.Name,
-                RuleCode = "VALID",
-                TargetType = "시간표",
-                TargetDisplay = timetable.Name,
-                LocationDisplay = "저장 시간표",
-                Description = "최종 검증 통과: 확정을 차단하는 시간표 오류가 없습니다.",
-                Severity = "정보",
-                Status = "확정 가능",
-                BlocksSave = false,
-            }
-        };
+        return rows;
     }
 
 
@@ -112,9 +93,7 @@ public sealed partial class ValidationReportPage : Page
             ValidationIssueListView.Visibility = FilteredValidationIssues.Count == 0
                 ? Microsoft.UI.Xaml.Visibility.Collapsed
                 : Microsoft.UI.Xaml.Visibility.Visible;
-            ValidationIssueEmptyState.Visibility = FilteredValidationIssues.Count == 0
-                ? Microsoft.UI.Xaml.Visibility.Visible
-                : Microsoft.UI.Xaml.Visibility.Collapsed;
+            ValidationIssueEmptyState.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
             Detail();
         }
         finally
@@ -126,7 +105,7 @@ public sealed partial class ValidationReportPage : Page
     private void Detail()
     {
         var row = SelectedValidationIssue;
-        ValidationIssueDetailSelectionEmptyState.Visibility = row is null
+        ValidationIssueDetailSelectionEmptyState.Visibility = row is null && FilteredValidationIssues.Count > 0
             ? Microsoft.UI.Xaml.Visibility.Visible
             : Microsoft.UI.Xaml.Visibility.Collapsed;
         ValidationIssueDetailContentPanel.Visibility = row is null
@@ -143,11 +122,11 @@ public sealed partial class ValidationReportPage : Page
             "경고" => "Warning",
             _ => "Info",
         };
-        ValidationIssueDetailName.Text = row.Title;
-        ValidationIssueDetailDescription.Text = row.Description;
+        ValidationIssueDetailName.Text = row.TitleDisplay;
+        ValidationIssueDetailDescription.Text = row.DescriptionDisplay;
         ValidationIssueDetailTargetText.Text = $"{row.TargetType}: {row.TargetDisplay}";
         ValidationIssueDetailLocationText.Text = row.LocationDisplay;
-        ValidationIssueDetailResolutionText.Text = row.ResolutionHint;
+        ValidationIssueDetailResolutionText.Text = row.ResolutionHintDisplay;
         ValidationIssueDetailStateText.Text =
             $"{(row.BlocksSave ? "확정 차단" : "확정 가능")} · {row.Status}";
     }

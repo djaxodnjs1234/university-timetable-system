@@ -4,13 +4,13 @@
       xmlns:c="using:TimetableScheduler.Controls">
     <ScrollViewer Padding="{StaticResource CardPadding}">
         <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource Space24}">
-            <c:PageHeader Eyebrow="자동 편성" Title="시간표 후보를 생성하지 못했습니다" />
-            <InfoBar x:Name="FailureInfoBar" IsOpen="True" Severity="Error" />
-            <Grid ColumnSpacing="{StaticResource Space24}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="3*" />
-                    <ColumnDefinition Width="2*" />
-                </Grid.ColumnDefinitions>
+            <c:PageHeader x:Name="FailurePageHeader" Eyebrow="자동 편성" Title="시간표 후보를 생성하지 못했습니다" />
+            <InfoBar x:Name="FailureInfoBar" IsOpen="False" Severity="Error" />
+            <Grid RowSpacing="{StaticResource Space16}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
                 <c:DataPanel Title="발견한 문제" Description="생성 검증 결과와 입력 상태를 확인하세요.">
                     <Grid>
                         <ListView x:Name="FailureIssueListView" ItemsSource="{x:Bind FailureIssues, Mode=OneWay}">
@@ -23,8 +23,8 @@
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Spacing="{StaticResource Space4}">
-                                            <TextBlock Text="{Binding Title}" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
-                                            <TextBlock Text="{Binding RuleCode}" Style="{StaticResource CaptionTextStyle}" />
+                                            <TextBlock Text="{Binding TitleDisplay}" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding RuleCodeDisplay}" Style="{StaticResource CaptionTextStyle}" />
                                         </StackPanel>
                                         <StackPanel Grid.Column="1" Spacing="{StaticResource Space4}">
                                             <TextBlock Text="{Binding TargetDisplay}" Style="{StaticResource BodyTextStyle}" />
@@ -39,7 +39,7 @@
                         <c:EmptyState x:Name="FailureEmptyState" Visibility="Collapsed" />
                     </Grid>
                 </c:DataPanel>
-                <Border Style="{StaticResource InspectorPanelBorderStyle}">
+                <Border Grid.Row="1" HorizontalAlignment="Stretch" Style="{StaticResource InspectorPanelBorderStyle}">
                     <StackPanel Spacing="{StaticResource Space12}">
                         <TextBlock Text="현재 진단" Style="{StaticResource SectionTitleTextStyle}" />
                         <c:StatusBadge x:Name="FailureStatusBadge" Variant="Error" />
@@ -51,8 +51,6 @@
                 </Border>
             </Grid>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space12}">
-                <Button x:Name="GoToReadinessIssuesButton" Content="문제 바로가기" Style="{StaticResource OutlineButtonStyle}" />
-                <Button x:Name="EditSchedulingDataButton" Content="입력 데이터 수정" Style="{StaticResource OutlineButtonStyle}" />
                 <Button x:Name="BackToAutoScheduleSettingsButton" Content="설정으로 돌아가기" Style="{StaticResource GhostButtonStyle}" />
                 <Button x:Name="RetryAutoScheduleButton" Content="다시 확인하고 재시도" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>

@@ -1880,6 +1880,12 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         Grid.SetEditState(_selectedGridCell, BuildMoveStates(source, sourceDay, sourcePeriod));
     }
 
+    public void DismissSelection()
+    {
+        ClearSelectionCore();
+        StatusMessage = "선택이 해제되었습니다.";
+    }
+
     public void EndDragMovePreview()
     {
         if (SelectedStagedBlock != null)

@@ -404,13 +404,13 @@ public sealed partial class RealTimetableGrid : UserControl
         if (delta == 0)
             return;
 
-        var maximum = Math.Max(0, TimetableScrollViewer.ExtentWidth - TimetableScrollViewer.ViewportWidth);
+        var maximum = Math.Max(0, TimetableScrollViewer.ExtentHeight - TimetableScrollViewer.ViewportHeight);
         if (maximum <= 0)
             return;
 
         TimetableScrollViewer.ChangeView(
-            Math.Clamp(TimetableScrollViewer.HorizontalOffset - delta, 0, maximum),
             null,
+            Math.Clamp(TimetableScrollViewer.VerticalOffset - delta, 0, maximum),
             null,
             disableAnimation: true);
         e.Handled = true;
@@ -614,7 +614,7 @@ public sealed partial class RealTimetableGrid : UserControl
 
         var headerHeight = ScaleValue(HeaderRowHeight + GradeHeaderRowHeight);
         var available = Math.Max(ScaleValue(24), TimetableScrollViewer.ActualHeight - headerHeight);
-        return Math.Min(defaultHeight, available / periodCount);
+        return available / periodCount;
     }
 
     private void AddHeaderCell(
@@ -980,7 +980,7 @@ public sealed partial class RealTimetableGrid : UserControl
             var canSwap = swapState.CanSwap;
             var canCross = crossState.CanCreate;
             ShowDragHoverOverlay(sender as Border, moveTarget, canMove, swapState, crossState, isSameInternalTarget);
-            if (canMove || canSwap || canCross)
+            if (isSameInternalTarget || canMove || canSwap || canCross)
             {
                 args.AcceptedOperation = DataPackageOperation.Move;
             }
@@ -1016,6 +1016,13 @@ public sealed partial class RealTimetableGrid : UserControl
             var moveArgs = new TimetableGridCellDropEventArgs(_dragSource, moveTarget);
             var rawDropArgs = new TimetableGridCellDropEventArgs(_dragSource, rawTarget);
             var isSameInternalTarget = !_dragIsExternal && IsSameCellArgs(_dragSource, rawTarget);
+            if (isSameInternalTarget)
+            {
+                DropMoveRequested?.Invoke(this, rawDropArgs);
+                _suppressNextTap = true;
+                args.Handled = true;
+                return;
+            }
             if (rawTarget.Assignment == null
                 && IsValidMoveTarget(moveTarget, _dragSource.Assignment)
                 && CanHandleDropMove(moveArgs))
@@ -1426,7 +1433,10 @@ public sealed partial class RealTimetableGrid : UserControl
         ClearAllHoverBadges();
         if (swapState.CanSwap)
         {
-            var swapBadge = CreateHoverBadge("S", HorizontalAlignment.Left, ThemeBrushes.Get(this, "SuccessBrush"));
+            var swapBadge = CreateHoverBadge(
+                new FontIcon { Glyph = "\uE8AB", FontSize = ScaleFont(ShowAssignmentDetails ? 11 : 14) },
+                HorizontalAlignment.Left,
+                ThemeBrushes.Get(this, "SuccessBrush"));
             ToolTipService.SetToolTip(swapBadge, string.IsNullOrWhiteSpace(swapState.Reason) ? "Swap" : swapState.Reason);
             swapBadge.Click += (sender, eventArgs) =>
             {
@@ -1450,9 +1460,17 @@ public sealed partial class RealTimetableGrid : UserControl
     }
 
     private Button CreateHoverBadge(string text, HorizontalAlignment alignment, Brush background) =>
+        CreateHoverBadge(new TextBlock
+        {
+            Text = text,
+            FontSize = ScaleFont(ShowAssignmentDetails ? 11 : 15),
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+        }, alignment, background);
+
+    private Button CreateHoverBadge(UIElement content, HorizontalAlignment alignment, Brush background) =>
         new()
         {
-            Content = text,
+            Content = content,
             Tag = "hover-badge",
             Width = ScaleValue(22),
             Height = ScaleValue(20),
@@ -1463,8 +1481,6 @@ public sealed partial class RealTimetableGrid : UserControl
             Background = background,
             Foreground = ThemeBrushes.Get(this, "PrimaryButtonForegroundBrush"),
             BorderThickness = new Thickness(0),
-            FontSize = ScaleFont(ShowAssignmentDetails ? 11 : 15),
-            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
         };
 
     private void ClearHoverBadges(Border border)
