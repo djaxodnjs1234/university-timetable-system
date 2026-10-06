@@ -299,6 +299,7 @@ public sealed class WorkspaceService
         IEnumerable<SchedulingCandidateAssignmentRecord> assignments) =>
         _repo!.CompleteSchedulingRun(runId, status, candidates, assignments);
     public SchedulingRunBundle? GetLatestSchedulingRun() => _repo?.LoadLatestSchedulingRun(ActiveProjectId);
+    public SchedulingRunBundle? GetSchedulingRun(string runId) => _repo?.LoadSchedulingRun(ActiveProjectId, runId);
     public IReadOnlyList<TimetableVersionRecord> GetTimetableVersions(string savedTimetableId) =>
         _repo?.LoadTimetableVersions(savedTimetableId) ?? Array.Empty<TimetableVersionRecord>();
     public SavedTimetableRecord PromoteSchedulingCandidate(string runId, string candidateId, string name)

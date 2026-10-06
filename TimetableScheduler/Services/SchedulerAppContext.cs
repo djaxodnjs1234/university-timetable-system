@@ -194,10 +194,11 @@ public sealed class SchedulerAppContext
     public void FinishSchedulingRun(string status, string message)
     {
         if (CurrentSchedulingRun is null) return;
+        var runId = CurrentSchedulingRun.Run.Id;
         AddSchedulingRunLog(status == "FAILED" ? "ERROR" : "INFO", message);
-        Workspace.CompleteSchedulingRun(CurrentSchedulingRun.Run.Id, status,
+        Workspace.CompleteSchedulingRun(runId, status,
             Array.Empty<SchedulingCandidateRecord>(), Array.Empty<SchedulingCandidateAssignmentRecord>());
-        CurrentSchedulingRun = Workspace.GetLatestSchedulingRun();
+        CurrentSchedulingRun = Workspace.GetSchedulingRun(runId);
     }
 
     private void PersistCompletedSchedulingRun(IReadOnlyList<RankedSolution> ranked)

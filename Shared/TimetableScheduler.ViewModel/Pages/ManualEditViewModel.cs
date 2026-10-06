@@ -4240,6 +4240,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         int sourcePeriod)
     {
         var states = new Dictionary<UnifiedCellKey, EditCellState>();
+        var unavailableProfessorSlots = GetUnavailableProfessorSlots(assignment);
         foreach (var dayGroup in Grid.DayGroups)
         {
             foreach (var gradeColumn in dayGroup.Grades)
@@ -4278,8 +4279,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                             continue;
                         }
 
-                        var warning = GetRoomProfessorPlacementWarning(
-                            assignment, dayGroup.Day, p, sourceDay, sourcePeriod)
+                        var warning = GetPlacementWarning(
+                            assignment, dayGroup.Day, p, unavailableProfessorSlots, sourceDay, sourcePeriod)
                             ?? GetSoftWarning(dayGroup.Day, p);
                         var state = warning == null
                             ? new EditCellState(ManualMoveCellState.Movable, "이동 가능")
@@ -4296,6 +4297,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     {
         var states = new Dictionary<UnifiedCellKey, EditCellState>();
         var assignment = item.Assignment;
+        var unavailableProfessorSlots = GetUnavailableProfessorSlots(assignment);
         foreach (var dayGroup in Grid.DayGroups)
         {
             foreach (var gradeColumn in dayGroup.Grades)
@@ -4320,7 +4322,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                             continue;
                         }
 
-                        var warning = GetRoomProfessorPlacementWarning(assignment, dayGroup.Day, p)
+                        var warning = GetPlacementWarning(assignment, dayGroup.Day, p, unavailableProfessorSlots)
                             ?? GetSoftWarning(dayGroup.Day, p);
                         var state = warning == null
                             ? new EditCellState(ManualMoveCellState.Movable, "넣기 가능")
@@ -4334,10 +4336,26 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         return states;
     }
 
-    private string? GetRoomProfessorPlacementWarning(
+    private HashSet<TimeSlot> GetUnavailableProfessorSlots(CellAssignment assignment)
+    {
+        var slots = new HashSet<TimeSlot>();
+        foreach (var professorId in ManualCrossProfessorIds(assignment))
+        {
+            var professor = ResolveProfessor(professorId);
+            if (professor != null)
+                slots.UnionWith(professor.UnavailableSlots);
+            slots.UnionWith(_workspace.GetProfessorTimePreferences(professorId)
+                .Where(row => row.State == ProjectInputState.Unavailable)
+                .Select(row => new TimeSlot((int)row.Day, (int)row.Period)));
+        }
+        return slots;
+    }
+
+    private string? GetPlacementWarning(
         CellAssignment assignment,
         int targetDay,
         int targetPeriod,
+        IReadOnlySet<TimeSlot> unavailableProfessorSlots,
         int? sourceDay = null,
         int? sourcePeriod = null)
     {
@@ -4361,9 +4379,14 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                 break;
         }
 
-        if (roomOverlap && professorOverlap) return "강의실·교수 중복";
-        if (roomOverlap) return "강의실 중복";
-        return professorOverlap ? "교수 중복" : null;
+        var overlapWarning = roomOverlap && professorOverlap ? "강의실·교수 중복"
+            : roomOverlap ? "강의실 중복"
+            : professorOverlap ? "교수 중복" : null;
+        var professorUnavailable = Enumerable.Range(targetPeriod, rowSpan)
+            .Any(period => unavailableProfessorSlots.Contains(new TimeSlot(targetDay, period)));
+        return professorUnavailable
+            ? overlapWarning == null ? "교수 불가시간" : $"{overlapWarning}·교수 불가시간"
+            : overlapWarning;
     }
 
     private bool TryPlaceSelectedStagedBlock(int targetDay, int targetPeriod, int targetGrade, int targetSubColumnIdx)

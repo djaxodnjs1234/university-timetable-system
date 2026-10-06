@@ -50,6 +50,84 @@ public sealed class ManualPlacementOverlayTests : IDisposable
     }
 
     [Fact]
+    public void SelectedBlock_WarnsForPrimaryProfessorUnavailableTime()
+    {
+        var manual = CreateManual(configureInputs: (_, professors) =>
+        {
+            professors.Single(professor => professor.Id == "P1").UnavailableSlots.Add(new TimeSlot(0, 4));
+            professors.Single(professor => professor.Id == "P4").UnavailableSlots.Add(new TimeSlot(0, 7));
+        });
+        var source = Assert.Single(manual.Grid.Cells, cell => cell.Assignment.CourseId == "A");
+
+        manual.SelectCell(source.Day, source.Period, source.Grade, source.SubColumnIdx, source.Assignment);
+
+        Assert.Equal(ManualMoveCellState.Warning, StateAt(manual, 4).State);
+        Assert.Equal("교수 불가시간", StateAt(manual, 4).Reason);
+        Assert.True(StateAt(manual, 4).CanMove);
+        Assert.Equal(ManualMoveCellState.Movable, StateAt(manual, 7).State);
+    }
+
+    [Fact]
+    public void SelectedBlock_ShowsOverlapAndUnavailableTimeTogether()
+    {
+        var manual = CreateManual(configureInputs: (_, professors) =>
+            professors.Single(professor => professor.Id == "P1").UnavailableSlots.Add(new TimeSlot(0, 2)));
+        var source = Assert.Single(manual.Grid.Cells, cell => cell.Assignment.CourseId == "A");
+
+        manual.SelectCell(source.Day, source.Period, source.Grade, source.SubColumnIdx, source.Assignment);
+
+        Assert.Equal(ManualMoveCellState.Warning, StateAt(manual, 2).State);
+        Assert.Equal("교수 중복·교수 불가시간", StateAt(manual, 2).Reason);
+    }
+
+    [Fact]
+    public void StagedBlock_WarnsForCoteacherUnavailableTime()
+    {
+        var manual = CreateManual(configureInputs: (courses, professors) =>
+        {
+            courses.Single(course => course.Id == "A").CoteachProfs.Add("P2");
+            professors.Single(professor => professor.Id == "P2").UnavailableSlots.Add(new TimeSlot(0, 4));
+        });
+        var source = Assert.Single(manual.Grid.Cells, cell => cell.Assignment.CourseId == "A");
+        manual.SelectCell(source.Day, source.Period, source.Grade, source.SubColumnIdx, source.Assignment);
+        manual.StageSelectedBlockCommand.Execute(null);
+
+        manual.SelectedStagedBlock = Assert.Single(manual.StagedBlocks);
+
+        Assert.Equal(ManualMoveCellState.Warning, StateAt(manual, 4).State);
+        Assert.Equal("교수 불가시간", StateAt(manual, 4).Reason);
+    }
+
+    [Fact]
+    public void SavedSnapshot_UsesItsProfessorUnavailableTime()
+    {
+        var manual = CreateManual();
+        var snapshot = new SqliteRepository(_dbPath).LoadAll();
+        snapshot.Professors.Single(professor => professor.Id == "P1")
+            .UnavailableSlots.Add(new TimeSlot(0, 4));
+        manual.LoadFromSnapshot(snapshot, Assert.IsType<RankedSolution>(manual.BaseSolution), "Saved");
+        var source = Assert.Single(manual.Grid.Cells, cell => cell.Assignment.CourseId == "A");
+
+        manual.SelectCell(source.Day, source.Period, source.Grade, source.SubColumnIdx, source.Assignment);
+
+        Assert.Equal("교수 불가시간", StateAt(manual, 4).Reason);
+    }
+
+    [Fact]
+    public void TwoPeriodBlock_WarnsWhenSecondPeriodIsUnavailable()
+    {
+        var manual = CreateManual(twoPeriodFirstCourse: true, configureInputs: (_, professors) =>
+            professors.Single(professor => professor.Id == "P1").UnavailableSlots.Add(new TimeSlot(0, 8)));
+        var source = Assert.Single(manual.Grid.Cells, cell => cell.Assignment.CourseId == "A");
+        Assert.Equal(2, source.Assignment.RowSpan);
+
+        manual.SelectCell(source.Day, source.Period, source.Grade, source.SubColumnIdx, source.Assignment);
+
+        Assert.Equal(ManualMoveCellState.Warning, StateAt(manual, 7).State);
+        Assert.Equal("교수 불가시간", StateAt(manual, 7).Reason);
+    }
+
+    [Fact]
     public void SelectedBlock_ResolvesRoomAndSavesNewCoteacherAndSharedRoom()
     {
         var manual = CreateManual();
@@ -153,30 +231,40 @@ public sealed class ManualPlacementOverlayTests : IDisposable
         Assert.Equal("R1", manual.NewBlockRoomId);
     }
 
-    private ManualEditViewModel CreateManual(bool fixFirstCourseRoom = false)
+    private ManualEditViewModel CreateManual(
+        bool fixFirstCourseRoom = false,
+        bool twoPeriodFirstCourse = false,
+        Action<List<Course>, List<Professor>>? configureInputs = null)
     {
         var repository = new SqliteRepository(_dbPath);
         repository.EnsureCreated();
-        repository.SaveAll(new AppData(
-            new List<Course>
+        var courses = new List<Course>
             {
-                new() { Id = "A", Name = "A", Grade = 1, HoursPerWeek = 1, ProfessorId = "P1",
-                    FixedRooms = fixFirstCourseRoom ? new List<string> { "R1" } : new List<string>() },
+                new() { Id = "A", Name = "A", Grade = 1, HoursPerWeek = twoPeriodFirstCourse ? 2 : 1,
+                    BlockStructure = twoPeriodFirstCourse ? new List<int> { 2 } : new List<int>(),
+                    ProfessorId = "P1", FixedRooms = fixFirstCourseRoom ? new List<string> { "R1" } : new List<string>() },
                 new() { Id = "B", Name = "B", Grade = 2, HoursPerWeek = 1, ProfessorId = "P1" },
                 new() { Id = "C", Name = "C", Grade = 3, HoursPerWeek = 1, ProfessorId = "P2" },
                 new() { Id = "D", Name = "D", Grade = 2, HoursPerWeek = 1, ProfessorId = "P3" },
                 new() { Id = "E", Name = "E", Grade = 1, HoursPerWeek = 1, ProfessorId = "P4" },
                 new() { Id = "F", Name = "F", Grade = 2, HoursPerWeek = 1, ProfessorId = "P1" },
-            },
-            new[] { "P1", "P2", "P3", "P4" }
-                .Select(id => new Professor { Id = id, Name = id }).ToList(),
+            };
+        var professors = new[] { "P1", "P2", "P3", "P4" }
+            .Select(id => new Professor { Id = id, Name = id }).ToList();
+        configureInputs?.Invoke(courses, professors);
+        repository.SaveAll(new AppData(
+            courses,
+            professors,
             new[] { "R1", "R2", "R3", "R4" }
                 .Select(id => new Room { Id = id, Name = id, Capacity = 30 }).ToList(),
             new List<CrossGroup>(),
             new List<RetakeScenario>()));
+        foreach (var professor in professors.Where(professor => professor.UnavailableSlots.Count > 0))
+            repository.SaveProfessorTimePreferences(ProjectScope.LegacyProjectId, professor.Id,
+                professor.UnavailableSlots.Select(slot => new ProfessorTimePreferenceRecord(
+                    ProjectScope.LegacyProjectId, professor.Id, slot.Day, slot.Period, ProjectInputState.Unavailable)));
         var manual = new ManualEditViewModel(new WorkspaceService(repository), new NullConflictDialogService());
-        manual.LoadFromSolution(new RankedSolution(
-            new[]
+        var assignments = new List<SolutionAssignment>
             {
                 new SolutionAssignment("A", 0, 1, "R1", "a"),
                 new SolutionAssignment("B", 0, 2, "R2", "b"),
@@ -185,7 +273,11 @@ public sealed class ManualPlacementOverlayTests : IDisposable
                 new SolutionAssignment("E", fixFirstCourseRoom ? 1 : 0,
                     fixFirstCourseRoom ? 1 : 5, "R4", "e"),
                 new SolutionAssignment("F", 0, 6, "R1", "f"),
-            },
+            };
+        if (twoPeriodFirstCourse)
+            assignments.Insert(1, new SolutionAssignment("A", 0, 2, "R1", "a2"));
+        manual.LoadFromSolution(new RankedSolution(
+            assignments,
             new SolutionScore(0, 0, 0, 0, 0)));
         return manual;
     }

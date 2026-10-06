@@ -76,6 +76,9 @@ public sealed partial class AutoScheduleProgressPage : Page
             }
 
             await solveCommand.ExecuteAsync(null);
+            foreach (var message in _context.Input.CandidateValidationLogMessages)
+                _context.AddSchedulingRunLog("ERROR", message);
+            ReloadRunLogs();
             UpdateProgressUi();
 
             if (_context.Input.IsSolveComplete && _context.Results.SelectedSolution is not null)

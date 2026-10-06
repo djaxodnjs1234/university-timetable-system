@@ -26,6 +26,27 @@ public sealed partial class AutoScheduleFailurePage : Page
 
     private void Render()
     {
+        var generationErrors = _context.CurrentSchedulingRun?.Logs
+            .Where(log => log.Level == "ERROR"
+                && log.Message.StartsWith("후보 ", StringComparison.Ordinal))
+            .OrderBy(log => log.Sequence)
+            .Select(log => log.Message)
+            .ToList() ?? new List<string>();
+        if (generationErrors.Count > 0)
+        {
+            FailureIssues.Clear();
+            FailureInfoBar.Message = "생성된 후보가 시간표 검증을 통과하지 못했습니다. 아래 생성 로그에서 대상과 시간을 확인하세요.";
+            FailureStatusBadge.Value = $"생성 검증 오류 {generationErrors.Count}건";
+            FailureStatusBadge.Variant = "Error";
+            FailureDetailText.Text = "후보를 성공 결과로 넘기기 전에 발견한 오류입니다.";
+            FailureGuidanceText.Text = "입력 조건과 생성 결과를 확인한 뒤 다시 시도하세요.";
+            FailureRunLogText.Text = string.Join("\n", generationErrors);
+            FailureRunLogText.Visibility = Microsoft.UI.Xaml.Visibility.Visible;
+            FailureIssueListView.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
+            FailureEmptyState.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
+            return;
+        }
+
         var issues = _context.GetReadinessIssues(force: true);
         FailureIssues.Clear();
         foreach (var issue in issues)

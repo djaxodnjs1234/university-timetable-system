@@ -1044,6 +1044,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     private bool isSolveComplete;
 
     public ObservableCollection<RankedSolution> RankedResults { get; } = new();
+    public IReadOnlyList<string> CandidateValidationLogMessages { get; private set; } = Array.Empty<string>();
 
     public event EventHandler<IReadOnlyList<RankedSolution>>? SolveCompleted;
     public event EventHandler? GoToSelectionRequested;
@@ -2097,6 +2098,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     [RelayCommand(CanExecute = nameof(CanSolve))]
     private async Task SolveAsync()
     {
+        CandidateValidationLogMessages = Array.Empty<string>();
         var scheduleSnapshot = _workspace.SchedulingSnapshot();
         var unsavedEditLabels = GetUnsavedEditLabels();
         var inputErrors = TimetableDiagnostics.GetInputErrors(
@@ -2163,21 +2165,40 @@ public sealed partial class DataInputViewModel : PageViewModelBase
             };
             var result = await _solver.SolveAsync(_workspace, options, progress, cts.Token);
             var ranked = _solver.Rank(_workspace, result, topM: 10);
+            var valid = new List<RankedSolution>();
+            var validationLogs = new List<string>();
+            for (var index = 0; index < ranked.Count; index++)
+            {
+                var issues = TimetableValidator.Validate(_workspace, ranked[index].Assignment,
+                        ranked[index].LunchPeriodsByDay)
+                    .Where(issue => issue.IsError)
+                    .ToList();
+                if (issues.Count == 0)
+                {
+                    valid.Add(ranked[index]);
+                    continue;
+                }
+
+                validationLogs.AddRange(issues.Select(issue =>
+                    FormatCandidateValidationLog(index + 1, issue, scheduleSnapshot)));
+            }
+            CandidateValidationLogMessages = validationLogs;
             RankedResults.Clear();
-            foreach (var r in ranked) RankedResults.Add(r);
+            foreach (var r in valid) RankedResults.Add(r);
             StatusMessage = result.Status switch
             {
                 "CANCELLED" => "취소됨",
                 "INFEASIBLE" => InfeasibleMessage(),
                 "UNKNOWN" when ranked.Count == 0 => UnknownMessageWithId(),
                 _ when ranked.Count == 0 => NoSolutionMessageWithId(result.Status),
-                _ => $"완료: {result.Status}, {result.Solutions.Count}개 해, 미리보기 {ranked.Count}개",
+                _ when valid.Count == 0 => $"생성된 후보 {ranked.Count}개 모두 시간표 검증 오류가 있습니다. 생성 로그에서 대상과 시간을 확인해 주세요.",
+                _ => $"완료: {result.Status}, 검증 통과 후보 {valid.Count}개",
             };
-            IsSolveComplete = result.Status != "CANCELLED" && ranked.Count > 0;
+            IsSolveComplete = result.Status != "CANCELLED" && valid.Count > 0;
             if (IsSolveComplete)
             {
                 _hasGeneratedSolutionsForCurrentInput = true;
-                SolveCompleted?.Invoke(this, ranked);
+                SolveCompleted?.Invoke(this, valid);
             }
         }
         catch (Exception ex) when (IsCancellationException(ex))
@@ -2198,6 +2219,17 @@ public sealed partial class DataInputViewModel : PageViewModelBase
             }
             IsSolving = false;
         }
+    }
+
+    private static string FormatCandidateValidationLog(
+        int candidateNumber, TimetableValidationIssue issue, AppData snapshot)
+    {
+        var course = snapshot.Courses.FirstOrDefault(item => item.Id == issue.CourseId);
+        var target = course == null ? issue.CourseId ?? "시간표" : $"{course.Name} ({course.Id})";
+        var time = issue.Day is int day && issue.Period is int period
+            ? $"{DayName(day)} {period}교시"
+            : "시간 미지정";
+        return $"후보 {candidateNumber} 검증 오류 [{issue.Code}] · {target} · {time}: {issue.Description}";
     }
 
     private bool CanSolve() => !IsSolving && _workspace.Courses.Count > 0;

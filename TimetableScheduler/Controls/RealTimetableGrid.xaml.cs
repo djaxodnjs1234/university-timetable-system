@@ -1333,8 +1333,12 @@ public sealed partial class RealTimetableGrid : UserControl
             IsHitTestVisible = false,
             Child = new TextBlock
             {
-                Text = state.State == ManualMoveCellState.Warning
-                    ? "중복 주의" : canPlace ? "이동할 위치" : "이동 불가",
+                Text = state.State switch
+                {
+                    ManualMoveCellState.Warning when state.Reason.Contains("교수 불가시간", StringComparison.Ordinal) => "교수 불가",
+                    ManualMoveCellState.Warning => "중복 주의",
+                    _ => canPlace ? "이동할 위치" : "이동 불가",
+                },
                 Foreground = state.State == ManualMoveCellState.Movable
                     ? _movableOverlayBorderBrush : _blockedOverlayBorderBrush,
                 FontSize = ScaleValue(11),
