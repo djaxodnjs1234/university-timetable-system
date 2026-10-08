@@ -44,8 +44,14 @@ public sealed class ProfessorPreferenceRow
 
 public sealed class ProfessorPreferenceMatrixModel
 {
-    public IReadOnlyList<ProfessorPreferenceRow> Rows { get; } =
-        ProjectInputMatrix.Periods.Select(period => new ProfessorPreferenceRow(period)).ToArray();
+    public System.Collections.ObjectModel.ObservableCollection<ProfessorPreferenceRow> Rows { get; } =
+        new(ProjectInputMatrix.Periods.Select(period => new ProfessorPreferenceRow(period)));
+
+    public void EnableNightPeriods()
+    {
+        foreach (var period in Enumerable.Range(10, 4))
+            Rows.Add(new ProfessorPreferenceRow(period));
+    }
 
     public void Load(IEnumerable<ProfessorTimePreferenceRecord> records)
     {

@@ -848,6 +848,7 @@ public sealed class WorkspaceService
         IsLab = src.IsLab,
         Capacity = src.Capacity,
         IsImportedFromExcel = src.IsImportedFromExcel,
+        UnavailableSlots = new List<TimeSlot>(src.UnavailableSlots),
     };
 
     private static CrossGroup CloneCrossGroup(CrossGroup src) => new()

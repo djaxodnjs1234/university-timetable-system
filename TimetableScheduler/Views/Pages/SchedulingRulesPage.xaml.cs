@@ -74,18 +74,56 @@ public sealed partial class SchedulingRulesPage : Page
     }
 
     private IReadOnlyList<RuleDisplayRow> BuildCatalogRules() =>
-        SchedulingRuleCatalog.Create().Select(rule => new RuleDisplayRow
+        SchedulingRuleCatalog.Create().Select(rule =>
         {
-            Id = rule.Id,
-            Code = rule.Id,
-            Name = rule.Name,
-            Description = rule.Description,
-            Category = rule.Type,
-            IsEnabled = rule.Enabled,
-            Weight = rule.Weight,
-            Source = rule.Source,
-            Status = rule.Enabled ? "적용" : "비활성"
+            var enabled = rule.Id switch
+            {
+                "SC01" => _context.Input.UseSc01,
+                "SC02" => _context.Input.UseSc02,
+                "SC03" => _context.Input.UseSc03,
+                "SC04" => _context.Input.UseSc04,
+                _ => rule.Enabled,
+            };
+            return new RuleDisplayRow
+            {
+                Id = rule.Id,
+                Code = rule.Id,
+                Name = rule.Name,
+                Description = rule.Description,
+                Category = rule.Type,
+                IsEnabled = enabled,
+                Weight = rule.Weight,
+                Source = rule.Source,
+                Status = enabled ? "적용" : "비활성"
+            };
         }).ToList();
+
+    private void SoftRuleToggle_Toggled(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    {
+        if (_isApplyingFilters || sender is not ToggleSwitch toggle || toggle.DataContext is not RuleDisplayRow row)
+            return;
+
+        var input = _context.Input;
+        var current = row.Id switch
+        {
+            "SC01" => input.UseSc01,
+            "SC02" => input.UseSc02,
+            "SC03" => input.UseSc03,
+            "SC04" => input.UseSc04,
+            _ => toggle.IsOn,
+        };
+        if (current == toggle.IsOn)
+            return;
+
+        switch (row.Id)
+        {
+            case "SC01": input.UseSc01 = toggle.IsOn; break;
+            case "SC02": input.UseSc02 = toggle.IsOn; break;
+            case "SC03": input.UseSc03 = toggle.IsOn; break;
+            case "SC04": input.UseSc04 = toggle.IsOn; break;
+        }
+        ApplyFilters();
+    }
 
     private void UpdateDetailPanel()
     {
@@ -106,9 +144,10 @@ public sealed partial class SchedulingRulesPage : Page
         RuleDetailWeightText.Text = row.WeightDisplay;
         // 필수 is what the 유형 badge above already says, and 적용 is what 활성 says. One fact, once.
         RuleDetailStateText.Text = row.EnabledLabel;
-        RuleDetailConditionText.Text =
-            "이 규칙은 현재 DB 입력값과 자동 편성 옵션을 기준으로 표시됩니다. "
-            + "읽기 전용이며 자동 편성과 최종 검증에 동일하게 적용됩니다.";
+        RuleDetailConditionText.Text = row.Category == "Soft"
+            ? "자동 편성 설정과 연동됩니다. 변경한 선호 조건은 다음 자동 편성부터 반영됩니다."
+            : "이 규칙은 현재 DB 입력값과 자동 편성 옵션을 기준으로 표시됩니다. "
+              + "읽기 전용이며 자동 편성과 최종 검증에 동일하게 적용됩니다.";
         RuleDetailSourceText.Text = string.IsNullOrWhiteSpace(row.Source) ? "-" : row.Source;
     }
 

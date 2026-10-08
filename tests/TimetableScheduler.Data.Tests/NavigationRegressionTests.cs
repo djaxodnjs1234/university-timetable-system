@@ -537,8 +537,8 @@ public sealed class NavigationRegressionTests
         Assert.Contains("var showDataNavigation = !isFinalizedCollection", shell, StringComparison.Ordinal);
         Assert.Contains("&& !context.IsTimetableCreationWorkflowActive", shell, StringComparison.Ordinal);
         Assert.Contains("|| AppBackPolicy.IsSchedulingDataRoute(routeKey)", shell, StringComparison.Ordinal);
-        Assert.DoesNotContain("RoomAvailabilityMatrix", roomXaml, StringComparison.Ordinal);
-        Assert.DoesNotContain("SaveRoomAvailabilityButton", roomXaml, StringComparison.Ordinal);
+        Assert.Contains("RoomAvailabilityMatrixControl", roomXaml, StringComparison.Ordinal);
+        Assert.Contains("SaveRoomAvailabilityButton", roomXaml, StringComparison.Ordinal);
         // The steps take the filler column instead of covering the whole bar, and the
         // breadcrumb stands down while they are on screen.
         Assert.Contains("x:Name=\"TitleWorkflowSteps\" Grid.Column=\"3\"", titleBar, StringComparison.Ordinal);

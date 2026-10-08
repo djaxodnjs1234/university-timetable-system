@@ -6,6 +6,7 @@ public enum ConflictSeverity { Warning, Error }
 public enum ConflictType
 {
     RoomConflict,
+    RoomUnavailable,
     ProfessorConflict,
     LunchConflict,
     SectionConflict,
@@ -40,7 +41,8 @@ public static class ConflictDetector
         Func<string, string, int, int, bool>? isManualGradeOverlapAllowed = null,
         bool allowGraduateDaytimeOverflow = false,
         SchedulePolicy? schedulePolicy = null,
-        IReadOnlyDictionary<int, int>? lunchPeriodsByDay = null)
+        IReadOnlyDictionary<int, int>? lunchPeriodsByDay = null,
+        IReadOnlyList<Room>? rooms = null)
     {
         schedulePolicy ??= SchedulePolicy.Default;
         lunchPeriodsByDay ??=
@@ -100,6 +102,18 @@ public static class ConflictDetector
                 $"강의실 {g.Key.RoomId}이 {DayName(g.Key.Day)} {g.Key.Period}교시에 중복 점유: {string.Join(", ", labels)}",
                 g.Key.Day, g.Key.Period,
                 distinctAssignments));
+        }
+
+        if (rooms is not null)
+        {
+            var roomMap = rooms.ToDictionary(room => room.Id, StringComparer.Ordinal);
+            foreach (var a in assignment)
+                if (roomMap.TryGetValue(a.RoomId, out var room)
+                    && room.UnavailableSlots.Any(slot => slot.Day == a.Day && slot.Period == a.Period))
+                    list.Add(new ConflictItem(
+                        ConflictType.RoomUnavailable, ConflictSeverity.Error,
+                        $"강의실 {room.Name}({room.Id})은 {DayName(a.Day)} {a.Period}교시에 사용할 수 없습니다.",
+                        a.Day, a.Period, new[] { a }));
         }
 
         // HC-02: same professor at two different courses at same (day, period)

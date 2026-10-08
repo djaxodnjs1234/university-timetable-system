@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using TimetableScheduler.Data;
+using TimetableScheduler.Domain;
 using TimetableScheduler.ViewModel;
 using TimetableScheduler.Services;
 
@@ -28,11 +29,27 @@ public sealed partial class ProfessorPreferenceMatrix : UserControl
     public bool HasChanges => Model.Rows.SelectMany(row => row.Cells)
         .Any(cell => _loadedStates.GetValueOrDefault((cell.Day, cell.Period), ProjectInputState.Available) != cell.State);
 
+    public void EnableNightPeriods() => Model.EnableNightPeriods();
+
     public void Load(IEnumerable<ProfessorTimePreferenceRecord> records)
     {
         Model.Load(records);
         AcceptChanges();
     }
+
+    public void LoadUnavailableSlots(IEnumerable<TimeSlot> slots)
+    {
+        var unavailable = slots.Select(slot => (slot.Day, slot.Period)).ToHashSet();
+        foreach (var cell in Model.Rows.SelectMany(row => row.Cells))
+            cell.State = unavailable.Contains((cell.Day, cell.Period))
+                ? ProjectInputState.Unavailable : ProjectInputState.Available;
+        AcceptChanges();
+    }
+
+    public IReadOnlyList<TimeSlot> GetUnavailableSlots() =>
+        Model.Rows.SelectMany(row => row.Cells)
+            .Where(cell => cell.State == ProjectInputState.Unavailable)
+            .Select(cell => new TimeSlot(cell.Day, cell.Period)).ToArray();
 
     public void AcceptChanges() =>
         _loadedStates = Model.Rows.SelectMany(row => row.Cells)

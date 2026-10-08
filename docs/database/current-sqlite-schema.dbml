@@ -49,6 +49,7 @@ Table Rooms {
   IsLab integer
   Capacity integer
   IsImportedFromExcel integer
+  UnavailableSlotsJson text
   UpdatedAt text
   DeletedAt text
 }

@@ -9,6 +9,19 @@ using LunchVarMap = Dictionary<(int Day, int Period), BoolVar>;
 
 public static class BasicHcs
 {
+    public static void AddRoomUnavailable(
+        CpModel model, XDict x, IReadOnlyList<Course> courses, IReadOnlyList<Room> rooms)
+    {
+        foreach (var room in rooms)
+            foreach (var slot in room.UnavailableSlots.Distinct())
+            {
+                if (slot.Day < 0 || slot.Day >= Constants.Days || !Constants.Periods.Contains(slot.Period))
+                    continue;
+                foreach (var course in courses)
+                    model.Add(x[(course.Id, slot.Day, slot.Period, room.Id)] == 0);
+            }
+    }
+
     public static void AddHc01_RoomSingle(
         CpModel model, XDict x, IReadOnlyList<Course> courses, IReadOnlyList<Room> rooms,
         SchedulePolicy schedulePolicy)

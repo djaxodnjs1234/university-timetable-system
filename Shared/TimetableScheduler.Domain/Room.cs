@@ -7,4 +7,5 @@ public class Room
     public bool IsLab { get; set; }
     public int Capacity { get; set; }
     public bool IsImportedFromExcel { get; set; }
+    public List<TimeSlot> UnavailableSlots { get; set; } = new();
 }

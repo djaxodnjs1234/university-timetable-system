@@ -716,6 +716,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             ("교과목별 동일 강의실", ValidationCheckTier.Critical, new[] { ConflictType.CourseRoomInconsistent }, "방을 직접 고정하지 않은 같은 교과목이 여러 강의실로 흩어졌는지 확인합니다."),
             ("점심시간 배치", ValidationCheckTier.Important, new[] { ConflictType.LunchConflict }, "점심시간으로 비워야 하는 교시에 수업이 들어갔는지 확인합니다."),
             ("교수 불가시간", ValidationCheckTier.Important, new[] { ConflictType.ProfUnavailable }, "교수님이 수업할 수 없다고 지정한 시간에 배치됐는지 확인합니다."),
+            ("강의실 불가시간", ValidationCheckTier.Important, new[] { ConflictType.RoomUnavailable }, "강의실이 사용할 수 없는 시간에 배치됐는지 확인합니다."),
             ("고정시간 이탈", ValidationCheckTier.Important, new[] { ConflictType.FixedTimeViolation }, "시간 고정 과목이 원래 고정된 요일·교시를 벗어났는지 확인합니다."),
             ("고정 강의실 위반", ValidationCheckTier.Important, new[] { ConflictType.FixedRoomViolation }, "강의실을 고정한 과목이 지정된 강의실 밖에 배치됐는지 확인합니다."),
             ("과목 불가강의실", ValidationCheckTier.Important, new[] { ConflictType.CourseUnavailableRoomViolation }, "과목에서 사용할 수 없다고 막은 강의실에 배치됐는지 확인합니다."),
@@ -3969,6 +3970,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         IsLab = src.IsLab,
         Capacity = src.Capacity,
         IsImportedFromExcel = src.IsImportedFromExcel,
+        UnavailableSlots = new List<TimeSlot>(src.UnavailableSlots),
     };
 
     private static CrossGroup CloneCrossGroup(CrossGroup src) => new()
@@ -6806,6 +6808,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     private static string CompactConflictLabel(ConflictType type) => type switch
     {
         ConflictType.RoomConflict => "강의실 중복",
+        ConflictType.RoomUnavailable => "강의실 불가시간",
         ConflictType.ProfessorConflict => "교수 중복",
         ConflictType.SectionConflict => "분반 중복",
         ConflictType.GradeConflict => "학년 중복",
@@ -6826,6 +6829,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     private static int ConflictSortOrder(ConflictType type) => type switch
     {
         ConflictType.RoomConflict => 10,
+        ConflictType.RoomUnavailable => 15,
         ConflictType.ProfessorConflict => 20,
         ConflictType.SectionConflict => 30,
         ConflictType.GradeConflict => 40,
@@ -6841,6 +6845,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
     private static bool IsManualEditDisplayConflictType(ConflictType type) =>
         type is ConflictType.RoomConflict
+            or ConflictType.RoomUnavailable
             or ConflictType.ProfessorConflict
             or ConflictType.SectionConflict
             or ConflictType.GradeConflict
@@ -7193,6 +7198,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     private static string ConflictDisplayLabel(ConflictType type) => type switch
     {
         ConflictType.RoomConflict => "강의실 중복",
+        ConflictType.RoomUnavailable => "강의실 불가시간",
         ConflictType.ProfessorConflict => "교수 중복",
         ConflictType.ProfUnavailable => "교수 불가시간",
         ConflictType.SectionConflict => "분반 중복",
@@ -8099,7 +8105,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             strictManualCrossValidation ? IsManualGradeOverlapAllowedStrict : IsManualGradeOverlapAllowed,
             AllowGraduateDaytimeOverflow,
             SessionSchedulePolicy,
-            _lunchPeriodsByDay);
+            _lunchPeriodsByDay,
+            SessionRooms);
 
     private IReadOnlyList<ConflictItem> DetectConflicts(
         IReadOnlyList<SolutionAssignment> assignment,

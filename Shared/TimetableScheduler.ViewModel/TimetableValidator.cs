@@ -17,7 +17,7 @@ public static class TimetableValidator
     {
         var snapshot = savedSnapshot ?? workspace.SchedulingSnapshot();
         var conflicts = ConflictDetector.Detect(assignments, snapshot.Courses, snapshot.Professors,
-            snapshot.CrossGroups, null, false, snapshot.SchedulePolicy, lunchPeriodsByDay);
+            snapshot.CrossGroups, null, false, snapshot.SchedulePolicy, lunchPeriodsByDay, snapshot.Rooms);
         var timeBandSlots = conflicts
             .Where(conflict => conflict.Type == ConflictType.AcademicLevelTimeBandViolation)
             .SelectMany(conflict => conflict.Assignments ?? Array.Empty<SolutionAssignment>())

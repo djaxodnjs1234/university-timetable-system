@@ -37,6 +37,7 @@ public sealed class SqliteRepository
     private const int ProfessorTimeStatesVersion = 16;
     private const int ProfessorActiveStatusVersion = 17;
     private const int CourseUnavailableRoomRuleVersion = 18;
+    private const int RoomAvailabilityVersion = 19;
     private const int SnapshotSchemaVersion = 1;
     private const string LegacyProjectId = ProjectScope.LegacyProjectId;
     private const string LegacyDepartmentId = "legacy-department";
@@ -208,7 +209,13 @@ public sealed class SqliteRepository
                 ("SavedTimetableActivities", "SavedTimetableId IN (SELECT Id FROM project_backup.SavedTimetables WHERE ProjectId = @Id)"),
                 ("FinalizedTimetables", "ProjectId = @Id"),
             })
-                conn.Execute(table == "ProjectCourseSections" && !conn.Query<dynamic>("PRAGMA project_backup.table_info(ProjectCourseSections)")
+                conn.Execute(table == "Rooms" && !conn.Query<dynamic>("PRAGMA project_backup.table_info(Rooms)")
+                        .Any(column => string.Equals((string)column.name, "UnavailableSlotsJson", StringComparison.OrdinalIgnoreCase))
+                        ? $@"INSERT INTO main.Rooms
+                              (ProjectId,RoomId,Name,IsLab,Capacity,IsImportedFromExcel,UpdatedAt,DeletedAt)
+                              SELECT ProjectId,RoomId,Name,IsLab,Capacity,IsImportedFromExcel,UpdatedAt,DeletedAt
+                              FROM project_backup.Rooms WHERE {filter}"
+                        : table == "ProjectCourseSections" && !conn.Query<dynamic>("PRAGMA project_backup.table_info(ProjectCourseSections)")
                         .Any(column => string.Equals((string)column.name, "UnavailableRoomRule", StringComparison.OrdinalIgnoreCase))
                         ? $@"INSERT INTO main.ProjectCourseSections
                               (ProjectId,CourseSectionId,ProjectCourseId,Section,HoursPerWeek,Enrollment,IsFixed,IsSchoolFixed,SchoolFixedTargetGrade,UpdatedAt,DeletedAt)
@@ -256,7 +263,8 @@ public sealed class SqliteRepository
             var requiresProfessorTimeStatesMigration = NeedsMigration(ProfessorTimeStatesVersion);
             var requiresProfessorActiveStatusMigration = NeedsMigration(ProfessorActiveStatusVersion);
             var requiresCourseUnavailableRoomRuleMigration = NeedsMigration(CourseUnavailableRoomRuleVersion);
-            if (requiresActivityCategoryMigration || requiresAssignmentSlotsMigration || requiresSchoolOnboardingSettingsMigration || requiresSchoolContactSettingsMigration || requiresProfessorTimeStatesMigration || requiresProfessorActiveStatusMigration || requiresCourseUnavailableRoomRuleMigration)
+            var requiresRoomAvailabilityMigration = NeedsMigration(RoomAvailabilityVersion);
+            if (requiresActivityCategoryMigration || requiresAssignmentSlotsMigration || requiresSchoolOnboardingSettingsMigration || requiresSchoolContactSettingsMigration || requiresProfessorTimeStatesMigration || requiresProfessorActiveStatusMigration || requiresCourseUnavailableRoomRuleMigration || requiresRoomAvailabilityMigration)
                 LastMigrationBackupPath = CreatePreMigrationBackup();
             using var current = Open();
             current.Execute("PRAGMA journal_mode = WAL");
@@ -275,6 +283,8 @@ public sealed class SqliteRepository
                 MigrateProfessorActiveStatus(current);
             if (requiresCourseUnavailableRoomRuleMigration)
                 MigrateCourseUnavailableRoomRule(current);
+            if (requiresRoomAvailabilityMigration)
+                MigrateRoomAvailability(current);
             ValidateUnifiedSchema(current);
             return;
         }
@@ -338,6 +348,7 @@ public sealed class SqliteRepository
         MigrateProfessorTimeStates(unified);
         MigrateProfessorActiveStatus(unified);
         MigrateCourseUnavailableRoomRule(unified);
+        MigrateRoomAvailability(unified);
         ValidateUnifiedSchema(unified);
     }
 
@@ -1245,6 +1256,18 @@ public sealed class SqliteRepository
         tx.Commit();
     }
 
+    private static void MigrateRoomAvailability(SqliteConnection conn)
+    {
+        if (IsMigrationApplied(conn, RoomAvailabilityVersion)) return;
+
+        using var tx = conn.BeginTransaction();
+        conn.Execute(@"ALTER TABLE Rooms ADD COLUMN UnavailableSlotsJson TEXT NOT NULL DEFAULT '[]';
+                       INSERT INTO SchemaMigrations(Version,Name,Checksum,AppliedAt,AppVersion)
+                       VALUES(@Version,'room-availability','v19-room-availability',@AppliedAt,NULL)",
+            new { Version = RoomAvailabilityVersion, AppliedAt = DateTime.UtcNow.ToString("O") }, tx);
+        tx.Commit();
+    }
+
     private static void MigrateSchedulingRunPersistence(SqliteConnection conn)
     {
         using var tx = conn.BeginTransaction();
@@ -1889,7 +1912,10 @@ public sealed class SqliteRepository
         var profs = conn.Query<dynamic>("SELECT ProfessorId,Name,IsActive FROM Professors WHERE ProjectId=@ProjectId AND DeletedAt IS NULL",new { ProjectId=projectId })
             .Select(p=>new Professor { Id=(string)p.ProfessorId,Name=(string)p.Name,IsActive=(long)p.IsActive!=0,
                 UnavailableSlots=conn.Query<TimeSlot>("SELECT Day,Period FROM ProfessorTimePreferences WHERE ProjectId=@P AND ProfessorId=@Id AND State='UNAVAILABLE'",new { P=projectId,Id=(string)p.ProfessorId }).ToList() }).ToList();
-        var rooms = conn.Query<Room>("SELECT RoomId AS Id,Name,IsLab,COALESCE(Capacity,0) AS Capacity,IsImportedFromExcel FROM Rooms WHERE ProjectId=@ProjectId AND DeletedAt IS NULL",new { ProjectId=projectId }).ToList();
+        var rooms = conn.Query<dynamic>("SELECT RoomId AS Id,Name,IsLab,COALESCE(Capacity,0) AS Capacity,IsImportedFromExcel,UnavailableSlotsJson FROM Rooms WHERE ProjectId=@ProjectId AND DeletedAt IS NULL",new { ProjectId=projectId })
+            .Select(row => new Room { Id=(string)row.Id, Name=(string)row.Name, IsLab=(long)row.IsLab!=0,
+                Capacity=(int)(long)row.Capacity, IsImportedFromExcel=(long)row.IsImportedFromExcel!=0,
+                UnavailableSlots=DeserializeList<TimeSlot>((string)row.UnavailableSlotsJson) }).ToList();
         var crosses = conn.Query<dynamic>("SELECT CrossGroupId FROM ProjectCrossGroups WHERE ProjectId=@ProjectId",new { ProjectId=projectId })
             .Select(g=>new CrossGroup { Id=(string)g.CrossGroupId,BaseIds=conn.Query<string>("SELECT BaseCourseId FROM ProjectCrossGroupMembers WHERE ProjectId=@P AND CrossGroupId=@Id",new { P=projectId,Id=(string)g.CrossGroupId }).ToList() }).ToList();
         var retakes = conn.Query<RetakeScenario>(@"SELECT CurrentGrade, RetakeBaseId
@@ -1985,11 +2011,12 @@ public sealed class SqliteRepository
                 ON CONFLICT(ProjectId,ProfessorId) DO UPDATE SET Name=excluded.Name,IsActive=excluded.IsActive,UpdatedAt=excluded.UpdatedAt,DeletedAt=NULL",
                 new { P=projectId,p.Id,p.Name,IsActive=p.IsActive?1:0,Now=now },tx);
         foreach(var r in data.Rooms)
-            conn.Execute(@"INSERT INTO Rooms(ProjectId,RoomId,Name,IsLab,Capacity,IsImportedFromExcel,UpdatedAt,DeletedAt)
-                VALUES(@P,@Id,@Name,@Lab,@Capacity,@Imported,@Now,NULL)
+            conn.Execute(@"INSERT INTO Rooms(ProjectId,RoomId,Name,IsLab,Capacity,IsImportedFromExcel,UnavailableSlotsJson,UpdatedAt,DeletedAt)
+                VALUES(@P,@Id,@Name,@Lab,@Capacity,@Imported,@UnavailableSlotsJson,@Now,NULL)
                 ON CONFLICT(ProjectId,RoomId) DO UPDATE SET Name=excluded.Name,IsLab=excluded.IsLab,Capacity=excluded.Capacity,
-                    IsImportedFromExcel=excluded.IsImportedFromExcel,UpdatedAt=excluded.UpdatedAt,DeletedAt=NULL",
-                new { P=projectId,r.Id,r.Name,Lab=r.IsLab?1:0,Capacity=r.Capacity>0?r.Capacity:(int?)null,Imported=r.IsImportedFromExcel?1:0,Now=now },tx);
+                    IsImportedFromExcel=excluded.IsImportedFromExcel,UnavailableSlotsJson=excluded.UnavailableSlotsJson,UpdatedAt=excluded.UpdatedAt,DeletedAt=NULL",
+                new { P=projectId,r.Id,r.Name,Lab=r.IsLab?1:0,Capacity=r.Capacity>0?r.Capacity:(int?)null,Imported=r.IsImportedFromExcel?1:0,
+                    UnavailableSlotsJson=JsonSerializer.Serialize(r.UnavailableSlots),Now=now },tx);
         conn.Execute(@"DELETE FROM ProfessorTimePreferences WHERE ProjectId=@P AND ProfessorId IN
             (SELECT ProfessorId FROM Professors WHERE ProjectId=@P AND DeletedAt IS NOT NULL)",new { P=projectId },tx);
         SyncProjectCourseStructure(conn, tx, projectId, data.Courses);

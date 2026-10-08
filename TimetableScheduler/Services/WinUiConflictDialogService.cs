@@ -377,6 +377,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
     private static string KoreanLabel(ConflictType type) => type switch
     {
         ConflictType.RoomConflict => "강의실 중복",
+        ConflictType.RoomUnavailable => "강의실 불가시간",
         ConflictType.ProfessorConflict => "교수 중복",
         ConflictType.ProfUnavailable => "교수 불가시간",
         ConflictType.LunchConflict => "점심시간 배치",

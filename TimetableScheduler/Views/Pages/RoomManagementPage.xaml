@@ -149,6 +149,15 @@
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space8}">
                                 <Button x:Name="SaveRoomInfoButton" Content="기본 정보 저장" Style="{StaticResource PrimaryButtonStyle}" Click="SaveRoomInfoButton_Click" AutomationProperties.Name="강의실 기본 정보 저장" />
                             </StackPanel>
+
+                            <Expander Header="고급 설정">
+                                <StackPanel Spacing="{StaticResource Space12}">
+                                    <TextBlock Text="요일 · 교시별 강의실 가용시간" Style="{StaticResource SectionTitleTextStyle}" />
+                                    <c:ProfessorPreferenceMatrix x:Name="RoomAvailabilityMatrixControl" />
+                                    <Button x:Name="SaveRoomAvailabilityButton" Content="가용시간 저장" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Right" Click="SaveRoomAvailabilityButton_Click" AutomationProperties.Name="강의실 가용시간 저장" />
+                                    <TextBlock x:Name="RoomAvailabilityStatusText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Expander>
                         </StackPanel>
                     </ScrollViewer>
                 </Border>

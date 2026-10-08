@@ -63,6 +63,7 @@ public static class ModelBuilder
         }
 
         BasicHcs.AddHc01_RoomSingle(model, x, courses, rooms, schedulePolicy);
+        BasicHcs.AddRoomUnavailable(model, x, courses, rooms);
         BasicHcs.AddHc02_ProfSingle(model, y, courses, schedulePolicy);
         BasicHcs.AddHc03_ProfUnavailable(model, x, courses, rooms, profMap, professorTimePreferences);
         BasicHcs.AddHc04_Hours(model, x, courses, rooms, schedulePolicy);

@@ -12,6 +12,7 @@ public static class SchedulingRuleCatalog
         new("HC01", "강의실 시간 중복 금지", "Hard", "같은 강의실의 같은 시간 중복 배정을 금지합니다.", true, null, "Solver + Validator"),
         new("HC02", "교수 시간 중복 금지", "Hard", "팀티칭을 포함한 교수 시간 중복을 금지합니다.", true, null, "Solver + Validator"),
         new("HC03", "교수 불가시간", "Hard", "UNAVAILABLE 시간에는 배정하지 않습니다.", true, null, "Solver + Validator"),
+        new("HC25", "강의실 불가시간", "Hard", "강의실에서 불가로 지정한 시간에는 배정하지 않습니다.", true, null, "Solver + Validator"),
         new("HC12", "점심시간", "Policy", "현재 점심시간 정책을 적용합니다.", true, null, "Solver + Validator"),
         new("HC13", "고정 시간", "Hard", "고정 수업 시간을 준수합니다.", true, null, "Solver + Validator"),
         new("HC14", "고정 강의실", "Hard", "고정 및 불가 강의실 조건을 준수합니다.", true, null, "Solver + Validator"),

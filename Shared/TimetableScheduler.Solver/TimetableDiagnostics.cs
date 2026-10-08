@@ -124,6 +124,8 @@ public static class TimetableDiagnostics
         AddRoomAndTimeCandidateInputErrors(
             issues, schedulableCourses, professors, rooms,
             allowGraduateDaytimeOverflow, schedulePolicy);
+        AddRoomAvailabilityErrors(issues, schedulableCourses, rooms, "IE-045",
+            allowGraduateDaytimeOverflow, schedulePolicy);
         AddProfessorAggregateAvailabilityErrors(
             issues, schedulableCourses, professors, "IE-044",
             allowGraduateDaytimeOverflow, schedulePolicy);
@@ -201,6 +203,8 @@ public static class TimetableDiagnostics
         }
 
         AddFixedOverlapGenerationErrors(issues, schedulableCourses, professors, rooms, crosses);
+        AddRoomAvailabilityErrors(issues, schedulableCourses, rooms, "GE-036",
+            allowGraduateDaytimeOverflow, schedulePolicy);
         AddFlexibleLunchFixedSlotErrors(issues, courses, "GE", schedulePolicy);
         AddTeamTeachingGenerationErrors(
             issues, schedulableCourses, professors, rooms,
@@ -1021,6 +1025,37 @@ public static class TimetableDiagnostics
             .ToList();
     }
 
+    private static void AddRoomAvailabilityErrors(
+        List<TimetableDiagnostic> issues, IReadOnlyList<Course> courses,
+        IReadOnlyList<Room> rooms, string id, bool allowGraduateDaytimeOverflow,
+        SchedulePolicy schedulePolicy)
+    {
+        foreach (var course in courses)
+        {
+            var candidates = CandidateRooms(course, rooms);
+            if (candidates.Count == 0) continue;
+
+            bool HasRoom(TimeSlot slot) => course.FixedRooms.Count > 1
+                ? candidates.Count == course.FixedRooms.Count
+                    && candidates.All(room => !room.UnavailableSlots.Contains(slot))
+                : candidates.Any(room => !room.UnavailableSlots.Contains(slot));
+
+            if (course.IsFixed)
+            {
+                foreach (var slot in course.FixedSlots.Where(slot => !HasRoom(slot)))
+                    Add(issues, id, $"{CourseLabel(course)} 고정시간 {DayLabel(slot.Day)} {slot.Period}교시에 사용할 수 있는 강의실이 없습니다. 강의실 가용시간 또는 고정강의실을 수정하세요.");
+                continue;
+            }
+
+            var possibleSlots = AllowedPeriods(course, allowGraduateDaytimeOverflow, schedulePolicy)
+                .SelectMany(period => Enumerable.Range(0, Constants.Days)
+                    .Select(day => new TimeSlot(day, period)))
+                .Count(HasRoom);
+            if (possibleSlots < RequiredSlotCount(course))
+                Add(issues, id, $"{CourseLabel(course)}은 강의실 가용시간이 부족합니다. 필요한 시간칸은 {RequiredSlotCount(course)}칸이고 가능한 시간칸은 {possibleSlots}칸입니다. 강의실 가용시간 또는 과목 조건을 수정하세요.");
+        }
+    }
+
     private static bool IsUnavailable(Professor professor, TimeSlot slot) =>
         professor.UnavailableSlots.Any(unavailable => unavailable.Day == slot.Day && unavailable.Period == slot.Period);
 
@@ -1115,6 +1150,9 @@ public static class TimetableDiagnostics
 
         foreach (var slot in fixedSlots)
         {
+            var availableRoomIds = rooms
+                .Where(room => !room.UnavailableSlots.Contains(slot))
+                .Select(room => room.Id).ToHashSet(StringComparer.Ordinal);
             var slotCourses = fixedCourses
                 .Where(course => course.FixedSlots.Contains(slot))
                 .ToList();
@@ -1126,12 +1164,14 @@ public static class TimetableDiagnostics
                 if (course.FixedRooms.Count > 0)
                 {
                     foreach (var fixedRoomId in course.FixedRooms.Where(roomIds.Contains))
-                        demands.Add(new FixedRoomDemand(course, new[] { fixedRoomId }));
+                        demands.Add(new FixedRoomDemand(course,
+                            availableRoomIds.Contains(fixedRoomId) ? new[] { fixedRoomId } : Array.Empty<string>()));
                     continue;
                 }
 
                 var candidateRoomIds = CandidateRooms(course, rooms)
                     .Select(room => room.Id)
+                    .Where(availableRoomIds.Contains)
                     .Distinct(StringComparer.Ordinal)
                     .ToList();
                 demands.Add(new FixedRoomDemand(course, candidateRoomIds));

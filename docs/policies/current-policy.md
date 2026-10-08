@@ -50,11 +50,11 @@ U-05는 사용자가 현재 미커밋 코드 기준으로 정했다.
 - **예외·경계:** 이전 DB의 선호·회피 값은 마이그레이션 시 가능으로 변환한다. 각 저장 시간표에는 당시 교수 불가시간도 입력 사본으로 남는다. 과거 스키마 정의는 이전 DB를 읽기 위해 남는다. SC01의 월요일 오전·금요일 오후 배치 점수는 별도 규칙이다. 검증에서 당시 사본과 현재 공통값을 구분하는 방식은 U-07에 남긴다.
 - **근거:** 사용자 결정(2026-10-05, U-02 및 프로젝트 공통값); `Shared/TimetableScheduler.Data/ProjectInputRecords.cs`; `Shared/TimetableScheduler.Data/SqliteRepository.cs`; `Shared/TimetableScheduler.ViewModel/WorkspaceService.cs`; `Shared/TimetableScheduler.Solver/SoftConstraints.cs`; `Shared/TimetableScheduler.Scoring/SolutionScoring.cs`; `tests/TimetableScheduler.Data.Tests/ProjectMigrationTests.cs`
 
-### INP-02 · 강의실 입력·저장
+### INP-02 · 강의실 입력·가용시간·저장
 
-- **규칙:** 시간대별 강의실 가용성은 관리하지 않는다. 수용 인원, 중복, 수업의 고정·불가 강의실 조건은 유지한다. 강의실 유형과 수용 인원은 `기본 정보 저장`을 눌렀을 때 함께 저장한다.
-- **예외·경계:** 수업별 불가 강의실은 시간대별 가용성과 별개다.
-- **근거:** 사용자 변경 요청(2026-10-08, 실습실 선택 후 기본 정보 저장); `docs/implementation/archive/122-remove-room-availability-concept.md`; `Shared/TimetableScheduler.Solver/BlockHcs.cs`; `Shared/TimetableScheduler.Solver/BasicHcs.cs`; `TimetableScheduler/Views/Pages/RoomManagementPage.xaml.cs`
+- **규칙:** 강의실 관리의 고급 설정에서 요일·교시별 가용시간을 관리한다. 기본값은 모든 시간 가용이며 불가로 지정한 시간에는 자동 배정하지 않고 시간표 검증에서 오류로 표시한다. 수용 인원, 중복, 수업의 고정·불가 강의실 조건은 유지한다. 강의실 유형과 수용 인원은 `기본 정보 저장`을 눌렀을 때 함께 저장한다.
+- **예외·경계:** 수업별 불가 강의실은 시간대별 가용성과 별개다. 기존 강의실과 이전 DB에는 불가시간이 없으며, 고정시간에 가용 강의실이 없거나 과목의 가능 시간칸이 부족하면 생성 전에 오류를 표시한다.
+- **근거:** 사용자 변경 요청(2026-10-08, 강의실 고급 설정의 가용시간과 자동생성 적용); 사용자 변경 요청(2026-10-08, 실습실 선택 후 기본 정보 저장); `docs/implementation/archive/302-room-availability.md`; `Shared/TimetableScheduler.Solver/BasicHcs.cs`; `Shared/TimetableScheduler.Solver/TimetableDiagnostics.cs`; `TimetableScheduler/Views/Pages/RoomManagementPage.xaml.cs`
 
 ### INP-03 · 교수 가능·불가 시간 정보 누락
 
@@ -82,9 +82,9 @@ U-05는 사용자가 현재 미커밋 코드 기준으로 정했다.
 
 ### SCH-01 · 자동 편성
 
-- **규칙:** 강의실·교수 시간 중복, 교수 불가 시간, 점심, 고정 시간, 고정·불가 강의실을 편성 제약으로 적용한다.
+- **규칙:** 강의실·교수 시간 중복, 교수 불가 시간, 강의실 불가 시간, 점심, 고정 시간, 고정·불가 강의실을 편성 제약으로 적용한다.
 - **예외·경계:** 수동 편집에서 고정시간 과목을 옮기려면 MAN-03에 따라 먼저 고정을 해제한다. 저장 검증은 MAN-01의 오류·경고 구분을 따른다.
-- **근거:** `Shared/TimetableScheduler.ViewModel/SchedulingRuleCatalog.cs`; `Shared/TimetableScheduler.Solver/ModelBuilder.cs`
+- **근거:** 사용자 변경 요청(2026-10-08, 강의실 가용시간을 자동생성에 적용); `Shared/TimetableScheduler.ViewModel/SchedulingRuleCatalog.cs`; `Shared/TimetableScheduler.Solver/ModelBuilder.cs`
 
 ### SCH-05 · 자동 Cross 입력·생성
 

@@ -30,10 +30,12 @@ public sealed partial class RoomManagementPage : Page
     public RoomManagementPage()
     {
         InitializeComponent();
+        RoomAvailabilityMatrixControl.EnableNightPeriods();
         ActualThemeChanged += (_, _) => BuildDetail();
         RoomListView.ItemsSource = _roomsView;
         RoomIsLabToggle.Toggled += RoomInfoEditor_Changed;
         RoomCapacityNumberBox.ValueChanged += RoomInfoEditor_Changed;
+        RoomAvailabilityMatrixControl.Changed += RoomAvailabilityMatrixControl_Changed;
         Input.SelectRoomCommand.Execute(null);
         RefreshList();
     }
@@ -132,6 +134,10 @@ public sealed partial class RoomManagementPage : Page
             RoomCapacityNumberBox.Value = double.NaN;
             _isLoadingRoomInfo = false;
             SaveRoomInfoButton.IsEnabled = false;
+            RoomAvailabilityMatrixControl.IsEnabled = false;
+            RoomAvailabilityMatrixControl.LoadUnavailableSlots(Array.Empty<TimetableScheduler.Domain.TimeSlot>());
+            SaveRoomAvailabilityButton.IsEnabled = false;
+            RoomAvailabilityStatusText.Text = "";
             return;
         }
         _isLoadingRoomInfo = true;
@@ -140,7 +146,48 @@ public sealed partial class RoomManagementPage : Page
         RoomIsLabToggle.IsOn = item.Room.IsLab;
         RoomCapacityNumberBox.Value = item.Room.Capacity;
         _isLoadingRoomInfo = false;
+        RoomAvailabilityMatrixControl.IsEnabled = true;
+        RoomAvailabilityMatrixControl.LoadUnavailableSlots(item.Room.UnavailableSlots);
+        SaveRoomAvailabilityButton.IsEnabled = false;
+        RoomAvailabilityStatusText.Text = "저장된 가용시간을 불러왔습니다.";
         UpdateRoomInfoSaveState();
+    }
+
+    private void RoomAvailabilityMatrixControl_Changed(object? sender, EventArgs e)
+    {
+        SaveRoomAvailabilityButton.IsEnabled = SelectedRoomItem is not null
+            && RoomAvailabilityMatrixControl.HasChanges;
+        RoomAvailabilityStatusText.Text = RoomAvailabilityMatrixControl.HasChanges
+            ? "변경된 강의실 가용시간을 저장하세요."
+            : "저장된 가용시간과 같습니다.";
+    }
+
+    private async void SaveRoomAvailabilityButton_Click(object sender, RoutedEventArgs e)
+    {
+        var item = SelectedRoomItem;
+        if (item is null) return;
+
+        try
+        {
+            var updated = new TimetableScheduler.Domain.Room
+            {
+                Id = item.Room.Id,
+                Name = item.Room.Name,
+                IsLab = item.Room.IsLab,
+                Capacity = item.Room.Capacity,
+                IsImportedFromExcel = item.Room.IsImportedFromExcel,
+                UnavailableSlots = RoomAvailabilityMatrixControl.GetUnavailableSlots().ToList(),
+            };
+            Input.Workspace.UpdateRoom(updated);
+            item.Room.UnavailableSlots = updated.UnavailableSlots;
+            _context.InvalidateReadinessIssues();
+            RefreshList(updated.Id);
+            SuccessToastService.Show("강의실 가용시간이 저장되었습니다.");
+        }
+        catch (Exception ex)
+        {
+            await ShowMessageAsync("저장 실패", $"강의실 가용시간을 저장할 수 없습니다.\n상세: {ex.Message}");
+        }
     }
 
     private void RoomInfoEditor_Changed(object sender, object e)

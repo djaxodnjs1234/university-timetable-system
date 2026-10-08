@@ -1675,6 +1675,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         IsLab = src.IsLab,
         Capacity = src.Capacity,
         IsImportedFromExcel = src.IsImportedFromExcel,
+        UnavailableSlots = new List<TimeSlot>(src.UnavailableSlots),
     };
 
     private void RebuildProfessorItems()
@@ -2502,6 +2503,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
                     room.IsLab,
                     room.Capacity,
                     room.IsImportedFromExcel,
+                    UnavailableSlots = room.UnavailableSlots.OrderBy(slot => slot.Day).ThenBy(slot => slot.Period).ToList(),
                 }),
             CrossGroups = snapshot.CrossGroups
                 .OrderBy(group => group.Id, StringComparer.Ordinal)
