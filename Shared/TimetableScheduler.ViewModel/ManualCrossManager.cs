@@ -149,10 +149,14 @@ public sealed class ManualCrossManager
                 "IE-034: 교차 과목을 추가할 수 없습니다. 대응 분반의 고정 시간이 서로 달라 교차 과목과 시간 고정 조건을 동시에 만족할 수 없습니다.",
                 "IE-034");
 
+        if (HasSharedProfessor(firstGroup, secondGroup))
+            return ManualCrossValidationResult.Error(
+                "교차 과목을 추가할 수 없습니다. 두 과목이 같은 교수를 사용합니다.");
+
         var sharedFixedRooms = SharedFixedRooms(firstGroup, secondGroup);
         if (sharedFixedRooms.Count > 0)
             return ManualCrossValidationResult.Error(
-                $"IE-039: 교차 과목을 추가할 수 없습니다. 대응 분반이 공통 고정 강의실({string.Join(", ", sharedFixedRooms)})을 사용합니다.",
+                $"IE-039: 교차 과목을 추가할 수 없습니다. 두 과목이 공통 고정 강의실({string.Join(", ", sharedFixedRooms)})을 사용합니다.",
                 "IE-039");
 
         return ManualCrossValidationResult.Success();
@@ -255,21 +259,24 @@ public sealed class ManualCrossManager
                 left.IsFixed && right.IsFixed
                 && !left.FixedSlots.ToHashSet().SetEquals(right.FixedSlots)) != null;
 
+    private static bool HasSharedProfessor(
+        IReadOnlyList<Course> firstGroup,
+        IReadOnlyList<Course> secondGroup) =>
+        firstGroup.SelectMany(ProfessorIds)
+            .Intersect(secondGroup.SelectMany(ProfessorIds), StringComparer.Ordinal)
+            .Any();
+
+    private static IEnumerable<string> ProfessorIds(Course course) =>
+        new[] { course.ProfessorId }.Concat(course.CoteachProfs)
+            .Where(id => !string.IsNullOrWhiteSpace(id));
+
     private static IReadOnlyList<string> SharedFixedRooms(
         IReadOnlyList<Course> firstGroup,
-        IReadOnlyList<Course> secondGroup)
-    {
-        var sharedRooms = new HashSet<string>(StringComparer.Ordinal);
-        for (var index = 0; index < firstGroup.Count; index++)
-        {
-            var left = firstGroup[index];
-            var right = secondGroup[(index + 1) % secondGroup.Count];
-            foreach (var roomId in left.FixedRooms.Intersect(right.FixedRooms, StringComparer.Ordinal))
-                sharedRooms.Add(roomId);
-        }
-
-        return sharedRooms.OrderBy(roomId => roomId, StringComparer.Ordinal).ToList();
-    }
+        IReadOnlyList<Course> secondGroup) =>
+        firstGroup.SelectMany(course => course.FixedRooms)
+            .Intersect(secondGroup.SelectMany(course => course.FixedRooms), StringComparer.Ordinal)
+            .OrderBy(roomId => roomId, StringComparer.Ordinal)
+            .ToList();
 
     private static List<int> EffectiveBlocks(Course course) =>
         course.BlockStructure.Count > 0 ? course.BlockStructure.ToList() : new List<int> { course.HoursPerWeek };

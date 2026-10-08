@@ -223,6 +223,43 @@ public sealed class ManualPlacementOverlayTests : IDisposable
     }
 
     [Fact]
+    public void ResetAfterIntermediateSaveRestoresManualEditEntryState()
+    {
+        var manual = CreateManual(fixFirstCourseRoom: true);
+        manual.SaveName = "Reset checkpoint";
+        var source = Assert.Single(manual.Grid.Cells, cell => cell.Assignment.CourseId == "A");
+        manual.SelectCell(source.Day, source.Period, source.Grade, source.SubColumnIdx, source.Assignment);
+        manual.NewBlockRoomName = "R2";
+        manual.ApplyBlockEditorToWholeCourse();
+        Assert.True(manual.TrySaveTimetable(), manual.StatusMessage);
+        Assert.False(manual.HasUnsavedChanges);
+
+        var savedCell = Assert.Single(manual.Grid.Cells, cell => cell.Assignment.CourseId == "A");
+        manual.SelectCell(savedCell.Day, savedCell.Period, savedCell.Grade, savedCell.SubColumnIdx, savedCell.Assignment);
+        manual.StageSelectedBlockCommand.Execute(null);
+        Assert.Single(manual.StagedBlocks);
+
+        manual.ResetCommand.Execute(null);
+
+        Assert.Empty(manual.StagedBlocks);
+        Assert.Contains(manual.Grid.Cells, cell => cell.Assignment.CourseId == "A" && cell.Assignment.Rooms.Contains("R1"));
+        Assert.Equal(new[] { "R1" }, Assert.Single(manual.BuildConstraintEditContext().Snapshot.Courses,
+            course => course.Id == "A").FixedRooms);
+        Assert.True(manual.HasUnsavedChanges);
+
+        manual.UndoCommand.Execute(null);
+        Assert.Single(manual.StagedBlocks);
+        Assert.Equal(new[] { "R2" }, Assert.Single(manual.BuildConstraintEditContext().Snapshot.Courses,
+            course => course.Id == "A").FixedRooms);
+
+        manual.ResetCommand.Execute(null);
+        Assert.True(manual.TrySaveTimetable(), manual.StatusMessage);
+        Assert.False(manual.HasUnsavedChanges);
+        var saved = Assert.Single(new SqliteRepository(_dbPath).LoadSavedTimetables(ProjectScope.LegacyProjectId));
+        Assert.Contains(saved.Assignments, assignment => assignment.CourseId == "A" && assignment.RoomId == "R1");
+    }
+
+    [Fact]
     public void FailedSaveExplainsHiddenValidationError()
     {
         var manual = CreateManual();

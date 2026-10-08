@@ -234,6 +234,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     private bool _lastCrossCleanupExecuted;
     private string _lastCrossCleanupSkipReason = "";
     private ManualEditSnapshot? _resetBaselineSnapshot;
+    private ManualEditSnapshot? _savedBaselineSnapshot;
     private sealed class ManualEditSnapshot
     {
         public List<SolutionAssignment> Assignments { get; init; } = new();
@@ -818,7 +819,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     public string SaveButtonText => IsEditingSavedTimetable ? "변경사항 저장" : "저장";
 
     public bool HasUnsavedChanges =>
-        _resetBaselineSnapshot != null && !SnapshotContentEquals(_resetBaselineSnapshot, CaptureSnapshot());
+        _savedBaselineSnapshot != null && !SnapshotContentEquals(_savedBaselineSnapshot, CaptureSnapshot());
 
     public string ExportFileNameBase => string.IsNullOrWhiteSpace(SaveName) ? "시간표" : SaveName.Trim();
 
@@ -1460,6 +1461,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         if (manualCrossLinks != null)
             RestoreSavedManualCrossLinks(manualCrossLinks);
         _resetBaselineSnapshot = CaptureSnapshot();
+        _savedBaselineSnapshot = _resetBaselineSnapshot;
         Rerender();
         ClearSelectionCore();
         OnPropertyChanged(nameof(HasUnsavedChanges));
@@ -1618,6 +1620,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
             var ignored = RestoreSavedManualCrossLinks(timetable.ManualCrossLinks ?? Array.Empty<SavedManualCrossLinkRow>());
             _resetBaselineSnapshot = CaptureSnapshot();
+            _savedBaselineSnapshot = _resetBaselineSnapshot;
             Rerender();
             ClearSelectionCore();
             OnPropertyChanged(nameof(HasUnsavedChanges));
@@ -3690,7 +3693,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         PushUndoSnapshot();
         RestoreSnapshot(_resetBaselineSnapshot);
         ClearSelectionCore();
-        StatusMessage = "시간표 배정과 입력을 마지막으로 불러오거나 저장한 상태로 초기화했습니다.";
+        StatusMessage = "시간표 배정과 입력을 수동 편집 시작 전 상태로 초기화했습니다.";
     }
 
     public void ResetSession()
@@ -3727,7 +3730,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
         var originalSnapshot = CaptureSnapshot();
         var originalEditingSavedTimetableId = EditingSavedTimetableId;
-        var originalBaselineSnapshot = _resetBaselineSnapshot;
+        var originalSavedBaselineSnapshot = _savedBaselineSnapshot;
         var name = saveAsCopy
             ? NextCopySaveName(SaveName.Trim())
             : SaveName.Trim();
@@ -3753,7 +3756,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                 _lunchPeriodsByDay);
             EditingSavedTimetableId = record.Id;
             SaveName = record.Name;
-            _resetBaselineSnapshot = CaptureSnapshot();
+            _savedBaselineSnapshot = CaptureSnapshot();
             BaseSolution = new RankedSolution(
                 _working.ToList(),
                 BaseSolution?.Score ?? new SolutionScore(0, 0, 0, 0),
@@ -3774,7 +3777,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         {
             RestoreSnapshot(originalSnapshot);
             EditingSavedTimetableId = originalEditingSavedTimetableId;
-            _resetBaselineSnapshot = originalBaselineSnapshot;
+            _savedBaselineSnapshot = originalSavedBaselineSnapshot;
             StatusMessage = ex.Message;
             return false;
         }
@@ -9012,21 +9015,22 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
     private void RestoreBaselineForDiscard()
     {
-        if (_resetBaselineSnapshot == null) return;
+        var snapshot = _savedBaselineSnapshot;
+        if (snapshot == null) return;
 
-        _sessionData = CloneAppData(_resetBaselineSnapshot.SessionData);
+        _sessionData = CloneAppData(snapshot.SessionData);
         NotifyManualBlockCatalogChanged();
-        _working = _resetBaselineSnapshot.Assignments
+        _working = snapshot.Assignments
             .Select(a => new SolutionAssignment(a.CourseId, a.Day, a.Period, a.RoomId, a.AssignmentId))
             .ToList();
         StagedBlocks.Clear();
-        foreach (var item in _resetBaselineSnapshot.StagedBlocks.Select(CloneStagedBlock))
+        foreach (var item in snapshot.StagedBlocks.Select(CloneStagedBlock))
             StagedBlocks.Add(item);
         SelectedStagedBlock = StagedBlocks.FirstOrDefault(item =>
-            string.Equals(item.Id, _resetBaselineSnapshot.SelectedStagedBlockId, StringComparison.Ordinal));
+            string.Equals(item.Id, snapshot.SelectedStagedBlockId, StringComparison.Ordinal));
         NotifyStagedBlocksChanged();
-        RestoreCrossLinks(_resetBaselineSnapshot.CrossLinks);
-        ShowRoomAdditionalInfo = _resetBaselineSnapshot.ShowRoomAdditionalInfo;
+        RestoreCrossLinks(snapshot.CrossLinks);
+        ShowRoomAdditionalInfo = snapshot.ShowRoomAdditionalInfo;
         new ManualEditUserSettings { ShowRoomAdditionalInfo = ShowRoomAdditionalInfo }.Save();
         _redoStack.Clear();
         Rerender();

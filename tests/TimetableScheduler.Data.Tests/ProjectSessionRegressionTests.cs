@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using TimetableScheduler.Data;
 using TimetableScheduler.Domain;
+using TimetableScheduler.Scoring;
 using TimetableScheduler.ViewModel;
 using TimetableScheduler.ViewModel.Pages;
 using TimetableScheduler.ViewModel.Services;
@@ -72,6 +73,29 @@ public sealed class ProjectSessionRegressionTests : IDisposable
         var solverInput = new SchedulerInputBuilder().Build(input.Workspace);
         Assert.Empty(solverInput.CrossGroups);
         Assert.Contains(solverInput.Courses, course => course.Id == "C");
+    }
+
+    [Fact]
+    public void StartingNewRunClearsPreviousCandidatesAndProgress()
+    {
+        var input = new DataInputViewModel(CreateWorkspace(), new SolverService());
+        input.RankedResults.Add(new RankedSolution(
+            Array.Empty<TimetableScheduler.Solver.SolutionAssignment>(),
+            new SolutionScore(0, 0, 0, 0, 0)));
+        input.IsSolveComplete = true;
+        input.StatusMessage = "이전 실행 완료";
+        input.ProgressCurrent = 3;
+        input.ProgressTotal = 3;
+        input.UniqueSolutionsFound = 1;
+
+        input.PrepareForSchedulingRun();
+
+        Assert.Empty(input.RankedResults);
+        Assert.False(input.IsSolveComplete);
+        Assert.Equal("", input.StatusMessage);
+        Assert.Equal(0, input.ProgressCurrent);
+        Assert.Equal(0, input.ProgressTotal);
+        Assert.Equal(0, input.UniqueSolutionsFound);
     }
 
     [Fact]

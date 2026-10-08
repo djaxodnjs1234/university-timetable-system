@@ -50,11 +50,11 @@ U-05는 사용자가 현재 미커밋 코드 기준으로 정했다.
 - **예외·경계:** 이전 DB의 선호·회피 값은 마이그레이션 시 가능으로 변환한다. 각 저장 시간표에는 당시 교수 불가시간도 입력 사본으로 남는다. 과거 스키마 정의는 이전 DB를 읽기 위해 남는다. SC01의 월요일 오전·금요일 오후 배치 점수는 별도 규칙이다. 검증에서 당시 사본과 현재 공통값을 구분하는 방식은 U-07에 남긴다.
 - **근거:** 사용자 결정(2026-10-05, U-02 및 프로젝트 공통값); `Shared/TimetableScheduler.Data/ProjectInputRecords.cs`; `Shared/TimetableScheduler.Data/SqliteRepository.cs`; `Shared/TimetableScheduler.ViewModel/WorkspaceService.cs`; `Shared/TimetableScheduler.Solver/SoftConstraints.cs`; `Shared/TimetableScheduler.Scoring/SolutionScoring.cs`; `tests/TimetableScheduler.Data.Tests/ProjectMigrationTests.cs`
 
-### INP-02 · 강의실 입력
+### INP-02 · 강의실 입력·저장
 
-- **규칙:** 시간대별 강의실 가용성은 관리하지 않는다. 수용 인원, 중복, 수업의 고정·불가 강의실 조건은 유지한다. 현재 앱의 강의실 유형 토글은 변경 즉시 저장하고, 저장하지 않은 수용 인원 입력은 보존한다.
+- **규칙:** 시간대별 강의실 가용성은 관리하지 않는다. 수용 인원, 중복, 수업의 고정·불가 강의실 조건은 유지한다. 강의실 유형과 수용 인원은 `기본 정보 저장`을 눌렀을 때 함께 저장한다.
 - **예외·경계:** 수업별 불가 강의실은 시간대별 가용성과 별개다.
-- **근거:** 사용자 구현 요청(2026-10-06, 유형 즉시 저장); `docs/implementation/archive/122-remove-room-availability-concept.md`; `Shared/TimetableScheduler.Solver/BlockHcs.cs`; `Shared/TimetableScheduler.Solver/BasicHcs.cs`; `TimetableScheduler/Views/Pages/RoomManagementPage.xaml.cs`
+- **근거:** 사용자 변경 요청(2026-10-08, 실습실 선택 후 기본 정보 저장); `docs/implementation/archive/122-remove-room-availability-concept.md`; `Shared/TimetableScheduler.Solver/BlockHcs.cs`; `Shared/TimetableScheduler.Solver/BasicHcs.cs`; `TimetableScheduler/Views/Pages/RoomManagementPage.xaml.cs`
 
 ### INP-03 · 교수 가능·불가 시간 정보 누락
 
@@ -88,9 +88,9 @@ U-05는 사용자가 현재 미커밋 코드 기준으로 정했다.
 
 ### SCH-05 · 자동 Cross 입력·생성
 
-- **규칙:** Cross 그룹은 서로 다른 과목 정확히 두 개로 구성한다. 생성 전에도 두 과목인지 검증한다.
+- **규칙:** Cross 그룹은 서로 다른 과목 정확히 두 개로 구성한다. 수동 등록에서는 같은 학년의 과목이며 각 과목의 분반이 2개 이상이어야 하고, 분반 수·시수·블록 구조가 같아야 한다. 두 과목의 분반 전체에서 같은 교수(공동 담당 포함) 또는 같은 고정 강의실을 쓰면 등록할 수 없다. 생성 전에도 두 과목인지 검증한다.
 - **예외·경계:** 저장 구조가 두 개 초과를 표현할 수 있어도 제품 규칙상 허용하지 않는다.
-- **근거:** 사용자 결정(2026-10-05, U-06); `Shared/TimetableScheduler.ViewModel/ManualCrossManager.cs`; `Shared/TimetableScheduler.Solver/TimetableDiagnostics.cs`; `tests/TimetableScheduler.Data.Tests/ManualCrossManagerTests.cs`
+- **근거:** 사용자 결정(2026-10-05, U-06), 사용자 요청(2026-10-08, 같은 교수·강의실 및 분반 수 조건 안내); `Shared/TimetableScheduler.ViewModel/ManualCrossManager.cs`; `TimetableScheduler/Views/Pages/AutoScheduleSettingsPage.xaml`; `Shared/TimetableScheduler.Solver/TimetableDiagnostics.cs`; `tests/TimetableScheduler.Data.Tests/ManualCrossManagerTests.cs`
 
 ### SCH-06 · 자동 편성 최적화 목표
 
@@ -142,9 +142,9 @@ U-05는 사용자가 현재 미커밋 코드 기준으로 정했다.
 
 ### MAN-05 · 수동 편집 초기화
 
-- **규칙:** 초기화는 현재 수동 편집에서 마지막으로 불러왔거나 저장한 시간표의 배정, 교과목·강의실 입력, 보관함 블록, 수동 교차 연결을 복원한다. 초기화 직전 상태는 실행 취소로 되돌릴 수 있다.
-- **예외·경계:** 초기화는 프로젝트 원본 입력이나 다른 저장 시간표를 변경하지 않는다.
-- **근거:** 사용자 오류 보고 및 기대 동작(2026-10-06); `Shared/TimetableScheduler.ViewModel/Pages/ManualEditViewModel.cs`; `tests/TimetableScheduler.Data.Tests/ManualPlacementOverlayTests.cs`
+- **규칙:** 초기화는 현재 수동 편집을 시작할 때 불러온 시간표의 배정, 교과목·강의실 입력, 보관함 블록, 수동 교차 연결을 복원한다. 중간에 저장했더라도 초기화 기준은 바뀌지 않는다. 초기화 직전 상태는 실행 취소로 되돌릴 수 있다.
+- **예외·경계:** 초기화만으로 저장본, 프로젝트 원본 입력, 다른 저장 시간표는 변경되지 않는다. 초기화 후 상태가 마지막 저장본과 다르면 저장 전 변경으로 취급한다.
+- **근거:** 사용자 오류 보고 및 기대 동작(2026-10-06, 2026-10-08 수동 편집 시작 전으로 초기화 요청); `Shared/TimetableScheduler.ViewModel/Pages/ManualEditViewModel.cs`; `tests/TimetableScheduler.Data.Tests/ManualPlacementOverlayTests.cs`
 
 ### SAV-01 · 저장 시간표 조회·편집·복원
 

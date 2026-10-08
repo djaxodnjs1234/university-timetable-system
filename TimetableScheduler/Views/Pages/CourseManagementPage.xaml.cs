@@ -59,7 +59,7 @@ public sealed partial class CourseManagementPage : Page
             CourseSearchBox.Text = string.Empty;
         RefreshList(string.IsNullOrWhiteSpace(entityId) ? null : DomainHelpers.BaseId(entityId), force: !string.IsNullOrWhiteSpace(entityId));
         if (!string.IsNullOrWhiteSpace(entityId) && CourseListView.SelectedItem != null)
-            CourseListView.ScrollIntoView(CourseListView.SelectedItem);
+            ListViewNavigationScroll.ScrollSelectedIntoViewAfterLoad(CourseListView);
     }
 
     private void CourseSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)

@@ -123,6 +123,8 @@
                             </Grid.RowDefinitions>
 
                             <StackPanel Spacing="{StaticResource Space8}">
+                                <TextBlock Text="교차 조건: 같은 학년 과목 2개를 선택하고, 각 과목의 분반은 2개 이상이어야 합니다. 분반 수·시수·블록 구조가 같아야 하며, 두 과목이 같은 교수나 같은 고정 강의실을 쓰면 등록할 수 없습니다."
+                                           Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                                 <ComboBox
                                     x:Name="ManualCrossGradeComboBox"
                                     Header="학년"

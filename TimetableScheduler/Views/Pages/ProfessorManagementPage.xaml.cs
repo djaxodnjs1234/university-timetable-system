@@ -57,7 +57,7 @@ public sealed partial class ProfessorManagementPage : Page
             ProfessorSearchBox.Text = string.Empty;
         RefreshList(entityId, force: !string.IsNullOrWhiteSpace(entityId));
         if (!string.IsNullOrWhiteSpace(entityId) && ProfessorListView.SelectedItem != null)
-            ProfessorListView.ScrollIntoView(ProfessorListView.SelectedItem);
+            ListViewNavigationScroll.ScrollSelectedIntoViewAfterLoad(ProfessorListView);
     }
 
     private void ProfessorSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)

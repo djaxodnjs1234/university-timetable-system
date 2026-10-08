@@ -32,7 +32,7 @@ public sealed partial class RoomManagementPage : Page
         InitializeComponent();
         ActualThemeChanged += (_, _) => BuildDetail();
         RoomListView.ItemsSource = _roomsView;
-        RoomIsLabToggle.Toggled += RoomIsLabToggle_Toggled;
+        RoomIsLabToggle.Toggled += RoomInfoEditor_Changed;
         RoomCapacityNumberBox.ValueChanged += RoomInfoEditor_Changed;
         Input.SelectRoomCommand.Execute(null);
         RefreshList();
@@ -51,7 +51,7 @@ public sealed partial class RoomManagementPage : Page
             RoomSearchBox.Text = string.Empty;
         RefreshList(entityId, force: !string.IsNullOrWhiteSpace(entityId));
         if (!string.IsNullOrWhiteSpace(entityId) && RoomListView.SelectedItem != null)
-            RoomListView.ScrollIntoView(RoomListView.SelectedItem);
+            ListViewNavigationScroll.ScrollSelectedIntoViewAfterLoad(RoomListView);
     }
 
     private void RoomSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
@@ -147,33 +147,6 @@ public sealed partial class RoomManagementPage : Page
     {
         if (!_isLoadingRoomInfo)
             UpdateRoomInfoSaveState();
-    }
-
-    private async void RoomIsLabToggle_Toggled(object sender, RoutedEventArgs e)
-    {
-        if (_isLoadingRoomInfo || SelectedRoomItem is not { } item || item.Room.IsLab == RoomIsLabToggle.IsOn)
-            return;
-
-        var previousIsLab = item.Room.IsLab;
-        var pendingCapacity = RoomCapacityNumberBox.Value;
-        try
-        {
-            item.Room.IsLab = RoomIsLabToggle.IsOn;
-            Input.Workspace.UpdateRoom(item.Room);
-            _context.InvalidateReadinessIssues();
-            RefreshList(item.Room.Id);
-
-            if (!double.IsNaN(pendingCapacity) && pendingCapacity != item.Room.Capacity)
-                RoomCapacityNumberBox.Value = pendingCapacity;
-        }
-        catch (Exception ex)
-        {
-            item.Room.IsLab = previousIsLab;
-            _isLoadingRoomInfo = true;
-            RoomIsLabToggle.IsOn = previousIsLab;
-            _isLoadingRoomInfo = false;
-            await ShowMessageAsync("저장 실패", $"강의실 유형을 저장할 수 없습니다.\n상세: {ex.Message}");
-        }
     }
 
     private void UpdateRoomInfoSaveState()
