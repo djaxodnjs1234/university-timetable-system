@@ -19,7 +19,16 @@ Scope: evaluate distribution readiness honestly, provide a four-step beginner wo
 - Added a reproducible synthetic 2026 semester-one project: ten courses, five fictional professors, three rooms and three complete saved timetables with thirty teaching periods each. The generator uses the real solver, saving and project-export APIs.
 - The release example verifier imported the shipped file twice into an isolated receiver, preserved an existing project's data and local contact settings, verified all saved timetables, regenerated three candidates and verified export/re-import. Source example bytes were unchanged.
 - Release tests: 219 passed, zero failed/skipped. x64 publish succeeded without warnings. Bundled the unchanged officially signed Microsoft Visual C++ x64 installer; signature is Valid / Microsoft Corporation. Added missing Pretendard/Wanted Sans font licenses and dependency license/notice files.
-- ZIP verification: 646 entries, 167945046 bytes, CRC verification passed, all guide/example/PDF bytes match their sources, seven-page PDF included, app-local .NET runtime present. The only database is the intended synthetic example under the example directory; no user's working database or sidecars are present.
-- ZIP SHA-256: c9199d6e8b6eb313a74dacaea2ec05a1a6cb48dcf6521f649a7d6092e7caf905.
+- After committing the implementation, rebuilt from release commit 094c7cbef8a027a1384751d51aba9cd714566a2a so the embedded assembly information identifies the distributed source. The complete packaging script also passed under Windows PowerShell 5, with 219 tests passed and the example verification repeated successfully.
+- Final ZIP verification: 646 files, 162822150 bytes; every extracted file's bytes match the final publish directory. All guide/example/PDF bytes match their sources, seven-page PDF included, app-local .NET runtime and native solver present. The only database is the intended synthetic example under the example directory; no user's working database or sidecars are present.
+- Final ZIP SHA-256: 34e0a95cf942fa617384dd83af30ddd983e010631ce03fbcbcef323810736736.
 - The newly published app started against an isolated empty data directory and exposed its first-run onboarding controls. Windows then showed the lock screen, so interactive file-picker checks were stopped under Computer Use guidance. Requested unlock; do not claim those checks or a second physical PC passed.
 - Existing GitHub repository is private. Keep visibility unchanged; the user authorized distribution, not exposure of all source/history. Publish the release there and offer the local ZIP for direct delivery to recipients without repository access.
+
+## Publication results
+
+- Pushed the release implementation and beginner README to origin/main; remote README content hash matches the local file.
+- Published GitHub release v1.1.0 (not draft, not prerelease), marked Latest, targeting commit 094c7cbef8a027a1384751d51aba9cd714566a2a: https://github.com/djaxodnjs1234/university-timetable-system/releases/tag/v1.1.0 . Repository visibility remains private.
+- Uploaded the complete ZIP and its SHA-256 file. GitHub's server-side asset digest matches the verified local ZIP.
+- Downloaded both published assets through GitHub into a separate temporary directory. Downloaded ZIP is 162822150 bytes and its SHA-256 is 34e0a95cf942fa617384dd83af30ddd983e010631ce03fbcbcef323810736736, matching the original and published checksum file.
+- Distribution/documentation scope is complete. The additional interactive checks stopped at the locked desktop; physical-PC acceptance and publisher signing remain open under plan 216 and were disclosed in release notes.
