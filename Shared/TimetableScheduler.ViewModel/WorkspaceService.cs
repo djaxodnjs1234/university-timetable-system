@@ -62,16 +62,16 @@ public sealed class WorkspaceService
     {
         SchedulePolicy = data.SchedulePolicy;
         Courses.Clear();
-        foreach (var c in data.Courses) Courses.Add(CloneCourse(c));
+        foreach (var c in data.Courses) Courses.Add(c.Clone());
         Professors.Clear();
-        foreach (var p in data.Professors) Professors.Add(CloneProfessor(p));
+        foreach (var p in data.Professors) Professors.Add(p.Clone());
         Rooms.Clear();
-        foreach (var r in data.Rooms) Rooms.Add(CloneRoom(r));
+        foreach (var r in data.Rooms) Rooms.Add(r.Clone());
         _importedRoomIds.Clear();
         CrossGroups.Clear();
-        foreach (var g in data.CrossGroups) CrossGroups.Add(CloneCrossGroup(g));
+        foreach (var g in data.CrossGroups) CrossGroups.Add(g.Clone());
         RetakeScenarios.Clear();
-        foreach (var r in data.RetakeScenarios) RetakeScenarios.Add(CloneRetakeScenario(r));
+        foreach (var r in data.RetakeScenarios) RetakeScenarios.Add(r.Clone());
         RaiseChanged();
     }
 
@@ -550,7 +550,7 @@ public sealed class WorkspaceService
     {
         var idx = IndexOfCourse(c.Id, c.Section);
         if (idx < 0) return;
-        Courses[idx] = CloneCourse(c);
+        Courses[idx] = c.Clone();
         Persist();
     }
 
@@ -563,7 +563,7 @@ public sealed class WorkspaceService
         {
             var idx = IndexOfCourse(course.Id, course.Section);
             if (idx >= 0)
-                Courses[idx] = CloneCourse(course);
+                Courses[idx] = course.Clone();
         }
         Persist();
     }
@@ -638,28 +638,28 @@ public sealed class WorkspaceService
     public IReadOnlyList<Course> ExpandedCourses => Courses.ToList();
 
     public AppData Snapshot() => new(
-        Courses.Select(CloneCourse).ToList(),
-        Professors.Select(CloneProfessor).ToList(),
-        Rooms.Select(CloneRoom).ToList(),
-        CrossGroups.Select(CloneCrossGroup).ToList(),
-        RetakeScenarios.Select(CloneRetakeScenario).ToList())
+        Courses.Select(course => course.Clone()).ToList(),
+        Professors.Select(professor => professor.Clone()).ToList(),
+        Rooms.Select(room => room.Clone()).ToList(),
+        CrossGroups.Select(group => group.Clone()).ToList(),
+        RetakeScenarios.Select(scenario => scenario.Clone()).ToList())
     {
         SchedulePolicy = SchedulePolicy,
     };
 
     public AppData SchedulingSnapshot() => new(
         NormalizeCourseGroupsForScheduling(Courses),
-        Professors.Select(CloneProfessor).ToList(),
-        Rooms.Select(CloneRoom).ToList(),
-        CrossGroups.Select(CloneCrossGroup).ToList(),
-        RetakeScenarios.Select(CloneRetakeScenario).ToList())
+        Professors.Select(professor => professor.Clone()).ToList(),
+        Rooms.Select(room => room.Clone()).ToList(),
+        CrossGroups.Select(group => group.Clone()).ToList(),
+        RetakeScenarios.Select(scenario => scenario.Clone()).ToList())
     {
         SchedulePolicy = SchedulePolicy,
     };
 
     private static List<Course> NormalizeCourseGroupsForScheduling(IEnumerable<Course> courses)
     {
-        var normalized = courses.Select(CloneCourse).ToList();
+        var normalized = courses.Select(course => course.Clone()).ToList();
         foreach (var group in normalized
             .GroupBy(course => DomainHelpers.BaseId(course.Id))
             .Where(group => group.Count() > 1))
@@ -687,56 +687,6 @@ public sealed class WorkspaceService
 
         return normalized;
     }
-
-    private static Course CloneCourse(Course src) => new()
-    {
-        Id = src.Id,
-        Name = src.Name,
-        Grade = src.Grade,
-        HoursPerWeek = src.HoursPerWeek,
-        CourseType = src.CourseType,
-        ProfessorId = src.ProfessorId,
-        ExpectedEnrollment = src.ExpectedEnrollment,
-        Section = src.Section,
-        Department = src.Department,
-        FixedRooms = new List<string>(src.FixedRooms),
-        UnavailableRooms = new List<string>(src.UnavailableRooms),
-        BlockStructure = new List<int>(src.BlockStructure),
-        IsFixed = src.IsFixed,
-        FixedSlots = new List<TimeSlot>(src.FixedSlots),
-        IsSchoolFixed = src.IsSchoolFixed,
-        SchoolFixedTargetGrade = src.SchoolFixedTargetGrade,
-        CoteachProfs = new List<string>(src.CoteachProfs),
-    };
-
-    private static Professor CloneProfessor(Professor src) => new()
-    {
-        Id = src.Id,
-        Name = src.Name,
-        UnavailableSlots = new List<TimeSlot>(src.UnavailableSlots),
-        UnavailableRooms = new List<string>(),
-    };
-
-    private static Room CloneRoom(Room src) => new()
-    {
-        Id = src.Id,
-        Name = src.Name,
-        IsLab = src.IsLab,
-        Capacity = src.Capacity,
-        IsImportedFromExcel = src.IsImportedFromExcel,
-    };
-
-    private static CrossGroup CloneCrossGroup(CrossGroup src) => new()
-    {
-        Id = src.Id,
-        BaseIds = new List<string>(src.BaseIds),
-    };
-
-    private static RetakeScenario CloneRetakeScenario(RetakeScenario src) => new()
-    {
-        CurrentGrade = src.CurrentGrade,
-        RetakeBaseId = src.RetakeBaseId,
-    };
 
     private bool IsCourseInUse(Course course)
     {

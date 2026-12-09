@@ -7,4 +7,13 @@ public class Room
     public bool IsLab { get; set; }
     public int Capacity { get; set; }
     public bool IsImportedFromExcel { get; set; }
+
+    public Room Clone() => new()
+    {
+        Id = Id,
+        Name = Name,
+        IsLab = IsLab,
+        Capacity = Capacity,
+        IsImportedFromExcel = IsImportedFromExcel,
+    };
 }

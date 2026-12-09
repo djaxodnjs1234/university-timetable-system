@@ -97,6 +97,12 @@ The user has told us that terms like "DI singleton", "session mode", "CRUD",
   for replies that use no such terms.
 - The conversation language is Korean — write the glossary in Korean.
 
+## 7. Project map
+
+Layout, build/test commands, data safety and release steps are in `docs/architecture.md`,
+`docs/development.md`, `docs/data.md` and `docs/release.md` (entry point: `CLAUDE.md`).
+Never delete `%LOCALAPPDATA%\TimetableScheduler`, `data\*.db` files or backups while cleaning up.
+
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.

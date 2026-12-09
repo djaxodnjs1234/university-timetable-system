@@ -20,6 +20,11 @@ if (-not (Test-Path -LiteralPath $appPath)) {
 }
 
 Add-Type -AssemblyName UIAutomationClient
+# Run against a fresh, isolated data folder so the smoke test never opens or changes the user's real
+# database in %LOCALAPPDATA%\TimetableScheduler. The folder is new, so this is also a first-run start.
+$dataDirectory = Join-Path $testRoot ("data-" + [guid]::NewGuid().ToString("N"))
+$previousDataDirectory = $env:TIMETABLE_DATA_DIRECTORY
+$env:TIMETABLE_DATA_DIRECTORY = $dataDirectory
 $process = Start-Process -FilePath $appPath -PassThru
 try {
     Start-Sleep -Seconds 3
@@ -43,5 +48,8 @@ try {
 finally {
     if (Get-Process -Id $process.Id -ErrorAction SilentlyContinue) {
         Stop-Process -Id $process.Id
+        Wait-Process -Id $process.Id -ErrorAction SilentlyContinue
     }
+    $env:TIMETABLE_DATA_DIRECTORY = $previousDataDirectory
+    Remove-Item -LiteralPath $dataDirectory -Recurse -Force -ErrorAction SilentlyContinue
 }

@@ -1,0 +1,2174 @@
+{
+  "notice": "서울대학교 컴퓨터공학부 공개 명칭을 참고한 연습용 예시입니다. 교수·과목 연결과 요일·교시는 실제 개설·배정 시간표가 아닙니다.",
+  "project": {
+    "name": "연습용 예시 (서울대 컴퓨터공학부 공개 명칭 참고)",
+    "academicYear": 2026,
+    "semester": "1학기"
+  },
+  "sources": {
+    "checkedOn": "2026-12-09",
+    "faculty": "https://cse.snu.ac.kr/ko/people/faculty",
+    "courses": "https://cse.snu.ac.kr/ko/academics/undergraduate/courses"
+  },
+  "officialProfessorNames": [
+    "강유",
+    "곽노준",
+    "권가진",
+    "권태경",
+    "김건희",
+    "김선",
+    "김지홍",
+    "김진수",
+    "김창순",
+    "김태현",
+    "민하오 추이(최민호)",
+    "박경수",
+    "박재식",
+    "서봉원",
+    "서진욱",
+    "송용수",
+    "송현오"
+  ],
+  "officialCourseNames": [
+    "논리설계",
+    "데이터마이닝 개론",
+    "데이터통신",
+    "모바일 컴퓨팅과 응용",
+    "소프트웨어 개발의 원리와 실습",
+    "소프트웨어공학",
+    "시스템프로그래밍",
+    "알고리즘",
+    "이산수학",
+    "자료구조",
+    "자연언어처리 개론",
+    "창의적통합설계1",
+    "컴퓨터공학세미나",
+    "컴퓨터구조",
+    "컴퓨터비전",
+    "컴퓨터프로그래밍",
+    "컴퓨팅 살펴보기",
+    "프로그래밍연습",
+    "프로그래밍의 원리",
+    "하드웨어시스템설계"
+  ],
+  "genericCourseNames": [
+    "학과회의",
+    "부트캠프",
+    "ROTC3",
+    "ROTC4",
+    "글로벌커뮤니케이션",
+    "확률과통계1",
+    "확률과통계2"
+  ],
+  "savedTimetableNames": [
+    "연습용 시간표 1",
+    "연습용 시간표 2",
+    "연습용 시간표 3"
+  ],
+  "input": {
+    "Courses": [
+      {
+        "Id": "10",
+        "Name": "창의적통합설계1",
+        "Grade": 3,
+        "HoursPerWeek": 3,
+        "CourseType": "전필",
+        "ProfessorId": "11",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "컴퓨터공학부 3학년",
+        "FixedRooms": [
+          "3",
+          "4",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "UnavailableRooms": [],
+        "BlockStructure": [
+          3
+        ],
+        "IsFixed": true,
+        "FixedSlots": [
+          {
+            "Day": 2,
+            "Period": 1
+          },
+          {
+            "Day": 2,
+            "Period": 2
+          },
+          {
+            "Day": 2,
+            "Period": 3
+          }
+        ],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": [
+          "1",
+          "6",
+          "5",
+          "2",
+          "10"
+        ]
+      },
+      {
+        "Id": "1-01",
+        "Name": "프로그래밍연습",
+        "Grade": 1,
+        "HoursPerWeek": 5,
+        "CourseType": "전필",
+        "ProfessorId": "1",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "컴퓨터공학부 1학년",
+        "FixedRooms": [
+          "4"
+        ],
+        "UnavailableRooms": [],
+        "BlockStructure": [
+          2,
+          3
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "1-02",
+        "Name": "프로그래밍연습",
+        "Grade": 1,
+        "HoursPerWeek": 5,
+        "CourseType": "전필",
+        "ProfessorId": "1",
+        "ExpectedEnrollment": null,
+        "Section": 2,
+        "SectionLabel": "B",
+        "Department": "컴퓨터공학부 1학년",
+        "FixedRooms": [
+          "4"
+        ],
+        "UnavailableRooms": [],
+        "BlockStructure": [
+          2,
+          3
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "2-01",
+        "Name": "컴퓨팅 살펴보기",
+        "Grade": 1,
+        "HoursPerWeek": 2,
+        "CourseType": "전선",
+        "ProfessorId": "9",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "컴퓨터공학부 1학년 자유전공학부 1학년",
+        "FixedRooms": [
+          "4"
+        ],
+        "UnavailableRooms": [
+          "5"
+        ],
+        "BlockStructure": [
+          2
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "3-01",
+        "Name": "이산수학",
+        "Grade": 1,
+        "HoursPerWeek": 2,
+        "CourseType": "전선",
+        "ProfessorId": "7",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "컴퓨터공학부 1학년",
+        "FixedRooms": [
+          "1"
+        ],
+        "UnavailableRooms": [
+          "5"
+        ],
+        "BlockStructure": [
+          2
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "3-02",
+        "Name": "이산수학",
+        "Grade": 1,
+        "HoursPerWeek": 2,
+        "CourseType": "전선",
+        "ProfessorId": "7",
+        "ExpectedEnrollment": null,
+        "Section": 2,
+        "SectionLabel": "B",
+        "Department": "컴퓨터공학부 1학년",
+        "FixedRooms": [
+          "1"
+        ],
+        "UnavailableRooms": [
+          "5"
+        ],
+        "BlockStructure": [
+          2
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "4-01",
+        "Name": "자료구조",
+        "Grade": 2,
+        "HoursPerWeek": 3,
+        "CourseType": "전필",
+        "ProfessorId": "10",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "컴퓨터공학부 2학년",
+        "FixedRooms": [
+          "1"
+        ],
+        "UnavailableRooms": [
+          "5"
+        ],
+        "BlockStructure": [
+          1,
+          2
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "4-02",
+        "Name": "자료구조",
+        "Grade": 2,
+        "HoursPerWeek": 3,
+        "CourseType": "전필",
+        "ProfessorId": "10",
+        "ExpectedEnrollment": null,
+        "Section": 2,
+        "SectionLabel": "B",
+        "Department": "컴퓨터공학부 2학년",
+        "FixedRooms": [
+          "1"
+        ],
+        "UnavailableRooms": [
+          "5"
+        ],
+        "BlockStructure": [
+          1,
+          2
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "5-01",
+        "Name": "컴퓨터구조",
+        "Grade": 2,
+        "HoursPerWeek": 3,
+        "CourseType": "전필",
+        "ProfessorId": "2",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "컴퓨터공학부 2학년",
+        "FixedRooms": [
+          "2"
+        ],
+        "UnavailableRooms": [
+          "5"
+        ],
+        "BlockStructure": [
+          1,
+          2
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "5-02",
+        "Name": "컴퓨터구조",
+        "Grade": 2,
+        "HoursPerWeek": 3,
+        "CourseType": "전필",
+        "ProfessorId": "2",
+        "ExpectedEnrollment": null,
+        "Section": 2,
+        "SectionLabel": "B",
+        "Department": "컴퓨터공학부 2학년",
+        "FixedRooms": [
+          "2"
+        ],
+        "UnavailableRooms": [
+          "5"
+        ],
+        "BlockStructure": [
+          1,
+          2
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "6-01",
+        "Name": "컴퓨터공학세미나",
+        "Grade": 2,
+        "HoursPerWeek": 2,
+        "CourseType": "전필",
+        "ProfessorId": "2",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "컴퓨터공학부 2학년",
+        "FixedRooms": [
+          "9"
+        ],
+        "UnavailableRooms": [
+          "5"
+        ],
+        "BlockStructure": [
+          2
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": [
+          "3"
+        ]
+      },
+      {
+        "Id": "6-02",
+        "Name": "컴퓨터공학세미나",
+        "Grade": 2,
+        "HoursPerWeek": 2,
+        "CourseType": "전필",
+        "ProfessorId": "2",
+        "ExpectedEnrollment": null,
+        "Section": 2,
+        "SectionLabel": "B",
+        "Department": "컴퓨터공학부 2학년",
+        "FixedRooms": [
+          "9"
+        ],
+        "UnavailableRooms": [
+          "5"
+        ],
+        "BlockStructure": [
+          2
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": [
+          "3"
+        ]
+      },
+      {
+        "Id": "7-01",
+        "Name": "컴퓨터프로그래밍",
+        "Grade": 2,
+        "HoursPerWeek": 4,
+        "CourseType": "전선",
+        "ProfessorId": "11",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "컴퓨터공학부 2학년",
+        "FixedRooms": [
+          "7"
+        ],
+        "UnavailableRooms": [
+          "3",
+          "6",
+          "8",
+          "9",
+          "1",
+          "2",
+          "5"
+        ],
+        "BlockStructure": [
+          2,
+          2
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "7-02",
+        "Name": "컴퓨터프로그래밍",
+        "Grade": 2,
+        "HoursPerWeek": 4,
+        "CourseType": "전선",
+        "ProfessorId": "11",
+        "ExpectedEnrollment": null,
+        "Section": 2,
+        "SectionLabel": "B",
+        "Department": "컴퓨터공학부 2학년",
+        "FixedRooms": [
+          "7"
+        ],
+        "UnavailableRooms": [
+          "3",
+          "6",
+          "8",
+          "9",
+          "1",
+          "2",
+          "5"
+        ],
+        "BlockStructure": [
+          2,
+          2
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "8-01",
+        "Name": "프로그래밍의 원리",
+        "Grade": 2,
+        "HoursPerWeek": 3,
+        "CourseType": "전선",
+        "ProfessorId": "8",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "컴퓨터공학부 2학년",
+        "FixedRooms": [
+          "8"
+        ],
+        "UnavailableRooms": [
+          "5"
+        ],
+        "BlockStructure": [
+          3
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "8-02",
+        "Name": "프로그래밍의 원리",
+        "Grade": 2,
+        "HoursPerWeek": 3,
+        "CourseType": "전선",
+        "ProfessorId": "8",
+        "ExpectedEnrollment": null,
+        "Section": 2,
+        "SectionLabel": "B",
+        "Department": "컴퓨터공학부 2학년",
+        "FixedRooms": [
+          "8"
+        ],
+        "UnavailableRooms": [
+          "5"
+        ],
+        "BlockStructure": [
+          3
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "9-01",
+        "Name": "논리설계",
+        "Grade": 2,
+        "HoursPerWeek": 4,
+        "CourseType": "전선",
+        "ProfessorId": "3",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "컴퓨터공학부 2학년",
+        "FixedRooms": [
+          "9"
+        ],
+        "UnavailableRooms": [
+          "5"
+        ],
+        "BlockStructure": [
+          2,
+          2
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "9-02",
+        "Name": "논리설계",
+        "Grade": 2,
+        "HoursPerWeek": 4,
+        "CourseType": "전선",
+        "ProfessorId": "3",
+        "ExpectedEnrollment": null,
+        "Section": 2,
+        "SectionLabel": "B",
+        "Department": "컴퓨터공학부 2학년",
+        "FixedRooms": [
+          "9"
+        ],
+        "UnavailableRooms": [
+          "5"
+        ],
+        "BlockStructure": [
+          2,
+          2
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "11-01",
+        "Name": "소프트웨어 개발의 원리와 실습",
+        "Grade": 3,
+        "HoursPerWeek": 3,
+        "CourseType": "전선",
+        "ProfessorId": "12",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "컴퓨터공학부 3학년",
+        "FixedRooms": [
+          "2"
+        ],
+        "UnavailableRooms": [
+          "5"
+        ],
+        "BlockStructure": [
+          1,
+          2
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "11-02",
+        "Name": "소프트웨어 개발의 원리와 실습",
+        "Grade": 3,
+        "HoursPerWeek": 3,
+        "CourseType": "전선",
+        "ProfessorId": "12",
+        "ExpectedEnrollment": null,
+        "Section": 2,
+        "SectionLabel": "B",
+        "Department": "컴퓨터공학부 3학년",
+        "FixedRooms": [
+          "2"
+        ],
+        "UnavailableRooms": [
+          "5"
+        ],
+        "BlockStructure": [
+          1,
+          2
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "12-01",
+        "Name": "시스템프로그래밍",
+        "Grade": 3,
+        "HoursPerWeek": 3,
+        "CourseType": "전선",
+        "ProfessorId": "7",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "컴퓨터공학부 3학년",
+        "FixedRooms": [
+          "1"
+        ],
+        "UnavailableRooms": [
+          "5"
+        ],
+        "BlockStructure": [
+          1,
+          2
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "13-01",
+        "Name": "데이터통신",
+        "Grade": 3,
+        "HoursPerWeek": 3,
+        "CourseType": "전선",
+        "ProfessorId": "17",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "컴퓨터공학부 3학년",
+        "FixedRooms": [
+          "7"
+        ],
+        "UnavailableRooms": [
+          "5"
+        ],
+        "BlockStructure": [
+          1,
+          2
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "14-01",
+        "Name": "알고리즘",
+        "Grade": 3,
+        "HoursPerWeek": 3,
+        "CourseType": "전선",
+        "ProfessorId": "5",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "컴퓨터공학부 3학년",
+        "FixedRooms": [
+          "6"
+        ],
+        "UnavailableRooms": [
+          "5"
+        ],
+        "BlockStructure": [
+          1,
+          2
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "15-01",
+        "Name": "데이터마이닝 개론",
+        "Grade": 3,
+        "HoursPerWeek": 3,
+        "CourseType": "전선",
+        "ProfessorId": "5",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "컴퓨터공학부 3학년",
+        "FixedRooms": [
+          "6"
+        ],
+        "UnavailableRooms": [
+          "5"
+        ],
+        "BlockStructure": [
+          1,
+          2
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "16-01",
+        "Name": "하드웨어시스템설계",
+        "Grade": 3,
+        "HoursPerWeek": 4,
+        "CourseType": "전선",
+        "ProfessorId": "6",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "컴퓨터공학부 3학년",
+        "FixedRooms": [
+          "7"
+        ],
+        "UnavailableRooms": [
+          "5"
+        ],
+        "BlockStructure": [
+          2,
+          2
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "18",
+        "Name": "학과회의",
+        "Grade": 4,
+        "HoursPerWeek": 1,
+        "CourseType": "전선",
+        "ProfessorId": "3",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "",
+        "FixedRooms": [
+          "6"
+        ],
+        "UnavailableRooms": [],
+        "BlockStructure": [
+          1
+        ],
+        "IsFixed": true,
+        "FixedSlots": [
+          {
+            "Day": 2,
+            "Period": 4
+          }
+        ],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": [
+          "1",
+          "2",
+          "4",
+          "5",
+          "8",
+          "9",
+          "10",
+          "12",
+          "11",
+          "7",
+          "6"
+        ]
+      },
+      {
+        "Id": "20",
+        "Name": "소프트웨어공학",
+        "Grade": 5,
+        "HoursPerWeek": 3,
+        "CourseType": "전선",
+        "ProfessorId": "9",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "",
+        "FixedRooms": [
+          "2"
+        ],
+        "UnavailableRooms": [],
+        "BlockStructure": [
+          3
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "21",
+        "Name": "모바일 컴퓨팅과 응용",
+        "Grade": 5,
+        "HoursPerWeek": 3,
+        "CourseType": "전선",
+        "ProfessorId": "6",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "",
+        "FixedRooms": [
+          "2"
+        ],
+        "UnavailableRooms": [],
+        "BlockStructure": [
+          3
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "22",
+        "Name": "컴퓨터비전",
+        "Grade": 5,
+        "HoursPerWeek": 3,
+        "CourseType": "전선",
+        "ProfessorId": "5",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "",
+        "FixedRooms": [
+          "3"
+        ],
+        "UnavailableRooms": [],
+        "BlockStructure": [
+          3
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "25",
+        "Name": "부트캠프",
+        "Grade": 1,
+        "HoursPerWeek": 1,
+        "CourseType": "전선",
+        "ProfessorId": "",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "",
+        "FixedRooms": [],
+        "UnavailableRooms": [],
+        "BlockStructure": [
+          1
+        ],
+        "IsFixed": true,
+        "FixedSlots": [
+          {
+            "Day": 4,
+            "Period": 1
+          }
+        ],
+        "IsSchoolFixed": true,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "25-02",
+        "Name": "부트캠프",
+        "Grade": 1,
+        "HoursPerWeek": 1,
+        "CourseType": "전선",
+        "ProfessorId": "",
+        "ExpectedEnrollment": null,
+        "Section": 2,
+        "SectionLabel": "B",
+        "Department": "",
+        "FixedRooms": [],
+        "UnavailableRooms": [],
+        "BlockStructure": [
+          1
+        ],
+        "IsFixed": true,
+        "FixedSlots": [
+          {
+            "Day": 4,
+            "Period": 2
+          }
+        ],
+        "IsSchoolFixed": true,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "25-03",
+        "Name": "부트캠프",
+        "Grade": 1,
+        "HoursPerWeek": 1,
+        "CourseType": "전선",
+        "ProfessorId": "",
+        "ExpectedEnrollment": null,
+        "Section": 3,
+        "SectionLabel": "C",
+        "Department": "",
+        "FixedRooms": [],
+        "UnavailableRooms": [],
+        "BlockStructure": [
+          1
+        ],
+        "IsFixed": true,
+        "FixedSlots": [
+          {
+            "Day": 4,
+            "Period": 7
+          }
+        ],
+        "IsSchoolFixed": true,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "25-04",
+        "Name": "부트캠프",
+        "Grade": 1,
+        "HoursPerWeek": 1,
+        "CourseType": "전선",
+        "ProfessorId": "",
+        "ExpectedEnrollment": null,
+        "Section": 4,
+        "SectionLabel": "D",
+        "Department": "",
+        "FixedRooms": [],
+        "UnavailableRooms": [],
+        "BlockStructure": [
+          1
+        ],
+        "IsFixed": true,
+        "FixedSlots": [
+          {
+            "Day": 4,
+            "Period": 8
+          }
+        ],
+        "IsSchoolFixed": true,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "25-05",
+        "Name": "부트캠프",
+        "Grade": 1,
+        "HoursPerWeek": 1,
+        "CourseType": "전선",
+        "ProfessorId": "",
+        "ExpectedEnrollment": null,
+        "Section": 5,
+        "SectionLabel": "E",
+        "Department": "",
+        "FixedRooms": [],
+        "UnavailableRooms": [],
+        "BlockStructure": [
+          1
+        ],
+        "IsFixed": true,
+        "FixedSlots": [
+          {
+            "Day": 4,
+            "Period": 9
+          }
+        ],
+        "IsSchoolFixed": true,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "27",
+        "Name": "글로벌커뮤니케이션",
+        "Grade": 1,
+        "HoursPerWeek": 3,
+        "CourseType": "교양",
+        "ProfessorId": "16",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "",
+        "FixedRooms": [
+          "3"
+        ],
+        "UnavailableRooms": [],
+        "BlockStructure": [
+          1,
+          2
+        ],
+        "IsFixed": true,
+        "FixedSlots": [
+          {
+            "Day": 2,
+            "Period": 6
+          },
+          {
+            "Day": 3,
+            "Period": 3
+          },
+          {
+            "Day": 3,
+            "Period": 4
+          }
+        ],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "28",
+        "Name": "ROTC3",
+        "Grade": 1,
+        "HoursPerWeek": 3,
+        "CourseType": "전선",
+        "ProfessorId": "",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "",
+        "FixedRooms": [],
+        "UnavailableRooms": [],
+        "BlockStructure": [
+          3
+        ],
+        "IsFixed": true,
+        "FixedSlots": [
+          {
+            "Day": 4,
+            "Period": 6
+          },
+          {
+            "Day": 4,
+            "Period": 7
+          },
+          {
+            "Day": 4,
+            "Period": 8
+          }
+        ],
+        "IsSchoolFixed": true,
+        "SchoolFixedTargetGrade": 3,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "29",
+        "Name": "ROTC3",
+        "Grade": 1,
+        "HoursPerWeek": 2,
+        "CourseType": "전선",
+        "ProfessorId": "",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "",
+        "FixedRooms": [],
+        "UnavailableRooms": [],
+        "BlockStructure": [
+          2
+        ],
+        "IsFixed": true,
+        "FixedSlots": [
+          {
+            "Day": 1,
+            "Period": 1
+          },
+          {
+            "Day": 1,
+            "Period": 2
+          }
+        ],
+        "IsSchoolFixed": true,
+        "SchoolFixedTargetGrade": 3,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "30",
+        "Name": "ROTC4",
+        "Grade": 1,
+        "HoursPerWeek": 3,
+        "CourseType": "전선",
+        "ProfessorId": "",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "",
+        "FixedRooms": [],
+        "UnavailableRooms": [],
+        "BlockStructure": [
+          3
+        ],
+        "IsFixed": true,
+        "FixedSlots": [
+          {
+            "Day": 4,
+            "Period": 6
+          },
+          {
+            "Day": 4,
+            "Period": 7
+          },
+          {
+            "Day": 4,
+            "Period": 8
+          }
+        ],
+        "IsSchoolFixed": true,
+        "SchoolFixedTargetGrade": 4,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "31",
+        "Name": "ROTC4",
+        "Grade": 1,
+        "HoursPerWeek": 2,
+        "CourseType": "전선",
+        "ProfessorId": "",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "",
+        "FixedRooms": [],
+        "UnavailableRooms": [],
+        "BlockStructure": [
+          2
+        ],
+        "IsFixed": true,
+        "FixedSlots": [
+          {
+            "Day": 3,
+            "Period": 1
+          },
+          {
+            "Day": 3,
+            "Period": 2
+          }
+        ],
+        "IsSchoolFixed": true,
+        "SchoolFixedTargetGrade": 4,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "32",
+        "Name": "확률과통계1",
+        "Grade": 1,
+        "HoursPerWeek": 3,
+        "CourseType": "교양",
+        "ProfessorId": "13",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "",
+        "FixedRooms": [
+          "1"
+        ],
+        "UnavailableRooms": [],
+        "BlockStructure": [
+          1,
+          2
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "33",
+        "Name": "확률과통계2",
+        "Grade": 2,
+        "HoursPerWeek": 3,
+        "CourseType": "교양",
+        "ProfessorId": "13",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "",
+        "FixedRooms": [
+          "1"
+        ],
+        "UnavailableRooms": [],
+        "BlockStructure": [
+          1,
+          2
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      },
+      {
+        "Id": "34",
+        "Name": "자연언어처리 개론",
+        "Grade": 4,
+        "HoursPerWeek": 3,
+        "CourseType": "전선",
+        "ProfessorId": "7",
+        "ExpectedEnrollment": null,
+        "Section": 1,
+        "SectionLabel": "A",
+        "Department": "",
+        "FixedRooms": [
+          "1"
+        ],
+        "UnavailableRooms": [
+          "5"
+        ],
+        "BlockStructure": [
+          1,
+          2
+        ],
+        "IsFixed": false,
+        "FixedSlots": [],
+        "IsSchoolFixed": false,
+        "SchoolFixedTargetGrade": 0,
+        "CoteachProfs": []
+      }
+    ],
+    "Professors": [
+      {
+        "Id": "1",
+        "Name": "강유",
+        "UnavailableSlots": [
+          {
+            "Day": 0,
+            "Period": 1
+          },
+          {
+            "Day": 0,
+            "Period": 2
+          },
+          {
+            "Day": 0,
+            "Period": 3
+          },
+          {
+            "Day": 0,
+            "Period": 4
+          },
+          {
+            "Day": 4,
+            "Period": 6
+          },
+          {
+            "Day": 4,
+            "Period": 7
+          },
+          {
+            "Day": 4,
+            "Period": 8
+          },
+          {
+            "Day": 4,
+            "Period": 9
+          },
+          {
+            "Day": 0,
+            "Period": 6
+          },
+          {
+            "Day": 0,
+            "Period": 7
+          },
+          {
+            "Day": 0,
+            "Period": 8
+          },
+          {
+            "Day": 0,
+            "Period": 9
+          }
+        ],
+        "UnavailableRooms": []
+      },
+      {
+        "Id": "2",
+        "Name": "곽노준",
+        "UnavailableSlots": [
+          {
+            "Day": 4,
+            "Period": 6
+          },
+          {
+            "Day": 4,
+            "Period": 7
+          },
+          {
+            "Day": 4,
+            "Period": 8
+          },
+          {
+            "Day": 4,
+            "Period": 9
+          },
+          {
+            "Day": 2,
+            "Period": 6
+          },
+          {
+            "Day": 2,
+            "Period": 7
+          },
+          {
+            "Day": 2,
+            "Period": 8
+          },
+          {
+            "Day": 2,
+            "Period": 9
+          }
+        ],
+        "UnavailableRooms": []
+      },
+      {
+        "Id": "3",
+        "Name": "권가진",
+        "UnavailableSlots": [
+          {
+            "Day": 0,
+            "Period": 1
+          },
+          {
+            "Day": 0,
+            "Period": 2
+          },
+          {
+            "Day": 0,
+            "Period": 3
+          },
+          {
+            "Day": 0,
+            "Period": 4
+          },
+          {
+            "Day": 4,
+            "Period": 6
+          },
+          {
+            "Day": 4,
+            "Period": 8
+          },
+          {
+            "Day": 4,
+            "Period": 7
+          },
+          {
+            "Day": 4,
+            "Period": 9
+          }
+        ],
+        "UnavailableRooms": []
+      },
+      {
+        "Id": "4",
+        "Name": "권태경",
+        "UnavailableSlots": [],
+        "UnavailableRooms": []
+      },
+      {
+        "Id": "5",
+        "Name": "김건희",
+        "UnavailableSlots": [
+          {
+            "Day": 0,
+            "Period": 1
+          },
+          {
+            "Day": 0,
+            "Period": 2
+          },
+          {
+            "Day": 0,
+            "Period": 3
+          },
+          {
+            "Day": 0,
+            "Period": 4
+          },
+          {
+            "Day": 4,
+            "Period": 6
+          },
+          {
+            "Day": 4,
+            "Period": 7
+          },
+          {
+            "Day": 4,
+            "Period": 8
+          },
+          {
+            "Day": 4,
+            "Period": 9
+          }
+        ],
+        "UnavailableRooms": []
+      },
+      {
+        "Id": "6",
+        "Name": "김선",
+        "UnavailableSlots": [
+          {
+            "Day": 0,
+            "Period": 2
+          },
+          {
+            "Day": 0,
+            "Period": 1
+          },
+          {
+            "Day": 0,
+            "Period": 3
+          },
+          {
+            "Day": 0,
+            "Period": 4
+          },
+          {
+            "Day": 4,
+            "Period": 6
+          },
+          {
+            "Day": 4,
+            "Period": 7
+          },
+          {
+            "Day": 4,
+            "Period": 8
+          },
+          {
+            "Day": 4,
+            "Period": 9
+          }
+        ],
+        "UnavailableRooms": []
+      },
+      {
+        "Id": "7",
+        "Name": "김지홍",
+        "UnavailableSlots": [
+          {
+            "Day": 4,
+            "Period": 6
+          },
+          {
+            "Day": 4,
+            "Period": 7
+          },
+          {
+            "Day": 4,
+            "Period": 8
+          },
+          {
+            "Day": 4,
+            "Period": 9
+          }
+        ],
+        "UnavailableRooms": []
+      },
+      {
+        "Id": "8",
+        "Name": "김진수",
+        "UnavailableSlots": [
+          {
+            "Day": 0,
+            "Period": 1
+          },
+          {
+            "Day": 0,
+            "Period": 2
+          },
+          {
+            "Day": 0,
+            "Period": 3
+          },
+          {
+            "Day": 0,
+            "Period": 4
+          },
+          {
+            "Day": 0,
+            "Period": 6
+          },
+          {
+            "Day": 0,
+            "Period": 7
+          },
+          {
+            "Day": 0,
+            "Period": 8
+          },
+          {
+            "Day": 0,
+            "Period": 9
+          },
+          {
+            "Day": 2,
+            "Period": 1
+          },
+          {
+            "Day": 2,
+            "Period": 2
+          },
+          {
+            "Day": 2,
+            "Period": 3
+          },
+          {
+            "Day": 2,
+            "Period": 6
+          },
+          {
+            "Day": 2,
+            "Period": 8
+          },
+          {
+            "Day": 2,
+            "Period": 7
+          },
+          {
+            "Day": 2,
+            "Period": 9
+          },
+          {
+            "Day": 4,
+            "Period": 1
+          },
+          {
+            "Day": 4,
+            "Period": 2
+          },
+          {
+            "Day": 4,
+            "Period": 3
+          },
+          {
+            "Day": 4,
+            "Period": 4
+          },
+          {
+            "Day": 4,
+            "Period": 6
+          },
+          {
+            "Day": 4,
+            "Period": 7
+          },
+          {
+            "Day": 4,
+            "Period": 8
+          },
+          {
+            "Day": 4,
+            "Period": 9
+          }
+        ],
+        "UnavailableRooms": []
+      },
+      {
+        "Id": "9",
+        "Name": "김창순",
+        "UnavailableSlots": [
+          {
+            "Day": 0,
+            "Period": 6
+          },
+          {
+            "Day": 0,
+            "Period": 7
+          },
+          {
+            "Day": 0,
+            "Period": 8
+          },
+          {
+            "Day": 0,
+            "Period": 9
+          },
+          {
+            "Day": 1,
+            "Period": 9
+          },
+          {
+            "Day": 1,
+            "Period": 8
+          },
+          {
+            "Day": 1,
+            "Period": 7
+          },
+          {
+            "Day": 1,
+            "Period": 6
+          },
+          {
+            "Day": 2,
+            "Period": 6
+          },
+          {
+            "Day": 2,
+            "Period": 7
+          },
+          {
+            "Day": 2,
+            "Period": 8
+          },
+          {
+            "Day": 2,
+            "Period": 9
+          },
+          {
+            "Day": 3,
+            "Period": 9
+          },
+          {
+            "Day": 3,
+            "Period": 8
+          },
+          {
+            "Day": 3,
+            "Period": 7
+          },
+          {
+            "Day": 3,
+            "Period": 6
+          },
+          {
+            "Day": 4,
+            "Period": 7
+          },
+          {
+            "Day": 4,
+            "Period": 6
+          },
+          {
+            "Day": 4,
+            "Period": 9
+          },
+          {
+            "Day": 4,
+            "Period": 8
+          }
+        ],
+        "UnavailableRooms": []
+      },
+      {
+        "Id": "10",
+        "Name": "김태현",
+        "UnavailableSlots": [
+          {
+            "Day": 0,
+            "Period": 1
+          },
+          {
+            "Day": 0,
+            "Period": 2
+          },
+          {
+            "Day": 0,
+            "Period": 3
+          },
+          {
+            "Day": 0,
+            "Period": 4
+          },
+          {
+            "Day": 0,
+            "Period": 6
+          },
+          {
+            "Day": 0,
+            "Period": 7
+          },
+          {
+            "Day": 0,
+            "Period": 8
+          },
+          {
+            "Day": 0,
+            "Period": 9
+          }
+        ],
+        "UnavailableRooms": []
+      },
+      {
+        "Id": "11",
+        "Name": "민하오 추이(최민호)",
+        "UnavailableSlots": [
+          {
+            "Day": 4,
+            "Period": 1
+          },
+          {
+            "Day": 4,
+            "Period": 2
+          },
+          {
+            "Day": 4,
+            "Period": 3
+          },
+          {
+            "Day": 4,
+            "Period": 4
+          },
+          {
+            "Day": 4,
+            "Period": 6
+          },
+          {
+            "Day": 4,
+            "Period": 7
+          },
+          {
+            "Day": 4,
+            "Period": 8
+          },
+          {
+            "Day": 4,
+            "Period": 9
+          },
+          {
+            "Day": 3,
+            "Period": 1
+          },
+          {
+            "Day": 3,
+            "Period": 2
+          },
+          {
+            "Day": 3,
+            "Period": 3
+          },
+          {
+            "Day": 3,
+            "Period": 4
+          },
+          {
+            "Day": 1,
+            "Period": 1
+          },
+          {
+            "Day": 1,
+            "Period": 2
+          },
+          {
+            "Day": 1,
+            "Period": 3
+          },
+          {
+            "Day": 1,
+            "Period": 4
+          },
+          {
+            "Day": 0,
+            "Period": 4
+          },
+          {
+            "Day": 0,
+            "Period": 3
+          },
+          {
+            "Day": 0,
+            "Period": 1
+          },
+          {
+            "Day": 0,
+            "Period": 2
+          }
+        ],
+        "UnavailableRooms": []
+      },
+      {
+        "Id": "12",
+        "Name": "박경수",
+        "UnavailableSlots": [
+          {
+            "Day": 4,
+            "Period": 1
+          },
+          {
+            "Day": 4,
+            "Period": 2
+          },
+          {
+            "Day": 4,
+            "Period": 3
+          },
+          {
+            "Day": 4,
+            "Period": 4
+          },
+          {
+            "Day": 4,
+            "Period": 6
+          },
+          {
+            "Day": 4,
+            "Period": 7
+          },
+          {
+            "Day": 4,
+            "Period": 8
+          },
+          {
+            "Day": 4,
+            "Period": 9
+          }
+        ],
+        "UnavailableRooms": []
+      },
+      {
+        "Id": "13",
+        "Name": "박재식",
+        "UnavailableSlots": [
+          {
+            "Day": 0,
+            "Period": 4
+          },
+          {
+            "Day": 0,
+            "Period": 6
+          },
+          {
+            "Day": 0,
+            "Period": 7
+          },
+          {
+            "Day": 1,
+            "Period": 3
+          },
+          {
+            "Day": 1,
+            "Period": 2
+          },
+          {
+            "Day": 1,
+            "Period": 1
+          },
+          {
+            "Day": 2,
+            "Period": 7
+          },
+          {
+            "Day": 2,
+            "Period": 8
+          },
+          {
+            "Day": 2,
+            "Period": 9
+          },
+          {
+            "Day": 3,
+            "Period": 9
+          },
+          {
+            "Day": 3,
+            "Period": 8
+          },
+          {
+            "Day": 3,
+            "Period": 7
+          },
+          {
+            "Day": 3,
+            "Period": 6
+          },
+          {
+            "Day": 3,
+            "Period": 4
+          },
+          {
+            "Day": 3,
+            "Period": 3
+          },
+          {
+            "Day": 3,
+            "Period": 2
+          },
+          {
+            "Day": 3,
+            "Period": 1
+          },
+          {
+            "Day": 4,
+            "Period": 1
+          },
+          {
+            "Day": 4,
+            "Period": 2
+          },
+          {
+            "Day": 4,
+            "Period": 3
+          },
+          {
+            "Day": 4,
+            "Period": 4
+          },
+          {
+            "Day": 4,
+            "Period": 6
+          },
+          {
+            "Day": 4,
+            "Period": 7
+          },
+          {
+            "Day": 4,
+            "Period": 8
+          },
+          {
+            "Day": 4,
+            "Period": 9
+          }
+        ],
+        "UnavailableRooms": []
+      },
+      {
+        "Id": "14",
+        "Name": "서봉원",
+        "UnavailableSlots": [
+          {
+            "Day": 0,
+            "Period": 1
+          },
+          {
+            "Day": 0,
+            "Period": 2
+          },
+          {
+            "Day": 0,
+            "Period": 3
+          },
+          {
+            "Day": 0,
+            "Period": 4
+          },
+          {
+            "Day": 0,
+            "Period": 6
+          },
+          {
+            "Day": 0,
+            "Period": 7
+          },
+          {
+            "Day": 0,
+            "Period": 8
+          },
+          {
+            "Day": 0,
+            "Period": 9
+          },
+          {
+            "Day": 2,
+            "Period": 1
+          },
+          {
+            "Day": 2,
+            "Period": 2
+          },
+          {
+            "Day": 2,
+            "Period": 3
+          },
+          {
+            "Day": 2,
+            "Period": 4
+          },
+          {
+            "Day": 2,
+            "Period": 6
+          },
+          {
+            "Day": 2,
+            "Period": 7
+          },
+          {
+            "Day": 2,
+            "Period": 8
+          },
+          {
+            "Day": 2,
+            "Period": 9
+          },
+          {
+            "Day": 4,
+            "Period": 1
+          },
+          {
+            "Day": 4,
+            "Period": 3
+          },
+          {
+            "Day": 4,
+            "Period": 4
+          },
+          {
+            "Day": 4,
+            "Period": 2
+          },
+          {
+            "Day": 4,
+            "Period": 6
+          },
+          {
+            "Day": 4,
+            "Period": 7
+          },
+          {
+            "Day": 4,
+            "Period": 8
+          },
+          {
+            "Day": 4,
+            "Period": 9
+          }
+        ],
+        "UnavailableRooms": []
+      },
+      {
+        "Id": "15",
+        "Name": "서진욱",
+        "UnavailableSlots": [],
+        "UnavailableRooms": []
+      },
+      {
+        "Id": "16",
+        "Name": "송용수",
+        "UnavailableSlots": [],
+        "UnavailableRooms": []
+      },
+      {
+        "Id": "17",
+        "Name": "송현오",
+        "UnavailableSlots": [],
+        "UnavailableRooms": []
+      }
+    ],
+    "Rooms": [
+      {
+        "Id": "1",
+        "Name": "공학관 201호",
+        "IsLab": false,
+        "Capacity": 70,
+        "IsImportedFromExcel": true
+      },
+      {
+        "Id": "2",
+        "Name": "공학관 202호",
+        "IsLab": false,
+        "Capacity": 42,
+        "IsImportedFromExcel": true
+      },
+      {
+        "Id": "3",
+        "Name": "컴퓨터실습실 1",
+        "IsLab": true,
+        "Capacity": 30,
+        "IsImportedFromExcel": true
+      },
+      {
+        "Id": "4",
+        "Name": "컴퓨터실습실 2",
+        "IsLab": true,
+        "Capacity": 64,
+        "IsImportedFromExcel": true
+      },
+      {
+        "Id": "5",
+        "Name": "소회의실 101호",
+        "IsLab": false,
+        "Capacity": 4,
+        "IsImportedFromExcel": true
+      },
+      {
+        "Id": "6",
+        "Name": "컴퓨터실습실 3",
+        "IsLab": true,
+        "Capacity": 48,
+        "IsImportedFromExcel": true
+      },
+      {
+        "Id": "7",
+        "Name": "정보관 301호",
+        "IsLab": true,
+        "Capacity": 64,
+        "IsImportedFromExcel": true
+      },
+      {
+        "Id": "8",
+        "Name": "정보관 302호",
+        "IsLab": true,
+        "Capacity": 44,
+        "IsImportedFromExcel": true
+      },
+      {
+        "Id": "9",
+        "Name": "정보관 303호",
+        "IsLab": true,
+        "Capacity": 42,
+        "IsImportedFromExcel": true
+      }
+    ],
+    "CrossGroups": [
+      {
+        "Id": "X002",
+        "BaseIds": [
+          "7",
+          "9"
+        ]
+      },
+      {
+        "Id": "X003",
+        "BaseIds": [
+          "4",
+          "5"
+        ]
+      }
+    ],
+    "RetakeScenarios": [],
+    "SchedulePolicy": {
+      "LunchMode": 2
+    }
+  }
+}

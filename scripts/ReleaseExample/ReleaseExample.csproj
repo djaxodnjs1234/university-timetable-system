@@ -6,6 +6,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="example-seed.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\Shared\TimetableScheduler.ViewModel\TimetableScheduler.ViewModel.csproj" />
   </ItemGroup>
 </Project>

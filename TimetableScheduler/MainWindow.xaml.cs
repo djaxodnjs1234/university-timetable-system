@@ -74,16 +74,27 @@ public sealed partial class MainWindow : Window
         RootFrame.Loaded -= RootFrame_Loaded;
         try
         {
-            if (SchoolOnboardingSettings.IsCompleted)
-                return;
-
-            var dialog = new SchoolOnboardingDialog { XamlRoot = RootFrame.XamlRoot };
-            await dialog.ShowAsync();
-            RefreshSchoolIdentity();
+            if (!SchoolOnboardingSettings.IsCompleted)
+            {
+                var dialog = new SchoolOnboardingDialog { XamlRoot = RootFrame.XamlRoot };
+                await dialog.ShowAsync();
+                RefreshSchoolIdentity();
+            }
         }
         catch (Exception ex)
         {
             App.ReportUnhandledException(ex, "운영 정보 입력 화면 오류");
+        }
+
+        // The usage tutorial starts only after the school dialog has closed, so the two never overlap.
+        try
+        {
+            if (TutorialDialog.IsDue())
+                await TutorialDialog.RunAsync(RootFrame.XamlRoot);
+        }
+        catch (Exception ex)
+        {
+            App.ReportUnhandledException(ex, "사용법 안내 오류");
         }
     }
 

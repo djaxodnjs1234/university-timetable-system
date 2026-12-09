@@ -31,6 +31,8 @@ public sealed partial class SqliteRepository
         SHA256.HashData(Encoding.UTF8.GetBytes(SqliteSchema.TimetableAssignmentSlotsV13)));
     private const int SchoolOnboardingSettingsVersion = 14;
     private const int SchoolContactSettingsVersion = 15;
+    private const int FirstRunGuideVersion = 16;
+    private const int LatestSchemaVersion = FirstRunGuideVersion;
     private const int SnapshotSchemaVersion = 1;
     private const string LegacyProjectId = ProjectScope.LegacyProjectId;
     private const string LegacyDepartmentId = "legacy-department";
@@ -74,13 +76,17 @@ public sealed partial class SqliteRepository
 
     public void EnsureCreated()
     {
+        // Only a database created right now belongs to a new user; every older database is an
+        // existing user's and never gets the first-run example (see MigrateFirstRunGuide).
+        var isNewDatabase = !File.Exists(DbPath) || new FileInfo(DbPath).Length == 0;
         if (IsUnifiedSchemaApplied())
         {
             var requiresActivityCategoryMigration = NeedsMigration(SavedTimetableActivityCategoriesVersion);
             var requiresAssignmentSlotsMigration = NeedsMigration(TimetableAssignmentSlotsVersion);
             var requiresSchoolOnboardingSettingsMigration = NeedsMigration(SchoolOnboardingSettingsVersion);
             var requiresSchoolContactSettingsMigration = NeedsMigration(SchoolContactSettingsVersion);
-            if (requiresActivityCategoryMigration || requiresAssignmentSlotsMigration || requiresSchoolOnboardingSettingsMigration || requiresSchoolContactSettingsMigration)
+            var requiresFirstRunGuideMigration = NeedsMigration(FirstRunGuideVersion);
+            if (requiresActivityCategoryMigration || requiresAssignmentSlotsMigration || requiresSchoolOnboardingSettingsMigration || requiresSchoolContactSettingsMigration || requiresFirstRunGuideMigration)
                 LastMigrationBackupPath = CreatePreMigrationBackup();
             using var current = Open();
             current.Execute("PRAGMA journal_mode = WAL");
@@ -93,6 +99,8 @@ public sealed partial class SqliteRepository
                 MigrateSchoolOnboardingSettings(current);
             if (requiresSchoolContactSettingsMigration)
                 MigrateSchoolContactSettings(current);
+            if (requiresFirstRunGuideMigration)
+                MigrateFirstRunGuide(current, isNewDatabase: false);
             ValidateUnifiedSchema(current);
             return;
         }
@@ -153,6 +161,7 @@ public sealed partial class SqliteRepository
         MigrateTimetableAssignmentSlots(unified);
         MigrateSchoolOnboardingSettings(unified);
         MigrateSchoolContactSettings(unified);
+        MigrateFirstRunGuide(unified, isNewDatabase);
         ValidateUnifiedSchema(unified);
     }
 
@@ -1032,6 +1041,47 @@ public sealed partial class SqliteRepository
             tx.Rollback();
             throw;
         }
+    }
+
+    private static void MigrateFirstRunGuide(SqliteConnection conn, bool isNewDatabase)
+    {
+        if (IsMigrationApplied(conn, FirstRunGuideVersion))
+            return;
+
+        using var tx = conn.BeginTransaction();
+        try
+        {
+            conn.Execute(SqliteSchema.FirstRunGuideV16, transaction: tx);
+            conn.Execute("INSERT OR IGNORE INTO AppSettings (Id) VALUES (1)", transaction: tx);
+            conn.Execute("UPDATE AppSettings SET ExampleProjectState = @State WHERE Id = 1",
+                new { State = isNewDatabase ? FirstRunGuideStates.ExamplePending : FirstRunGuideStates.ExampleNotNeeded }, tx);
+            conn.Execute(@"INSERT INTO SchemaMigrations(Version,Name,Checksum,AppliedAt,AppVersion)
+                           VALUES(@Version,'first-run-guide','v16-first-run-guide',@AppliedAt,NULL)",
+                new { Version = FirstRunGuideVersion, AppliedAt = DateTime.UtcNow.ToString("O") }, tx);
+            tx.Commit();
+        }
+        catch
+        {
+            tx.Rollback();
+            throw;
+        }
+    }
+
+    public FirstRunGuideRecord LoadFirstRunGuide()
+    {
+        using var conn = Open();
+        var row = conn.QueryFirstOrDefault<dynamic>("SELECT ExampleProjectState, TutorialState FROM AppSettings WHERE Id = 1");
+        return row is null ? new FirstRunGuideRecord(null, null)
+            : new FirstRunGuideRecord((string?)row.ExampleProjectState, (string?)row.TutorialState);
+    }
+
+    public void SaveTutorialState(string state)
+    {
+        if (state is not (FirstRunGuideStates.TutorialCompleted or FirstRunGuideStates.TutorialSkipped))
+            throw new ArgumentOutOfRangeException(nameof(state), state, "Unknown tutorial state.");
+        using var conn = Open();
+        conn.Execute(@"INSERT INTO AppSettings (Id, TutorialState) VALUES (1, @State)
+                       ON CONFLICT(Id) DO UPDATE SET TutorialState = excluded.TutorialState", new { State = state });
     }
 
     private static void MigrateSchedulingRunPersistence(SqliteConnection conn)

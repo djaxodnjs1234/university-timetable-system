@@ -11,6 +11,17 @@ public sealed record AppData(
 {
     public SchedulePolicy SchedulePolicy { get; init; } = SchedulePolicy.Default;
 
+    /// <summary>Deep copy of all input entities; the immutable schedule policy is shared.</summary>
+    public AppData DeepCopy() => new(
+        Courses.Select(course => course.Clone()).ToList(),
+        Professors.Select(professor => professor.Clone()).ToList(),
+        Rooms.Select(room => room.Clone()).ToList(),
+        CrossGroups.Select(group => group.Clone()).ToList(),
+        RetakeScenarios.Select(scenario => scenario.Clone()).ToList())
+    {
+        SchedulePolicy = SchedulePolicy,
+    };
+
     public static AppData Empty() => new(
         new List<Course>(),
         new List<Professor>(),

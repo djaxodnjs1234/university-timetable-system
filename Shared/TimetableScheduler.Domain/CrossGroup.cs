@@ -5,4 +5,6 @@ public class CrossGroup
     public string Id { get; set; } = "";
 
     public List<string> BaseIds { get; set; } = new();
+
+    public CrossGroup Clone() => new() { Id = Id, BaseIds = new List<string>(BaseIds) };
 }

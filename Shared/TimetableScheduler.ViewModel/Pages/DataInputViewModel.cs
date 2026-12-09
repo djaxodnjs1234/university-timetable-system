@@ -665,7 +665,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         var savedProfessor = _workspace.Professors.FirstOrDefault(professor => professor.Id == item.Professor.Id);
         if (savedProfessor == null) return;
 
-        item.Professor = CloneProfessor(savedProfessor);
+        item.Professor = savedProfessor.Clone();
         item.IsEditing = false;
     }
 
@@ -703,7 +703,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         var savedRoom = _workspace.Rooms.FirstOrDefault(room => room.Id == item.Room.Id);
         if (savedRoom == null) return;
 
-        item.Room = CloneRoom(savedRoom);
+        item.Room = savedRoom.Clone();
         item.IsEditing = false;
     }
 
@@ -795,13 +795,13 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         var savedSections = _workspace.Courses
             .Where(course => DomainHelpers.BaseId(course.Id) == item.BaseId)
             .OrderBy(course => course.Section)
-            .Select(CloneCourse)
+            .Select(course => course.Clone())
             .ToList();
         if (savedSections.Count == 0) return;
 
         item.Sections = savedSections;
         item.FixedSlotEditor = FixedSlotEditorViewModel.Build(
-            item, savedSections[0].IsFixed, _workspace.SchedulePolicy);
+            item.Sections, savedSections[0].IsFixed, _workspace.SchedulePolicy);
         item.IsEditing = false;
     }
 
@@ -1511,7 +1511,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
 
         foreach (var g in byBase)
         {
-            var sections = g.OrderBy(c => c.Section).Select(CloneCourse).ToList();
+            var sections = g.OrderBy(c => c.Section).Select(course => course.Clone()).ToList();
 
             NormalizeSchoolFixedFields(sections);
             PromoteMissingSharedValues(sections);
@@ -1548,7 +1548,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
                 Sections = sections,
             };
             item.FixedSlotEditor = FixedSlotEditorViewModel.Build(
-                item, rep.IsFixed, _workspace.SchedulePolicy);
+                item.Sections, rep.IsFixed, _workspace.SchedulePolicy);
             CourseGroups.Add(item);
         }
     }
@@ -1590,44 +1590,6 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     private static string? FirstNonEmpty(IEnumerable<string> values) =>
         values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value));
 
-    private static Course CloneCourse(Course src) => new()
-    {
-        Id = src.Id,
-        Name = src.Name,
-        Grade = src.Grade,
-        HoursPerWeek = src.HoursPerWeek,
-        CourseType = src.CourseType,
-        ProfessorId = src.ProfessorId,
-        ExpectedEnrollment = src.ExpectedEnrollment,
-        Section = src.Section,
-        Department = src.Department,
-        FixedRooms = new List<string>(src.FixedRooms),
-        UnavailableRooms = new List<string>(src.UnavailableRooms),
-        BlockStructure = new List<int>(src.BlockStructure),
-        IsFixed = src.IsFixed,
-        FixedSlots = new List<TimeSlot>(src.FixedSlots),
-        IsSchoolFixed = src.IsSchoolFixed,
-        SchoolFixedTargetGrade = src.SchoolFixedTargetGrade,
-        CoteachProfs = new List<string>(src.CoteachProfs),
-    };
-
-    private static Professor CloneProfessor(Professor src) => new()
-    {
-        Id = src.Id,
-        Name = src.Name,
-        UnavailableSlots = new List<TimeSlot>(src.UnavailableSlots),
-        UnavailableRooms = new List<string>(),
-    };
-
-    private static Room CloneRoom(Room src) => new()
-    {
-        Id = src.Id,
-        Name = src.Name,
-        IsLab = src.IsLab,
-        Capacity = src.Capacity,
-        IsImportedFromExcel = src.IsImportedFromExcel,
-    };
-
     private void RebuildProfessorItems()
     {
         ProfessorItems.Clear();
@@ -1639,7 +1601,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
 
         foreach (var prof in _workspace.Professors.OrderBy(p => SortNumericFirst(p.Id)))
         {
-            var editProf = CloneProfessor(prof);
+            var editProf = prof.Clone();
             ProfessorItems.Add(new ProfessorItem
             {
                 Professor = editProf,
@@ -1661,7 +1623,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
 
         foreach (var room in _workspace.Rooms.OrderBy(r => SortNumericFirst(r.Id)))
         {
-            var editRoom = CloneRoom(room);
+            var editRoom = room.Clone();
             editRoom.IsImportedFromExcel = room.IsImportedFromExcel || importedRoomIds.Contains(room.Id);
             RoomItems.Add(new RoomItem
             {
@@ -1983,7 +1945,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         }
         NormalizeSchoolFixedFields(item.Sections);
         item.FixedSlotEditor = FixedSlotEditorViewModel.Build(
-            item, rep.IsFixed, _workspace.SchedulePolicy);
+            item.Sections, rep.IsFixed, _workspace.SchedulePolicy);
     }
 
     private static void NormalizeSchoolFixedFields(IEnumerable<Course> courses)
@@ -2366,19 +2328,8 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     {
         _backBaselineWorkspace = _workspace;
         _backBaselineRevision = _workspace.Revision;
-        _backBaselineSnapshot = CloneSnapshot(snapshot);
+        _backBaselineSnapshot = snapshot.DeepCopy();
     }
-
-    private static AppData CloneSnapshot(AppData snapshot) => new(
-        snapshot.Courses.Select(CloneCourse).ToList(),
-        snapshot.Professors.Select(CloneProfessor).ToList(),
-        snapshot.Rooms.Select(CloneRoom).ToList(),
-        snapshot.CrossGroups.Select(group => new CrossGroup { Id = group.Id, BaseIds = group.BaseIds.ToList() }).ToList(),
-        snapshot.RetakeScenarios.Select(scenario => new RetakeScenario
-        {
-            CurrentGrade = scenario.CurrentGrade,
-            RetakeBaseId = scenario.RetakeBaseId,
-        }).ToList());
 
     private static string SnapshotKey(AppData snapshot)
     {

@@ -11,7 +11,8 @@ $releaseName = "TIMETABLE-AI-$releaseVersion-win-x64"
 $releaseRoot = [System.IO.Path]::GetFullPath($OutputDirectory)
 $releaseStaging = Join-Path $releaseRoot ($releaseName + '-' + [Guid]::NewGuid().ToString('N'))
 $releaseExample = Join-Path $releaseRepository 'docs\examples\2026-1학기_예시프로젝트.db'
-$releaseManual = Join-Path $releaseRepository 'output\pdf\TIMETABLE_AI_개발활동증빙_및_사용설명서_2026년1학기.pdf'
+$releaseManual = Join-Path $releaseRepository 'output\pdf\TIMETABLE_AI_사용설명서.pdf'
+& (Join-Path $PSScriptRoot 'build-manual.ps1') -Output $releaseManual
 foreach ($releaseRequiredFile in @($releaseExample, $releaseManual)) {
     if (-not (Test-Path -LiteralPath $releaseRequiredFile -PathType Leaf)) {
         throw "Required release content is missing: $releaseRequiredFile"
@@ -20,17 +21,16 @@ foreach ($releaseRequiredFile in @($releaseExample, $releaseManual)) {
 
 dotnet test $releaseTests -c Release --logger 'console;verbosity=minimal'
 if ($LASTEXITCODE -ne 0) { throw 'Release tests failed.' }
-dotnet run --project (Join-Path $PSScriptRoot 'ReleaseExample\ReleaseExample.csproj') -c Release -- --verify $releaseExample
+$releaseExampleProject = Join-Path $PSScriptRoot 'ReleaseExample\ReleaseExample.csproj'
+dotnet run --project $releaseExampleProject -c Release -- --create $releaseExample
+if ($LASTEXITCODE -ne 0) { throw 'Release example creation failed.' }
+dotnet run --project $releaseExampleProject -c Release -- --verify $releaseExample
 if ($LASTEXITCODE -ne 0) { throw 'Release example verification failed.' }
 dotnet publish $releaseProject -c Release -p:Platform=x64 -p:RuntimeIdentifiers=win-x64 -p:PublishProfile=win-x64 -o $releaseStaging
 if ($LASTEXITCODE -ne 0) { throw 'Release publish failed.' }
 Copy-Item -LiteralPath (Join-Path $releaseRepository 'docs\user-guide.md') -Destination (Join-Path $releaseStaging '사용안내.md')
 Copy-Item -LiteralPath (Join-Path $releaseRepository 'docs\install-guide.txt') -Destination (Join-Path $releaseStaging '먼저 읽어주세요.txt')
 Copy-Item -LiteralPath $releaseManual -Destination (Join-Path $releaseStaging '사용설명서.pdf')
-$releaseExampleDirectory = Join-Path $releaseStaging '예시'
-New-Item -ItemType Directory -Path $releaseExampleDirectory -Force | Out-Null
-Copy-Item -LiteralPath $releaseExample -Destination $releaseExampleDirectory
-
 # Keep Microsoft's installer intact and verify its publisher before redistribution.
 $releasePrerequisiteCache = Join-Path $releaseRoot 'prerequisites'
 New-Item -ItemType Directory -Path $releasePrerequisiteCache -Force | Out-Null
@@ -42,14 +42,21 @@ $releaseSignature = Get-AuthenticodeSignature -LiteralPath $releasePrerequisite
 if ($releaseSignature.Status -ne 'Valid' -or $releaseSignature.SignerCertificate.Subject -notmatch '(^|,\s*)O=Microsoft Corporation(,|$)') {
     throw 'The Visual C++ installer does not have a valid Microsoft signature.'
 }
-$releasePrerequisiteDirectory = Join-Path $releaseStaging '필수설치'
-New-Item -ItemType Directory -Path $releasePrerequisiteDirectory -Force | Out-Null
-Copy-Item -LiteralPath $releasePrerequisite -Destination $releasePrerequisiteDirectory
 & (Join-Path $PSScriptRoot 'copy-release-licenses.ps1') -AssetsFile (Join-Path $releaseRepository 'TimetableScheduler\obj\project.assets.json') -Destination (Join-Path $releaseStaging 'ThirdPartyLicenses')
-$releaseZip = Join-Path $releaseRoot ($releaseName + '.zip')
-Compress-Archive -Path (Join-Path $releaseStaging '*') -DestinationPath $releaseZip -Force
-$releaseChecksum = (Get-FileHash -LiteralPath $releaseZip -Algorithm SHA256).Hash.ToLowerInvariant()
-[System.IO.File]::WriteAllText(($releaseZip + '.sha256'), "$releaseChecksum  $releaseName.zip`n", [System.Text.Encoding]::ASCII)
-Write-Output "Release ZIP: $releaseZip"
+# Package the verified publish output into one Setup.exe with Inno Setup (ISCC). Not code-signed.
+$releaseCompiler = @(
+    $env:ISCC_PATH,
+    (Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe'),
+    (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'),
+    (Join-Path $env:ProgramFiles 'Inno Setup 6\ISCC.exe')
+) | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
+if (-not $releaseCompiler) { throw 'ISCC.exe (Inno Setup 6) was not found. Install it or set ISCC_PATH.' }
+$releaseSetupName = "TIMETABLE-AI-$releaseVersion-Setup-x64"
+& $releaseCompiler "/DAppVersion=$releaseVersion" "/DSourceDir=$releaseStaging" "/DPrerequisite=$releasePrerequisite" "/DOutputDir=$releaseRoot" (Join-Path $releaseRepository 'installer\TimetableScheduler.iss')
+if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compilation failed.' }
+$releaseSetup = Join-Path $releaseRoot ($releaseSetupName + '.exe')
+$releaseChecksum = (Get-FileHash -LiteralPath $releaseSetup -Algorithm SHA256).Hash.ToLowerInvariant()
+[System.IO.File]::WriteAllText(($releaseSetup + '.sha256'), "$releaseChecksum  $releaseSetupName.exe`n", [System.Text.Encoding]::ASCII)
+Write-Output "Setup: $releaseSetup"
 Write-Output "SHA-256: $releaseChecksum"
-Write-Output 'Before distribution, complete the real-PC acceptance checks in the implementation plan.'
+Write-Output 'The installer is not code-signed. Run the install/update/uninstall checks in docs/release.md before distribution.'

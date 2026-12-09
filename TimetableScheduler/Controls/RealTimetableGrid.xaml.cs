@@ -1488,9 +1488,6 @@ public sealed partial class RealTimetableGrid : UserControl
     private void OnConflictConnectorLayoutUpdated(object? sender, object e) =>
         QueueConflictConnectorRedraw();
 
-    public void RefreshConflictConnectors() =>
-        QueueConflictConnectorRedraw(force: true);
-
     private void QueueConflictConnectorRedraw(bool force = false)
     {
         if (_conflictConnectorCanvas == null)

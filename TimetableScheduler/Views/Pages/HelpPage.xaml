@@ -9,9 +9,19 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <c:PageHeader
-            Eyebrow="지원"
-            Title="도움말" />
+        <Grid ColumnSpacing="{StaticResource Space16}">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <c:PageHeader
+                Eyebrow="지원"
+                Title="도움말" />
+            <Button
+                x:Name="ReplayTutorialButton"
+                Grid.Column="1"
+                Content="사용법 안내 다시 보기"
+                Style="{StaticResource HeaderActionButtonStyle}"
+                VerticalAlignment="Center"
+                Click="ReplayTutorialButton_Click" />
+        </Grid>
 
         <Grid Grid.Row="1" ColumnSpacing="{StaticResource Space16}">
             <Grid.ColumnDefinitions>

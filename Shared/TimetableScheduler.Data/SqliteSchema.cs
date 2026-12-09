@@ -378,6 +378,13 @@ ALTER TABLE AppSettings ADD COLUMN SchoolName TEXT NULL;
 ALTER TABLE AppSettings ADD COLUMN ContactPersonName TEXT NULL;
 ";
 
+    // First-run state per user database: whether the bundled example project still has to be
+    // added (see FirstRunGuideStates) and whether the usage tutorial was completed or skipped.
+    public const string FirstRunGuideV16 = @"
+ALTER TABLE AppSettings ADD COLUMN ExampleProjectState TEXT NULL;
+ALTER TABLE AppSettings ADD COLUMN TutorialState TEXT NULL;
+";
+
     public const string ProjectScopedStorage = @"
 CREATE TABLE IF NOT EXISTS ProjectCrossGroups (
     ProjectId   TEXT NOT NULL,

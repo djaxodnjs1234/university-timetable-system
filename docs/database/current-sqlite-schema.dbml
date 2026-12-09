@@ -135,6 +135,8 @@ Table AppSettings {
   SchoolOnboardingCompleted integer
   SchoolName text
   ContactPersonName text
+  ExampleProjectState text
+  TutorialState text
 }
 Table SchedulingRuns {
   Id text

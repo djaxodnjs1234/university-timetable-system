@@ -44,7 +44,7 @@ public sealed partial class HelpPage : Page
             [
                 "시간표 준비에서 체크리스트 항목을 모두 완료합니다.",
                 "자동 편성 설정에서 후보 수, 제한 시간, 선호 조건과 수동 Cross를 정합니다.",
-                "‘생성 시작’을 누르면 진행률과 생성된 후보 수가 실시간으로 표시됩니다.",
+                "‘자동 편성 시작’을 누르면 진행률과 생성된 후보 수가 실시간으로 표시됩니다.",
             ],
             "체크리스트가 모두 완료되기 전에는 자동 편성 설정으로 이동할 수 없습니다."),
 
@@ -124,6 +124,18 @@ public sealed partial class HelpPage : Page
 
     private void HelpTopicListView_SelectionChanged(object sender, SelectionChangedEventArgs e) =>
         RenderSelectedTopic();
+
+    private async void ReplayTutorialButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            await TimetableScheduler.Dialogs.TutorialDialog.RunAsync(XamlRoot);
+        }
+        catch (Exception ex)
+        {
+            App.ReportUnhandledException(ex, "사용법 안내 오류");
+        }
+    }
 
     private void RenderSelectedTopic()
     {

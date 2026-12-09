@@ -1,0 +1,25 @@
+# Data
+
+## Location
+
+- User database: `%LOCALAPPDATA%\TimetableScheduler\data\timetable.db` (SQLite, WAL). Outside the install folder, so
+  install, update and uninstall never touch it. `TIMETABLE_DATA_DIRECTORY` overrides the folder (tests, QA).
+- First start copies a legacy DB (`<app>\data\timetable.db`, then `Documents\TIMETABLE AI\timetable.db`) if the new
+  location is empty; originals are never deleted.
+- Schema: `Shared/TimetableScheduler.Data/SqliteSchema.cs`; documented in `docs/database/current-sqlite-schema.dbml`.
+  Current version: 16. Migrations are additive; a backup is written before migrating an existing DB.
+  A DB (or backup) newer than the app's version is refused.
+
+## Project transfer
+
+`SqliteRepository.ExportProject` / `ImportProject` (`SqliteProjectTransfer.cs`): import stages a copy of the source
+file and runs in one transaction; the source is never modified; a same-name project gets ` (1)`, ` (2)`.
+
+## First-run example and tutorial
+
+`AppSettings.ExampleProjectState`: `PENDING` (DB created by this start) → `DONE` after the bundled example is
+imported in the same transaction; `NOT_NEEDED` for every DB that existed before v16. The decision never depends on
+project count, and deleting the example does not bring it back. `AppSettings.TutorialState`: `COMPLETED`/`SKIPPED`;
+empty means the tutorial is still due. Bundled file: `Examples\example-project.db` (from
+`docs/examples/2026-1학기_예시프로젝트.db`), treated as read-only.
+Example content and sources: `docs/example-sources.md`.

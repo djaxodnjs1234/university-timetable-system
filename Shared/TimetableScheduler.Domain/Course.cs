@@ -38,4 +38,26 @@ public class Course
     public int SchoolFixedTargetGrade { get; set; }
 
     public List<string> CoteachProfs { get; set; } = new();
+
+    /// <summary>Deep copy: every list is a new instance.</summary>
+    public Course Clone() => new()
+    {
+        Id = Id,
+        Name = Name,
+        Grade = Grade,
+        HoursPerWeek = HoursPerWeek,
+        CourseType = CourseType,
+        ProfessorId = ProfessorId,
+        ExpectedEnrollment = ExpectedEnrollment,
+        Section = Section,
+        Department = Department,
+        FixedRooms = new List<string>(FixedRooms),
+        UnavailableRooms = new List<string>(UnavailableRooms),
+        BlockStructure = new List<int>(BlockStructure),
+        IsFixed = IsFixed,
+        FixedSlots = new List<TimeSlot>(FixedSlots),
+        IsSchoolFixed = IsSchoolFixed,
+        SchoolFixedTargetGrade = SchoolFixedTargetGrade,
+        CoteachProfs = new List<string>(CoteachProfs),
+    };
 }

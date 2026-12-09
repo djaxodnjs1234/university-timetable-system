@@ -4,7 +4,7 @@ namespace TimetableScheduler.Services;
 
 public static class AppDiagnostics
 {
-    public static string Version => typeof(App).Assembly.GetName().Version?.ToString(3) ?? "1.1.0";
+    public static string Version => typeof(App).Assembly.GetName().Version?.ToString(3) ?? "1.2.0";
     public static string DirectoryPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TimetableScheduler", "logs");
 

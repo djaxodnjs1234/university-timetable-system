@@ -102,8 +102,10 @@ public static class ConflictDetector
                 distinctAssignments));
         }
 
-        // HC-02: same professor at two different courses at same (day, period)
-        var profSlots = new Dictionary<(string Pid, int Day, int Period), HashSet<string>>();
+        // HC-02: same professor at two different courses at same (day, period).
+        // Courses, not assignment rows, are compared: a course held in several rooms at once
+        // (multi-room, HC-14) can be stored as one row per room and is still one class for its professors.
+        var profSlots = new Dictionary<(string Pid, int Day, int Period), HashSet<Course>>();
         foreach (var (a, c) in resolved)
         {
             if (c == null) continue;
@@ -111,8 +113,8 @@ public static class ConflictDetector
             {
                 var key = (pid, a.Day, a.Period);
                 if (!profSlots.TryGetValue(key, out var set))
-                    profSlots[key] = set = new HashSet<string>();
-                set.Add(AssignmentConflictIdentity(a));
+                    profSlots[key] = set = new HashSet<Course>(ReferenceEqualityComparer.Instance);
+                set.Add(c);
             }
         }
 
@@ -166,13 +168,15 @@ public static class ConflictDetector
                     markerAssignments));
             }
         }
-        foreach (var ((pid, d, p), assignmentIds) in profSlots)
+        foreach (var ((pid, d, p), slotCourses) in profSlots)
         {
-            if (assignmentIds.Count <= 1) continue;
-            var conflictAssignments = assignment
-                .Where(a => a.Day == d
-                    && a.Period == p
-                    && assignmentIds.Contains(AssignmentConflictIdentity(a)))
+            if (slotCourses.Count <= 1) continue;
+            var conflictAssignments = resolved
+                .Where(row => row.Assignment.Day == d
+                    && row.Assignment.Period == p
+                    && row.Course != null
+                    && slotCourses.Contains(row.Course))
+                .Select(row => row.Assignment)
                 .ToList();
             var labels = conflictAssignments
                 .Select(a => ResolveCourseForAssignment(a, courses)?.Name ?? a.CourseId);

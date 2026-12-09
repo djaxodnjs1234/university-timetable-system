@@ -6,7 +6,7 @@
 *.userosscache
 *.sln.docstates
 
-# .NET / MSBuild build output
+# .NET / MSBuild build output (also holds legacy local databases under bin/**/data/)
 [Bb]in/
 [Oo]bj/
 **/[Bb]in/
@@ -20,3 +20,13 @@
 *.dll
 
 *.cache
+
+# Generated analysis reports, release staging, installers and QA copies.
+# Recreate with the commands in docs/development.md and docs/release.md.
+artifacts/
+output/release/
+
+# SQLite sidecar files and ad-hoc scratch folders
+*.db-shm
+*.db-wal
+tmp/

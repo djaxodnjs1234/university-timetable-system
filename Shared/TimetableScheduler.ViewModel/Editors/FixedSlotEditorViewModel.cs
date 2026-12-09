@@ -1,7 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using TimetableScheduler.Domain;
 using TimetableScheduler.Solver;
-using TimetableScheduler.ViewModel.Pages;
 
 namespace TimetableScheduler.ViewModel.Editors;
 
@@ -63,22 +62,22 @@ public sealed partial class FixedSlotEditorViewModel : ObservableObject
     public List<SectionSlotEditor> SectionEditors { get; init; } = new();
 
     public static FixedSlotEditorViewModel Build(
-        CourseGroupItem item,
+        IReadOnlyList<Course> sections,
         bool isFixed,
         SchedulePolicy? schedulePolicy = null)
     {
         schedulePolicy ??= SchedulePolicy.Default;
-        var rep = item.Sections[0];
+        var rep = sections[0];
         var blocks = rep.BlockStructure.Count > 0
             ? rep.BlockStructure
             : new List<int> { rep.HoursPerWeek };
 
-        var summary = $"블록 구성: {string.Join("+", blocks)}  · 분반 {item.Sections.Count}개";
+        var summary = $"블록 구성: {string.Join("+", blocks)}  · 분반 {sections.Count}개";
 
         var editors = new List<SectionSlotEditor>();
-        for (int si = 0; si < item.Sections.Count; si++)
+        for (int si = 0; si < sections.Count; si++)
         {
-            var sec = item.Sections[si];
+            var sec = sections[si];
             var existingStarts = SplitIntoBlockStarts(sec.FixedSlots, blocks);
             var entries = new List<BlockSlotEntry>();
             for (int bi = 0; bi < blocks.Count; bi++)
@@ -99,7 +98,7 @@ public sealed partial class FixedSlotEditorViewModel : ObservableObject
                 entry.SelectedPeriod = CoerceSelectedPeriod(entry, existingPeriod);
                 entries.Add(entry);
             }
-            var label = item.Sections.Count > 1
+            var label = sections.Count > 1
                 ? $"{SectionLetter(si + 1)}분반"
                 : "고정 시간";
             editors.Add(new SectionSlotEditor { SectionLabel = label, BlockEntries = entries });
@@ -113,11 +112,11 @@ public sealed partial class FixedSlotEditorViewModel : ObservableObject
         };
     }
 
-    public void ApplyTo(CourseGroupItem item)
+    public void ApplyTo(IReadOnlyList<Course> sections)
     {
         if (!IsFixed)
         {
-            foreach (var section in item.Sections)
+            foreach (var section in sections)
             {
                 if (!section.IsSchoolFixed)
                     section.IsFixed = false;
@@ -126,10 +125,10 @@ public sealed partial class FixedSlotEditorViewModel : ObservableObject
             return;
         }
 
-        for (int si = 0; si < Math.Min(item.Sections.Count, SectionEditors.Count); si++)
+        for (int si = 0; si < Math.Min(sections.Count, SectionEditors.Count); si++)
         {
-            item.Sections[si].IsFixed = true;
-            item.Sections[si].FixedSlots = SectionEditors[si].ToFixedSlots();
+            sections[si].IsFixed = true;
+            sections[si].FixedSlots = SectionEditors[si].ToFixedSlots();
         }
     }
 

@@ -1331,7 +1331,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
     public void LoadFromSaved(SavedTimetableRecord record)
     {
-        _sessionData = CloneAppData(SavedTimetableSnapshotResolver.Resolve(record.SnapshotJson));
+        _sessionData = SavedTimetableSnapshotResolver.Resolve(record.SnapshotJson)?.DeepCopy();
         var assignments = record.Assignments
             .Select(r => new SolutionAssignment(r.CourseId, r.Day, r.Period, r.RoomId, r.AssignmentId ?? ""))
             .ToList();
@@ -1377,7 +1377,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         IReadOnlyList<SavedManualCrossLinkRow>? manualCrossLinks = null,
         string? savedTimetableId = null)
     {
-        _sessionData = CloneAppData(snapshot);
+        _sessionData = snapshot?.DeepCopy();
         EditingSavedTimetableId = savedTimetableId;
         LoadCore(
             solution,
@@ -1543,7 +1543,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
     public void LoadFromSavedTimetable(SavedTimetableRecord timetable)
     {
-        _sessionData = CloneAppData(SavedTimetableSnapshotResolver.Resolve(timetable.SnapshotJson));
+        _sessionData = SavedTimetableSnapshotResolver.Resolve(timetable.SnapshotJson)?.DeepCopy();
         EditingSavedTimetableId = timetable.Id;
         var assignments = timetable.Assignments
             .Select(r => new SolutionAssignment(r.CourseId, r.Day, r.Period, r.RoomId, r.AssignmentId ?? ""))
@@ -3199,7 +3199,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             return true;
         }
 
-        var clonedCourse = CloneCourse(selectedCourse);
+        var clonedCourse = selectedCourse.Clone();
         clonedCourse.Id = NewManualBlockCourseId("edit");
         clonedCourse.Grade = selected.Grade;
         clonedCourse.HoursPerWeek = Math.Max(1, selected.RowSpan);
@@ -3254,7 +3254,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             return true;
         }
 
-        var clonedCourse = CloneCourse(selectedCourse);
+        var clonedCourse = selectedCourse.Clone();
         clonedCourse.Id = NewManualBlockCourseId("edit");
         clonedCourse.Grade = SelectedAssignment.Grade;
         clonedCourse.HoursPerWeek = Math.Max(1, SelectedAssignment.RowSpan);
@@ -3535,7 +3535,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
     private List<Course> BuildSaveSnapshotCourses()
     {
-        var courses = _sessionData?.Courses.Select(CloneCourse).ToList() ?? new List<Course>();
+        var courses = _sessionData?.Courses.Select(course => course.Clone()).ToList() ?? new List<Course>();
         foreach (var course in courses.Where(IsManualBlockCourse))
             EnsureManualBlockCourseType(course);
         return courses;
@@ -3549,69 +3549,6 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         if (string.IsNullOrWhiteSpace(course.CourseType))
             course.CourseType = ManualBlockDefaultCourseType;
     }
-
-    private static AppData? CloneAppData(AppData? src) =>
-        src == null
-            ? null
-            : new AppData(
-                src.Courses.Select(CloneCourse).ToList(),
-                src.Professors.Select(CloneProfessor).ToList(),
-                src.Rooms.Select(CloneRoom).ToList(),
-                src.CrossGroups.Select(CloneCrossGroup).ToList(),
-                src.RetakeScenarios.Select(CloneRetakeScenario).ToList())
-            {
-                SchedulePolicy = src.SchedulePolicy,
-            };
-
-    private static Course CloneCourse(Course src) => new()
-    {
-        Id = src.Id,
-        Name = src.Name,
-        Grade = src.Grade,
-        HoursPerWeek = src.HoursPerWeek,
-        CourseType = src.CourseType,
-        ProfessorId = src.ProfessorId,
-        ExpectedEnrollment = src.ExpectedEnrollment,
-        Section = src.Section,
-        Department = src.Department,
-        FixedRooms = new List<string>(src.FixedRooms),
-        UnavailableRooms = new List<string>(src.UnavailableRooms),
-        BlockStructure = new List<int>(src.BlockStructure),
-        IsFixed = src.IsFixed,
-        FixedSlots = src.FixedSlots.ToList(),
-        IsSchoolFixed = src.IsSchoolFixed,
-        SchoolFixedTargetGrade = src.SchoolFixedTargetGrade,
-        CoteachProfs = new List<string>(src.CoteachProfs),
-    };
-
-    private static Professor CloneProfessor(Professor src) => new()
-    {
-        Id = src.Id,
-        Name = src.Name,
-        UnavailableSlots = src.UnavailableSlots.ToList(),
-        UnavailableRooms = new List<string>(),
-    };
-
-    private static Room CloneRoom(Room src) => new()
-    {
-        Id = src.Id,
-        Name = src.Name,
-        IsLab = src.IsLab,
-        Capacity = src.Capacity,
-        IsImportedFromExcel = src.IsImportedFromExcel,
-    };
-
-    private static CrossGroup CloneCrossGroup(CrossGroup src) => new()
-    {
-        Id = src.Id,
-        BaseIds = src.BaseIds.ToList(),
-    };
-
-    private static RetakeScenario CloneRetakeScenario(RetakeScenario src) => new()
-    {
-        CurrentGrade = src.CurrentGrade,
-        RetakeBaseId = src.RetakeBaseId,
-    };
 
     private bool CanSaveTimetable() => !string.IsNullOrWhiteSpace(SaveName) && BaseSolution != null;
 
@@ -5787,7 +5724,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             return false;
         }
 
-        var displayCourse = CloneCourse(course);
+        var displayCourse = course.Clone();
         displayCourse.Grade = NormalizeManualBlockGrade(displayGrade);
         displayCourse.HoursPerWeek = rowSpan;
         displayCourse.BlockStructure = new List<int> { rowSpan };
@@ -5859,7 +5796,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         if (_sessionData != null)
             return;
 
-        _sessionData = CloneAppData(_workspace.Snapshot()) ?? AppData.Empty();
+        _sessionData = _workspace.Snapshot()?.DeepCopy() ?? AppData.Empty();
         NotifyManualBlockCatalogChanged();
     }
 
@@ -5886,7 +5823,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         if (existing != null)
         {
             if (!_sessionData.Professors.Any(professor => string.Equals(professor.Id, existing.Id, StringComparison.Ordinal)))
-                _sessionData.Professors.Add(CloneProfessor(existing));
+                _sessionData.Professors.Add(existing.Clone());
             return existing.Id;
         }
 
@@ -5906,7 +5843,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         if (existing != null)
         {
             if (!_sessionData!.Rooms.Any(room => string.Equals(room.Id, existing.Id, StringComparison.Ordinal)))
-                _sessionData.Rooms.Add(CloneRoom(existing));
+                _sessionData.Rooms.Add(existing.Clone());
             return existing.Id;
         }
 
@@ -5933,7 +5870,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
     private void RestoreManualBlockSessionOnly(ManualEditSnapshot snapshot)
     {
-        _sessionData = CloneAppData(snapshot.SessionData);
+        _sessionData = snapshot.SessionData?.DeepCopy();
         NotifyManualBlockCatalogChanged();
     }
 
@@ -8364,7 +8301,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                 l.SourceKey,
                 l.TargetKey))
             .ToList(),
-        SessionData = CloneAppData(_sessionData),
+        SessionData = _sessionData?.DeepCopy(),
         SelectedAssignmentId = SelectedAssignment?.AssignmentId,
         SelectedStagedBlockId = SelectedStagedBlock?.Id,
         SelectedDay = SelectedDay,
@@ -8476,7 +8413,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
     private void RestoreSnapshot(ManualEditSnapshot snapshot)
     {
-        _sessionData = CloneAppData(snapshot.SessionData);
+        _sessionData = snapshot.SessionData?.DeepCopy();
         NotifyManualBlockCatalogChanged();
         _working = snapshot.Assignments
             .Select(a => new SolutionAssignment(a.CourseId, a.Day, a.Period, a.RoomId, a.AssignmentId))
@@ -8497,7 +8434,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     {
         if (_resetBaselineSnapshot == null) return;
 
-        _sessionData = CloneAppData(_resetBaselineSnapshot.SessionData);
+        _sessionData = _resetBaselineSnapshot.SessionData?.DeepCopy();
         NotifyManualBlockCatalogChanged();
         _working = _resetBaselineSnapshot.Assignments
             .Select(a => new SolutionAssignment(a.CourseId, a.Day, a.Period, a.RoomId, a.AssignmentId))

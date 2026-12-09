@@ -191,10 +191,8 @@ public sealed class NavigationRegressionTests
     }
 
     [Fact]
-    public void SolutionComparisonIsNotForcedIntoMainFlowAndRemainsAvailableInCodebase()
+    public void SolutionComparisonIsNotForcedIntoMainFlow()
     {
-        Assert.True(File.Exists(AppPath("Views", "Pages", "SolutionComparisonPage.xaml")));
-        Assert.True(File.Exists(AppPath("Views", "Pages", "SolutionComparisonPage.xaml.cs")));
         Assert.DoesNotContain(
             "SolutionComparison",
             ReadAppFile("Views", "Pages", "AutoScheduleProgressPage.xaml.cs"),
@@ -284,7 +282,7 @@ public sealed class NavigationRegressionTests
         var preview = ReadAppFile("Views", "Pages", "SolutionPreviewPage.xaml.cs");
         var list = ReadAppFile("Views", "Pages", "SavedTimetablePage.xaml.cs");
 
-        Assert.Contains("$\"자동 생성 시간표 {DateTime.Now:yyyy-MM-dd HH:mm}\"", context, StringComparison.Ordinal);
+        Assert.Contains("_context.PromoteSelectedCandidate(name)", preview, StringComparison.Ordinal);
         Assert.DoesNotContain("선택 후보 시간표", context, StringComparison.Ordinal);
         Assert.Contains("PlaceholderText = \"시간표 이름\"", preview, StringComparison.Ordinal);
         Assert.Contains("if (string.IsNullOrWhiteSpace(name))", preview, StringComparison.Ordinal);

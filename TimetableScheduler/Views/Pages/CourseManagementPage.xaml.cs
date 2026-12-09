@@ -433,7 +433,7 @@ public sealed partial class CourseManagementPage : Page
         try
         {
             var rep = item.Sections[0];
-            _fixedSlotEditor?.Editor?.ApplyTo(item);
+            _fixedSlotEditor?.Editor?.ApplyTo(item.Sections);
             if (rep.BlockStructure.Count > 0 && rep.BlockStructure.Sum() != rep.HoursPerWeek)
             {
                 await ShowMessageAsync("저장 불가", $"블럭구조 합계({rep.BlockStructure.Sum()})가 주당 수업시간({rep.HoursPerWeek})과 일치하지 않습니다.");
@@ -687,7 +687,7 @@ public sealed partial class CourseManagementPage : Page
             foreach (var section in item.Sections)
                 section.FixedSlots.Clear();
         }
-        item.FixedSlotEditor = FixedSlotEditorViewModel.Build(item, item.Sections[0].IsFixed, Input.Workspace.SchedulePolicy);
+        item.FixedSlotEditor = FixedSlotEditorViewModel.Build(item.Sections, item.Sections[0].IsFixed, Input.Workspace.SchedulePolicy);
         BuildDetail();
     }
 

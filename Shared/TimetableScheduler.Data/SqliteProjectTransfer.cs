@@ -67,7 +67,33 @@ public sealed partial class SqliteRepository
         finally { DeleteTransferFiles(stagedPath); }
     }
 
-    public ProjectRecord ImportProject(string sourcePath, string? sourceProjectId = null)
+    public ProjectRecord ImportProject(string sourcePath, string? sourceProjectId = null) =>
+        ImportProject(sourcePath, sourceProjectId, beforeCommit: null);
+
+    /// <summary>
+    /// Adds the bundled example project to a new user's database once. The example file is only read
+    /// (the import works on a staged copy). The import and the DONE mark commit in one transaction, so an
+    /// interrupted run leaves the state PENDING with no partial project, and the next start retries.
+    /// Returns null when this database does not (or no longer) need the example.
+    /// </summary>
+    public ProjectRecord? ProvisionExampleProject(string examplePath)
+    {
+        if (LoadFirstRunGuide().ExampleProjectState != FirstRunGuideStates.ExamplePending)
+            return null;
+        return ImportProject(examplePath, sourceProjectId: null, (connection, transaction, project) =>
+        {
+            var updated = connection.Execute(@"UPDATE AppSettings
+                SET ExampleProjectState = @Done, LastActiveProjectId = COALESCE(LastActiveProjectId, @ProjectId)
+                WHERE Id = 1 AND ExampleProjectState = @Pending",
+                new { Done = FirstRunGuideStates.ExampleDone, Pending = FirstRunGuideStates.ExamplePending, ProjectId = project.Id },
+                transaction);
+            if (updated != 1)
+                throw new InvalidOperationException("The example project was already added by another run.");
+        });
+    }
+
+    private ProjectRecord ImportProject(string sourcePath, string? sourceProjectId,
+        Action<SqliteConnection, SqliteTransaction, ProjectRecord>? beforeCommit)
     {
         var stagedPath = StageProjectBackup(sourcePath);
         try
@@ -132,6 +158,7 @@ public sealed partial class SqliteRepository
             }
             if (destination.Query("PRAGMA foreign_key_check", transaction: tx).Any())
                 throw new InvalidDataException("프로젝트 데이터 연결을 확인할 수 없습니다. 원본 파일을 다시 백업하세요.");
+            beforeCommit?.Invoke(destination, tx, project);
             tx.Commit();
             return project;
         }
@@ -158,7 +185,7 @@ public sealed partial class SqliteRepository
             {
                 if (!TableExists(conn, "Projects") || !TableExists(conn, "SchemaMigrations"))
                     throw new InvalidDataException("이 앱의 프로젝트 백업 파일이 아닙니다.");
-                if (conn.ExecuteScalar<long>("SELECT COALESCE(MAX(Version),0) FROM SchemaMigrations") > SchoolContactSettingsVersion)
+                if (conn.ExecuteScalar<long>("SELECT COALESCE(MAX(Version),0) FROM SchemaMigrations") > LatestSchemaVersion)
                     throw new InvalidDataException("더 새로운 앱에서 만든 백업입니다. 앱을 업데이트한 뒤 불러오세요.");
                 if (conn.ExecuteScalar<string>("PRAGMA quick_check") != "ok")
                     throw new InvalidDataException("손상된 백업 파일입니다.");

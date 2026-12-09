@@ -137,13 +137,6 @@ public static class SchedulePolicyRules
         return starts.OrderBy(start => start).ToArray();
     }
 
-    public static bool BlockUsesBothLunchCandidates(int startPeriod, int blockLength)
-    {
-        var periods = Enumerable.Range(startPeriod, blockLength).ToHashSet();
-        return periods.Contains(FirstLunchCandidate)
-            && periods.Contains(SecondLunchCandidate);
-    }
-
     private static IReadOnlyList<int> StartsForAllowedPeriods(
         IReadOnlyList<int> allowedPeriods,
         int blockLength)

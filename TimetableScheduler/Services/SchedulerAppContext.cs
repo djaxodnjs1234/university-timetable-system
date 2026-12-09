@@ -30,7 +30,6 @@ public sealed class SchedulerAppContext
     public SavedTimetableRecord? LastGeneratedTimetable { get; private set; }
     public SchedulingRunBundle? CurrentSchedulingRun { get; private set; }
     public string CurrentProjectId => Workspace.ActiveProjectId;
-    public string? CurrentRunId => CurrentSchedulingRun?.Run.Id;
     public string? SelectedCandidateId => CurrentSchedulingRun?.Run.SelectedCandidateId;
     public string? CurrentTimetableId => Selection.SelectedTimetable?.Id;
     public bool IsTimetableCreationWorkflowActive { get; private set; }
@@ -75,9 +74,6 @@ public sealed class SchedulerAppContext
 
     public void EndFinalizedTimetableCollection() => IsFinalizedTimetableCollectionActive = false;
 
-    public ProjectRecord StartBlankProject(string name) =>
-        StartBlankProject(name, DateTime.Now.Year, "미지정 학기");
-
     public ProjectRecord StartBlankProject(string name, int academicYear, string semesterName)
     {
         EndFinalizedTimetableCollection();
@@ -86,17 +82,8 @@ public sealed class SchedulerAppContext
         return project;
     }
 
-    public ProjectRecord StartProjectFromExcel(string name) => StartBlankProject(name);
-
     public ProjectRecord StartProjectFromExcel(string name, int academicYear, string semesterName) =>
         StartBlankProject(name, academicYear, semesterName);
-
-    public ProjectRecord CloneProject(string sourceProjectId, string name)
-    {
-        var project = Workspace.CloneProject(sourceProjectId, name);
-        ResetForProjectChange();
-        return project;
-    }
 
     public ProjectRecord CloneProject(
         string sourceProjectId,
@@ -291,17 +278,6 @@ public sealed class SchedulerAppContext
         return true;
     }
 
-    public void StartNewManualTimetable()
-    {
-        Selection.SelectedTimetable = null;
-        Manual.LoadFromSnapshot(
-            Workspace.SchedulingSnapshot(),
-            new RankedSolution(
-                Array.Empty<SolutionAssignment>(),
-                new SolutionScore(0, 0, 0, 0, 0)),
-            $"새 시간표 {DateTime.Now:yyyy-MM-dd HH:mm}");
-    }
-
     public bool StartManualEditFromSavedTimetable(SavedTimetableRecord? record)
     {
         if (record == null)
@@ -317,32 +293,6 @@ public sealed class SchedulerAppContext
             AppRoute.ManualEdit,
             record.Id);
         return true;
-    }
-
-    public SavedTimetableRecord? SaveSelectedGeneratedTimetable(string? name = null)
-    {
-        if (Results.SelectedSolution is null)
-            return null;
-
-        var record = Workspace.SaveTimetable(
-            string.IsNullOrWhiteSpace(name)
-                ? $"자동 생성 시간표 {DateTime.Now:yyyy-MM-dd HH:mm}"
-                : name.Trim(),
-            Results.SelectedSolution.Assignment,
-            snapshot: Results.CurrentSnapshot,
-            lunchPeriodsByDay: Results.SelectedSolution.LunchPeriodsByDay);
-
-        LastGeneratedTimetable = record;
-        Selection.SelectedTimetable = record;
-        RecordActivity(
-            "시간표 저장",
-            record.Name,
-            $"자동 생성 결과를 저장했습니다. 수업 {record.Assignments.Count}개.",
-            AppRoute.TimetableViewer,
-            record.Id);
-        _lastWorkspaceReloadAt = DateTime.UtcNow;
-        InvalidateReadinessIssues();
-        return record;
     }
 
     public SavedTimetableRecord? SelectSavedTimetable(string? id)
@@ -481,30 +431,6 @@ public sealed class SchedulerAppContext
         };
     }
 
-    public IReadOnlyList<SchedulerActivityRecord> BuildActivityHistory()
-    {
-        var savedActivityIds = ActivityRecords
-            .Where(record => string.Equals(record.Category, "시간표 저장", StringComparison.Ordinal)
-                && !string.IsNullOrWhiteSpace(record.TimetableId))
-            .Select(record => record.TimetableId!)
-            .ToHashSet(StringComparer.Ordinal);
-        var savedRows = Workspace.SavedTimetables
-            .Where(record => !savedActivityIds.Contains(record.Id))
-            .Select(record =>
-            new SchedulerActivityRecord(
-                record.CreatedAt,
-                "시간표 저장",
-                record.Name,
-                $"저장 시간표를 만들었습니다. 수업 {record.Assignments.Count}개 · Cross {record.ManualCrossLinks?.Count ?? 0}개.",
-                AppRoute.TimetableViewer,
-                record.Id));
-
-        return ActivityRecords
-            .Concat(savedRows)
-            .OrderByDescending(record => record.CreatedAt)
-            .ToList();
-    }
-
 }
 
 public sealed record SchedulerActivityRecord(
@@ -520,6 +446,7 @@ public static class SchedulerAppServices
     public static IServiceProvider Configure()
     {
         var dbPath = ResolveDatabasePath();
+        PrepareFirstRunExample(dbPath);
 
         var services = new ServiceCollection();
         services.AddTimetableScheduler(dbPath);
@@ -529,6 +456,26 @@ public static class SchedulerAppServices
         var provider = services.BuildServiceProvider();
         provider.GetRequiredService<SchedulerAppContext>().RefreshInput();
         return provider;
+    }
+
+    /// <summary>The read-only example installed next to the app (see docs/example-sources.md).</summary>
+    public static string BundledExamplePath => Path.Combine(AppContext.BaseDirectory, "Examples", "example-project.db");
+
+    // A new user's database gets the bundled example project once, before the workspace opens, so the
+    // example is the active project on the first screen. A failure must not block startup: the state
+    // stays PENDING and the next start tries again.
+    private static void PrepareFirstRunExample(string dbPath)
+    {
+        var repository = new SqliteRepository(dbPath);
+        repository.EnsureCreated();
+        try
+        {
+            repository.ProvisionExampleProject(BundledExamplePath);
+        }
+        catch (Exception exception)
+        {
+            AppDiagnostics.Record(exception, "예시 프로젝트 준비 실패");
+        }
     }
 
     private static string ResolveDatabasePath()

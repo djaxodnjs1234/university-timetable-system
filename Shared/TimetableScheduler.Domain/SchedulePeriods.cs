@@ -14,8 +14,6 @@ public static class SchedulePeriods
     public static IReadOnlyList<int> Night { get; } =
         Array.AsReadOnly(Enumerable.Range(FirstNightPeriod, LastPeriod - FirstNightPeriod + 1).ToArray());
 
-    public static bool IsNight(int period) => period >= FirstNightPeriod && period <= LastPeriod;
-
     public static string TimeRange(int period) =>
         $"{8 + period:00}:00~{9 + period:00}:00";
 }

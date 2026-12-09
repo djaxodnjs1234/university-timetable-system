@@ -17,7 +17,6 @@
                 <ResourceDictionary Source="/Styles/Tables.xaml" />
                 <ResourceDictionary Source="/Styles/Timetable.xaml" />
                 <ResourceDictionary Source="/Styles/Dialogs.xaml" />
-                <ResourceDictionary Source="/Dialogs/CommonDialogs.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
