@@ -51,4 +51,4 @@ Visual Studio나 .NET SDK는 따로 필요하지 않습니다.
 화면별 사용법: 사용설명서.pdf
 상세 안내: 사용안내.md
 다운로드·개발 문의: https://github.com/djaxodnjs1234/university-timetable-system/releases/latest
-(비공개 저장소이므로 링크 접근 권한이 없으면 담당자에게 ZIP을 받으세요.)
+(공개 배포 페이지에서 GitHub 로그인 없이 ZIP을 받을 수 있습니다.)
