@@ -66,6 +66,7 @@ public static class ModelBuilder
         BasicHcs.AddHc02_ProfSingle(model, y, courses, schedulePolicy);
         BasicHcs.AddHc03_ProfUnavailable(model, x, courses, rooms, profMap, professorTimePreferences);
         BasicHcs.AddHc04_Hours(model, x, courses, rooms, schedulePolicy);
+        BasicHcs.AddRoomCapacity(model, x, courses, rooms);
         var lunchBanVars = BasicHcs.AddHc12_Lunch(model, x, courses, rooms, schedulePolicy);
         var allowGraduateDaytimeOverflow =
             AcademicLevelTimePolicy.AllowsGraduateDaytimeOverflow(courses, crosses);

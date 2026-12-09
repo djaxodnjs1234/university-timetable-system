@@ -131,13 +131,6 @@
                                 <TextBlock Grid.Column="1" Text="편성 정책" Style="{StaticResource NavigationLabelStyle}" />
                             </Grid>
                         </Button>
-                        <Button x:Name="BackupRestoreNavigationButton" Tag="settings.backup" Click="NavigationButton_Click" AutomationProperties.Name="백업·복원" ToolTipService.ToolTip="백업·복원">
-                            <Grid ColumnSpacing="{StaticResource Space12}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                <FontIcon Glyph="&#xE895;" Style="{StaticResource NavigationIconStyle}" />
-                                <TextBlock Grid.Column="1" Text="백업·복원" Style="{StaticResource NavigationLabelStyle}" />
-                            </Grid>
-                        </Button>
                         <Button x:Name="AppSettingsNavigationButton" Tag="settings.app" Click="NavigationButton_Click" AutomationProperties.Name="앱 설정" ToolTipService.ToolTip="앱 설정">
                             <Grid ColumnSpacing="{StaticResource Space12}">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>

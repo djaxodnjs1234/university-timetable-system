@@ -97,6 +97,12 @@ public sealed partial class AppSettingsPage : Page
             refreshedMainWindow.RefreshSchoolIdentity();
     }
 
+    private async void OpenDiagnosticsButton_Click(object sender, RoutedEventArgs e)
+    {
+        System.IO.Directory.CreateDirectory(AppDiagnostics.DirectoryPath);
+        await Windows.System.Launcher.LaunchFolderPathAsync(AppDiagnostics.DirectoryPath);
+    }
+
     private static string ThemeDescription(AppThemePreference theme) =>
         theme switch
         {

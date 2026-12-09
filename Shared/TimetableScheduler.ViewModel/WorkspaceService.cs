@@ -109,7 +109,7 @@ public sealed class WorkspaceService
     {
         if (TimetableNameValidator.ContainsEmoji(name))
             throw new InvalidOperationException("시간표 이름에는 이모지를 사용할 수 없습니다.");
-        var validation = TimetableValidator.Validate(this, assignments, lunchPeriodsByDay);
+        var validation = TimetableValidator.Validate(this, assignments, lunchPeriodsByDay, snapshot, requireComplete: false);
         if (validation.Any(issue => issue.IsError))
             throw new InvalidOperationException("시간표 검증 오류가 있어 저장할 수 없습니다.");
         var rows = assignments
@@ -166,11 +166,20 @@ public sealed class WorkspaceService
         var assignments = timetable.Assignments
             .Select(row => new SolutionAssignment(row.CourseId, row.Day, row.Period, row.RoomId, row.AssignmentId ?? ""))
             .ToList();
-        if (TimetableValidator.Validate(this, assignments, timetable.LunchPeriodsByDay).Any(issue => issue.IsError))
+        if (ValidateSavedTimetable(timetable).Any(issue => issue.IsError))
             throw new InvalidOperationException("시간표 검증 오류를 해결한 뒤 확정할 수 있습니다.");
 
         _repo.FinalizeSavedTimetable(ActiveProjectId, id);
         Reload();
+    }
+
+    public IReadOnlyList<TimetableValidationIssue> ValidateSavedTimetable(SavedTimetableRecord timetable)
+    {
+        var snapshot = string.IsNullOrWhiteSpace(timetable.SnapshotJson) ? null
+            : System.Text.Json.JsonSerializer.Deserialize<AppData>(timetable.SnapshotJson);
+        var assignments = timetable.Assignments.Select(row => new SolutionAssignment(
+            row.CourseId, row.Day, row.Period, row.RoomId, row.AssignmentId ?? "")).ToList();
+        return TimetableValidator.Validate(this, assignments, timetable.LunchPeriodsByDay, snapshot);
     }
 
     public void UnfinalizeSavedTimetable(string id)
@@ -305,7 +314,7 @@ public sealed class WorkspaceService
             .Select(row => new SolutionAssignment(row.CourseId, (int)row.Day, (int)row.Period, row.RoomId, row.AssignmentId))
             .ToList();
         var lunchPeriodsByDay = System.Text.Json.JsonSerializer.Deserialize<Dictionary<int, int>>(candidate.LunchPeriodsJson);
-        if (TimetableValidator.Validate(this, assignments, lunchPeriodsByDay).Any(issue => issue.IsError))
+        if (TimetableValidator.Validate(this, assignments, lunchPeriodsByDay, requireComplete: false).Any(issue => issue.IsError))
             throw new InvalidOperationException("시간표 검증 오류가 있어 후보를 저장할 수 없습니다.");
 
         var record = _repo!.PromoteSchedulingCandidate(ActiveProjectId, runId, candidateId, name);
@@ -327,6 +336,12 @@ public sealed class WorkspaceService
     }
 
     public void ExportDatabase(string destPath) => _repo!.ExportTo(destPath);
+
+    public Task ExportProjectAsync(string projectId, string destinationPath) =>
+        Task.Run(() => _repo!.ExportProject(projectId, destinationPath));
+
+    public Task<ProjectRecord> ImportProjectAsync(string sourcePath, string sourceProjectId) =>
+        Task.Run(() => _repo!.ImportProject(sourcePath, sourceProjectId));
 
     public IReadOnlyList<ProjectRecord> LoadProjects() =>
         _repo?.LoadProjects() ?? Array.Empty<ProjectRecord>();
@@ -400,8 +415,8 @@ public sealed class WorkspaceService
 
     public void ImportDatabase(string sourcePath)
     {
-        _repo!.ReplaceWith(sourcePath);
-        Reload();
+        var project = _repo!.ImportProject(sourcePath);
+        SelectProject(project.Id);
     }
 
     public ProjectRecord UpdateCurrentProject(string name, int academicYear, string semesterName)

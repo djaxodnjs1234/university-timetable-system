@@ -108,6 +108,11 @@
                             TextWrapping="Wrap" />
                     </StackPanel>
 
+                    <StackPanel Spacing="{StaticResource Space8}">
+                        <TextBlock Text="오류 기록" Style="{StaticResource SectionTitleTextStyle}" />
+                        <TextBlock Text="오류가 반복되면 이 폴더의 기록과 앱 버전을 담당 개발자에게 전달하세요." TextWrapping="Wrap" Style="{StaticResource CaptionTextStyle}" />
+                        <Button Content="오류 기록 폴더 열기" Click="OpenDiagnosticsButton_Click" HorizontalAlignment="Left" />
+                    </StackPanel>
                     <!-- No save button: the theme is written and applied the moment it is chosen. -->
                     <TextBlock
                         Text="설정을 바꾸면 바로 저장되고 앱 전체에 즉시 적용됩니다."

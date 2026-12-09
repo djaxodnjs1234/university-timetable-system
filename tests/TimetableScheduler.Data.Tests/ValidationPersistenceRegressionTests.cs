@@ -108,8 +108,8 @@ public sealed class ValidationPersistenceRegressionTests : IDisposable
     {
         var workspace = CreateWorkspace();
         var projectA = workspace.ActiveProjectId;
-        var first = workspace.SaveTimetable("A-1", Array.Empty<SolutionAssignment>());
-        var second = workspace.SaveTimetable("A-2", Array.Empty<SolutionAssignment>());
+        var first = workspace.SaveTimetable("A-1", ValidAssignments());
+        var second = workspace.SaveTimetable("A-2", ValidAssignments());
 
         workspace.FinalizeSavedTimetable(first.Id);
         Assert.Equal(first.Id, workspace.FinalizedTimetableId);
@@ -121,7 +121,10 @@ public sealed class ValidationPersistenceRegressionTests : IDisposable
         Assert.NotEqual(copy.Id, workspace.FinalizedTimetableId);
 
         var projectB = workspace.CreateEmptyProject("Project B");
-        var other = workspace.SaveTimetable("B-1", Array.Empty<SolutionAssignment>());
+        workspace.AddProfessor(new Professor { Id = "PB", Name = "PB" });
+        workspace.AddRoom(new Room { Id = "RB", Name = "RB" });
+        workspace.AddCourse(new Course { Id = "CB", Name = "CB", Grade = 1, HoursPerWeek = 1, ProfessorId = "PB" });
+        var other = workspace.SaveTimetable("B-1", new[] { new SolutionAssignment("CB", 0, 1, "RB") });
         workspace.FinalizeSavedTimetable(other.Id);
         Assert.Equal(other.Id, workspace.FinalizedTimetableId);
 
@@ -152,7 +155,7 @@ public sealed class ValidationPersistenceRegressionTests : IDisposable
     public void FinalizedTimetableCanBeUnfinalized()
     {
         var workspace = CreateWorkspace();
-        var saved = workspace.SaveTimetable("finalized", Array.Empty<SolutionAssignment>());
+        var saved = workspace.SaveTimetable("finalized", ValidAssignments());
 
         workspace.FinalizeSavedTimetable(saved.Id);
         workspace.UnfinalizeSavedTimetable(saved.Id);
@@ -193,6 +196,12 @@ public sealed class ValidationPersistenceRegressionTests : IDisposable
     {
         new SolutionAssignment("C1", 0, 1, "R1"),
         new SolutionAssignment("C2", 0, 1, "R1"),
+    };
+
+    private static IReadOnlyList<SolutionAssignment> ValidAssignments() => new[]
+    {
+        new SolutionAssignment("C1", 0, 1, "R1"),
+        new SolutionAssignment("C2", 1, 1, "R1"),
     };
 
     public void Dispose() { SqliteConnection.ClearAllPools(); if (File.Exists(_db)) File.Delete(_db); }

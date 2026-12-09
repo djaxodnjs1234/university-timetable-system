@@ -133,6 +133,7 @@ public sealed class DStageRegressionTests : IDisposable
     [Fact]
     public void ManualEditSaveCreatesVersion()
     {
+        CreateWorkspace();
         var repo = new SqliteRepository(_db);
         repo.EnsureCreated();
         var run = new SchedulingRunRecord("run-version", ProjectScope.LegacyProjectId, DateTime.UtcNow, null, "RUNNING", 1, 10, 1, 1, 0, 0, System.Text.Json.JsonSerializer.Serialize(AppData.Empty()));

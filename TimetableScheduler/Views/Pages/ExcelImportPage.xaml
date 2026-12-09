@@ -11,9 +11,11 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <c:PageHeader
-            Eyebrow="데이터 가져오기"
-            Title="Excel 데이터 가져오기" />
+        <Grid ColumnSpacing="{StaticResource Space16}">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <c:PageHeader Eyebrow="데이터 가져오기" Title="Excel 데이터 가져오기" />
+            <Button Grid.Column="1" Content="입력 양식 저장" Click="SaveTemplateButton_Click" Style="{StaticResource OutlineButtonStyle}" VerticalAlignment="Center" />
+        </Grid>
 
         <StackPanel x:Name="ExcelPreviewCountBadges" Grid.Row="1" Visibility="Collapsed" Orientation="Horizontal" Spacing="{StaticResource Space8}">
             <c:StatusBadge x:Name="ExcelCourseCountBadge" Value="교과목 -" Variant="Info" />

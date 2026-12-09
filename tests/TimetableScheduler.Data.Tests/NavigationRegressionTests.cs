@@ -222,7 +222,7 @@ public sealed class NavigationRegressionTests
 
         Assert.Contains("OpenValidationReportButton_Click", viewer, StringComparison.Ordinal);
         Assert.Contains("_context.SelectSavedTimetable(_currentTimetable.Id)", viewer, StringComparison.Ordinal);
-        Assert.Contains("TimetableValidator", report, StringComparison.Ordinal);
+        Assert.Contains("ValidateSavedTimetable(timetable)", report, StringComparison.Ordinal);
         Assert.Contains("FinalizeSelectedSavedTimetable", report, StringComparison.Ordinal);
         Assert.Contains("ValidationReportHeader.Title = activeTimetable?.Name", report, StringComparison.Ordinal);
     }

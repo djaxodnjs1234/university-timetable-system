@@ -55,6 +55,21 @@ public sealed partial class ExcelImportPage : Page
         SetSelectedFile(file.Path);
     }
 
+    private async void SaveTemplateButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var picker = new FileSavePicker { SuggestedFileName = "개설강좌_입력양식" };
+            picker.FileTypeChoices.Add("Excel 통합 문서", new List<string> { ".xlsx" });
+            InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(App.MainWindow));
+            var file = await picker.PickSaveFileAsync();
+            if (file is null) return;
+            TimetableScheduler.Data.XlsxLoader.SaveTemplate(file.Path);
+            ShowStatus(InfoBarSeverity.Success, "입력 양식을 저장했습니다. 작성 안내를 읽고 예시를 실제 수업으로 바꿔 주세요.");
+        }
+        catch (Exception exception) { ShowStatus(InfoBarSeverity.Error, exception.Message); }
+    }
+
     private void SetSelectedFile(string path)
     {
         _selectedPath = path;

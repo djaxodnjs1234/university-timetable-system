@@ -21,6 +21,8 @@ public sealed class FinalAuditRegressionTests : IDisposable
         CompleteRun(workspace, "run-a", "candidate-a", DateTime.UtcNow.AddMinutes(-2));
 
         var projectB = workspace.CreateEmptyProject("Project B");
+        workspace.AddProfessor(Professor());
+        workspace.AddRoom(Room());
         workspace.AddCourse(Course("B-Course"));
         workspace.SaveTimetable("B timetable", new[] { Assignment("B-Course", "B1", 1, 2) });
         CompleteRun(workspace, "run-b", "candidate-b", DateTime.UtcNow.AddMinutes(-1));
@@ -118,6 +120,8 @@ public sealed class FinalAuditRegressionTests : IDisposable
         workspace.SaveTimetable("A", new[] { Assignment("C1", "A1", 0, 1) });
 
         var projectB = workspace.CreateEmptyProject("Project B");
+        workspace.AddProfessor(Professor());
+        workspace.AddRoom(Room());
         workspace.AddCourse(Course("B-Course"));
         CompleteRun(workspace, "run-b", "candidate-b", DateTime.UtcNow.AddMinutes(-1));
         workspace.SaveTimetable("B", new[] { Assignment("B-Course", "B1", 1, 2) });

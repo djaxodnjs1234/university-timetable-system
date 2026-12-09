@@ -13,6 +13,7 @@
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
             <c:PageHeader Eyebrow="전체 프로젝트" Title="전체 프로젝트" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space8}" VerticalAlignment="Center">
+                <Button x:Name="ImportProjectButton" Content="프로젝트 불러오기" Style="{StaticResource OutlineButtonStyle}" Click="ImportProjectButton_Click" ToolTipService.ToolTip="백업 파일을 새 프로젝트로 추가합니다. 기존 프로젝트는 유지됩니다." />
                 <Button x:Name="FinalizedTimetableCollectionButton" Style="{StaticResource FinalizedCollectionButtonStyle}" Click="FinalizedTimetableCollectionButton_Click"><StackPanel Orientation="Horizontal" Spacing="{StaticResource Space6}"><FontIcon Glyph="&#xE73E;" FontSize="16" /><TextBlock Text="확정 시간표" /></StackPanel></Button>
                 <Button x:Name="CreateProjectButton" Content="＋  새 프로젝트" Style="{StaticResource AccentButtonStyle}" Click="CreateProjectButton_Click" />
                 <Button x:Name="SelectDuplicateSourcePreviousButton" Content="이전" Style="{StaticResource HeaderActionButtonStyle}" Visibility="Collapsed" Click="SelectDuplicateSourcePreviousButton_Click" />
@@ -98,6 +99,7 @@
                             <Button x:Name="OpenSelectedProjectButton" Content="프로젝트 열기" Style="{StaticResource PrimaryButtonStyle}" Click="OpenSelectedProjectButton_Click" />
                             <Button x:Name="DeleteSelectedProjectButton" Content="삭제" Style="{StaticResource DangerButtonStyle}" Click="DeleteSelectedProjectButton_Click" />
                         </StackPanel>
+                        <Button x:Name="BackupProjectButton" Content="선택한 프로젝트 백업" Style="{StaticResource OutlineButtonStyle}" Click="BackupProjectButton_Click" IsEnabled="False" HorizontalAlignment="Left" />
                     </StackPanel>
                 </Grid>
             </Border>

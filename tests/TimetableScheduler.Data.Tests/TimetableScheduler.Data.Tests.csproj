@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <!-- AppBackPolicy is pure static route logic with no UI dependencies, but it lives in the
-       WinUI app project, which this net8.0 test project cannot reference. Compile the two
+       WinUI app project, which this net10.0 test project cannot reference. Compile the two
        dependency-free files directly so the back-navigation rules can be tested for real. -->
   <ItemGroup>
     <Compile Include="..\..\TimetableScheduler\Navigation\AppRoute.cs" Link="Navigation\AppRoute.cs" />

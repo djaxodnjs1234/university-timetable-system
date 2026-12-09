@@ -14,7 +14,7 @@ if ($LASTEXITCODE -ne 0) {
     throw "Startup smoke-test build failed."
 }
 
-$appPath = Join-Path $outputRoot "x64\$Configuration\net8.0-windows10.0.19041.0\win-x64\TimetableScheduler.exe"
+$appPath = Join-Path $outputRoot "x64\$Configuration\net10.0-windows10.0.19041.0\win-x64\TimetableScheduler.exe"
 if (-not (Test-Path -LiteralPath $appPath)) {
     throw "Startup smoke-test executable was not produced: $appPath"
 }

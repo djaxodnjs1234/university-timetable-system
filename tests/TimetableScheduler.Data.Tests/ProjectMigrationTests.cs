@@ -58,6 +58,60 @@ public sealed class ProjectMigrationTests : IDisposable
         Assert.Equal(64,Text(conn,"SELECT Checksum FROM SchemaMigrations WHERE Version=13").Length);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("old-assignment")]
+    public void EnsureCreated_UpgradesLegacyRepeatedAssignmentIdsWithoutLosingSlots(string assignmentId)
+    {
+        SeedVersionTenDatabase();
+        using (var conn = Open())
+        {
+            Execute(conn, @"DELETE FROM SchemaMigrations WHERE Version=10;
+                INSERT INTO SchedulingRuns VALUES('run','legacy-workspace','2026-01-01T00:00:00Z',NULL,'COMPLETED',1,30,0,1,0,1,'{}',NULL,NULL);
+                INSERT INTO SchedulingCandidates VALUES('candidate','run',1,1,1,1,1,1,'{}');
+                INSERT INTO TimetableVersions VALUES('version','saved',1,'2026-01-01T00:00:00Z','candidate');");
+            using var command = conn.CreateCommand();
+            command.CommandText = @"INSERT INTO SchedulingCandidateAssignments
+                    VALUES('candidate',0,'C1',0,1,'R1',@Id),('candidate',1,'C1',0,2,'R1',@Id),('candidate',2,'C1',0,3,'R1',@Id);
+                INSERT INTO TimetableVersionAssignments
+                    VALUES('version',0,'C1',0,1,'R1',@Id),('version',1,'C1',0,2,'R1',@Id),('version',2,'C1',0,3,'R1',@Id);";
+            command.Parameters.AddWithValue("@Id", assignmentId);
+            command.ExecuteNonQuery();
+        }
+
+        var repo = Repository();
+        repo.EnsureCreated();
+        repo.EnsureCreated();
+
+        var saved = Assert.Single(repo.LoadSavedTimetables());
+        Assert.Equal(new[] { 1, 2, 3 }, saved.Assignments.Select(row => row.Period));
+        Assert.Equal(3, saved.Assignments.Select(row => row.AssignmentId).Distinct().Count());
+        Assert.All(saved.Assignments, row => Assert.False(string.IsNullOrWhiteSpace(row.AssignmentId)));
+        using var migrated = Open();
+        Assert.Equal(3, Scalar(migrated, "SELECT COUNT(*) FROM SchedulingCandidateAssignments"));
+        Assert.Equal(3, Scalar(migrated, "SELECT COUNT(DISTINCT AssignmentId) FROM SchedulingCandidateAssignments"));
+        Assert.Empty(QueryForeignKeyIssues(migrated));
+    }
+
+    [Fact]
+    public void EnsureCreated_PreservesLegacyProjectsWithDuplicateNames()
+    {
+        SeedVersionTenDatabase();
+        using (var conn = Open())
+            Execute(conn, @"INSERT INTO Projects VALUES('duplicate','legacy-department','legacy-semester',' legacy ',2026,'2026-01-02T00:00:00Z');
+                INSERT INTO Projects VALUES('suffix','legacy-department','legacy-semester','Legacy (1)',2026,'2026-01-03T00:00:00Z');");
+
+        var repo = Repository();
+        repo.EnsureCreated();
+
+        var projects = repo.LoadProjects();
+        Assert.Equal(3, projects.Count);
+        Assert.Equal(3, projects.Select(project => project.Name.Trim().ToLowerInvariant()).Distinct().Count());
+        Assert.Equal("Legacy", projects.Single(project => project.Id == ProjectScope.LegacyProjectId).Name);
+        Assert.Equal("Legacy (1)", projects.Single(project => project.Id == "suffix").Name);
+        Assert.Single(repo.LoadSavedTimetables());
+    }
+
     [Fact]
     public void EnsureCreated_UpgradesVersionElevenActivityConstraintAndAcceptsApplicationCategories()
     {

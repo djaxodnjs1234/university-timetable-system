@@ -9,7 +9,7 @@ namespace TimetableScheduler.Data;
 
 public sealed record SchoolOnboardingRecord(bool IsCompleted, string SchoolName, string ContactPersonName = "");
 
-public sealed class SqliteRepository
+public sealed partial class SqliteRepository
 {
     private const int ProjectMigrationVersion = 1;
     private const int ProjectInputNormalizationVersion = 2;
@@ -56,15 +56,20 @@ public sealed class SqliteRepository
 
     public void ExportTo(string destPath)
     {
-        SqliteConnection.ClearAllPools();
-        File.Copy(DbPath, destPath, overwrite: true);
+        CopyDatabase(DbPath, destPath);
     }
 
     public void ReplaceWith(string sourcePath)
     {
-        SqliteConnection.ClearAllPools();
-        File.Copy(sourcePath, DbPath, overwrite: true);
-        EnsureCreated();
+        var stagedPath = StageProjectBackup(sourcePath);
+        try
+        {
+            ExportTo(DbPath + ".before-restore.db");
+            using var source = OpenTransferConnection(stagedPath);
+            using var destination = Open();
+            source.BackupDatabase(destination);
+        }
+        finally { DeleteTransferFiles(stagedPath); }
     }
 
     public void EnsureCreated()
@@ -506,6 +511,8 @@ public sealed class SqliteRepository
             // metadata instead of silently leaving a gap in the migration history.
             EnsureMigrationMetadataColumns(conn, tx);
             conn.Execute(SqliteSchema.RelationalExtensions, transaction: tx);
+            NormalizeLegacyAssignmentIds(conn, tx, "SchedulingCandidateAssignments", "CandidateId");
+            NormalizeLegacyAssignmentIds(conn, tx, "TimetableVersionAssignments", "TimetableVersionId");
             conn.Execute("CREATE UNIQUE INDEX IF NOT EXISTS UQ_SchedulingCandidateAssignments_CandidateAssignment ON SchedulingCandidateAssignments(CandidateId, AssignmentId)", transaction: tx);
             conn.Execute("CREATE UNIQUE INDEX IF NOT EXISTS UQ_TimetableVersionAssignments_VersionAssignment ON TimetableVersionAssignments(TimetableVersionId, AssignmentId)", transaction: tx);
             conn.Execute("CREATE INDEX IF NOT EXISTS IX_ProjectCourseSections_CourseProfessor ON ProjectCourseSections(ProjectCourseId, ProfessorId)", transaction: tx);
@@ -530,6 +537,28 @@ public sealed class SqliteRepository
         {
             tx.Rollback();
             throw;
+        }
+    }
+
+    private static void NormalizeLegacyAssignmentIds(SqliteConnection conn, SqliteTransaction tx, string table, string parentColumn)
+    {
+        // Older releases stored one row per slot with empty or shared identifiers.
+        // Preserve every placement before the parent/assignment uniqueness constraint.
+        var rows = conn.Query<(string ParentId, long Sequence, string AssignmentId)>(
+            $"SELECT {parentColumn},Sequence,AssignmentId FROM {table} ORDER BY {parentColumn},Sequence", transaction: tx);
+        foreach (var group in rows.GroupBy(row => row.ParentId))
+        {
+            var used = group.Select(row => row.AssignmentId).ToHashSet(StringComparer.Ordinal);
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var row in group)
+            {
+                if (!string.IsNullOrWhiteSpace(row.AssignmentId) && seen.Add(row.AssignmentId)) continue;
+                string replacement;
+                do { replacement = $"{row.AssignmentId}\u001frecovered:{Guid.NewGuid():N}"; }
+                while (!used.Add(replacement));
+                conn.Execute($"UPDATE {table} SET AssignmentId=@Replacement WHERE {parentColumn}=@ParentId AND Sequence=@Sequence",
+                    new { Replacement = replacement, row.ParentId, row.Sequence }, tx);
+            }
         }
     }
 
@@ -601,10 +630,28 @@ public sealed class SqliteRepository
     private static void CopyUnifiedFoundation(SqliteConnection conn, SqliteTransaction tx, string now)
     {
         conn.Execute(@"INSERT INTO Departments_v11 SELECT Id, Name, @Now FROM Departments;
-                       INSERT INTO Semesters_v11 SELECT Id, Name, @Now FROM Semesters;
-                       INSERT INTO Projects_v11 (Id,DepartmentId,SemesterId,Name,NameKey,AcademicYear,CreatedAt,UpdatedAt)
-                       SELECT Id,DepartmentId,SemesterId,Name,lower(trim(Name)),AcademicYear,CreatedAt,@Now FROM Projects;
-                       INSERT INTO MigrationBackups_v11 SELECT Id,CreatedAt,FilePath,SchemaFrom,SchemaTo FROM MigrationBackups;
+                       INSERT INTO Semesters_v11 SELECT Id, Name, @Now FROM Semesters;", new { Now = now }, tx);
+        var projects = conn.Query("SELECT * FROM Projects ORDER BY CreatedAt,Id", transaction: tx).ToList();
+        var reservedNames = projects.Select(project => NameKey((string)project.Name)).ToHashSet(StringComparer.Ordinal);
+        var usedNames = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var project in projects)
+        {
+            var originalName = ((string)project.Name).Trim();
+            var name = originalName;
+            if (!usedNames.Add(NameKey(name)))
+            {
+                for (var suffix = 1; ; suffix++)
+                {
+                    name = $"{originalName} ({suffix})";
+                    if (!reservedNames.Contains(NameKey(name)) && usedNames.Add(NameKey(name))) break;
+                }
+            }
+            conn.Execute(@"INSERT INTO Projects_v11 (Id,DepartmentId,SemesterId,Name,NameKey,AcademicYear,CreatedAt,UpdatedAt)
+                VALUES (@Id,@DepartmentId,@SemesterId,@Name,@Key,@AcademicYear,@CreatedAt,@Now)",
+                new { Id=(string)project.Id, DepartmentId=(string)project.DepartmentId, SemesterId=(string)project.SemesterId,
+                    Name=name, Key=NameKey(name), AcademicYear=(long)project.AcademicYear, CreatedAt=(string)project.CreatedAt, Now=now }, tx);
+        }
+        conn.Execute(@"INSERT INTO MigrationBackups_v11 SELECT Id,CreatedAt,FilePath,SchemaFrom,SchemaTo FROM MigrationBackups;
                        INSERT INTO Professors_v11 (ProjectId,ProfessorId,Name,UpdatedAt,DeletedAt)
                        SELECT ProjectId,Id,Name,@Now,NULL FROM Professors;
                        INSERT INTO Rooms_v11 (ProjectId,RoomId,Name,IsLab,Capacity,IsImportedFromExcel,UpdatedAt,DeletedAt)

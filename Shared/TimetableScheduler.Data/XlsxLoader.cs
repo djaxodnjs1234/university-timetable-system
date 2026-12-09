@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Text.RegularExpressions;
 using ClosedXML.Excel;
 using TimetableScheduler.Domain;
@@ -58,6 +58,30 @@ public static class XlsxLoader
         _ => new List<int> { hours },
     };
 
+    public static void SaveTemplate(string path)
+    {
+        using var workbook = new XLWorkbook();
+        var sheet = workbook.AddWorksheet("개설강좌");
+        var headers = RequiredHeaders.Concat(new[] { "시수", "수강 인원" }).ToArray();
+        var sample = new[] { "1", "필수", "실습 과목", "2", "C101-01", "김교수", "학과명", "월123/강의실101", "3", "30" };
+        for (var column = 0; column < headers.Length; column++)
+        {
+            sheet.Cell(1, column + 1).Value = headers[column];
+            sheet.Cell(2, column + 1).Value = sample[column];
+        }
+        sheet.Range(1, 1, 2, headers.Length).CreateTable();
+        sheet.Columns().AdjustToContents();
+        var instructions = workbook.AddWorksheet("작성 안내");
+        instructions.Cell(1, 1).Value = "개설강좌 시트의 예시 행을 실제 수업으로 바꾸세요. 열 이름은 유지해 주세요.";
+        instructions.Cell(2, 1).Value = "시수는 주당 실제 수업 교시 수입니다. 학점과 다를 수 있습니다. 비우면 강의시간에 적힌 교시 수로 계산합니다.";
+        instructions.Cell(3, 1).Value = "강의시간 예: 월12/강의실101 수3/강의실101. 여러 시간은 공백으로 구분합니다.";
+        instructions.Cell(4, 1).Value = "프로젝트 전체를 다른 PC로 전달할 때는 전체 프로젝트 화면의 프로젝트 백업을 사용하세요.";
+        instructions.Column(1).Width = 100;
+        instructions.Range("A1:A4").Style.Alignment.WrapText = true;
+        instructions.Rows(1, 4).Height = 40;
+        workbook.SaveAs(path);
+    }
+
     public static XlsxLoadResult Load(string path)
     {
         using var wb = new XLWorkbook(path);
@@ -97,22 +121,24 @@ public static class XlsxLoader
             var enrollment = OptionalPositiveInt(row, headerMap, "수강 인원", row.RowNumber());
 
             if (!AcademicLevels.TryParse(gradeRaw, out var grade) || !AcademicLevels.AllGrades.Contains(grade))
-                Fail($"Invalid grade at row {row.RowNumber()}: {gradeRaw}");
+                Fail($"{row.RowNumber()}행: 학년 값이 올바르지 않습니다: {gradeRaw}");
             var courseType = typeRaw == RequiredType ? MajorRequiredType : MajorElectiveType;
 
-            var hours = ParseRequiredInt(creditsRaw, "학점", row.RowNumber());
-            if (hours <= 0)
-                Fail($"Invalid credits at row {row.RowNumber()}: {creditsRaw}");
+            var credits = ParseRequiredInt(creditsRaw, "학점", row.RowNumber());
+            if (credits <= 0)
+                Fail($"{row.RowNumber()}행: 학점은 양수여야 합니다: {creditsRaw}");
             if (string.IsNullOrWhiteSpace(code))
-                Fail($"Missing course code at row {row.RowNumber()}");
+                Fail($"{row.RowNumber()}행: 교과목코드를 입력하세요.");
             if (string.IsNullOrWhiteSpace(professorName))
-                Fail($"Missing professor at row {row.RowNumber()}");
+                Fail($"{row.RowNumber()}행: 담당교수를 입력하세요.");
 
             var schedule = ParseSchedule(scheduleText, row.RowNumber());
             if (schedule.Count == 0)
-                Fail($"Missing schedule entries at row {row.RowNumber()}");
+                Fail($"{row.RowNumber()}행: 강의시간을 입력하세요.");
             var fixedRoom = schedule.Count > 0 ? schedule[0].Room : null;
             var xlsxBlocks = schedule.Select(entry => entry.Periods.Count).ToList();
+            var hours = OptionalPositiveInt(row, headerMap, "시수", row.RowNumber())
+                ?? schedule.SelectMany(entry => entry.Periods.Select(period => (entry.Day, period))).Distinct().Count();
 
             List<int> blockStructure;
             if (hours is 3 or 4 or 5) blockStructure = DefaultBlockStructureForHours(hours);
@@ -262,7 +288,7 @@ public static class XlsxLoader
         var missing = RequiredHeaders
             .Where(header => best == null || !best.Columns.ContainsKey(NormalizeHeader(header)))
             .ToList();
-        Fail($"Missing required Excel headers: {string.Join(", ", missing)}");
+        Fail($"필수 열 이름이 없습니다: {string.Join(", ", missing)}");
         throw new UnreachableException();
     }
 
@@ -296,7 +322,7 @@ public static class XlsxLoader
     {
         var value = row.Cell(headerMap.Columns[NormalizeHeader(header)]).GetString().Trim();
         if (string.IsNullOrWhiteSpace(value))
-            Fail($"Missing required cell '{header}' at row {row.RowNumber()}");
+            Fail($"필수 입력 누락 '{header}' ({row.RowNumber()}행)");
         return value;
     }
 
@@ -308,6 +334,7 @@ public static class XlsxLoader
         if (string.IsNullOrWhiteSpace(value))
             return null;
         var parsed = ParseRequiredInt(value, header, rowNumber);
+        if (header == "시수" && parsed <= 0) Fail($"{rowNumber}행: 시수는 양수여야 합니다.");
         return parsed > 0 ? parsed : null;
     }
 
@@ -317,7 +344,7 @@ public static class XlsxLoader
             return value;
         if (double.TryParse(raw, out var doubleValue) && Math.Abs(doubleValue - Math.Truncate(doubleValue)) < 0.000001)
             return (int)doubleValue;
-        Fail($"Invalid numeric value for '{header}' at row {rowNumber}: {raw}");
+        Fail($"정수로 입력해야 하는 항목 '{header}' ({rowNumber}행): {raw}");
         throw new UnreachableException();
     }
 
@@ -327,28 +354,28 @@ public static class XlsxLoader
     {
         var result = new List<ScheduleEntry>();
         if (string.IsNullOrWhiteSpace(text))
-            Fail($"Missing schedule at row {rowNumber}");
+            Fail($"{rowNumber}행: 강의시간을 입력하세요.");
 
         foreach (var part in SplitRegex.Split(text.Trim()))
         {
             if (string.IsNullOrEmpty(part)) continue;
             if (!part.Contains('/'))
-                Fail($"Invalid schedule token at row {rowNumber}: {part}");
+                Fail($"{rowNumber}행: 요일·교시/강의실 형식으로 입력하세요: {part}");
 
             var slash = part.IndexOf('/');
             var timePart = part[..slash];
             var room = part[(slash + 1)..].Trim();
             if (string.IsNullOrWhiteSpace(room))
-                Fail($"Missing room in schedule at row {rowNumber}: {part}");
+                Fail($"{rowNumber}행: 강의실을 입력하세요: {part}");
 
             var match = DayPeriodRegex.Match(timePart);
             if (!match.Success)
-                Fail($"Invalid schedule time at row {rowNumber}: {part}");
+                Fail($"{rowNumber}행: 요일과 교시를 확인하세요: {part}");
 
             var day = DayMap[match.Groups[1].Value];
             var periods = match.Groups[2].Value.Select(ch => ch - '0').ToList();
             if (periods.Count == 0 || periods.Any(p => !SchedulePeriods.All.Contains(p)))
-                Fail($"Invalid period in schedule at row {rowNumber}: {part}");
+                Fail($"{rowNumber}행: 지원하지 않는 교시입니다: {part}");
             result.Add(new ScheduleEntry(day, periods, room));
         }
 

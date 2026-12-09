@@ -365,7 +365,7 @@ public static class ConflictDetector
         return list;
     }
 
-    private static Course? ResolveCourseForAssignment(
+    public static Course? ResolveCourseForAssignment(
         SolutionAssignment assignment,
         IReadOnlyList<Course> courses)
     {

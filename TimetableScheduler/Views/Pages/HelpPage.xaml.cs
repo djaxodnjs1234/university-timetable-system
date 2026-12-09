@@ -92,6 +92,13 @@ public sealed partial class HelpPage : Page
             ],
             "내보내기 형식은 .xlsx 하나입니다."),
 
+        new("프로젝트 백업·불러오기",
+            ["프로젝트 하나를 파일로 백업해 다른 PC에서 이어서 작업할 수 있습니다. 입력 데이터, 편성 규칙, 저장 시간표와 변경 이력이 함께 포함됩니다."],
+            ["전체 프로젝트에서 백업할 프로젝트를 선택하고 ‘선택한 프로젝트 백업’을 누릅니다.",
+             "다른 PC에서 ‘프로젝트 불러오기’를 누르고 백업 파일을 선택합니다.",
+             "‘새 프로젝트로 추가’를 누르면 기존 프로젝트를 유지한 채 별도의 프로젝트가 만들어집니다."],
+            "같은 파일을 다시 불러와도 기존 작업을 덮어쓰지 않습니다. 프로젝트 이름이 같으면 번호가 붙습니다."),
+
         new("문제 해결",
             [
                 "자주 막히는 지점과 확인할 곳입니다.",
@@ -100,14 +107,15 @@ public sealed partial class HelpPage : Page
                 "자동 편성이 실패하면 준비 상태 및 오류 해결에서 저장을 막는 항목을 먼저 처리합니다.",
                 "저장 버튼이 비활성화되어 있으면 최종 검증에서 남은 오류를 확인합니다.",
                 "Excel 가져오기가 실패하면 첫 시트의 필수 열 이름이 맞는지 확인합니다.",
-                "데이터가 꼬였다면 백업·복원에서 이전 백업 파일로 되돌립니다.",
+                "이전 작업이 필요하면 전체 프로젝트에서 백업 파일을 새 프로젝트로 불러옵니다.",
             ],
-            "복원은 현재 데이터를 백업 파일 내용으로 교체하며 되돌릴 수 없습니다. 먼저 현재 상태를 백업해 두세요."),
+            "오류가 반복되면 앱 버전과 설정의 오류 기록 폴더에 있는 기록을 담당 개발자에게 전달하세요."),
     ];
 
     public HelpPage()
     {
         InitializeComponent();
+        AppVersionText.Text = $"TIMETABLE AI v{AppDiagnostics.Version}";
         HelpTopicListView.ItemsSource = Topics;
         HelpTopicListView.SelectedIndex = 0;
         // The article is built in code, so its brushes have to be rebuilt on a theme switch.

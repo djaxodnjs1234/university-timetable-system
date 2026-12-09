@@ -1,4 +1,6 @@
 using System.Collections.ObjectModel;
+using System.IO;
+using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -6,6 +8,8 @@ using Microsoft.UI.Xaml.Navigation;
 using TimetableScheduler.Data;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
+using Windows.Storage.Pickers;
+using WinRT.Interop;
 
 namespace TimetableScheduler.Views.Pages;
 
@@ -41,6 +45,8 @@ public sealed partial class ProjectListPage : Page
         FinalizedTimetableCollectionButton.Visibility = _isSelectingDuplicateSource ? Visibility.Collapsed : Visibility.Visible;
         OpenSelectedProjectButton.Visibility = _isSelectingDuplicateSource ? Visibility.Collapsed : Visibility.Visible;
         DeleteSelectedProjectButton.Visibility = _isSelectingDuplicateSource ? Visibility.Collapsed : Visibility.Visible;
+        ImportProjectButton.Visibility = _isSelectingDuplicateSource ? Visibility.Collapsed : Visibility.Visible;
+        BackupProjectButton.Visibility = _isSelectingDuplicateSource ? Visibility.Collapsed : Visibility.Visible;
         SelectDuplicateSourceNextButton.IsEnabled = false;
         _context.RefreshWorkspace();
         LoadProjects();
@@ -193,6 +199,7 @@ public sealed partial class ProjectListPage : Page
     private void UpdatePreview()
     {
         var item = _selectedProject;
+        BackupProjectButton.IsEnabled = item is not null;
         ProjectPreviewEmptyState.Visibility = item is null ? Visibility.Visible : Visibility.Collapsed;
         ProjectPreviewContent.Visibility = item is null ? Visibility.Collapsed : Visibility.Visible;
         if (item is null) return;
@@ -275,8 +282,85 @@ public sealed partial class ProjectListPage : Page
 
     private void ShowError(string title, Exception? exception = null)
     {
+        if (exception is not null) AppDiagnostics.Record(exception, title);
+        ProjectStatusInfoBar.Severity = InfoBarSeverity.Error;
         ProjectStatusInfoBar.Title = title;
         ProjectStatusInfoBar.Message = exception?.Message ?? "목록을 새로 고친 뒤 다시 시도하세요.";
+        ProjectStatusInfoBar.IsOpen = true;
+    }
+
+    private async void BackupProjectButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selectedProject is not { } project) return;
+        try
+        {
+            var name = project.Name;
+            foreach (var character in Path.GetInvalidFileNameChars()) name = name.Replace(character, '_');
+            var picker = new FileSavePicker { SuggestedFileName = $"{name}_{DateTime.Now:yyyyMMdd_HHmmss}" };
+            picker.FileTypeChoices.Add("프로젝트 백업", new List<string> { ".db" });
+            InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(App.MainWindow));
+            var file = await picker.PickSaveFileAsync();
+            if (file is null) return;
+            IsEnabled = false;
+            await _context.Workspace.ExportProjectAsync(project.ProjectId, file.Path);
+            ShowTransferSuccess("프로젝트 백업 완료", $"‘{project.Name}’의 입력, 편성 규칙, 시간표와 이력을 저장했습니다.");
+        }
+        catch (Exception ex) { ShowError("프로젝트를 백업할 수 없습니다.", ex); }
+        finally { IsEnabled = true; }
+    }
+
+    private async void ImportProjectButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var picker = new FileOpenPicker();
+            picker.FileTypeFilter.Add(".db");
+            picker.FileTypeFilter.Add(".sqlite");
+            picker.FileTypeFilter.Add(".sqlite3");
+            InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(App.MainWindow));
+            var file = await picker.PickSingleFileAsync();
+            if (file is null) return;
+            IsEnabled = false;
+            var projects = await Task.Run(() => SqliteRepository.ReadBackupProjects(file.Path));
+            if (!ReferenceEquals(Frame?.Content, this)) return;
+            if (projects.Count == 0) throw new InvalidDataException("백업 파일에 프로젝트가 없습니다.");
+            var choices = new ComboBox
+            {
+                ItemsSource = projects, DisplayMemberPath = nameof(ProjectRecord.Name),
+                SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch
+            };
+            var content = new StackPanel { Spacing = 12 };
+            content.Children.Add(new TextBlock
+            {
+                Text = "선택한 프로젝트를 새 프로젝트로 추가합니다. 기존 프로젝트와 학교·담당자 정보는 유지됩니다. 이름이 같으면 번호가 붙습니다.",
+                TextWrapping = TextWrapping.Wrap
+            });
+            content.Children.Add(choices);
+            var dialog = new ContentDialog
+            {
+                XamlRoot = XamlRoot, Title = "프로젝트 불러오기", Content = content,
+                PrimaryButtonText = "새 프로젝트로 추가", CloseButtonText = "취소", DefaultButton = ContentDialogButton.Primary
+            };
+            if (await dialog.ShowAsync() != ContentDialogResult.Primary || choices.SelectedItem is not ProjectRecord source) return;
+            var project = await _context.Workspace.ImportProjectAsync(file.Path, source.Id);
+            if (!ReferenceEquals(Frame?.Content, this)) return;
+            _context.SelectProject(project.Id);
+            ProjectSearchBox.Text = "";
+            ProjectYearFilterComboBox.SelectedIndex = 0;
+            ProjectSemesterFilterComboBox.SelectedIndex = 0;
+            _selectedProject = null;
+            LoadProjects();
+            ShowTransferSuccess("프로젝트 불러오기 완료", $"‘{project.Name}’를 새 프로젝트로 추가했습니다. 기존 프로젝트는 유지되었습니다.");
+        }
+        catch (Exception ex) { ShowError("프로젝트를 불러올 수 없습니다.", ex); }
+        finally { IsEnabled = true; }
+    }
+
+    private void ShowTransferSuccess(string title, string message)
+    {
+        ProjectStatusInfoBar.Severity = InfoBarSeverity.Success;
+        ProjectStatusInfoBar.Title = title;
+        ProjectStatusInfoBar.Message = message;
         ProjectStatusInfoBar.IsOpen = true;
     }
 }

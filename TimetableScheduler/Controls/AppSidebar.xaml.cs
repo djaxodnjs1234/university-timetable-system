@@ -53,7 +53,6 @@ public sealed partial class AppSidebar : UserControl
             TimetableListNavigationButton,
             ChangeHistoryNavigationButton,
             SemesterSettingsNavigationButton,
-            BackupRestoreNavigationButton,
         ];
 
         foreach (FrameworkElement element in projectNavigationElements)
@@ -138,7 +137,7 @@ public sealed partial class AppSidebar : UserControl
         [
             ProjectListNavigationButton, TimetableListNavigationButton, CourseManagementNavigationButton, ProfessorManagementNavigationButton,
             RoomManagementNavigationButton, SchedulingRulesNavigationButton, ChangeHistoryNavigationButton,
-            SemesterSettingsNavigationButton, BackupRestoreNavigationButton, AppSettingsNavigationButton, HelpNavigationButton
+            SemesterSettingsNavigationButton, AppSettingsNavigationButton, HelpNavigationButton
         ];
 
         _navigationButtons.AddRange(buttons);

@@ -40,11 +40,7 @@ public sealed partial class ValidationReportPage : Page
 
     private IReadOnlyList<ReadinessIssueDisplayRow> BuildTimetableRows(TimetableScheduler.Data.SavedTimetableRecord timetable)
     {
-        var assignments = timetable.Assignments
-            .Select(row => new TimetableScheduler.Solver.SolutionAssignment(row.CourseId, row.Day, row.Period, row.RoomId, row.AssignmentId ?? ""))
-            .ToList();
-        var rows = TimetableScheduler.ViewModel.TimetableValidator
-            .Validate(_context.Workspace, assignments, timetable.LunchPeriodsByDay)
+        var rows = _context.Workspace.ValidateSavedTimetable(timetable)
             .Select((issue, index) => new ReadinessIssueDisplayRow
             {
                 Id = $"timetable:{timetable.Id}:{index}",
