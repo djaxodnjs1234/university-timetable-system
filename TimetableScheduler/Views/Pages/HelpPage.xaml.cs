@@ -129,7 +129,17 @@ public sealed partial class HelpPage : Page
     {
         try
         {
-            await TimetableScheduler.Dialogs.TutorialDialog.RunAsync(XamlRoot);
+            if (App.GetRequiredService<SchedulerAppContext>().Input.IsSolving)
+            {
+                await new ContentDialog
+                {
+                    XamlRoot = XamlRoot, Title = "자동 편성 중입니다",
+                    Content = "편성이 끝난 뒤 사용법 안내를 다시 볼 수 있습니다.", CloseButtonText = "확인",
+                }.ShowAsync();
+                return;
+            }
+            if (TimetableScheduler.Tutorial.GuidedTour.FindShell(this) is { } shell)
+                await shell.RunGuidedTourAsync();
         }
         catch (Exception ex)
         {

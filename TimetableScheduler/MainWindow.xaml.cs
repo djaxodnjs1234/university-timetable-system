@@ -8,6 +8,7 @@ using WinRT.Interop;
 using TimetableScheduler.Services;
 using TimetableScheduler.Views;
 using TimetableScheduler.Dialogs;
+using TimetableScheduler.Tutorial;
 
 namespace TimetableScheduler;
 
@@ -86,11 +87,11 @@ public sealed partial class MainWindow : Window
             App.ReportUnhandledException(ex, "운영 정보 입력 화면 오류");
         }
 
-        // The usage tutorial starts only after the school dialog has closed, so the two never overlap.
+        // The guided tour starts only after the school dialog has closed, so the two never overlap.
         try
         {
-            if (TutorialDialog.IsDue())
-                await TutorialDialog.RunAsync(RootFrame.XamlRoot);
+            if (GuidedTour.IsDue() && RootFrame.Content is ShellPage shell)
+                await shell.RunGuidedTourAsync();
         }
         catch (Exception ex)
         {

@@ -6,6 +6,12 @@ if (-not $edge) { throw 'Microsoft Edge was not found.' }
 $html = (Resolve-Path (Join-Path $PSScriptRoot '..\docs\manual\manual.html')).Path
 New-Item -ItemType Directory -Force (Split-Path -Parent $Output) | Out-Null
 $Output = [System.IO.Path]::GetFullPath($Output)
-& $edge --headless --disable-gpu --no-pdf-header-footer "--print-to-pdf=$Output" ([System.Uri]$html).AbsoluteUri | Out-Null
+if (Test-Path -LiteralPath $Output) { Remove-Item -LiteralPath $Output }
+# Edge writes harmless diagnostics to stderr; Windows PowerShell turns redirected stderr into errors, so
+# ignore it here and judge success by the PDF itself.
+$previousPreference = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+try { & $edge --headless --disable-gpu --no-pdf-header-footer "--print-to-pdf=$Output" ([System.Uri]$html).AbsoluteUri 2>$null | Out-Null }
+finally { $ErrorActionPreference = $previousPreference }
 if (-not (Test-Path -LiteralPath $Output)) { throw 'PDF was not created.' }
 Write-Output "Manual: $Output"

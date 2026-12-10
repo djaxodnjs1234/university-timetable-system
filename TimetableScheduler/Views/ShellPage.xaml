@@ -2,7 +2,8 @@
     x:Class="TimetableScheduler.Views.ShellPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:controls="using:TimetableScheduler.Controls">
+    xmlns:controls="using:TimetableScheduler.Controls"
+    xmlns:tutorial="using:TimetableScheduler.Tutorial">
     <!-- The sidebar owns the full window height; the title bar sits inside the content column. -->
     <Grid Background="{ThemeResource CanvasBrush}" SizeChanged="ShellBody_SizeChanged">
         <Grid.ColumnDefinitions>
@@ -43,5 +44,8 @@
                 </StackPanel>
             </Grid>
         </Grid>
+
+        <!-- The guided tour covers sidebar, title bar and content alike. -->
+        <tutorial:GuidedTourOverlay x:Name="TourOverlay" Grid.ColumnSpan="2" />
     </Grid>
 </Page>

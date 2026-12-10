@@ -1,0 +1,93 @@
+<UserControl
+    x:Class="TimetableScheduler.Tutorial.GuidedTourOverlay"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Visibility="Collapsed"
+    IsTabStop="False">
+    <!-- Transparent background: the overlay takes every click so the tour cannot be knocked off course. -->
+    <Canvas x:Name="TourRoot" Background="Transparent" SizeChanged="TourRoot_SizeChanged">
+        <Path x:Name="DimPath" Fill="#8C0B120B" IsHitTestVisible="False">
+            <Path.Data>
+                <!-- Outer rectangle plus a rounded hole (built in code) cut out by the even-odd rule. -->
+                <GeometryGroup x:Name="DimGeometry" FillRule="EvenOdd">
+                    <RectangleGeometry x:Name="DimOuterRect" />
+                </GeometryGroup>
+            </Path.Data>
+        </Path>
+
+        <Border
+            x:Name="HighlightGlow"
+            BorderBrush="{ThemeResource AccentLimeBrush}"
+            BorderThickness="6"
+            CornerRadius="14"
+            Opacity="0.35"
+            IsHitTestVisible="False" />
+        <Border
+            x:Name="HighlightRing"
+            BorderBrush="{ThemeResource AccentLimeBrush}"
+            BorderThickness="2"
+            CornerRadius="10"
+            IsHitTestVisible="False" />
+
+        <Border
+            x:Name="TourCard"
+            Width="360"
+            Padding="20,16,20,16"
+            Background="{ThemeResource SurfaceBrush}"
+            BorderBrush="{ThemeResource BorderBrush}"
+            BorderThickness="1"
+            CornerRadius="{StaticResource RadiusCard}"
+            Translation="0,0,32">
+            <Border.Shadow>
+                <ThemeShadow />
+            </Border.Shadow>
+            <StackPanel x:Name="TourCardContent" Spacing="10">
+                <Grid>
+                    <TextBlock
+                        x:Name="StepCounterText"
+                        Style="{StaticResource CaptionTextStyle}"
+                        Foreground="{ThemeResource InkSecondaryBrush}"
+                        VerticalAlignment="Center" />
+                    <Button
+                        x:Name="SkipButton"
+                        Content="건너뛰기"
+                        HorizontalAlignment="Right"
+                        Style="{StaticResource GhostButtonStyle}"
+                        Click="SkipButton_Click" />
+                </Grid>
+                <TextBlock
+                    x:Name="StepTitleText"
+                    Style="{StaticResource CardTitleTextStyle}"
+                    TextWrapping="WrapWholeWords"
+                    MaxLines="1"
+                    TextTrimming="CharacterEllipsis" />
+                <TextBlock
+                    x:Name="StepBodyText"
+                    Style="{StaticResource BodyTextStyle}"
+                    TextWrapping="WrapWholeWords"
+                    MaxLines="2"
+                    TextTrimming="CharacterEllipsis" />
+                <Grid Margin="0,6,0,0" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel x:Name="ProgressDots" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" />
+                    <Button
+                        x:Name="PreviousButton"
+                        Grid.Column="1"
+                        Content="이전"
+                        Style="{StaticResource OutlineButtonStyle}"
+                        Click="PreviousButton_Click" />
+                    <Button
+                        x:Name="NextButton"
+                        Grid.Column="2"
+                        Content="다음"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Click="NextButton_Click" />
+                </Grid>
+            </StackPanel>
+        </Border>
+    </Canvas>
+</UserControl>

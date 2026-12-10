@@ -20,6 +20,6 @@ file and runs in one transaction; the source is never modified; a same-name proj
 `AppSettings.ExampleProjectState`: `PENDING` (DB created by this start) → `DONE` after the bundled example is
 imported in the same transaction; `NOT_NEEDED` for every DB that existed before v16. The decision never depends on
 project count, and deleting the example does not bring it back. `AppSettings.TutorialState`: `COMPLETED`/`SKIPPED`;
-empty means the tutorial is still due. Bundled file: `Examples\example-project.db` (from
+empty means the guided tour (`Tutorial/GuidedTour`) is still due. Bundled file: `Examples\example-project.db` (from
 `docs/examples/2026-1학기_예시프로젝트.db`), treated as read-only.
 Example content and sources: `docs/example-sources.md`.

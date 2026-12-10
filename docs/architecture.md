@@ -26,7 +26,8 @@ Everything uses one solution: `TimetableScheduler/TimetableScheduler.sln`.
 
 1. `SchedulerAppServices.Configure` resolves the DB path, opens/migrates it (`EnsureCreated`), provisions the
    example once (`ProvisionExampleProject`), then builds the DI container.
-2. `MainWindow.RootFrame_Loaded` shows the school dialog if needed, then the usage tutorial if due.
+2. `MainWindow.RootFrame_Loaded` shows the school dialog if needed, then the guided tour if due
+   (`Tutorial/GuidedTourOverlay` on top of `ShellPage`; steps in `Tutorial/GuidedTour`).
 3. Pages talk to `WorkspaceService` (current project data + saved timetables). Solver runs through `SolverService`.
 
 ## Conventions

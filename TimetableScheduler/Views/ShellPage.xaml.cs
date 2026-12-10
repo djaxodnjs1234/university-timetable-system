@@ -3,7 +3,9 @@ using System.Linq;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using TimetableScheduler.Navigation;
+using TimetableScheduler.Data;
 using TimetableScheduler.Services;
+using TimetableScheduler.Tutorial;
 
 namespace TimetableScheduler.Views;
 
@@ -36,6 +38,21 @@ public sealed partial class ShellPage : Page
     }
 
     public void RefreshSchoolIdentity() => ShellSidebar.RefreshSchoolIdentity();
+
+    internal Frame ContentFrame => ShellContentFrame;
+
+    internal FrameworkElement? FindChromeElement(string name) =>
+        (ShellSidebar.FindName(name) ?? ShellTitleBar.FindName(name)) as FrameworkElement;
+
+    /// <summary>Runs the guided tour over the shell and records whether it was finished or skipped.</summary>
+    public async Task RunGuidedTourAsync()
+    {
+        if (TourOverlay.IsRunning) return;
+        var completed = await TourOverlay.RunAsync(GuidedTour.CreateSteps(this));
+        App.GetRequiredService<SqliteRepository>().SaveTutorialState(completed
+            ? FirstRunGuideStates.TutorialCompleted
+            : FirstRunGuideStates.TutorialSkipped);
+    }
 
     private void Workspace_Changed(object? sender, System.EventArgs e)
     {

@@ -4,8 +4,8 @@ The distributed example `docs/examples/2026-1학기_예시프로젝트.db` is a 
 professor and course names come from the public pages of the Seoul National University Department of
 Computer Science and Engineering (서울대학교 컴퓨터공학부). Which professor teaches which course, the
 days and periods, the unavailable times and the room setup all come from our earlier 2026-1 practice
-data. They are **not** a real SNU timetable. The project name says this:
-`연습용 예시 (서울대 컴퓨터공학부 공개 명칭 참고)`. The first-run tutorial says it once more.
+data. They are **not** a real SNU timetable. The project is named `연습용 예시` (practice example), and the
+first step of the first-run guided tour says it is not a real timetable.
 
 Only public names are used. No contact details, photos or logos.
 
@@ -19,18 +19,19 @@ Only public names are used. No contact details, photos or logos.
 
 ## What was reused and what changed
 
+- **Removed (owner request, 2026-12-10):** the school-fixed activities 부트캠프 (base 25, 5 sections) and
+  ROTC3/ROTC4 (bases 28–31). The project name lost its bracketed note. 33 sections remain.
+
 - **Kept from the 2026-1 data:**
   - Hours per week and block structure (not SNU credits).
-  - Grades, sections, course types and fixed and school-fixed times.
+  - Grades, sections, course types and fixed times.
   - Co-teaching, fixed and unavailable rooms.
   - Cross groups (X002, X003), professor unavailable times and the lunch rule (`LunchMode` 2).
   - Room count and capacities.
 - **Replaced:** professor names, course names, room names, and the department label
   (`소프트웨어전공 n학년` became `컴퓨터공학부 n학년`).
 - **Normalized:**
-  - Grade 0 on school-fixed rows becomes 1, because storage clamps it.
-  - A lead professor repeated in the co-teacher list was removed.
-  - Both changes match how the app stores data.
+  - A lead professor repeated in the co-teacher list was removed, matching how the app stores data.
 - **Placements:**
   - The original Excel placement put 29 periods in a room that had been deleted.
   - It also broke the input's fixed-room rule in 9 slots.
@@ -83,9 +84,6 @@ grade, which can differ from the year SNU recommends.
 | 27 | 글로벌커뮤니케이션 | 1 | 교양 | 3 | 1+2 | 1 | generic; fixed time |
 | 32 | 확률과통계1 | 1 | 교양 | 3 | 1+2 | 1 | generic |
 | 33 | 확률과통계2 | 2 | 교양 | 3 | 1+2 | 1 | generic |
-| 25 | 부트캠프 | – | 전선 | 1 | 1 | 5 | generic; school-fixed |
-| 28, 29 | ROTC3 | – | 전선 | 3 / 2 | 3 / 2 | 1 each | generic; school-fixed for grade 3 |
-| 30, 31 | ROTC4 | – | 전선 | 3 / 2 | 3 / 2 | 1 each | generic; school-fixed for grade 4 |
 
 "Generic" means the name is a common activity or general-education label. The SNU pages do not list
 it. The seed lists these names in `genericCourseNames`, and `--verify` accepts no other non-SNU name.
