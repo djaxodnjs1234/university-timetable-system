@@ -12,11 +12,13 @@ public static class TimetableValidator
     public static IReadOnlyList<TimetableValidationIssue> Validate(
         WorkspaceService workspace, IReadOnlyList<SolutionAssignment> assignments,
         IReadOnlyDictionary<int, int>? lunchPeriodsByDay = null,
-        AppData? snapshot = null, bool requireComplete = true)
+        AppData? snapshot = null, bool requireComplete = true,
+        IReadOnlyList<SavedManualCrossLinkRow>? manualCrossLinks = null)
     {
         snapshot ??= workspace.SchedulingSnapshot();
         var issues = ConflictDetector.Detect(assignments, snapshot.Courses, snapshot.Professors,
-                snapshot.CrossGroups, null, false, snapshot.SchedulePolicy, lunchPeriodsByDay)
+                snapshot.CrossGroups, ManualCrossOverlapRule(assignments, manualCrossLinks), false,
+                snapshot.SchedulePolicy, lunchPeriodsByDay)
             .Select(conflict => new TimetableValidationIssue(conflict.Type.ToString(), conflict.Description,
                 conflict.Severity == ConflictSeverity.Error,
                 conflict.Assignments?.FirstOrDefault().CourseId,
@@ -62,5 +64,65 @@ public static class TimetableValidator
         if (requireComplete && assignments.Count == 0)
             issues.Add(new("EMPTY_TIMETABLE", "수업이 없는 시간표는 확정할 수 없습니다.", true));
         return issues;
+    }
+
+    /// <summary>
+    /// Same-grade overlaps the user made on purpose with manual Cross in the editor. Mirrors the
+    /// editor's rule: two courses may share a slot when Cross links connect them at that slot.
+    /// </summary>
+    public static Func<string, string, int, int, bool>? ManualCrossOverlapRule(
+        IReadOnlyList<SolutionAssignment> assignments,
+        IReadOnlyList<SavedManualCrossLinkRow>? links)
+    {
+        if (links is null || links.Count == 0) return null;
+        var edgesBySlot = new Dictionary<(int Day, int Period), List<(string Left, string Right)>>();
+        foreach (var link in links.Where(link => link.SourceDay == link.TargetDay))
+        {
+            var source = BlockPeriods(assignments, link.SourceCourseId, link.SourceDay, link.SourcePeriod, link.SourceAssignmentId);
+            var target = BlockPeriods(assignments, link.TargetCourseId, link.TargetDay, link.TargetPeriod, link.TargetAssignmentId);
+            foreach (var period in source.Intersect(target))
+            {
+                if (!edgesBySlot.TryGetValue((link.SourceDay, period), out var edges))
+                    edgesBySlot[(link.SourceDay, period)] = edges = new();
+                edges.Add((link.SourceCourseId, link.TargetCourseId));
+            }
+        }
+        if (edgesBySlot.Count == 0) return null;
+
+        return (left, right, day, period) =>
+        {
+            if (string.Equals(left, right, StringComparison.Ordinal)) return true;
+            if (!edgesBySlot.TryGetValue((day, period), out var edges)) return false;
+            var seen = new HashSet<string>(StringComparer.Ordinal) { left };
+            var queue = new Queue<string>(seen);
+            while (queue.Count > 0)
+            {
+                var current = queue.Dequeue();
+                foreach (var (a, b) in edges)
+                {
+                    var next = a == current ? b : b == current ? a : null;
+                    if (next is null || !seen.Add(next)) continue;
+                    if (next == right) return true;
+                    queue.Enqueue(next);
+                }
+            }
+            return false;
+        };
+    }
+
+    private static HashSet<int> BlockPeriods(
+        IReadOnlyList<SolutionAssignment> assignments, string courseId, int day, int start, string? assignmentId)
+    {
+        HashSet<int> PeriodsFor(bool matchId) => assignments
+            .Where(a => a.CourseId == courseId && a.Day == day
+                && (!matchId || string.Equals(a.AssignmentId, assignmentId, StringComparison.Ordinal)))
+            .Select(a => a.Period)
+            .ToHashSet();
+
+        var periods = string.IsNullOrWhiteSpace(assignmentId) ? PeriodsFor(false) : PeriodsFor(true);
+        if (!periods.Contains(start)) periods = PeriodsFor(false);
+        var block = new HashSet<int>();
+        for (var period = start; periods.Contains(period); period++) block.Add(period);
+        return block;
     }
 }

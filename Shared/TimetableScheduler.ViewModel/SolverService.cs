@@ -43,6 +43,32 @@ public class SolverService
         }
     }
 
+    /// <summary>
+    /// Looks for a small set of courses that cannot be scheduled together (GE-035 message),
+    /// or null when none is found within the budget.
+    /// </summary>
+    public virtual async Task<string?> ExplainInfeasibleAsync(
+        WorkspaceService workspace,
+        bool considerRetakeStudents,
+        TimeSpan budget,
+        CancellationToken cancellationToken = default)
+    {
+        var input = _inputBuilder.Build(workspace);
+        try
+        {
+            return await Task.Run(() =>
+            {
+                var core = InfeasibilityExplainer.FindCore(input, considerRetakeStudents, budget, cancellationToken);
+                return core is null ? null : InfeasibilityExplainer.Describe(core, input);
+            }, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception)
+        {
+            // The explanation is best effort: any failure falls back to the generic GE-025 message.
+            return null;
+        }
+    }
+
     public virtual IReadOnlyList<RankedSolution> Rank(
         WorkspaceService workspace,
         DiverseSolverResult result,

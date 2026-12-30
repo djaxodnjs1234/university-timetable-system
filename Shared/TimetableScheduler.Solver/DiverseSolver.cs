@@ -370,7 +370,7 @@ public static class DiverseSolver
         return s;
     }
 
-    private static IReadOnlyList<RetakeScenario>? EffectiveRetakes(
+    internal static IReadOnlyList<RetakeScenario>? EffectiveRetakes(
         IReadOnlyList<Course> courses,
         IReadOnlyList<RetakeScenario>? manualRetakes,
         bool considerRetakeStudents)

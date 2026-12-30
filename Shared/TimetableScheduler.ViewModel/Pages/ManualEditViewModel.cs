@@ -3453,6 +3453,9 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             EditingSavedTimetableId = originalEditingSavedTimetableId;
             _resetBaselineSnapshot = originalBaselineSnapshot;
             StatusMessage = ex.Message;
+            // Some rules (lunch, block start, fixed/unavailable room) are only listed under full
+            // validation, so say why the save was refused instead of leaving a one-line status.
+            _dialog.ShowValidationResult("저장 차단", ex.Message, Array.Empty<ConflictItem>());
             return false;
         }
     }
@@ -3807,12 +3810,14 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             .Where(a => !selectedSet.Contains(a) && !targetSet.Contains(a))
             .ToList();
 
+        var stationaryCount = candidate.Count;
         AddMovedAssignmentsPreservingVisualBlocks(
             candidate,
             selectedAssignments,
             selectedPeriod,
             targetDay,
             targetPeriod);
+        var secondBlockStart = candidate.Count;
         AddMovedAssignmentsPreservingVisualBlocks(
             candidate,
             targetAssignments,
@@ -3820,7 +3825,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             selectedDay,
             selectedPeriod);
 
-        return true;
+        return !OverlapsSameCourse(candidate, out reason, stationaryCount, secondBlockStart);
     }
 
     private IReadOnlyDictionary<UnifiedCellKey, EditCellState> BuildMoveStates(
@@ -4204,9 +4209,10 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             return false;
         }
 
+        var stationaryCount = candidate.Count;
         AddStagedBlockRows(candidate, item, targetDay, targetPeriod);
 
-        return true;
+        return !OverlapsSameCourse(candidate, out reason, stationaryCount);
     }
 
     private string? ValidateStagedSwap(
@@ -4377,7 +4383,10 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         candidate = _working
             .Where(a => !targetSet.Contains(a))
             .ToList();
+        var stationaryCount = candidate.Count;
         AddStagedBlockRows(candidate, item, targetDay, targetPeriod);
+        if (OverlapsSameCourse(candidate, out reason, stationaryCount))
+            return false;
         targetStagedBlock = BuildStagedBlockItem(target, targetDay, targetPeriod, targetAssignments);
         return true;
     }
@@ -5138,13 +5147,49 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             .Where(a => !movingSet.Contains(a))
             .ToList();
 
+        var stationaryCount = candidate.Count;
         AddMovedAssignmentsPreservingVisualBlocks(
             candidate,
             movingAssignments,
             sourcePeriod,
             targetDay,
             targetPeriod);
-        return true;
+        return !OverlapsSameCourse(candidate, out reason, stationaryCount);
+    }
+
+    private const string SameCourseOverlapBlockedReason =
+        "같은 과목·분반의 다른 블록과 시간이 겹쳐 놓을 수 없습니다. 다른 시간을 선택하세요.";
+
+    /// <summary>
+    /// <paramref name="blockStarts"/> are the indexes where each moved or placed block begins in
+    /// <paramref name="candidate"/>; rows before the first one stayed put. A course section can't sit
+    /// in the same day and period twice: allowing it left duplicate rows and silently lost hours.
+    /// </summary>
+    private static bool OverlapsSameCourse(
+        IReadOnlyList<SolutionAssignment> candidate,
+        out string reason,
+        params int[] blockStarts)
+    {
+        reason = "";
+        var occupied = candidate
+            .Take(blockStarts[0])
+            .Select(row => (row.CourseId, row.Day, row.Period))
+            .ToHashSet();
+        for (var i = 0; i < blockStarts.Length; i++)
+        {
+            var end = i + 1 < blockStarts.Length ? blockStarts[i + 1] : candidate.Count;
+            var slots = candidate.Skip(blockStarts[i]).Take(end - blockStarts[i])
+                .Select(row => (row.CourseId, row.Day, row.Period))
+                .Distinct()
+                .ToList();
+            if (slots.Any(occupied.Contains))
+            {
+                reason = SameCourseOverlapBlockedReason;
+                return true;
+            }
+            occupied.UnionWith(slots);
+        }
+        return false;
     }
 
     private static void AddMovedAssignmentsPreservingVisualBlocks(

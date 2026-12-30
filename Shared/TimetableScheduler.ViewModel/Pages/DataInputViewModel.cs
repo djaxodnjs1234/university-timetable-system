@@ -2107,10 +2107,28 @@ public sealed partial class DataInputViewModel : PageViewModelBase
             var ranked = _solver.Rank(_workspace, result, topM: 10);
             RankedResults.Clear();
             foreach (var r in ranked) RankedResults.Add(r);
+            var infeasibleMessage = result.Status == "INFEASIBLE" ? InfeasibleMessage() : "";
+            if (infeasibleMessage == InfeasibleFallbackMessage())
+            {
+                StatusMessage = "원인 분석 중: 함께 배치할 수 없는 과목을 찾고 있습니다";
+                var budget = TimeSpan.FromSeconds(Math.Clamp(TimeLimitSec, 10, 30));
+                string? explained = null;
+                try
+                {
+                    explained = await _solver.ExplainInfeasibleAsync(_workspace, ConsiderRetakeStudents, budget, cts.Token);
+                }
+                catch (Exception ex) when (!IsCancellationException(ex))
+                {
+                    // Best effort only: keep the generic GE-025 message.
+                }
+                if (cts.IsCancellationRequested) throw new OperationCanceledException(cts.Token);
+                if (!string.IsNullOrWhiteSpace(explained))
+                    infeasibleMessage = $"INFEASIBLE: {explained}";
+            }
             StatusMessage = result.Status switch
             {
                 "CANCELLED" => "취소됨",
-                "INFEASIBLE" => InfeasibleMessage(),
+                "INFEASIBLE" => infeasibleMessage,
                 "UNKNOWN" when ranked.Count == 0 => UnknownMessageWithId(),
                 _ when ranked.Count == 0 => NoSolutionMessageWithId(result.Status),
                 _ => $"완료: {result.Status}, {result.Solutions.Count}개 해, 미리보기 {ranked.Count}개",

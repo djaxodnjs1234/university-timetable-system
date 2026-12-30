@@ -152,8 +152,12 @@ public sealed class SchedulerAppContext
 
     public void InvalidateReadinessIssues() => _readinessIssuesCache = null;
 
+    /// <summary>Why the last automatic run failed (solver or input diagnostics), for the failure page.</summary>
+    public string? LastSchedulingFailureMessage { get; private set; }
+
     public SchedulingRunRecord BeginSchedulingRun()
     {
+        LastSchedulingFailureMessage = null;
         var run = new SchedulingRunRecord(
             Guid.NewGuid().ToString(), Workspace.ActiveProjectId, DateTime.UtcNow, null, "RUNNING",
             Math.Max(1, Input.TotalSolutions), Math.Max(1, Input.TimeLimitSec),
@@ -180,6 +184,7 @@ public sealed class SchedulerAppContext
 
     public void FinishSchedulingRun(string status, string message)
     {
+        LastSchedulingFailureMessage = status == "FAILED" ? message : null;
         if (CurrentSchedulingRun is null) return;
         AddSchedulingRunLog(status == "FAILED" ? "ERROR" : "INFO", message);
         Workspace.CompleteSchedulingRun(CurrentSchedulingRun.Run.Id, status,

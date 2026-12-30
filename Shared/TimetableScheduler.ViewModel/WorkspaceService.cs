@@ -109,9 +109,12 @@ public sealed class WorkspaceService
     {
         if (TimetableNameValidator.ContainsEmoji(name))
             throw new InvalidOperationException("시간표 이름에는 이모지를 사용할 수 없습니다.");
-        var validation = TimetableValidator.Validate(this, assignments, lunchPeriodsByDay, snapshot, requireComplete: false);
-        if (validation.Any(issue => issue.IsError))
-            throw new InvalidOperationException("시간표 검증 오류가 있어 저장할 수 없습니다.");
+        var validation = TimetableValidator.Validate(this, assignments, lunchPeriodsByDay, snapshot, requireComplete: false,
+            manualCrossLinks: manualCrossLinks);
+        var errors = validation.Where(issue => issue.IsError).Select(issue => issue.Description).Distinct().ToList();
+        if (errors.Count > 0)
+            throw new InvalidOperationException("시간표 검증 오류가 있어 저장할 수 없습니다: "
+                + string.Join(" / ", errors.Take(3)) + (errors.Count > 3 ? $" 외 {errors.Count - 3}건" : ""));
         var rows = assignments
             .Select(a => new TimetableAssignmentRow(a.CourseId, a.Day, a.Period, a.RoomId, a.AssignmentId))
             .ToList();
@@ -179,7 +182,8 @@ public sealed class WorkspaceService
             : System.Text.Json.JsonSerializer.Deserialize<AppData>(timetable.SnapshotJson);
         var assignments = timetable.Assignments.Select(row => new SolutionAssignment(
             row.CourseId, row.Day, row.Period, row.RoomId, row.AssignmentId ?? "")).ToList();
-        return TimetableValidator.Validate(this, assignments, timetable.LunchPeriodsByDay, snapshot);
+        return TimetableValidator.Validate(this, assignments, timetable.LunchPeriodsByDay, snapshot,
+            manualCrossLinks: timetable.ManualCrossLinks);
     }
 
     public void UnfinalizeSavedTimetable(string id)

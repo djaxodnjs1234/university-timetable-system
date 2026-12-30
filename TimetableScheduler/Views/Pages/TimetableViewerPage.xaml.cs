@@ -523,7 +523,16 @@ public sealed partial class TimetableViewerPage : Page
         var input = new TextBox { Text = _currentTimetable.Name, PlaceholderText = "시간표 이름" };
         var dialog = new ContentDialog { XamlRoot = XamlRoot, Title = "시간표 이름 변경", Content = input, PrimaryButtonText = "적용", CloseButtonText = "취소" };
         if (await dialog.ShowAsync() != ContentDialogResult.Primary || string.IsNullOrWhiteSpace(input.Text)) return;
-        var renamed = _context.Workspace.SaveTimetable(input.Text.Trim(), _assignments, _currentTimetable.ManualCrossLinks, _snapshot, _currentTimetable.Id, _currentTimetable.LunchPeriodsByDay);
+        SavedTimetableRecord renamed;
+        try
+        {
+            renamed = _context.Workspace.SaveTimetable(input.Text.Trim(), _assignments, _currentTimetable.ManualCrossLinks, _snapshot, _currentTimetable.Id, _currentTimetable.LunchPeriodsByDay);
+        }
+        catch (InvalidOperationException ex)
+        {
+            await new ContentDialog { XamlRoot = XamlRoot, Title = "이름을 바꿀 수 없습니다", Content = ex.Message, CloseButtonText = "확인" }.ShowAsync();
+            return;
+        }
         _context.SelectSavedTimetable(renamed.Id);
         RenderTimetable();
     }

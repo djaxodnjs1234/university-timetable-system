@@ -197,6 +197,9 @@ public static class TimetableDiagnostics
             }
         }
 
+        AddBlockPlacementErrors(issues, schedulableCourses, professors, allowGraduateDaytimeOverflow, schedulePolicy);
+        AddRoomCapacityErrors(issues, schedulableCourses, rooms);
+        AddProfessorWorkloadErrors(issues, schedulableCourses, professors, allowGraduateDaytimeOverflow, schedulePolicy);
         AddFixedOverlapGenerationErrors(issues, schedulableCourses, professors, rooms, crosses);
         AddFlexibleLunchFixedSlotErrors(issues, courses, "GE", schedulePolicy);
         AddTeamTeachingGenerationErrors(
@@ -206,6 +209,7 @@ public static class TimetableDiagnostics
             issues, schedulableCourses, professors, "GE-030",
             inputLocation: false, allowGraduateDaytimeOverflow, schedulePolicy);
         AddCrossGenerationErrors(issues, schedulableCourses, crosses);
+        AddCrossSharedProfessorErrors(issues, schedulableCourses, professors, crosses);
         AddGraduateThreeHourBlockCapacityErrors(issues, schedulableCourses, crosses, allowGraduateDaytimeOverflow);
         AddGradeSlotCapacityErrors(
             issues, schedulableCourses, crosses, "GE-027",
@@ -214,6 +218,126 @@ public static class TimetableDiagnostics
             issues, schedulableCourses, professors, crosses,
             allowGraduateDaytimeOverflow, schedulePolicy);
         AddRetakeGenerationErrors(issues, schedulableCourses, crosses, retakes, considerRetakeStudents);
+    }
+
+    /// <summary>
+    /// GE-036: every block needs a run of periods on its own day where all of the course's
+    /// professors (main and co-teachers) are free, inside the allowed band and around lunch.
+    /// </summary>
+    private static void AddBlockPlacementErrors(
+        List<TimetableDiagnostic> issues,
+        IReadOnlyList<Course> courses,
+        IReadOnlyList<Professor> professors,
+        bool allowGraduateDaytimeOverflow,
+        SchedulePolicy schedulePolicy)
+    {
+        var professorMap = professors.ToDictionary(p => p.Id, StringComparer.Ordinal);
+        foreach (var course in courses.Where(c => !c.IsFixed))
+        {
+            var blocks = EffectiveBlocks(course);
+            if (blocks.Count == 0 || blocks.Count > Constants.Days) continue;
+            if (blocks.Any(block => block > MaxContiguousValidPeriods(course, allowGraduateDaytimeOverflow, schedulePolicy)))
+                continue; // GE-013 already reports this.
+
+            var daysPerBlock = blocks
+                .Select(block => FeasibleBlockStarts(course, block, professorMap, allowGraduateDaytimeOverflow, schedulePolicy)
+                    .Select(start => start.Day).ToHashSet())
+                .ToList();
+            var teachers = DomainHelpers.CourseProfIds(course)
+                .Where(professorMap.ContainsKey)
+                .Select(id => ProfessorLabel(professorMap[id]))
+                .ToList();
+            var who = teachers.Count > 1 ? $"교수({string.Join(", ", teachers)}) 모두" : $"교수({string.Join(", ", teachers)})";
+
+            var emptyIndex = daysPerBlock.FindIndex(days => days.Count == 0);
+            if (emptyIndex >= 0)
+            {
+                Add(issues, "GE-036", $"{CourseLabel(course)} {blocks[emptyIndex]}시간 연속 블록을 넣을 시간이 없습니다. {who} 가능한 연속 {blocks[emptyIndex]}교시가 어느 요일에도 없습니다. 교수 불가 시간 또는 블록구조를 수정하세요.");
+                continue;
+            }
+            if (!HasDistinctDayMatching(daysPerBlock))
+                Add(issues, "GE-036", $"{CourseLabel(course)} 블록 {blocks.Count}개는 서로 다른 요일에 놓아야 하지만, {who} 가능한 요일이 부족합니다. 교수 불가 시간을 줄이거나 블록 수를 줄이세요.");
+        }
+    }
+
+    private static bool HasDistinctDayMatching(IReadOnlyList<HashSet<int>> daysPerBlock)
+    {
+        var owner = new Dictionary<int, int>();
+        bool TryAssign(int block, HashSet<int> seen)
+        {
+            foreach (var day in daysPerBlock[block])
+            {
+                if (!seen.Add(day)) continue;
+                if (!owner.TryGetValue(day, out var other) || TryAssign(other, seen))
+                {
+                    owner[day] = block;
+                    return true;
+                }
+            }
+            return false;
+        }
+        return Enumerable.Range(0, daysPerBlock.Count).All(block => TryAssign(block, new HashSet<int>()));
+    }
+
+    /// <summary>GE-037: mirrors the solver's room-capacity rule (BasicHcs.AddRoomCapacity).</summary>
+    private static void AddRoomCapacityErrors(
+        List<TimetableDiagnostic> issues,
+        IReadOnlyList<Course> courses,
+        IReadOnlyList<Room> rooms)
+    {
+        if (rooms.Count == 0) return;
+        foreach (var course in courses.Where(c => c.ExpectedEnrollment is > 0))
+        {
+            var enrollment = course.ExpectedEnrollment!.Value;
+            var candidates = CandidateRooms(course, rooms);
+            if (candidates.Count == 0) continue; // GE-004 already reports this.
+
+            if (course.FixedRooms.Count > 0)
+            {
+                var fixedRooms = rooms.Where(room => course.FixedRooms.Contains(room.Id)).ToList();
+                if (fixedRooms.Count == course.FixedRooms.Count && fixedRooms.All(room => room.Capacity > 0)
+                    && fixedRooms.Sum(room => room.Capacity) < enrollment)
+                    Add(issues, "GE-037", $"{CourseLabel(course)} 수강 인원 {enrollment}명이 고정 강의실 정원 합계 {fixedRooms.Sum(room => room.Capacity)}명보다 많습니다. 수강 인원 또는 고정 강의실을 수정하세요.");
+                continue;
+            }
+
+            if (candidates.All(room => room.Capacity > 0 && room.Capacity < enrollment))
+                Add(issues, "GE-037", $"{CourseLabel(course)} 수강 인원 {enrollment}명을 수용할 강의실이 없습니다(사용 가능한 가장 큰 강의실 {candidates.Max(room => room.Capacity)}명). 수강 인원, 강의실 정원 또는 불가 강의실을 수정하세요.");
+        }
+    }
+
+    /// <summary>
+    /// GE-038: a professor cannot teach two courses at once, so all of their courses (as main or
+    /// co-teacher) must fit into their free periods.
+    /// </summary>
+    private static void AddProfessorWorkloadErrors(
+        List<TimetableDiagnostic> issues,
+        IReadOnlyList<Course> courses,
+        IReadOnlyList<Professor> professors,
+        bool allowGraduateDaytimeOverflow,
+        SchedulePolicy schedulePolicy)
+    {
+        foreach (var professor in professors)
+        {
+            var taught = courses.Where(c => DomainHelpers.CourseProfIds(c).Contains(professor.Id)).ToList();
+            if (taught.Count < 2) continue;
+            var required = taught.Sum(RequiredSlotCount);
+            var periods = taught
+                .SelectMany(c => AllowedPeriods(c, allowGraduateDaytimeOverflow, schedulePolicy))
+                .Distinct()
+                .ToList();
+            var capacity = 0;
+            for (var day = 0; day < Constants.Days; day++)
+            {
+                var free = periods.Where(period => !IsUnavailable(professor, new TimeSlot(day, period))).ToList();
+                var lunchTakesOne = schedulePolicy.LunchMode == LunchPolicyMode.BanOneOfPeriods4And5
+                    && free.Contains(SchedulePolicyRules.FirstLunchCandidate)
+                    && free.Contains(SchedulePolicyRules.SecondLunchCandidate);
+                capacity += free.Count - (lunchTakesOne ? 1 : 0);
+            }
+            if (required > capacity)
+                Add(issues, "GE-038", $"{ProfessorLabel(professor)} 교수가 맡은 과목(팀티칭 포함 {taught.Count}개)의 주당 {required}시간이 가능한 시간 {capacity}칸보다 많습니다. 교수 불가 시간을 줄이거나 일부 과목의 담당 교수를 바꾸세요.");
+        }
     }
 
     private static void AddSchoolFixedShapeErrors(
@@ -583,6 +707,40 @@ public static class TimetableDiagnostics
 
             if (CrossFixedRoomConflict(cross, groups))
                 Add(issues, "GE-028", $"{cross.Id} Cross 과목들이 공통 고정 강의실을 사용하므로 같은 시간에 배치할 수 없습니다. Cross를 해제하거나 고정 강의실을 수정하세요.");
+        }
+    }
+
+    /// <summary>
+    /// GE-039: Cross puts paired sections at the same time (pairing mirrors GroupingHcs.AddHc16_Cross),
+    /// so they can't share a professor, whether as main or co-teacher.
+    /// </summary>
+    private static void AddCrossSharedProfessorErrors(
+        List<TimetableDiagnostic> issues,
+        IReadOnlyList<Course> courses,
+        IReadOnlyList<Professor> professors,
+        IReadOnlyList<CrossGroup>? crosses)
+    {
+        if (crosses == null || crosses.Count == 0) return;
+        var groups = GroupByBaseId(courses);
+        var professorMap = professors.ToDictionary(p => p.Id, StringComparer.Ordinal);
+        foreach (var cross in crosses.Where(c => c.BaseIds.Count >= 2))
+        {
+            var sectionGroups = cross.BaseIds
+                .Select(id => groups.TryGetValue(id, out var g) ? g.OrderBy(c => c.Section).ToList() : new List<Course>())
+                .ToList();
+            if (sectionGroups.Any(g => g.Count == 0)) continue;
+            var k = sectionGroups.Min(g => g.Count);
+            for (var i = 0; i < sectionGroups.Count - 1; i++)
+                for (var s = 0; s < k; s++)
+                {
+                    var left = sectionGroups[i][s];
+                    var right = sectionGroups[i + 1][(s + 1) % k];
+                    var shared = DomainHelpers.CourseProfIds(left).Intersect(DomainHelpers.CourseProfIds(right), StringComparer.Ordinal)
+                        .Select(id => professorMap.TryGetValue(id, out var p) ? ProfessorLabel(p) : id)
+                        .ToList();
+                    if (shared.Count > 0)
+                        Add(issues, "GE-039", $"{cross.Id} Cross로 같은 시간에 열리는 {CourseLabel(left)} 과목과 {CourseLabel(right)} 과목을 같은 교수({string.Join(", ", shared)})가 맡고 있어 배치할 수 없습니다. Cross를 해제하거나 담당 교수를 바꾸세요.");
+                }
         }
     }
 
