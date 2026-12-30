@@ -10,7 +10,17 @@
 2. 페이지 아래 **Assets**에서 이름이 **`TIMETABLE-AI-<버전>-Setup-x64.exe`**인 파일을 받습니다. 예: `TIMETABLE-AI-1.2.2-Setup-x64.exe`.
 3. `.sha256`은 파일 확인용이고, **Source code**는 개발용입니다. 설치하려면 **Setup-x64.exe**를 선택하세요.
 
-사용할 PC는 **Windows 11, 64비트 Intel/AMD PC**여야 합니다. Windows의 **설정 → 시스템 → 정보 → 시스템 종류**에서 확인할 수 있습니다. macOS·휴대폰에서는 실행되지 않으며, Windows 10·ARM PC는 이번 배포의 확인 대상이 아닙니다. Visual Studio나 .NET SDK는 따로 설치하지 않아도 됩니다.
+사용할 PC는 **Windows 11, 64비트 Intel/AMD PC**여야 합니다. Windows의 **설정 → 시스템 → 정보 → 시스템 종류**에서 확인할 수 있습니다. macOS·휴대폰에서는 실행되지 않으며, Windows 10·ARM PC는 이번 배포의 확인 대상이 아닙니다.
+
+**배포받아 사용하는 분은 .NET을 따로 설치하지 않아도 됩니다.** 설치 파일에 필요한 .NET 10 실행 구성요소가 포함되어 있습니다. 1.2.2에 포함된 세부 버전은 **.NET Runtime 10.0.15**입니다.
+
+| 사용 목적 | 따로 설치할 것 |
+|---|---|
+| Setup으로 설치해 프로그램 사용 | **.NET Runtime·Desktop Runtime·SDK 별도 설치 불필요.** Visual Studio도 필요 없음 |
+| 프로그램 코드를 직접 수정·빌드 | **.NET 10 SDK, Windows x64** 필요. `10.0.100` 이상의 `10.0.x` SDK를 사용하며, 1.2.2 배포 빌드는 `10.0.404`로 확인 |
+| Microsoft Visual C++ x64 구성요소 | 없으면 Setup이 함께 설치 |
+
+개발용 SDK는 [Microsoft .NET 10 다운로드](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)에서 **Build apps → SDK → Windows x64**를 선택합니다. 필요한 실행 구성요소를 앱에 포함하는 배포 방식은 [Microsoft 배포 안내](https://learn.microsoft.com/en-us/dotnet/core/deploying/)에서도 확인할 수 있습니다.
 
 ## 2. 설치하고 실행하기
 
@@ -69,6 +79,7 @@
 
 ## 더 자세히 보기
 
+- [현재 버전의 제약조건과 검토 대기 항목](docs/constraints.md)
 - [상세 사용 안내와 Excel 입력 양식 설명](docs/user-guide.md)
 - [이번 버전의 수정 사항과 다른 PC 테스트 순서](docs/releases/1.2.2.md)
 - [예시 자료 출처](docs/example-sources.md)
@@ -79,3 +90,5 @@
 - **Assets:** 다운로드 페이지 아래에 있는 배포 파일 목록입니다.
 - **SHA-256:** 내려받은 파일이 배포한 파일과 같은지 비교하는 확인값입니다.
 - **확정:** 시간표의 오류를 확인한 뒤 최종 결과로 표시하는 단계입니다.
+- **.NET Runtime·Desktop Runtime:** .NET으로 만든 프로그램을 실행하는 구성요소입니다. 이 배포본은 필요한 실행 구성요소를 포함합니다.
+- **.NET SDK:** 프로그램 코드를 빌드하는 개발 도구입니다. 배포받은 앱을 사용하기만 할 때는 필요하지 않습니다.
