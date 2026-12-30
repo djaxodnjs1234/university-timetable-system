@@ -43,3 +43,4 @@ without candidates, (c) an exception, or (d) candidates that fail the app's own 
 - Step 4 done (failure page, prepare page, manual editor captured with UIA; session locked → no key input).
 - Step 5 done. 16 regression tests in `FeatureAuditRegressionTests`; 375/375 pass.
 - Step 6: report delivered; review decisions remain proposed. The owner authorized publishing the confirmed bug fixes as 1.2.2 for testing on another PC; release work is tracked in plan 226.
+- Follow-up complete: 1.2.2 published as the public latest release from source `26b18bd`. Release tests passed 375/375; installer update/uninstall and anonymous download verified under plan 226. The owner will perform target-PC acceptance; proposed UX decisions remain unchanged. Archive this completed audit plan.
