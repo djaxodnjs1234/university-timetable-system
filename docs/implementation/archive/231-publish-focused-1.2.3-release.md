@@ -20,3 +20,11 @@ The owner requested distribution of review items 1, 3, and 4 for testing on anot
 - Added a regression assertion for changed course/professor metadata when returning from constraint editing with staged work. Reproduced the failure, fixed staged restoration to resolve the current course, and preserved school-fixed display metadata.
 - Focused release suite: 384 passed, 0 failed, 0 skipped; `artifacts/231-test-results/release-1.2.3.trx` in the primary workspace.
 - Generated the bundled manual with the existing manual script. No production database was used.
+
+## Completion
+
+- Final source `48df041dc57635547522ac7c2d9fc1e2ec027dbb` adds the viewer's staged-work export guard; verified the rebuilt installed app after restarting its saved draft.
+- Generated the final self-contained installer (117530897 bytes; SHA-256 `07bcd2daccf2bef49b2d5b9c7f630e1707e2bd81a1322f90b77f3a96d79529f2`).
+- Install 1.2.2 -> upgrade 1.2.3 -> repeat setup -> uninstall passed in isolated folders, including exact version/source and unchanged canary data. Verified the actual saved staged lesson, restored card, draft summary, blocked export and blocked finalization through the installed app.
+- Published the latest stable GitHub release with installer, checksum and constraints PDF. All three remote asset hashes/sizes match local files; anonymous API, download and tagged README checks passed.
+- Detailed evidence and remaining physical-PC acceptance: `docs/reports/2026-12-31-release-1.2.3-verification.md`.

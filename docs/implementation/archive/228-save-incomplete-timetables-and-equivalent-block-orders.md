@@ -22,4 +22,11 @@ Owner approved review items 1, 3 and 4: allow resumable saves with scheduling-ru
 - Contains four A4 pages covering automatic-scheduling time bands, block compositions, mandatory constraints, exceptions, and optional preferences. Excludes code references, review proposals, installation instructions, and test/report material.
 - Compared the values and exceptions with the current scheduling rules, including equivalent block orders. Re-rendered the final PDF and visually inspected all four pages; Korean glyphs, table bounds, page numbers, and page breaks are clear.
 - Verified page count, A4 dimensions, required Korean text, and absence of development/report content with `pypdf`.
-- This PDF follow-up is complete; retain this plan until its separate implementation and release steps are finished.
+- This PDF follow-up is complete and included in the published 1.2.3 assets.
+
+## Completion
+
+- Implemented the approved items 1, 3 and 4; retained item 2's existing live-error filtering.
+- Full focused release tests: 384 passed. Actual installed-app checks verified incomplete saves, staged-card restoration after restart, blocked finalization and blocked export while staged work remains.
+- Published version 1.2.3 from source `48df041dc57635547522ac7c2d9fc1e2ec027dbb` through an isolated release checkout, preserving unrelated concurrent changes in main.
+- Verified install/upgrade/reinstall/uninstall with preserved isolated databases, all public asset hashes and anonymous download access. See `docs/reports/2026-12-31-release-1.2.3-verification.md` for evidence and target-PC limits.
