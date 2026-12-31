@@ -120,7 +120,8 @@ public sealed class NavigationRegressionTests
         Assert.Contains("ProjectSearchBox", xaml, StringComparison.Ordinal);
         Assert.Contains("ProjectYearFilterComboBox", xaml, StringComparison.Ordinal);
         Assert.Contains("ProjectSemesterFilterComboBox", xaml, StringComparison.Ordinal);
-        Assert.Contains("ProjectPreviewContent", xaml, StringComparison.Ordinal);
+        Assert.Contains("x:Name=\"ProjectPreviewScrollViewer\"", xaml, StringComparison.Ordinal);
+        Assert.Contains("ProjectPreviewScrollViewer.Visibility = item is null ? Visibility.Collapsed : Visibility.Visible", page, StringComparison.Ordinal);
         Assert.Contains("ItemsSource=\"{x:Bind FilteredProjects", xaml, StringComparison.Ordinal);
         Assert.Contains("item.Name.Contains(search", page, StringComparison.Ordinal);
         Assert.Contains("item.AcademicYear.ToString() == year", page, StringComparison.Ordinal);
@@ -288,7 +289,7 @@ public sealed class NavigationRegressionTests
         Assert.Contains("if (string.IsNullOrWhiteSpace(name))", preview, StringComparison.Ordinal);
         Assert.Contains("SavedTimetableContentGrid.ColumnSpacing = _isTimetableListCollapsed ? 0", list, StringComparison.Ordinal);
         Assert.Contains("Grid.SetColumnSpan(SavedTimetablePreviewPanel, _isTimetableListCollapsed ? 2 : 1)", list, StringComparison.Ordinal);
-        Assert.Contains("SavedTimetablePreviewGrid.FitToAvailableWidth = _isTimetableListCollapsed", list, StringComparison.Ordinal);
+        Assert.Contains("SavedTimetablePreviewGrid.FitToAvailableWidth = true", list, StringComparison.Ordinal);
         Assert.Contains("FitToAvailableWidth", ReadAppFile("Controls", "RealTimetableGrid.xaml.cs"), StringComparison.Ordinal);
         Assert.Contains("NavigationService.Instance.Navigate(AppRoute.SavedTimetable)", ReadAppFile("Views", "Pages", "ManualEditPage.xaml.cs"), StringComparison.Ordinal);
     }
@@ -330,7 +331,8 @@ public sealed class NavigationRegressionTests
 
         Assert.DoesNotContain("ScrollViewer", preview, StringComparison.Ordinal);
         Assert.DoesNotContain("SolutionPreviewStatusBadge", preview, StringComparison.Ordinal);
-        Assert.Contains("Text=\"후보 작업\"", preview, StringComparison.Ordinal);
+        Assert.Contains("<c:DataPanel.HeaderContent>", preview, StringComparison.Ordinal);
+        Assert.DoesNotContain("후보 품질 요약", preview, StringComparison.Ordinal);
         Assert.DoesNotContain("현재 생성 결과", progress, StringComparison.Ordinal);
         Assert.DoesNotContain("ProgressPreviewGrid", progress, StringComparison.Ordinal);
         Assert.Contains("? \"확정 취소\"", report, StringComparison.Ordinal);
@@ -485,12 +487,12 @@ public sealed class NavigationRegressionTests
 
         Assert.Contains("includeFinalizedTimetableCollection: route.Key != AppRoute.SavedTimetable", navigation, StringComparison.Ordinal);
         Assert.Contains("entry.Parameter is not FinalizedTimetableCollectionRequest", navigation, StringComparison.Ordinal);
-        Assert.Contains("확정 시간표 모아보기", shell, StringComparison.Ordinal);
-        Assert.Contains("확정 시간표 모아보기", breadcrumb, StringComparison.Ordinal);
+        Assert.Contains("과거 시간표 모아보기", shell, StringComparison.Ordinal);
+        Assert.Contains("과거 시간표 모아보기", breadcrumb, StringComparison.Ordinal);
         // The 현재 프로젝트 caption is gone; the page title carries the collection instead,
         // and the breadcrumb above already carries the project name.
         Assert.DoesNotContain("현재 프로젝트", savedList, StringComparison.Ordinal);
-        Assert.Contains("SavedTimetablePageHeader.Title = _isFinalizedCollection ? \"확정 시간표 모아보기\"", savedList, StringComparison.Ordinal);
+        Assert.Contains("SavedTimetablePageHeader.Title = _isFinalizedCollection ? \"과거 시간표 모아보기\"", savedList, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -587,6 +589,27 @@ public sealed class NavigationRegressionTests
         Assert.Contains("BuildManualCrossCourseListItem", settingsCode, StringComparison.Ordinal);
         Assert.Contains("ValidatePair(selectedCourseIds[0], option.BaseId)", settingsCode, StringComparison.Ordinal);
         Assert.Contains("GetCourseOptions", settingsCode, StringComparison.Ordinal);
+        Assert.Contains("IsHitTestVisible\" Value=\"{Binding IsEnabled}", settings, StringComparison.Ordinal);
+        Assert.Contains("RetainEligibleManualCrossCourseIds", settingsCode, StringComparison.Ordinal);
+        Assert.Contains("SelectedEnabledManualCrossCourseIds", settingsCode, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void NewProjectDraftReturnsFromProjectListAndDuplicateSelectionCanExitToTheList()
+    {
+        var context = ReadAppFile("Services", "SchedulerAppContext.cs");
+        var setup = ReadAppFile("Views", "Pages", "NewProjectSetupPage.xaml.cs");
+        var projectList = ReadAppFile("Views", "Pages", "ProjectListPage.xaml.cs");
+        var projectListXaml = ReadAppFile("Views", "Pages", "ProjectListPage.xaml");
+
+        Assert.Contains("NewProjectSetupDraft? NewProjectDraft", context, StringComparison.Ordinal);
+        Assert.Contains("SaveNewProjectDraft", context, StringComparison.Ordinal);
+        Assert.Contains("RestoreDraft(draft)", setup, StringComparison.Ordinal);
+        Assert.Contains("_projectNameEditedByUser = draft.ProjectNameEditedByUser", setup, StringComparison.Ordinal);
+        Assert.Contains("SaveDraft()", setup, StringComparison.Ordinal);
+        Assert.Contains("draft?.Request", projectList, StringComparison.Ordinal);
+        Assert.Contains("NavigateReplacingCurrent(AppRoute.ProjectList)", projectList, StringComparison.Ordinal);
+        Assert.Contains("Content=\"전체 프로젝트 목록\"", projectListXaml, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -625,7 +648,7 @@ public sealed class NavigationRegressionTests
         Assert.Contains("ScrollViewer.VerticalScrollBarVisibility=\"Auto\"", readiness, StringComparison.Ordinal);
         Assert.Contains("ScrollViewer.VerticalScrollBarVisibility=\"Auto\"", rules, StringComparison.Ordinal);
         Assert.DoesNotContain("RecheckSchedulingDataButton", settings, StringComparison.Ordinal);
-        Assert.Contains("FitRowsToAvailableHeight = false", preview, StringComparison.Ordinal);
+        Assert.Contains("SolutionPreviewGrid.FitRowsToAvailableHeight = true", preview, StringComparison.Ordinal);
         Assert.Contains("ProfessorPreferenceMatrixControl.HasChanges", professor, StringComparison.Ordinal);
         Assert.Contains("ProfessorAvailableBrush", matrix, StringComparison.Ordinal);
         Assert.DoesNotContain("ProfessorPreferredBrush", matrix, StringComparison.Ordinal);
@@ -673,8 +696,10 @@ public sealed class NavigationRegressionTests
         Assert.Contains("_returnToReadiness || _context.IsTimetableCreationWorkflowActive", professor, StringComparison.Ordinal);
         Assert.Contains("_context.EndTimetableCreationWorkflow();", manual, StringComparison.Ordinal);
         Assert.Contains("NavigationService.Instance.Navigate(AppRoute.SavedTimetable);", manual, StringComparison.Ordinal);
-        Assert.Contains("GoToReadinessIssuesButton", failure, StringComparison.Ordinal);
-        Assert.Contains("Title = timetable.Name", report, StringComparison.Ordinal);
+        Assert.DoesNotContain("GoToReadinessIssuesButton", failure, StringComparison.Ordinal);
+        Assert.DoesNotContain("GoToInputManagementButton", failure, StringComparison.Ordinal);
+        Assert.Contains("ValidationReportHeader.Title = activeTimetable?.Name", report, StringComparison.Ordinal);
+        Assert.DoesNotContain("RuleCode = \"VALID\"", report, StringComparison.Ordinal);
         Assert.Contains("await Launcher.LaunchFileAsync(file);", export, StringComparison.Ordinal);
     }
 
@@ -693,6 +718,102 @@ public sealed class NavigationRegressionTests
         Assert.Contains("팀티칭 연결", professor, StringComparison.Ordinal);
         Assert.Contains("고정 강의실 연결", room, StringComparison.Ordinal);
         Assert.DoesNotContain("<StackPanel Spacing=\"{StaticResource Space12}\">", rules, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TimetableViewerRefreshesRenamedTitleAndHidesAnEmptyFilteredGrid()
+    {
+        var viewer = ReadAppFile("Views", "Pages", "TimetableViewerPage.xaml.cs");
+        var pageHeader = ReadAppFile("Controls", "PageHeader.xaml.cs");
+
+        Assert.Contains("_currentTimetable = renamed;", viewer, StringComparison.Ordinal);
+        Assert.Contains("ViewerPageHeader.Title = record.Name;", viewer, StringComparison.Ordinal);
+        Assert.Contains("ViewerTimetableGrid.Visibility = hasVisibleAssignments ? Visibility.Visible : Visibility.Collapsed;", viewer, StringComparison.Ordinal);
+        Assert.Contains("ViewerEmptyResultText.Visibility = hasVisibleAssignments ? Visibility.Collapsed : Visibility.Visible;", viewer, StringComparison.Ordinal);
+        Assert.Contains("nameof(Title), typeof(string), typeof(PageHeader)", pageHeader, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SharedTimetableGridContainsAVisibleGradeLegend()
+    {
+        var grid = ReadAppFile("Controls", "RealTimetableGrid.xaml");
+        var gridCode = ReadAppFile("Controls", "RealTimetableGrid.xaml.cs");
+
+        Assert.Contains("x:Name=\"GradeLegendPanel\"", grid, StringComparison.Ordinal);
+        Assert.Contains("RenderGradeLegend();", gridCode, StringComparison.Ordinal);
+        Assert.Contains("model.Cells.Select(cell => cell.Grade)", gridCode, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TimetableViewerDetailToggleControlsTheSharedGrid()
+    {
+        var viewer = ReadAppFile("Views", "Pages", "TimetableViewerPage.xaml");
+        var viewerCode = ReadAppFile("Views", "Pages", "TimetableViewerPage.xaml.cs");
+
+        Assert.Contains("x:Name=\"ViewerAssignmentDetailsToggle\"", viewer, StringComparison.Ordinal);
+        Assert.Contains("Text=\"상세 정보 보기\"", viewer, StringComparison.Ordinal);
+        Assert.Contains("ViewerTimetableGrid.ShowAssignmentDetails = ViewerAssignmentDetailsToggle.IsOn;", viewerCode, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void DarkThemeDefinesReadableButtonStatesAndConflictSurfaces()
+    {
+        var colors = ReadAppFile("Styles", "Colors.xaml");
+        var buttons = ReadAppFile("Styles", "Buttons.xaml");
+        var conflictDialog = ReadAppFile("Services", "WinUiConflictDialogService.cs");
+
+        Assert.Equal(2, colors.Split("x:Key=\"ButtonForegroundPointerOver\"", StringSplitOptions.None).Length - 1);
+        Assert.Equal(2, colors.Split("x:Key=\"ButtonForegroundDisabled\"", StringSplitOptions.None).Length - 1);
+        Assert.Contains("<Setter Property=\"Foreground\" Value=\"{ThemeResource InkBrush}\" />", buttons, StringComparison.Ordinal);
+        Assert.Contains("x:Key=\"AccentButtonTextStyle\"", buttons, StringComparison.Ordinal);
+        Assert.Contains("ThemeBrushes.Get(themeSource, \"BorderBrush\")", conflictDialog, StringComparison.Ordinal);
+        Assert.Contains("ThemeBrushes.Get(themeSource, \"InkBrush\")", conflictDialog, StringComparison.Ordinal);
+        Assert.Contains("ThemeBrushes.Get(themeSource, \"InkSecondaryBrush\")", conflictDialog, StringComparison.Ordinal);
+        Assert.DoesNotContain("0xFF, 0xF8, 0xF8", conflictDialog, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ViewerExcelExportButtonNavigatesToTheExportPageAndUsesDarkAccentColor()
+    {
+        var navigationIntent = ReadAppFile("Views", "Pages", "NavigationIntent.cs");
+        var colors = ReadAppFile("Styles", "Colors.xaml");
+
+        Assert.Contains("[\"ExportViewerExcelButton\"] = AppRoute.Export", navigationIntent, StringComparison.Ordinal);
+        Assert.Contains("<SolidColorBrush x:Key=\"AccentLimeBrush\" Color=\"#A7BE5D\" />", colors, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ViewerExcelExportButtonUsesDarkTextNormallyAndWhiteTextOnHover()
+    {
+        var viewer = ReadAppFile("Views", "Pages", "TimetableViewerPage.xaml");
+        var viewerCode = ReadAppFile("Views", "Pages", "TimetableViewerPage.xaml.cs");
+        var colors = ReadAppFile("Styles", "Colors.xaml");
+
+        Assert.Contains("Foreground=\"{ThemeResource InkOnAccentBrush}\"", viewer, StringComparison.Ordinal);
+        Assert.Contains("PointerEntered=\"ExportViewerExcelButton_PointerEntered\"", viewer, StringComparison.Ordinal);
+        Assert.Contains("SetViewerExportButtonContentForeground(new SolidColorBrush(Microsoft.UI.Colors.White))", viewerCode, StringComparison.Ordinal);
+        Assert.Contains("AccentButtonForegroundPointerOver\" Color=\"#FFFFFF\"", colors, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ManualBlockEditorUsesCollapsibleStorageAndReadOnlyInspectorFlow()
+    {
+        var page = ReadAppFile("Views", "Pages", "ManualEditPage.xaml");
+        var codeBehind = ReadAppFile("Views", "Pages", "ManualEditPage.xaml.cs");
+        var viewModelPath = Path.Combine(RepositoryRoot(), "Shared", "TimetableScheduler.ViewModel", "Pages", "ManualEditViewModel.cs");
+        var viewModel = File.ReadAllText(viewModelPath);
+
+        Assert.Contains("Grid.Column=\"1\"", page, StringComparison.Ordinal);
+        Assert.Contains("Header=\"블럭 보관함\"", page, StringComparison.Ordinal);
+        Assert.Contains("Header=\"속성\"", page, StringComparison.Ordinal);
+        Assert.Contains("HorizontalContentAlignment=\"Stretch\"", page, StringComparison.Ordinal);
+        Assert.Contains("ManualToolOverlayTransform", page, StringComparison.Ordinal);
+        Assert.Contains("Content=\"새로운 블럭 만들기\"", page, StringComparison.Ordinal);
+        Assert.Contains("Content = \"해당 블럭만 변경\"", codeBehind, StringComparison.Ordinal);
+        Assert.Contains("Content = \"교과목 전체 변경\"", codeBehind, StringComparison.Ordinal);
+        Assert.Contains("ApplyBlockEditorToWholeCourse()", viewModel, StringComparison.Ordinal);
+        Assert.Contains("GetStagedCardHeight(item.RowSpan)", codeBehind, StringComparison.Ordinal);
+        Assert.Contains("AnimateManualToolOverlay(show: true)", codeBehind, StringComparison.Ordinal);
     }
 
     private static string ReadAppFile(params string[] parts) => File.ReadAllText(AppPath(parts));

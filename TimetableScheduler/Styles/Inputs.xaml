@@ -43,9 +43,6 @@
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
-    <!-- WinUI uses this same resource for an AutoSuggestBox query icon and its clear (X)
-         icon, so one value keeps both controls visually aligned. -->
-    <x:Double x:Key="AutoSuggestBoxIconFontSize">16</x:Double>
 
     <Style TargetType="TextBox">
         <Setter Property="CornerRadius" Value="{StaticResource RadiusInput}" />

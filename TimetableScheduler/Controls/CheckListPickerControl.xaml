@@ -7,7 +7,7 @@
         <TextBlock
             x:Name="EmptyText"
             Text="없음"
-            FontSize="11"
+            FontSize="{StaticResource MicroSize}"
             Foreground="{ThemeResource InkMutedBrush}"
             Margin="4,2"
             VerticalAlignment="Center" />
@@ -23,7 +23,7 @@
                     <Border Padding="4,2" Margin="0,0,4,4">
                         <CheckBox
                             Content="{Binding Display}"
-                            FontSize="11"
+                            FontSize="{StaticResource MicroSize}"
                             IsChecked="{Binding IsChecked, Mode=TwoWay}"
                             IsEnabled="{Binding IsEnabled, Mode=OneWay}" />
                     </Border>

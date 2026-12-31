@@ -34,6 +34,7 @@ public sealed class SchedulerAppContext
     public string? CurrentTimetableId => Selection.SelectedTimetable?.Id;
     public bool IsTimetableCreationWorkflowActive { get; private set; }
     public bool IsFinalizedTimetableCollectionActive { get; private set; }
+    public NewProjectSetupDraft? NewProjectDraft { get; private set; }
     private int _runLogSequence;
 
     public SchedulerAppContext(
@@ -73,6 +74,10 @@ public sealed class SchedulerAppContext
     }
 
     public void EndFinalizedTimetableCollection() => IsFinalizedTimetableCollectionActive = false;
+
+    public void SaveNewProjectDraft(NewProjectSetupDraft draft) => NewProjectDraft = draft;
+
+    public void ClearNewProjectDraft() => NewProjectDraft = null;
 
     public ProjectRecord StartBlankProject(string name, int academicYear, string semesterName)
     {
@@ -186,10 +191,11 @@ public sealed class SchedulerAppContext
     {
         LastSchedulingFailureMessage = status == "FAILED" ? message : null;
         if (CurrentSchedulingRun is null) return;
+        var runId = CurrentSchedulingRun.Run.Id;
         AddSchedulingRunLog(status == "FAILED" ? "ERROR" : "INFO", message);
-        Workspace.CompleteSchedulingRun(CurrentSchedulingRun.Run.Id, status,
+        Workspace.CompleteSchedulingRun(runId, status,
             Array.Empty<SchedulingCandidateRecord>(), Array.Empty<SchedulingCandidateAssignmentRecord>());
-        CurrentSchedulingRun = Workspace.GetLatestSchedulingRun();
+        CurrentSchedulingRun = Workspace.GetSchedulingRun(runId);
     }
 
     private void PersistCompletedSchedulingRun(IReadOnlyList<RankedSolution> ranked)
@@ -325,7 +331,7 @@ public sealed class SchedulerAppContext
         RecordActivity(
             "시간표 확정",
             timetable.Name,
-            "최종 검증을 통과한 시간표를 프로젝트의 확정 시간표로 지정했습니다.",
+            "최종 검증을 통과한 시간표를 프로젝트의 과거 시간표로 지정했습니다.",
             AppRoute.ValidationReport,
             timetable.Id);
         return true;
@@ -344,7 +350,7 @@ public sealed class SchedulerAppContext
         RecordActivity(
             "시간표 확정 취소",
             timetable.Name,
-            "프로젝트의 확정 시간표 지정을 취소했습니다.",
+            "프로젝트의 과거 시간표 지정을 취소했습니다.",
             AppRoute.ValidationReport,
             timetable.Id);
         return true;

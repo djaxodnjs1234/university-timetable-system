@@ -37,6 +37,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
         IReadOnlyList<ConflictItem> conflicts,
         IReadOnlyList<ValidationCheckItem> checks)
     {
+        checks = checks.Where(check => !check.IsNormal).ToArray();
         if (App.MainWindow?.Content is not FrameworkElement root || root.XamlRoot is null)
             return;
 
@@ -54,7 +55,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
                     PrimaryButtonText = "확인",
                     DefaultButton = ContentDialogButton.Primary,
                     XamlRoot = root.XamlRoot,
-                    Content = BuildValidationContent(message, conflicts, checks),
+                    Content = BuildValidationContent(root, message, conflicts, checks),
                 };
                 await dialog.ShowAsync();
             }
@@ -70,6 +71,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
     }
 
     private static UIElement BuildValidationContent(
+        FrameworkElement themeSource,
         string message,
         IReadOnlyList<ConflictItem> conflicts,
         IReadOnlyList<ValidationCheckItem> checks)
@@ -88,21 +90,23 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
 
         if (checks.Count > 0)
         {
-            panel.Children.Add(BuildValidationCheckList(checks));
+            panel.Children.Add(BuildValidationCheckList(themeSource, checks));
         }
         else if (conflicts.Count > 0)
         {
-            panel.Children.Add(BuildConflictList(conflicts));
+            panel.Children.Add(BuildConflictList(themeSource, conflicts));
         }
 
         return panel;
     }
 
-    private static ScrollViewer BuildValidationCheckList(IReadOnlyList<ValidationCheckItem> checks)
+    private static ScrollViewer BuildValidationCheckList(
+        FrameworkElement themeSource,
+        IReadOnlyList<ValidationCheckItem> checks)
     {
         var items = new StackPanel();
         foreach (var check in checks)
-            items.Children.Add(BuildValidationCheckRow(check));
+            items.Children.Add(BuildValidationCheckRow(themeSource, check));
 
         return new ScrollViewer
         {
@@ -113,30 +117,34 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
         };
     }
 
-    private static Border BuildValidationCheckRow(ValidationCheckItem check)
+    private static Border BuildValidationCheckRow(FrameworkElement themeSource, ValidationCheckItem check)
     {
-        var accent = check.IsNormal
-            ? Color.FromArgb(255, 0x1B, 0x7F, 0x3A)
-            : Color.FromArgb(255, 0xBA, 0x1A, 0x1A);
-        var background = check.IsNormal
-            ? Color.FromArgb(255, 0xF1, 0xFA, 0xF3)
-            : Color.FromArgb(255, 0xFF, 0xF8, 0xF8);
-        var accentBrush = new SolidColorBrush(accent);
-        var header = BuildValidationCheckHeader(check, accentBrush);
-        UIElement child = check.IsNormal
-            ? header
-            : new Expander
+        var header = BuildValidationCheckHeader(themeSource, check);
+        UIElement child;
+        if (check.IsNormal)
+        {
+            child = header;
+        }
+        else
+        {
+            child = new Expander
             {
                 Header = header,
-                Content = BuildValidationCheckDetails(check),
+                Content = BuildValidationCheckDetails(themeSource, check),
                 IsExpanded = false,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                Background = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0)),
+                BorderThickness = new Thickness(0),
             };
+        }
 
         var row = new Border
         {
-            Background = new SolidColorBrush(background),
-            BorderBrush = accentBrush,
-            BorderThickness = new Thickness(4, 1, 1, 1),
+            Background = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0)),
+            BorderBrush = ThemeBrushes.Get(themeSource, "BorderBrush"),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(8),
             Padding = new Thickness(10, 7, 10, 7),
             Margin = new Thickness(0, 0, 0, 6),
             Child = child,
@@ -147,7 +155,9 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
         return row;
     }
 
-    private static Grid BuildValidationCheckHeader(ValidationCheckItem check, Brush accentBrush)
+    private static Grid BuildValidationCheckHeader(
+        FrameworkElement themeSource,
+        ValidationCheckItem check)
     {
         var header = new Grid();
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -161,7 +171,9 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
         titlePanel.Children.Add(new TextBlock
         {
             Text = check.Name,
-            FontWeight = FontWeights.SemiBold,
+            FontFamily = (Microsoft.UI.Xaml.Media.FontFamily)Application.Current.Resources["AppFontRegular"],
+            FontSize = UiScale.Font(14),
+            FontWeight = FontWeights.Normal,
             TextWrapping = TextWrapping.Wrap,
         });
         if (!string.IsNullOrWhiteSpace(check.CountText))
@@ -169,8 +181,8 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
             titlePanel.Children.Add(new TextBlock
             {
                 Text = check.CountText,
-                Foreground = new SolidColorBrush(Color.FromArgb(255, 128, 128, 128)),
-                FontSize = 12,
+                Foreground = ThemeBrushes.Get(themeSource, "InkMutedBrush"),
+                FontSize = UiScale.Font(12),
                 Margin = new Thickness(8, 1, 0, 0),
                 VerticalAlignment = VerticalAlignment.Center,
             });
@@ -182,21 +194,24 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
             textPanel.Children.Add(new TextBlock
             {
                 Text = check.Detail,
-                Foreground = new SolidColorBrush(Color.FromArgb(255, 96, 96, 96)),
-                FontSize = 12,
+                Foreground = ThemeBrushes.Get(themeSource, "InkSecondaryBrush"),
+                FontFamily = (Microsoft.UI.Xaml.Media.FontFamily)Application.Current.Resources["AppFontRegular"],
+                FontSize = UiScale.Font(12),
+                FontWeight = FontWeights.Normal,
                 Margin = new Thickness(0, 2, 0, 0),
                 TextWrapping = TextWrapping.Wrap,
             });
         }
 
         header.Children.Add(textPanel);
-        if (check.IsNormal)
+        if (check.IsNormal || check.WarningCount > 0 && check.ErrorCount == 0)
         {
             var status = new TextBlock
             {
                 Text = check.StatusText,
-                Foreground = accentBrush,
-                FontWeight = FontWeights.Bold,
+                Foreground = ThemeBrushes.Get(themeSource, "InkSecondaryBrush"),
+                FontFamily = (Microsoft.UI.Xaml.Media.FontFamily)Application.Current.Resources["AppFontRegular"],
+                FontWeight = FontWeights.Normal,
                 Margin = new Thickness(14, 0, 0, 0),
                 VerticalAlignment = VerticalAlignment.Center,
             };
@@ -207,7 +222,9 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
         return header;
     }
 
-    private static StackPanel BuildValidationCheckDetails(ValidationCheckItem check)
+    private static StackPanel BuildValidationCheckDetails(
+        FrameworkElement themeSource,
+        ValidationCheckItem check)
     {
         var details = new StackPanel
         {
@@ -219,8 +236,11 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
             details.Children.Add(new TextBlock
             {
                 Text = check.Detail,
-                Foreground = new SolidColorBrush(Color.FromArgb(255, 96, 96, 96)),
+                Foreground = ThemeBrushes.Get(themeSource, "InkSecondaryBrush"),
+                FontFamily = (Microsoft.UI.Xaml.Media.FontFamily)Application.Current.Resources["AppFontRegular"],
                 Margin = new Thickness(0, 0, 0, 6),
+                FontSize = UiScale.Font(12),
+                FontWeight = FontWeights.Normal,
                 TextWrapping = TextWrapping.Wrap,
             });
         }
@@ -230,22 +250,27 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
             details.Children.Add(new TextBlock
             {
                 Text = "상세 위반 항목은 별도로 기록되지 않은 검증 항목입니다.",
-                Foreground = new SolidColorBrush(Color.FromArgb(255, 96, 96, 96)),
+                Foreground = ThemeBrushes.Get(themeSource, "InkSecondaryBrush"),
+                FontFamily = (Microsoft.UI.Xaml.Media.FontFamily)Application.Current.Resources["AppFontRegular"],
+                FontSize = UiScale.Font(12),
+                FontWeight = FontWeights.Normal,
                 TextWrapping = TextWrapping.Wrap,
             });
             return details;
         }
 
         foreach (var conflict in check.DetailConflicts)
-            details.Children.Add(BuildConflictBlock(conflict, locationFirst: true));
+            details.Children.Add(BuildConflictBlock(themeSource, conflict, locationFirst: true));
         return details;
     }
 
-    private static ScrollViewer BuildConflictList(IReadOnlyList<ConflictItem> conflicts)
+    private static ScrollViewer BuildConflictList(
+        FrameworkElement themeSource,
+        IReadOnlyList<ConflictItem> conflicts)
     {
         var items = new StackPanel();
         foreach (var conflict in conflicts)
-            items.Children.Add(BuildConflictBlock(conflict, locationFirst: false));
+            items.Children.Add(BuildConflictBlock(themeSource, conflict, locationFirst: false));
 
         return new ScrollViewer
         {
@@ -256,56 +281,52 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
         };
     }
 
-    private static Border BuildConflictBlock(ConflictItem conflict, bool locationFirst)
+    private static Border BuildConflictBlock(
+        FrameworkElement themeSource,
+        ConflictItem conflict,
+        bool locationFirst)
     {
-        var accentBrush = new SolidColorBrush(Color.FromArgb(255, 0xBA, 0x1A, 0x1A));
         var stack = new StackPanel();
         if (locationFirst)
         {
-            AddLine(stack, "위치:", BuildConflictLocationText(conflict), accentBrush, FontWeights.SemiBold);
-            AddLine(stack, "사유:", KoreanLabel(conflict.Type), accentBrush, FontWeights.SemiBold);
+            AddLine(themeSource, stack, "위치:", BuildConflictLocationText(conflict));
+            AddLine(themeSource, stack, "사유:", KoreanLabel(conflict.Type));
         }
 
         foreach (var line in conflict.Description.Split(
                      new[] { "\r\n", "\n" },
                      StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-            AddLine(stack, locationFirst ? "상세:" : "사유:", line, accentBrush, FontWeights.Normal);
+            AddLine(themeSource, stack, locationFirst ? "상세:" : "사유:", line);
 
-        return new Border
-        {
-            MinHeight = 78,
-            Background = new SolidColorBrush(Color.FromArgb(255, 0xFF, 0xF8, 0xF8)),
-            BorderBrush = accentBrush,
-            BorderThickness = new Thickness(4, 1, 1, 1),
-            Padding = new Thickness(10, 7, 10, 7),
-            Margin = new Thickness(0, 0, 0, 6),
-            Child = stack,
-        };
+        stack.Margin = new Thickness(0, 0, 0, 6);
+        return new Border { Child = stack };
     }
 
     private static void AddLine(
+        FrameworkElement themeSource,
         Panel stack,
         string label,
-        string text,
-        Brush valueBrush,
-        Windows.UI.Text.FontWeight valueWeight)
+        string text)
     {
         var row = new Grid { Margin = new Thickness(0, 1, 0, 0) };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        var accentBrush = new SolidColorBrush(Color.FromArgb(255, 0xBA, 0x1A, 0x1A));
         row.Children.Add(new TextBlock
         {
             Text = label,
-            Foreground = accentBrush,
-            FontWeight = FontWeights.SemiBold,
+            Foreground = ThemeBrushes.Get(themeSource, "InkMutedBrush"),
+            FontFamily = (Microsoft.UI.Xaml.Media.FontFamily)Application.Current.Resources["AppFontRegular"],
+            FontSize = UiScale.Font(12),
+            FontWeight = FontWeights.Normal,
             Margin = new Thickness(0, 0, 6, 0),
         });
         var value = new TextBlock
         {
             Text = text,
-            Foreground = valueBrush,
-            FontWeight = valueWeight,
+            Foreground = ThemeBrushes.Get(themeSource, "InkBrush"),
+            FontFamily = (Microsoft.UI.Xaml.Media.FontFamily)Application.Current.Resources["AppFontRegular"],
+            FontSize = UiScale.Font(12),
+            FontWeight = FontWeights.Normal,
             TextWrapping = TextWrapping.Wrap,
         };
         Grid.SetColumn(value, 1);

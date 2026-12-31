@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -16,7 +16,8 @@ public sealed record ManualEditHandoff(
     RankedSolution Solution,
     IReadOnlyList<SavedManualCrossLinkRow> ManualCrossLinks,
     string? SavedTimetableId,
-    string SaveName);
+    string SaveName,
+    IReadOnlyList<SavedStagedBlockRecord>? StagedBlocks = null);
 
 public sealed record ManualConstraintEditContext(
     AppData Snapshot,
@@ -145,6 +146,19 @@ public sealed partial class CourseGroupItem : ObservableObject
     public string ReadOnlyCoteachProfessors => string.IsNullOrWhiteSpace(HeaderCoteachProfessors) ? "없음" : HeaderCoteachProfessors;
     public string ReadOnlyFixedTimes => string.IsNullOrWhiteSpace(HeaderFixedTimes) ? "없음" : HeaderFixedTimes;
 
+    public void SetRepresentativeProfessor(string professorId)
+    {
+        if (Sections.Count == 0) return;
+
+        var previousId = Sections[0].ProfessorId;
+        Sections[0].ProfessorId = professorId;
+        foreach (var section in Sections.Skip(1))
+        {
+            if (string.IsNullOrWhiteSpace(section.ProfessorId) || section.ProfessorId == previousId)
+                section.ProfessorId = professorId;
+        }
+    }
+
     [ObservableProperty]
     private bool isEditing;
 
@@ -204,10 +218,13 @@ public sealed partial class DataInputViewModel : PageViewModelBase
 
     public string LastCourseGroupWarning { get; private set; } = "";
 
-    public IReadOnlyList<AcademicLevel> GradeOptions { get; } = AcademicLevels.All;
-    public IReadOnlyList<AcademicLevel> SchoolFixedTargetOptions { get; } =
+    public IReadOnlyList<AcademicLevel> GradeOptions =>
+        AcademicLevels.Normalize(_workspace.SchedulePolicy.AcademicLevels)
+            .Select(item => new AcademicLevel(item.Grade, item.DisplayName))
+            .ToList();
+    public IReadOnlyList<AcademicLevel> SchoolFixedTargetOptions =>
         new[] { new AcademicLevel(SchoolFixedTimePolicy.AllGrades, "전체") }
-            .Concat(AcademicLevels.All)
+            .Concat(GradeOptions)
             .ToArray();
     public int[] HourOptions { get; } = { 1, 2, 3, 4, 5 };
     public string[] CourseTypeOptions { get; } = { "전필", "전선", "교양" };
@@ -327,7 +344,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     {
         if (_selectedCrossCandidateIds.Count != 2)
         {
-            CrossStatusMessage = "Cross는 과목 2개만 선택할 수 있습니다.";
+            CrossStatusMessage = "교차 과목을 만들려면 과목 두 개를 선택하세요.";
             return;
         }
         var chosen = _selectedCrossCandidateIds.ToList();
@@ -335,21 +352,21 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         var groups = CourseBaseGroups();
         if (chosen.Any(id => !groups.TryGetValue(id, out var courses) || courses.Count < 2))
         {
-            CrossStatusMessage = "Cross는 분반이 2개 이상인 과목만 선택할 수 있습니다.";
+            CrossStatusMessage = "분반이 2개 이상인 과목만 교차 과목으로 묶을 수 있습니다.";
             return;
         }
 
         var sectionCounts = chosen.Select(id => groups[id].Count).Distinct().ToList();
         if (sectionCounts.Count > 1)
         {
-            CrossStatusMessage = "Cross로 묶으려면 각 과목의 분반 수가 같아야 합니다.";
+            CrossStatusMessage = "교차 과목으로 묶으려면 각 과목의 분반 수가 같아야 합니다.";
             return;
         }
 
         var hours = chosen.Select(id => groups[id][0].HoursPerWeek).Distinct().ToList();
         if (hours.Count > 1)
         {
-            CrossStatusMessage = "Cross로 묶으려면 총 시수가 동일해야 합니다.";
+            CrossStatusMessage = "교차 과목으로 묶으려면 총 시수가 동일해야 합니다.";
             return;
         }
 
@@ -361,7 +378,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         {
             var detail = string.Join(", ", chosen.Select(id =>
                 $"{id}: {FormatBlockStructure(EffectiveBlocks(groups[id][0]))}"));
-            CrossStatusMessage = $"Cross로 묶으려면 블록구조가 같아야 합니다. ({detail})";
+            CrossStatusMessage = $"교차 과목으로 묶으려면 블록 구조가 같아야 합니다. ({detail})";
             return;
         }
 
@@ -372,7 +389,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
             .ToList();
         if (alreadyUsed.Count > 0)
         {
-            CrossStatusMessage = $"이미 다른 Cross에 속한 과목이 있습니다: {string.Join(", ", alreadyUsed)}";
+            CrossStatusMessage = $"이미 다른 교차 과목에 속한 과목이 있습니다: {string.Join(", ", alreadyUsed)}";
             return;
         }
 
@@ -380,8 +397,8 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         if (sharedFixedRooms.Count > 0)
         {
             CrossStatusMessage =
-                $"IE-039: Cross를 추가할 수 없습니다. 선택한 두 과목이 공통 고정 강의실({string.Join(", ", sharedFixedRooms)})을 사용합니다. " +
-                "Cross는 두 과목을 같은 시간에 배치하므로 같은 강의실을 동시에 사용할 수 없습니다. " +
+                $"IE-039: 교차 과목을 추가할 수 없습니다. 선택한 두 과목이 공통 고정 강의실({string.Join(", ", sharedFixedRooms)})을 사용합니다. " +
+                "교차 과목은 두 과목을 같은 시간에 배치하므로 같은 강의실을 동시에 사용할 수 없습니다. " +
                 "둘 중 하나의 고정강의실을 다른 강의실로 바꾸거나 고정강의실을 비운 뒤 다시 추가하세요.";
             return;
         }
@@ -405,7 +422,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         }
 
         _workspace.AddCrossGroup(cross);
-        CrossStatusMessage = "Cross를 추가했습니다.";
+        CrossStatusMessage = "교차 과목을 추가했습니다.";
         RebuildCrossManager(clearCandidateSelection: true);
         RebuildCourseGroups();
     }
@@ -442,7 +459,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     {
         if (item is null) return;
         _workspace.DeleteCrossGroup(item.Id);
-        CrossStatusMessage = "선택한 Cross를 삭제했습니다.";
+        CrossStatusMessage = "선택한 교차 과목을 삭제했습니다.";
         SelectedCrossGroup = null;
         RebuildCrossManager();
         RebuildCourseGroups();
@@ -592,6 +609,9 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         _editBaseAssignments = _editBaseAssignments!
             .Where(assignment => !courseIds.Contains(assignment.CourseId))
             .ToList();
+        _editBaseStagedBlocks = _editBaseStagedBlocks
+            .Where(block => !courseIds.Contains(block.Course.Id))
+            .ToList();
         _editBaseManualCrossLinks = _editBaseManualCrossLinks
             .Where(link => !courseIds.Contains(link.SourceCourseId)
                 && !courseIds.Contains(link.TargetCourseId))
@@ -723,6 +743,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     private void SaveGroup(CourseGroupItem item)
     {
         if (item is null || item.Sections.Count == 0) return;
+        item.SetRepresentativeProfessor(item.Sections[0].ProfessorId);
         NormalizeSchoolFixedFields(item.Sections);
         var saveError = FirstCourseSaveError(item.Sections) ?? FixedTimeOverlapSaveError(item);
         if (saveError != null)
@@ -761,6 +782,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         }
         _workspace.UpdateCourses(item.Sections);
         item.IsEditing = false;
+        StatusMessage = "";
     }
 
     /// <summary>Delete all sections in the group.</summary>
@@ -785,6 +807,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         }
         _workspace.UpdateCourse(item.Sections[0]);
         item.IsEditing = false;
+        StatusMessage = "";
     }
 
     [RelayCommand]
@@ -803,6 +826,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         item.FixedSlotEditor = FixedSlotEditorViewModel.Build(
             item.Sections, savedSections[0].IsFixed, _workspace.SchedulePolicy);
         item.IsEditing = false;
+        StatusMessage = "";
     }
 
     private TimetableDiagnostic? FirstCourseSaveError(IReadOnlyList<Course> sections)
@@ -1024,6 +1048,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     private bool isSolveComplete;
 
     public ObservableCollection<RankedSolution> RankedResults { get; } = new();
+    public IReadOnlyList<string> CandidateValidationLogMessages { get; private set; } = Array.Empty<string>();
 
     public event EventHandler<IReadOnlyList<RankedSolution>>? SolveCompleted;
     public event EventHandler? GoToSelectionRequested;
@@ -1089,7 +1114,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
             _editBaseAssignments,
             new SolutionScore(0, 0, 0, 0),
             _editBaseLunchPeriodsByDay);
-        return new ManualEditHandoff(solution, _editBaseManualCrossLinks, _editBaseId, _editBaseName);
+        return new ManualEditHandoff(solution, _editBaseManualCrossLinks, _editBaseId, _editBaseName, _editBaseStagedBlocks);
     }
 
     public AppData CurrentSnapshot() => _workspace.SchedulingSnapshot();
@@ -1165,6 +1190,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         _editBaseAssignments = null;
         _editBaseLunchPeriodsByDay = null;
         _editBaseManualCrossLinks = Array.Empty<SavedManualCrossLinkRow>();
+        _editBaseStagedBlocks = Array.Empty<SavedStagedBlockRecord>();
         _editBaseId = null;
         _editBaseName = "";
         SelectedCategory = InputCategory.Course;
@@ -1188,7 +1214,8 @@ public sealed partial class DataInputViewModel : PageViewModelBase
                     record.LunchPeriodsByDay),
                 (record.ManualCrossLinks ?? Array.Empty<SavedManualCrossLinkRow>()).ToList(),
                 record.Id,
-                record.Name)));
+                record.Name,
+                record.StagedBlocks)));
     }
 
     public void LoadForManualConstraintEdit(ManualConstraintEditContext context) =>
@@ -1204,6 +1231,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         _editBaseAssignments = context.Handoff.Solution.Assignment.ToList();
         _editBaseLunchPeriodsByDay = context.Handoff.Solution.LunchPeriodsByDay;
         _editBaseManualCrossLinks = context.Handoff.ManualCrossLinks.ToList();
+        _editBaseStagedBlocks = context.Handoff.StagedBlocks?.ToList() ?? new List<SavedStagedBlockRecord>();
         _editBaseId = context.Handoff.SavedTimetableId;
         _editBaseName = context.Handoff.SaveName;
     }
@@ -1211,6 +1239,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     private IReadOnlyList<SolutionAssignment>? _editBaseAssignments;
     private IReadOnlyDictionary<int, int>? _editBaseLunchPeriodsByDay;
     private IReadOnlyList<SavedManualCrossLinkRow> _editBaseManualCrossLinks = Array.Empty<SavedManualCrossLinkRow>();
+    private IReadOnlyList<SavedStagedBlockRecord> _editBaseStagedBlocks = Array.Empty<SavedStagedBlockRecord>();
     private string? _editBaseId;
     private string _editBaseName = "";
 
@@ -1524,7 +1553,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
                 ? $"  ({string.Join("·", sections.Select(s => SectionLetter(s.Section)))}분반)"
                 : "";
             var fixedPart = fixedAny ? "  ★" : "";
-            var label = $"{g.Key}  {rep.Name}  {AcademicLevels.DisplayName(rep.Grade)}  {rep.HoursPerWeek}h{secPart}{fixedPart}{schoolFixedPart}";
+            var label = $"{g.Key}  {rep.Name}  {AcademicLevels.DisplayName(rep.Grade, _workspace.SchedulePolicy.AcademicLevels)}  {rep.HoursPerWeek}h{secPart}{fixedPart}{schoolFixedPart}";
             var item = new CourseGroupItem
             {
                 BaseId = g.Key,
@@ -1532,7 +1561,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
                 HeaderCode = g.Key,
                 HeaderName = rep.Name,
                 HeaderCourseType = rep.CourseType,
-                HeaderGrade = AcademicLevels.DisplayName(rep.Grade),
+                HeaderGrade = AcademicLevels.DisplayName(rep.Grade, _workspace.SchedulePolicy.AcademicLevels),
                 HeaderHours = $"{rep.HoursPerWeek}시간",
                 HeaderSectionInfo = $"{sections.Count}개",
                 HeaderProfessor = FormatSectionProfessors(sections, profNames),
@@ -1680,7 +1709,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
                             itemToUncheck.IsChecked = false;
                             _selectedCrossCandidateIds.Remove(id);
                         }
-                        CrossStatusMessage = "Cross는 최대 2개의 과목만 선택할 수 있습니다.";
+                        CrossStatusMessage = "교차 과목은 최대 두 과목까지 선택할 수 있습니다.";
                     }
                     else
                     {
@@ -1695,12 +1724,12 @@ public sealed partial class DataInputViewModel : PageViewModelBase
             {
                 CrossCandidateItems.Add(vm);
             }
-            CrossCandidateGradeGroups.Add(new CrossCandidateGradeGroup(AcademicLevels.DisplayName(gradeGroup.Key), new ObservableCollection<CrossCandidateItemViewModel>(viewModels)));
+            CrossCandidateGradeGroups.Add(new CrossCandidateGradeGroup(AcademicLevels.DisplayName(gradeGroup.Key, _workspace.SchedulePolicy.AcademicLevels), new ObservableCollection<CrossCandidateItemViewModel>(viewModels)));
         }
 
         UpdateCrossCandidateEnabledState();
 
-        if (_selectedCrossCandidateIds.Count == 2 && CrossStatusMessage == "Cross는 최대 2개의 과목만 선택할 수 있습니다.")
+        if (_selectedCrossCandidateIds.Count == 2 && CrossStatusMessage == "교차 과목은 최대 두 과목까지 선택할 수 있습니다.")
             CrossStatusMessage = "";
     }
 
@@ -1773,8 +1802,8 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     private static string CrossCandidateCourseName(IEnumerable<Course> courses) =>
         courses.Select(c => c.Name?.Trim() ?? "").FirstOrDefault(name => name.Length > 0) ?? "";
 
-    private static bool IsCrossCandidateGrade(int grade) =>
-        AcademicLevels.AllGrades.Contains(grade);
+    private bool IsCrossCandidateGrade(int grade) =>
+        GradeOptions.Any(item => item.Grade == grade);
 
     private static string DisplayName(string id, IReadOnlyDictionary<string, string> names) =>
         string.IsNullOrWhiteSpace(id) ? "-" : names.TryGetValue(id, out var name) ? name : id;
@@ -2039,6 +2068,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     [RelayCommand(CanExecute = nameof(CanSolve))]
     private async Task SolveAsync()
     {
+        CandidateValidationLogMessages = Array.Empty<string>();
         var scheduleSnapshot = _workspace.SchedulingSnapshot();
         var unsavedEditLabels = GetUnsavedEditLabels();
         var inputErrors = TimetableDiagnostics.GetInputErrors(
@@ -2105,8 +2135,26 @@ public sealed partial class DataInputViewModel : PageViewModelBase
             };
             var result = await _solver.SolveAsync(_workspace, options, progress, cts.Token);
             var ranked = _solver.Rank(_workspace, result, topM: 10);
+            var valid = new List<RankedSolution>();
+            var validationLogs = new List<string>();
+            for (var index = 0; index < ranked.Count; index++)
+            {
+                var issues = TimetableValidator.Validate(_workspace, ranked[index].Assignment,
+                        ranked[index].LunchPeriodsByDay)
+                    .Where(issue => issue.IsError)
+                    .ToList();
+                if (issues.Count == 0)
+                {
+                    valid.Add(ranked[index]);
+                    continue;
+                }
+
+                validationLogs.AddRange(issues.Select(issue =>
+                    FormatCandidateValidationLog(index + 1, issue, scheduleSnapshot)));
+            }
+            CandidateValidationLogMessages = validationLogs;
             RankedResults.Clear();
-            foreach (var r in ranked) RankedResults.Add(r);
+            foreach (var r in valid) RankedResults.Add(r);
             var infeasibleMessage = result.Status == "INFEASIBLE" ? InfeasibleMessage() : "";
             if (infeasibleMessage == InfeasibleFallbackMessage())
             {
@@ -2131,13 +2179,14 @@ public sealed partial class DataInputViewModel : PageViewModelBase
                 "INFEASIBLE" => infeasibleMessage,
                 "UNKNOWN" when ranked.Count == 0 => UnknownMessageWithId(),
                 _ when ranked.Count == 0 => NoSolutionMessageWithId(result.Status),
-                _ => $"완료: {result.Status}, {result.Solutions.Count}개 해, 미리보기 {ranked.Count}개",
+                _ when valid.Count == 0 => $"생성된 후보 {ranked.Count}개 모두 시간표 검증 오류가 있습니다. 생성 로그에서 대상과 시간을 확인해 주세요.",
+                _ => $"완료: {result.Status}, 검증 통과 후보 {valid.Count}개",
             };
-            IsSolveComplete = result.Status != "CANCELLED" && ranked.Count > 0;
+            IsSolveComplete = result.Status != "CANCELLED" && valid.Count > 0;
             if (IsSolveComplete)
             {
                 _hasGeneratedSolutionsForCurrentInput = true;
-                SolveCompleted?.Invoke(this, ranked);
+                SolveCompleted?.Invoke(this, valid);
             }
         }
         catch (Exception ex) when (IsCancellationException(ex))
@@ -2158,6 +2207,17 @@ public sealed partial class DataInputViewModel : PageViewModelBase
             }
             IsSolving = false;
         }
+    }
+
+    private static string FormatCandidateValidationLog(
+        int candidateNumber, TimetableValidationIssue issue, AppData snapshot)
+    {
+        var course = snapshot.Courses.FirstOrDefault(item => item.Id == issue.CourseId);
+        var target = course == null ? issue.CourseId ?? "시간표" : $"{course.Name} ({course.Id})";
+        var time = issue.Day is int day && issue.Period is int period
+            ? $"{DayName(day)} {period}교시"
+            : "시간 미지정";
+        return $"후보 {candidateNumber} 검증 오류 [{issue.Code}] · {target} · {time}: {issue.Description}";
     }
 
     private bool CanSolve() => !IsSolving && _workspace.Courses.Count > 0;
@@ -2296,7 +2356,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     }
 
     private static string InfeasibleFallbackMessage() =>
-        "INFEASIBLE: GE-025: 해를 찾지 못했습니다. 대부분 시간 고정, 교수 불가시간, 불가 강의실, 고정 강의실, Cross, 재수강 조건이 너무 빡빡할 때 발생합니다. 수정 후보: 시간 고정 해제, 교수 불가시간 축소, 불가/고정 강의실 완화, Cross/재수강 조건 축소 후 다시 생성해 보세요.";
+        "INFEASIBLE: GE-025: 해를 찾지 못했습니다. 대부분 시간 고정, 교수 불가시간, 불가 강의실, 고정 강의실, 교차 과목, 재수강 조건이 너무 빡빡할 때 발생합니다. 수정 후보: 시간 고정 해제, 교수 불가시간 축소, 불가/고정 강의실 완화, 교차 과목/재수강 조건 축소 후 다시 생성해 보세요.";
 
     private IReadOnlyList<string> GetUnsavedEditLabels() =>
         CourseGroups.Where(item => item.IsEditing)

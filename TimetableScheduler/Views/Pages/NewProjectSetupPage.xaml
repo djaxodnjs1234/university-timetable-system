@@ -43,6 +43,7 @@
                                 </Grid>
                                 <TextBlock x:Name="SelectedStartMethodText" Style="{StaticResource BodyStrongTextStyle}" TextWrapping="Wrap" />
                                 <TextBlock x:Name="SetupDataScopeText" Style="{StaticResource BodyTextStyle}" Foreground="{ThemeResource InkSecondaryBrush}" TextWrapping="Wrap" />
+                                <Button x:Name="ReselectExcelFileButton" Content="Excel 파일 다시 선택" Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Left" Visibility="Collapsed" Click="ReselectExcelFileButton_Click" />
                                 <TextBlock Text="프로젝트를 만든 뒤에도 원본 프로젝트 데이터는 변경되지 않습니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>

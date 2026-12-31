@@ -143,6 +143,7 @@ public sealed partial class SqliteRepository
                         if (snapshot?.Courses is null || snapshot.Professors is null || snapshot.Rooms is null
                             || snapshot.CrossGroups is null || snapshot.RetakeScenarios is null)
                             throw new InvalidDataException("백업의 시간표 입력 정보가 누락되었습니다.");
+                        SavedTimetableSnapshot.LoadStagedBlocks(json);
                     }
                     foreach (var column in row.Keys.ToArray())
                     {

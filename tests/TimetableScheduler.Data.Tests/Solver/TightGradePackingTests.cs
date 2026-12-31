@@ -34,7 +34,7 @@ public class CodexTightGradePackingTests
         Assert.DoesNotContain(diagnostics, diagnostic => diagnostic.Id == "GE-027");
         var diagnostic = Assert.Single(diagnostics.Where(diagnostic => diagnostic.Id == "GE-032"));
         Assert.Contains("꽉 찼", diagnostic.Message);
-        Assert.Contains("Cross를 추가", diagnostic.Message);
+        Assert.Contains("교차 과목을 추가", diagnostic.Message);
         Assert.DoesNotContain("관련 조건", diagnostic.Message);
         Assert.DoesNotContain("Cross를 해제", diagnostic.Message);
     }

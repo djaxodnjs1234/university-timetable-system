@@ -124,6 +124,9 @@ public static class TimetableDiagnostics
         AddRoomAndTimeCandidateInputErrors(
             issues, schedulableCourses, professors, rooms,
             allowGraduateDaytimeOverflow, schedulePolicy);
+        AddProfessorAggregateAvailabilityErrors(
+            issues, schedulableCourses, professors, "IE-044",
+            allowGraduateDaytimeOverflow, schedulePolicy);
         AddSectionAdjacencyErrors(
             issues, schedulableCourses, professors, "IE-041",
             inputLocation: true, allowGraduateDaytimeOverflow, schedulePolicy);
@@ -204,6 +207,9 @@ public static class TimetableDiagnostics
         AddFlexibleLunchFixedSlotErrors(issues, courses, "GE", schedulePolicy);
         AddTeamTeachingGenerationErrors(
             issues, schedulableCourses, professors, rooms,
+            allowGraduateDaytimeOverflow, schedulePolicy);
+        AddProfessorAggregateAvailabilityErrors(
+            issues, schedulableCourses, professors, "GE-035",
             allowGraduateDaytimeOverflow, schedulePolicy);
         AddSectionAdjacencyErrors(
             issues, schedulableCourses, professors, "GE-030",
@@ -552,6 +558,34 @@ public static class TimetableDiagnostics
         }
     }
 
+    private static void AddProfessorAggregateAvailabilityErrors(
+        List<TimetableDiagnostic> issues,
+        IReadOnlyList<Course> courses,
+        IReadOnlyList<Professor> professors,
+        string id,
+        bool allowGraduateDaytimeOverflow,
+        SchedulePolicy schedulePolicy)
+    {
+        foreach (var professor in professors)
+        {
+            var assignedCourses = courses
+                .Where(course => DomainHelpers.CourseProfIds(course).Contains(professor.Id))
+                .ToList();
+            if (assignedCourses.Count < 2) continue;
+
+            var requiredSlots = assignedCourses.Sum(RequiredSlotCount);
+            var possibleSlots = assignedCourses
+                .SelectMany(course => AllowedPeriods(course, allowGraduateDaytimeOverflow, schedulePolicy)
+                    .SelectMany(period => Enumerable.Range(0, Constants.Days)
+                        .Select(day => new TimeSlot(day, period))))
+                .Distinct()
+                .Count(slot => !IsUnavailable(professor, slot));
+            if (requiredSlots > possibleSlots)
+                Add(issues, id,
+                    $"{professor.Name} 교수의 담당 수업은 최소 {requiredSlots}칸이 필요하지만 가능 시간은 {possibleSlots}칸뿐입니다. 교수 불가 시간을 줄이거나 담당 수업을 조정하세요.");
+        }
+    }
+
     private static void AddTeamTeachingGenerationErrors(
         List<TimetableDiagnostic> issues,
         IReadOnlyList<Course> courses,
@@ -655,16 +689,16 @@ public static class TimetableDiagnostics
         foreach (var cross in crosses)
         {
             if (cross.BaseIds.Any(id => !groups.ContainsKey(id)))
-                Add(issues, "IE-033", $"{InputCrossLocation(cross)}: 대상 과목을 찾을 수 없습니다. Cross를 삭제하고 다시 등록하세요.");
+                Add(issues, "IE-033", $"{InputCrossLocation(cross)}: 대상 과목을 찾을 수 없습니다. 교차 과목을 삭제하고 다시 등록하세요.");
 
             if (CrossBlockStructureConflict(cross, groups))
-                Add(issues, "IE-035", $"{InputCrossLocation(cross)}: Cross 과목들의 블록구조가 다릅니다. 블록구조를 같게 맞추거나 Cross를 해제하세요.");
+                Add(issues, "IE-035", $"{InputCrossLocation(cross)}: 교차 과목에 연결된 과목들의 블록 구조가 다릅니다. 블록 구조를 같게 맞추거나 교차 과목을 해제하세요.");
 
             if (CrossFixedConflict(cross, groups))
-                Add(issues, "IE-034", $"{InputCrossLocation(cross)}: Cross와 시간고정 조건을 동시에 만족할 수 없습니다. Cross 또는 시간고정을 수정하세요.");
+                Add(issues, "IE-034", $"{InputCrossLocation(cross)}: 교차 과목과 시간 고정 조건을 동시에 만족할 수 없습니다. 두 조건을 수정하세요.");
 
             if (CrossFixedRoomConflict(cross, groups))
-                Add(issues, "IE-039", $"{InputCrossLocation(cross)}: Cross 과목들이 공통 고정 강의실을 사용하므로 같은 시간에 배치할 수 없습니다. Cross 또는 고정 강의실을 수정하세요.");
+                Add(issues, "IE-039", $"{InputCrossLocation(cross)}: 교차 과목에 연결된 과목들이 공통 고정 강의실을 사용하므로 같은 시간에 배치할 수 없습니다. 교차 과목 또는 고정 강의실을 수정하세요.");
         }
     }
 
@@ -680,7 +714,7 @@ public static class TimetableDiagnostics
         {
             if (cross.BaseIds.Count != 2)
             {
-                Add(issues, "GE-016", $"{cross.Id} Cross는 과목 2개만 포함해야 합니다. Cross를 다시 설정하세요.");
+                Add(issues, "GE-016", $"{cross.Id} 교차 과목은 과목 두 개만 포함해야 합니다. 교차 과목을 다시 설정하세요.");
                 continue;
             }
 
@@ -689,24 +723,24 @@ public static class TimetableDiagnostics
                 .ToList();
             if (groupedCourses.Any(group => group.Count == 0))
             {
-                Add(issues, "GE-017", $"{cross.Id} Cross 대상 과목을 찾을 수 없습니다. Cross를 삭제하고 다시 등록하세요.");
+                Add(issues, "GE-017", $"{cross.Id} 교차 과목의 대상 과목을 찾을 수 없습니다. 교차 과목을 삭제하고 다시 등록하세요.");
                 continue;
             }
 
             if (groupedCourses.Select(group => group.Count).Distinct().Count() > 1)
-                Add(issues, "GE-018", $"{cross.Id} Cross 과목들의 분반 수가 다릅니다. 분반 수를 맞추세요.");
+                Add(issues, "GE-018", $"{cross.Id} 교차 과목에 연결된 과목들의 분반 수가 다릅니다. 분반 수를 맞추세요.");
 
             if (groupedCourses.Select(group => group[0].HoursPerWeek).Distinct().Count() > 1)
-                Add(issues, "GE-019", $"{cross.Id} Cross 과목들의 총 시수가 다릅니다. 시수를 맞추세요.");
+                Add(issues, "GE-019", $"{cross.Id} 교차 과목에 연결된 과목들의 총 시수가 다릅니다. 시수를 맞추세요.");
 
             if (CrossBlockStructureConflict(cross, groups))
-                Add(issues, "GE-026", $"{cross.Id} Cross 과목들의 블록구조가 다릅니다. 블록구조를 같게 맞추거나 Cross를 해제하세요.");
+                Add(issues, "GE-026", $"{cross.Id} 교차 과목에 연결된 과목들의 블록 구조가 다릅니다. 블록 구조를 같게 맞추거나 교차 과목을 해제하세요.");
 
             if (CrossFixedConflict(cross, groups))
-                Add(issues, "GE-020", $"{cross.Id} Cross와 시간고정 조건이 충돌합니다. Cross를 해제하거나 시간고정을 수정하세요.");
+                Add(issues, "GE-020", $"{cross.Id} 교차 과목과 시간 고정 조건이 충돌합니다. 교차 과목을 해제하거나 시간 고정 조건을 수정하세요.");
 
             if (CrossFixedRoomConflict(cross, groups))
-                Add(issues, "GE-028", $"{cross.Id} Cross 과목들이 공통 고정 강의실을 사용하므로 같은 시간에 배치할 수 없습니다. Cross를 해제하거나 고정 강의실을 수정하세요.");
+                Add(issues, "GE-028", $"{cross.Id} 교차 과목에 연결된 과목들이 공통 고정 강의실을 사용하므로 같은 시간에 배치할 수 없습니다. 교차 과목을 해제하거나 고정 강의실을 수정하세요.");
         }
     }
 
@@ -771,7 +805,7 @@ public static class TimetableDiagnostics
             Add(
                 issues,
                 id,
-                $"교과목 관리 > {AcademicLevels.DisplayName(grade)}: 과목들이 사용할 수 있는 시간칸 {capacity}칸을 초과합니다. 필요한 최소 시간칸은 Cross 반영 후 {requiredSlots}칸입니다. 과목 시수/분반 수를 줄이거나 Cross를 추가해 같은 시간 배치를 허용하세요.");
+                $"교과목 관리 > {AcademicLevels.DisplayName(grade)}: 과목들이 사용할 수 있는 시간칸 {capacity}칸을 초과합니다. 필요한 최소 시간칸은 교차 과목 반영 후 {requiredSlots}칸입니다. 과목 시수/분반 수를 줄이거나 교차 과목을 추가해 같은 시간 배치를 허용하세요.");
         }
     }
 
@@ -800,7 +834,7 @@ public static class TimetableDiagnostics
         Add(
             issues,
             "GE-031",
-            $"교과목 관리 > 대학원: 3시간 연속 수업 블록이 {threeHourBlocks}개입니다. 야간은 하루 4교시뿐이고 대학원 수업끼리는 겹칠 수 없어 최대 {Constants.Days}개만 배치할 수 있습니다. 과목 수/블록구조를 줄이거나 Cross를 설정하세요.");
+            $"교과목 관리 > 대학원: 3시간 연속 수업 블록이 {threeHourBlocks}개입니다. 야간은 하루 4교시뿐이고 대학원 수업끼리는 겹칠 수 없어 최대 {Constants.Days}개만 배치할 수 있습니다. 과목 수/블록 구조를 줄이거나 교차 과목을 설정하세요.");
     }
 
     private static void AddTightGradePackingErrors(
@@ -836,7 +870,7 @@ public static class TimetableDiagnostics
             Add(
                 issues,
                 "GE-032",
-                $"교과목 관리 > {AcademicLevels.DisplayName(grade)}: 해당 학년 시간칸이 꽉 찼습니다. 필요한 시간칸은 Cross 반영 후 {requiredSlots}칸이고 사용 가능한 시간칸도 {capacity}칸입니다. 이 상태에서 교수 불가시간, 같은 교수 분반 인접 배치, Cross, 블록구조를 동시에 만족하는 배치 조합이 없습니다. 수정 후보: 교수 불가시간을 줄이거나, 같은 교수 분반 인접이 필요한 과목의 교수/분반/블록구조를 조정하거나, Cross를 추가해 같은 시간 배치를 허용하거나, 과목 시수 또는 분반 수를 줄이세요.");
+                $"교과목 관리 > {AcademicLevels.DisplayName(grade)}: 해당 학년 시간칸이 꽉 찼습니다. 필요한 시간칸은 교차 과목 반영 후 {requiredSlots}칸이고 사용 가능한 시간칸도 {capacity}칸입니다. 이 상태에서 교수 불가시간, 같은 교수 분반 인접 배치, 교차 과목, 블록 구조를 동시에 만족하는 배치 조합이 없습니다. 수정 후보: 교수 불가시간을 줄이거나, 같은 교수 분반 인접이 필요한 과목의 교수/분반/블록 구조를 조정하거나, 교차 과목을 추가해 같은 시간 배치를 허용하거나, 과목 시수 또는 분반 수를 줄이세요.");
         }
     }
 
@@ -1585,7 +1619,7 @@ public static class TimetableDiagnostics
         $"강의실 관리 > {RoomLabel(room)}";
 
     private static string InputCrossLocation(CrossGroup cross) =>
-        $"Cross 설정 > {cross.Id} ({string.Join(", ", cross.BaseIds)})";
+        $"교차 과목 설정 > {cross.Id} ({string.Join(", ", cross.BaseIds)})";
 
     private static string SlotLabels(IEnumerable<TimeSlot> slots) =>
         string.Join(", ", slots

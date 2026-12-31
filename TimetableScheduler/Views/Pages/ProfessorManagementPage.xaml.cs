@@ -50,8 +50,13 @@ public sealed partial class ProfessorManagementPage : Page
             Input.UseProjectWorkspace();
         _context.RefreshInput();
         Input.SelectProfessorCommand.Execute(null);
-        RefreshList((e.Parameter as InputManagementRequest)?.EntityId
-            ?? (e.Parameter as InputEntityNavigationIntent)?.EntityId);
+        var entityId = (e.Parameter as InputManagementRequest)?.EntityId
+            ?? (e.Parameter as InputEntityNavigationIntent)?.EntityId;
+        if (!string.IsNullOrWhiteSpace(entityId))
+            ProfessorSearchBox.Text = string.Empty;
+        RefreshList(entityId, force: !string.IsNullOrWhiteSpace(entityId));
+        if (!string.IsNullOrWhiteSpace(entityId) && ProfessorListView.SelectedItem != null)
+            ProfessorListView.ScrollIntoView(ProfessorListView.SelectedItem);
     }
 
     private void ProfessorSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
@@ -197,6 +202,7 @@ public sealed partial class ProfessorManagementPage : Page
             ProfessorMatrixStatusText.Text = "교수 불가능 시간을 선택된 프로젝트에 저장했습니다.";
             SaveProfessorPreferencesButton.IsEnabled = false;
             RefreshList(item.Professor.Id);
+            SuccessToastService.Show("교수 정보가 저장되었습니다.");
         }
         catch (Exception ex)
         {
@@ -230,6 +236,8 @@ public sealed partial class ProfessorManagementPage : Page
                 {
                     Execute(Input.SaveProfessorCommand, item);
                     _context.InvalidateReadinessIssues();
+                    if (!item.IsEditing)
+                        SuccessToastService.Show("교수 정보가 수정되었습니다.");
                     RefreshList(item.Professor.Id);
                 }
                 catch (Exception ex)
@@ -267,7 +275,7 @@ public sealed partial class ProfessorManagementPage : Page
             var coteachCourseCount = Input.Workspace.Courses.Count(course =>
                 course.CoteachProfs.Contains(professorId, StringComparer.Ordinal));
             var preferenceCount = Input.Workspace.GetProfessorTimePreferences(professorId).Count;
-            var impact = $"\n\n담당 교수 연결 {primaryCourseCount}개, 팀티칭 연결 {coteachCourseCount}개, 시간 선호·불가 설정 {preferenceCount}개가 함께 정리됩니다. 교과목 자체는 삭제되지 않습니다.";
+            var impact = $"\n\n담당 교수 연결 {primaryCourseCount}개, 팀티칭 연결 {coteachCourseCount}개, 가능·불가 시간 설정 {preferenceCount}개가 함께 정리됩니다. 교과목 자체는 삭제되지 않습니다.";
             if (!await ConfirmAsync("삭제 확인", $"교수 '{Fallback(item.Professor.Name, professorId)}'를 삭제할까요?{impact}", "삭제"))
                 return;
 
@@ -329,7 +337,7 @@ public sealed partial class ProfessorManagementPage : Page
         new()
         {
             Text = text,
-            FontSize = 13,
+            FontSize = UiScale.Font(13),
             FontWeight = FontWeights.SemiBold,
             Foreground = ThemeBrushes.Get(this, "InkSecondaryBrush"),
         };
@@ -360,7 +368,7 @@ public sealed partial class ProfessorManagementPage : Page
             Text = text,
             TextWrapping = TextWrapping.WrapWholeWords,
             Foreground = ThemeBrushes.Get(this, "ErrorBrush"),
-            FontSize = 12,
+            FontSize = UiScale.Font(12),
         };
 
     private async Task<bool> ConfirmAsync(string title, string message, string primaryButtonText)
@@ -421,8 +429,21 @@ public sealed partial class ProfessorManagementPage : Page
             PrimaryButtonText = "추가",
             CloseButtonText = "취소",
         };
+        var submittedByEnter = false;
+        nameTextBox.KeyDown += (_, args) =>
+        {
+            if (args.Key != Windows.System.VirtualKey.Enter)
+                return;
+
+            args.Handled = true;
+            if (string.IsNullOrWhiteSpace(nameTextBox.Text))
+                return;
+
+            submittedByEnter = true;
+            dialog.Hide();
+        };
         dialog.PrimaryButtonClick += (_, args) => args.Cancel = string.IsNullOrWhiteSpace(nameTextBox.Text);
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary && !submittedByEnter)
             return;
 
         var professorIds = Input.Workspace.Professors
@@ -442,7 +463,11 @@ public sealed partial class ProfessorManagementPage : Page
         }
 
         _context.InvalidateReadinessIssues();
-        RefreshList();
+        ProfessorSearchBox.Text = string.Empty;
+        RefreshList(addedProfessor?.Id, force: true);
+        if (ProfessorListView.SelectedItem is not null)
+            ProfessorListView.ScrollIntoView(ProfessorListView.SelectedItem);
+        SuccessToastService.Show("교수가 추가되었습니다.");
     }
 
     private void CompleteInputButton_Click(object sender, RoutedEventArgs e) =>

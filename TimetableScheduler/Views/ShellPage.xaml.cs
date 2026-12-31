@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using TimetableScheduler.Navigation;
@@ -14,6 +15,7 @@ public sealed partial class ShellPage : Page
     private const double CompactSidebarWidth = 72;
 
     private bool _hasProjectNavigationContext;
+    private DispatcherQueueTimer? _successToastTimer;
     public ShellPage()
     {
         InitializeComponent();
@@ -32,6 +34,7 @@ public sealed partial class ShellPage : Page
         NavigationService.Instance.Navigated += NavigationService_Navigated;
         NavigationService.Instance.NavigationFailed += NavigationService_NavigationFailed;
         App.UnhandledErrorOccurred += App_UnhandledErrorOccurred;
+        SuccessToastService.Requested += SuccessToastService_Requested;
 
         if (ShellContentFrame.Content is null)
             NavigationService.Instance.Navigate(AppRoute.ProjectList);
@@ -54,6 +57,31 @@ public sealed partial class ShellPage : Page
             : FirstRunGuideStates.TutorialSkipped);
     }
 
+    private void SuccessToastService_Requested(string message)
+    {
+        if (!DispatcherQueue.HasThreadAccess)
+        {
+            DispatcherQueue.TryEnqueue(() => SuccessToastService_Requested(message));
+            return;
+        }
+
+        SuccessToastInfoBar.Message = message;
+        SuccessToastInfoBar.IsOpen = true;
+        _successToastTimer ??= DispatcherQueue.CreateTimer();
+        _successToastTimer.Stop();
+        _successToastTimer.Interval = TimeSpan.FromSeconds(2.5);
+        _successToastTimer.IsRepeating = false;
+        _successToastTimer.Tick -= SuccessToastTimer_Tick;
+        _successToastTimer.Tick += SuccessToastTimer_Tick;
+        _successToastTimer.Start();
+    }
+
+    private void SuccessToastTimer_Tick(DispatcherQueueTimer sender, object args)
+    {
+        sender.Stop();
+        SuccessToastInfoBar.IsOpen = false;
+    }
+
     private void Workspace_Changed(object? sender, System.EventArgs e)
     {
         if (!DispatcherQueue.HasThreadAccess)
@@ -66,7 +94,7 @@ public sealed partial class ShellPage : Page
         var project = context.Workspace.LoadProjects().FirstOrDefault(row => row.Id == context.Workspace.ActiveProjectId);
         var isFinalizedCollection = context.IsFinalizedTimetableCollectionActive;
         ShellTitleBar.UpdateNavigationContext(
-            isFinalizedCollection ? "확정 시간표 모아보기" : project?.Name ?? "프로젝트 선택",
+            isFinalizedCollection ? "과거 시간표 모아보기" : project?.Name ?? "프로젝트 선택",
             isFinalizedCollection ? "" : project?.AcademicTermDisplay ?? "",
             CanNavigateBack(NavigationService.Instance.CurrentRouteKey));
     }
@@ -161,16 +189,18 @@ public sealed partial class ShellPage : Page
         }
     }
 
-    private void ShellTitleBar_RecentActivityRequested(object? sender, System.EventArgs e) =>
-        NavigateSafely(AppRoute.ChangeHistory, "최근 활동 이동 오류");
+    private async void ShellTitleBar_RecentActivityRequested(object? sender, System.EventArgs e) =>
+        await NavigateSafelyAsync(AppRoute.ChangeHistory, "최근 활동 이동 오류");
 
-    private void ShellTitleBar_HelpRequested(object? sender, System.EventArgs e) =>
-        NavigateSafely(AppRoute.Help, "도움말 이동 오류");
+    private async void ShellTitleBar_HelpRequested(object? sender, System.EventArgs e) =>
+        await NavigateSafelyAsync(AppRoute.Help, "도움말 이동 오류");
 
-    private void NavigateSafely(string routeKey, string context)
+    private async System.Threading.Tasks.Task NavigateSafelyAsync(string routeKey, string context)
     {
         try
         {
+            if (!await ConfirmManualEditDiscardAsync())
+                return;
             NavigationService.Instance.Navigate(routeKey);
         }
         catch (System.Exception ex)
@@ -180,8 +210,10 @@ public sealed partial class ShellPage : Page
         }
     }
 
-    private void NavigationService_Navigated(object? sender, NavigationChangedEventArgs e) =>
+    private void NavigationService_Navigated(object? sender, NavigationChangedEventArgs e)
+    {
         ApplyShellChrome(e.RouteKey);
+    }
 
     private void ApplyShellChrome(string? routeKey)
     {
@@ -196,10 +228,11 @@ public sealed partial class ShellPage : Page
                 .FirstOrDefault(project => project.Id == context.Workspace.ActiveProjectId);
             var isFinalizedCollection = context.IsFinalizedTimetableCollectionActive;
             ShellTitleBar.UpdateNavigationContext(
-                isFinalizedCollection ? "확정 시간표 모아보기" : activeProject?.Name ?? "프로젝트 선택",
+                isFinalizedCollection ? "과거 시간표 모아보기" : activeProject?.Name ?? "프로젝트 선택",
                 isFinalizedCollection ? "" : activeProject?.AcademicTermDisplay ?? "",
                 CanNavigateBack(routeKey));
             ShellTitleBar.SetProjectNavigationContext(_hasProjectNavigationContext);
+            ShellTitleBar.SetBreadcrumbSuppressed(routeKey == AppRoute.AutoScheduleProgress);
             // 편성 데이터 follows the entry mode, not a single route: hidden while 시간표 생성 owns the
             // screen (the flow has its own 완료 button), visible when the data was opened from the sidebar.
             var showDataNavigation = !isFinalizedCollection
@@ -252,8 +285,8 @@ public sealed partial class ShellPage : Page
         {
             XamlRoot = XamlRoot,
             Title = "저장하지 않은 변경사항이 있습니다",
-            Content = "변경사항을 버리고 돌아갈까요? 저장된 시간표와 편집 전 후보는 유지됩니다.",
-            PrimaryButtonText = "변경사항 버리고 돌아가기",
+            Content = "화면을 나가면 수동 편집한 내용이 사라집니다. 계속하시겠습니까? 저장된 시간표는 유지됩니다.",
+            PrimaryButtonText = "변경사항 버리고 나가기",
             CloseButtonText = "계속 편집",
             DefaultButton = ContentDialogButton.Close,
         };

@@ -51,6 +51,23 @@
             </Border>
 
             <Border Style="{StaticResource SurfaceCardStyle}">
+                <StackPanel Spacing="{StaticResource Space12}">
+                    <Grid ColumnSpacing="{StaticResource Space12}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="{StaticResource Space4}">
+                            <TextBlock Text="학년 및 색상" Style="{StaticResource SectionTitleTextStyle}" />
+                            <TextBlock Text="시간표에 사용할 학년 이름과 색상을 프로젝트별로 관리합니다." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button x:Name="AddAcademicLevelButton" Grid.Column="1" Content="학년 추가" Style="{StaticResource OutlineButtonStyle}" Click="AddAcademicLevelButton_Click" />
+                    </Grid>
+                    <StackPanel x:Name="AcademicLevelsPanel" Spacing="{StaticResource Space8}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource SurfaceCardStyle}">
                 <Grid ColumnSpacing="{StaticResource Space16}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />

@@ -14,13 +14,12 @@
                     <TextBox x:Name="ProjectNameTextBox" Header="프로젝트명" />
                     <Grid ColumnSpacing="{StaticResource Space12}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                        <NumberBox x:Name="AcademicYearNumberBox" Header="학년도" Minimum="2000" Maximum="2100" SpinButtonPlacementMode="Compact" />
+                        <NumberBox x:Name="AcademicYearNumberBox" Header="학년도" Minimum="2000" Maximum="2100" SpinButtonPlacementMode="Hidden" />
                         <ComboBox x:Name="SemesterComboBox" Grid.Column="1" Header="학기">
                             <ComboBoxItem Content="1학기" /><ComboBoxItem Content="여름학기" /><ComboBoxItem Content="2학기" /><ComboBoxItem Content="겨울학기" />
                         </ComboBox>
                     </Grid>
                     <TextBox x:Name="DepartmentTextBox" Header="학과" IsEnabled="False" />
-                    <TextBox x:Name="ProjectIdTextBox" Header="Project ID" IsEnabled="False" />
                     <TextBox x:Name="CreatedAtTextBox" Header="생성일" IsEnabled="False" />
                     <TextBlock Text="학과·생성일은 현재 프로젝트 저장 정책상 읽기 전용입니다." Style="{StaticResource CaptionTextStyle}" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space8}">

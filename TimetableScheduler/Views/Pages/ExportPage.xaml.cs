@@ -18,16 +18,19 @@ namespace TimetableScheduler.Views.Pages;
 
 public sealed partial class ExportPage : Page
 {
-    private const double DefaultVisualZoomScale = 0.7;
+    private const double DefaultVisualZoomScale = 0.4;
 
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
-    private readonly UnifiedTimetableViewModel _previewGrid = new() { ExpandAllGrades = true };
+    private readonly UnifiedTimetableViewModel _previewGrid = new() { ExpandAllGrades = false };
     private SavedTimetableRecord? _record;
     private AppData _snapshot = AppData.Empty();
 
     public ExportPage()
     {
         InitializeComponent();
+        ExportTimetablePreviewGrid.FitToAvailableWidth = true;
+        ExportTimetablePreviewGrid.FitRowsToAvailableHeight = true;
+        ExportTimetablePreviewGrid.ZoomScale = DefaultVisualZoomScale;
         Render();
     }
 
@@ -48,10 +51,9 @@ public sealed partial class ExportPage : Page
         {
             _snapshot = AppData.Empty();
             ExportFileNameTextBox.Text = "시간표";
-            ExportStatusBadge.Value = "대기";
-            ExportStatusBadge.Variant = "Warning";
+            ExportFileFormatText.Text = "파일 형식: Excel (.xlsx)";
             ExportStatusText.Text = "내보낼 저장 시간표가 없습니다.";
-            ExportAssignmentCountBadge.Value = "수업 -";
+            ExportAssignmentCountText.Text = "수업 -";
             ExportTimetablePreviewGrid.MinimumTimetableColumns = 0;
             ExportTimetablePreviewGrid.SetGrid((UnifiedTimetableViewModel?)null, "");
             ExecuteExportButton.IsEnabled = false;
@@ -71,16 +73,18 @@ public sealed partial class ExportPage : Page
             _record.LunchPeriodsByDay);
         ExportTimetablePreviewGrid.MinimumTimetableColumns = _previewGrid.DayGroups
             .Sum(group => Math.Max(1, group.TotalWidth));
-        ExportTimetablePreviewGrid.ZoomScale = DefaultVisualZoomScale;
         ExportTimetablePreviewGrid.SetGrid(_previewGrid, "");
 
         ExportFileNameTextBox.Text = SafeFileBaseName(_record.Name);
-        ExportStatusBadge.Value = "Excel";
-        ExportStatusBadge.Variant = "Success";
-        ExportAssignmentCountBadge.Value = $"수업 {_record.Assignments.Count}개";
-        // The class count leads as a tile, so the sentence no longer repeats it.
-        ExportStatusText.Text = $"{_record.Name}를 Excel 통합 문서로 내보낼 수 있습니다.";
-        ExecuteExportButton.IsEnabled = true;
+        ExportFileFormatText.Text = "파일 형식: Excel (.xlsx)";
+        ExportAssignmentCountText.Text = $"수업 {_record.Assignments.Count}개";
+        var blockingCount = _context.Workspace.ValidateSavedTimetable(
+            _record, checkProfessorPreferences: !_context.IsFinalizedTimetableCollectionActive)
+            .Count(issue => issue.IsError);
+        ExportStatusText.Text = blockingCount > 0
+            ? $"시간표 오류 {blockingCount}건을 해결한 뒤 내보낼 수 있습니다."
+            : $"{_record.Name}를 Excel 통합 문서로 내보낼 수 있습니다.";
+        ExecuteExportButton.IsEnabled = blockingCount == 0;
         PreviewExportButton.IsEnabled = !_context.IsFinalizedTimetableCollectionActive;
         ExportInfoBar.IsOpen = false;
     }
@@ -107,6 +111,13 @@ public sealed partial class ExportPage : Page
     {
         if (!HasRecord(out var record))
             return;
+        if (_context.Workspace.ValidateSavedTimetable(
+                record, checkProfessorPreferences: !_context.IsFinalizedTimetableCollectionActive)
+            .Any(issue => issue.IsError))
+        {
+            ExportStatusText.Text = "시간표 오류를 해결한 뒤 내보낼 수 있습니다.";
+            return;
+        }
 
         var picker = new FileSavePicker
         {

@@ -27,7 +27,13 @@ public class Course
 
     public List<string> UnavailableRooms { get; set; } = new();
 
-    public List<int> BlockStructure { get; set; } = new();
+    private List<int> blockStructure = new();
+    // Block lengths describe a composition, not a weekday ordering.
+    public List<int> BlockStructure
+    {
+        get => blockStructure;
+        set => blockStructure = value.OrderBy(length => length).ToList();
+    }
 
     public bool IsFixed { get; set; }
 

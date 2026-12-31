@@ -46,7 +46,6 @@ public sealed partial class ProjectInfoPage : Page
             .OfType<ComboBoxItem>()
             .FirstOrDefault(item => string.Equals(item.Content?.ToString(), _project.SemesterName, StringComparison.OrdinalIgnoreCase));
         DepartmentTextBox.Text = _project.DepartmentName;
-        ProjectIdTextBox.Text = _project.Id;
         CreatedAtTextBox.Text = _project.CreatedAt.ToString("yyyy-MM-dd HH:mm");
         ProjectInfoBar.IsOpen = false;
         SaveProjectInfoButton.IsEnabled = true;
@@ -72,6 +71,7 @@ public sealed partial class ProjectInfoPage : Page
             _project = updated;
             LoadProject();
             ShowMessage("프로젝트 정보를 저장했습니다.", InfoBarSeverity.Success);
+            SuccessToastService.Show("프로젝트 정보가 수정되었습니다.");
             NavigationService.Instance.Navigate(AppRoute.SavedTimetable);
         }
         catch (Exception ex)

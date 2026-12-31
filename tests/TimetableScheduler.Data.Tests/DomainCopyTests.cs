@@ -18,7 +18,9 @@ public sealed class DomainCopyTests
 
         var snapshot = WorkspaceService.CreateSession(source).Snapshot();
 
-        Assert.Same(source.SchedulePolicy, snapshot.SchedulePolicy);
+        Assert.Equal(source.SchedulePolicy.LunchMode, snapshot.SchedulePolicy.LunchMode);
+        Assert.Equal(source.SchedulePolicy.AcademicLevels, snapshot.SchedulePolicy.AcademicLevels);
+        Assert.NotSame(source.SchedulePolicy.AcademicLevels, snapshot.SchedulePolicy.AcademicLevels);
         AssertCopied(source.Courses.Single(), snapshot.Courses.Single());
         AssertCopied(source.Rooms.Single(), snapshot.Rooms.Single());
         AssertCopied(source.CrossGroups.Single(), snapshot.CrossGroups.Single());
@@ -36,8 +38,10 @@ public sealed class DomainCopyTests
         source.Courses.Single().FixedSlots.Add(new TimeSlot(4, 9));
         source.Professors.Single().UnavailableSlots.Clear();
         source.CrossGroups.Single().BaseIds.Add("Z");
+        source.SchedulePolicy.AcademicLevels.Clear();
 
-        Assert.Same(source.SchedulePolicy, copy.SchedulePolicy);
+        Assert.Equal(source.SchedulePolicy.LunchMode, copy.SchedulePolicy.LunchMode);
+        Assert.NotEmpty(copy.SchedulePolicy.AcademicLevels);
         Assert.Equal(2, copy.Courses.Single().FixedSlots.Count);
         Assert.Single(copy.Professors.Single().UnavailableSlots);
         Assert.Equal(["A", "B"], copy.CrossGroups.Single().BaseIds);

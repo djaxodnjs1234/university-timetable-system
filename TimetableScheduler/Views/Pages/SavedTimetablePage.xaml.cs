@@ -15,7 +15,7 @@ public sealed partial class SavedTimetablePage : Page
     private const double PreviewZoomScale = 0.4;
 
     private readonly SchedulerAppContext _context = App.GetRequiredService<SchedulerAppContext>();
-    private readonly UnifiedTimetableViewModel _previewGrid = new() { ExpandAllGrades = true };
+    private readonly UnifiedTimetableViewModel _previewGrid = new() { ExpandAllGrades = false };
     private bool _isApplyingFilters;
     private bool _isRestoringSelection;
     private bool _isDeletingTimetable;
@@ -30,6 +30,9 @@ public sealed partial class SavedTimetablePage : Page
     public SavedTimetablePage()
     {
         InitializeComponent();
+        SavedTimetablePreviewGrid.ZoomScale = PreviewZoomScale;
+        SavedTimetablePreviewGrid.FitToAvailableWidth = true;
+        SavedTimetablePreviewGrid.FitRowsToAvailableHeight = true;
         NavigationIntent.Attach(this);
         Apply();
     }
@@ -193,7 +196,6 @@ public sealed partial class SavedTimetablePage : Page
             record.LunchPeriodsByDay);
         SavedTimetablePreviewGrid.MinimumTimetableColumns = _previewGrid.DayGroups
             .Sum(group => Math.Max(1, group.TotalWidth));
-        SavedTimetablePreviewGrid.ZoomScale = PreviewZoomScale;
         SavedTimetablePreviewGrid.SetGrid(_previewGrid, "");
         SavedTimetablePreviewGrid.Visibility = Visibility.Visible;
         SavedTimetablePreviewEmptyText.Visibility = Visibility.Collapsed;
@@ -288,7 +290,7 @@ public sealed partial class SavedTimetablePage : Page
 
     private void ConfigureFinalizedCollectionMode()
     {
-        SavedTimetablePageHeader.Title = _isFinalizedCollection ? "확정 시간표 모아보기" : "전체 시간표";
+        SavedTimetablePageHeader.Title = _isFinalizedCollection ? "과거 시간표 모아보기" : "전체 시간표";
         CreateTimetableButton.Visibility = _isFinalizedCollection ? Visibility.Collapsed : Visibility.Visible;
         CreateFirstTimetableButton.Visibility = _isFinalizedCollection ? Visibility.Collapsed : Visibility.Visible;
         EditProjectInfoButton.Visibility = _isFinalizedCollection ? Visibility.Collapsed : Visibility.Visible;
@@ -304,7 +306,7 @@ public sealed partial class SavedTimetablePage : Page
         SavedTimetableContentGrid.ColumnSpacing = _isTimetableListCollapsed ? 0 : (double)Application.Current.Resources["Space16"];
         Grid.SetColumn(SavedTimetablePreviewPanel, _isTimetableListCollapsed ? 0 : 1);
         Grid.SetColumnSpan(SavedTimetablePreviewPanel, _isTimetableListCollapsed ? 2 : 1);
-        SavedTimetablePreviewGrid.FitToAvailableWidth = _isTimetableListCollapsed;
+        SavedTimetablePreviewGrid.FitToAvailableWidth = true;
         var label = _isTimetableListCollapsed ? "목록 펼치기" : "목록 접기";
         ToggleSavedTimetableListButton.Content = new FontIcon
         {

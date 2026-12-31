@@ -14,11 +14,13 @@
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <Nullable>enable</Nullable>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>1.2.2</Version>
+    <Version>1.2.3</Version>
   </PropertyGroup>
 
   <ItemGroup>
     <Content Include="Assets\app.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\app-dark.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Icons\calendar.svg" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\korean-higher-education-schools.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\Fonts\Pretendard-Bold.otf" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\Fonts\Pretendard-ExtraLight.otf" CopyToOutputDirectory="PreserveNewest" />

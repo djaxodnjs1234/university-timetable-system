@@ -49,7 +49,13 @@ public sealed partial class CourseManagementPage : Page
         CompleteInputButton.Visibility = _context.IsTimetableCreationWorkflowActive ? Visibility.Visible : Visibility.Collapsed;
         _context.RefreshInput();
         Input.SelectCourseCommand.Execute(null);
-        RefreshList();
+        var entityId = (e.Parameter as InputManagementRequest)?.EntityId
+            ?? (e.Parameter as InputEntityNavigationIntent)?.EntityId;
+        if (!string.IsNullOrWhiteSpace(entityId))
+            CourseSearchBox.Text = string.Empty;
+        RefreshList(string.IsNullOrWhiteSpace(entityId) ? null : DomainHelpers.BaseId(entityId), force: !string.IsNullOrWhiteSpace(entityId));
+        if (!string.IsNullOrWhiteSpace(entityId) && CourseListView.SelectedItem != null)
+            CourseListView.ScrollIntoView(CourseListView.SelectedItem);
     }
 
     private void CourseSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
@@ -162,7 +168,7 @@ public sealed partial class CourseManagementPage : Page
         panel.Children.Add(new TextBlock
         {
             Text = "분반 수",
-            FontSize = 12,
+            FontSize = UiScale.Font(12),
             FontWeight = FontWeights.SemiBold,
             VerticalAlignment = VerticalAlignment.Center,
         });
@@ -209,12 +215,15 @@ public sealed partial class CourseManagementPage : Page
         AddField(fields, "교과목명", ReadOnlyValue(rep.Name), 0, 0, columnSpan: 2);
         AddField(fields, "교과목 코드", ReadOnlyValue(item.HeaderCode), 1, 0);
         AddField(fields, "이수구분", item.IsEditing ? CourseTypeCombo(rep) : ReadOnlyValue(rep.CourseType), 1, 1);
-        AddField(fields, "대상 학년", item.IsEditing ? GradeCombo(rep) : ReadOnlyValue(AcademicLevels.DisplayName(rep.Grade)), 2, 0);
+        AddField(fields, "대상 학년", item.IsEditing ? GradeCombo(rep) : ReadOnlyValue(AcademicLevels.DisplayName(rep.Grade, Input.Workspace.SchedulePolicy.AcademicLevels)), 2, 0);
         AddField(fields, "주당 시수", item.IsEditing ? HoursCombo(item, rep) : ReadOnlyValue(rep.HoursPerWeek.ToString()), 2, 1);
         AddField(fields, "블럭구조", item.IsEditing ? BlockStructureCombo(item, rep) : ReadOnlyValue(item.ReadOnlyBlockStructure), 3, 0);
         AddField(fields, "상태", ReadOnlyValue(item.IsImportedFromExcel ? "Excel 가져옴" : "수동 입력"), 3, 1);
         AddField(fields, "학교 고정", item.IsEditing ? SchoolFixedCheck(item, rep) : ReadOnlyValue(rep.IsSchoolFixed ? "예" : "아니오"), 4, 0);
-        AddField(fields, "적용 범위", item.IsEditing ? SchoolFixedTargetCombo(rep) : ReadOnlyValue(SchoolFixedTimePolicy.ScopeDisplayName(rep.SchoolFixedTargetGrade)), 4, 1);
+        var schoolFixedScope = rep.SchoolFixedTargetGrade == SchoolFixedTimePolicy.AllGrades
+            ? "전체"
+            : AcademicLevels.DisplayName(rep.SchoolFixedTargetGrade, Input.Workspace.SchedulePolicy.AcademicLevels);
+        AddField(fields, "적용 범위", item.IsEditing ? SchoolFixedTargetCombo(rep) : ReadOnlyValue(schoolFixedScope), 4, 1);
 
         panel.Children.Add(fields);
         return Surface(panel);
@@ -237,7 +246,7 @@ public sealed partial class CourseManagementPage : Page
             for (var i = 0; i < 3; i++)
                 summary.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
-            AddField(summary, "대표 교수", ReadOnlyValue(representativeName), 0, 0);
+            AddField(summary, "담당 교수", ReadOnlyValue(representativeName), 0, 0);
             AddField(summary, "공동강의 교수", ReadOnlyValue(item.ReadOnlyCoteachProfessors), 0, 1);
             AddField(summary, "불가 강의실", ReadOnlyValue(item.ReadOnlyUnavailableRooms), 1, 0);
             AddField(summary, "고정 강의실", ReadOnlyValue(item.ReadOnlyFixedRooms), 1, 1);
@@ -246,8 +255,10 @@ public sealed partial class CourseManagementPage : Page
             return Surface(panel);
         }
 
-        panel.Children.Add(SectionTitle("대표 교수"));
-        panel.Children.Add(BuildRepresentativeProfessorEditor(item.Sections[0]));
+        item.SetRepresentativeProfessor(item.Sections[0].ProfessorId);
+        var sectionProfessorCombos = new List<(Course Section, ComboBox Combo)>();
+        panel.Children.Add(SectionTitle("담당 교수"));
+        panel.Children.Add(BuildRepresentativeProfessorEditor(item, sectionProfessorCombos));
 
         panel.Children.Add(SectionTitle("공동강의 교수"));
         var coteachPicker = new CheckListPickerControl();
@@ -318,7 +329,8 @@ public sealed partial class CourseManagementPage : Page
             sections.Children.Add(BuildSectionProfessorRow(
                 section,
                 item.Sections[0].IsSchoolFixed,
-                ReferenceEquals(section, item.Sections[0])));
+                ReferenceEquals(section, item.Sections[0]),
+                sectionProfessorCombos));
         panel.Children.Add(new Expander
         {
             Header = "고급 기능 · 분반별 교수 지정",
@@ -327,8 +339,11 @@ public sealed partial class CourseManagementPage : Page
         return Surface(panel);
     }
 
-    private UIElement BuildRepresentativeProfessorEditor(Course representative)
+    private UIElement BuildRepresentativeProfessorEditor(
+        CourseGroupItem item,
+        IReadOnlyList<(Course Section, ComboBox Combo)> sectionProfessorCombos)
     {
+        var representative = item.Sections[0];
         var professorCombo = new ComboBox
         {
             ItemsSource = Input.Workspace.Professors,
@@ -341,7 +356,14 @@ public sealed partial class CourseManagementPage : Page
         professorCombo.SelectionChanged += (_, _) =>
         {
             if (!_isBuildingDetail && professorCombo.SelectedValue is string professorId)
-                representative.ProfessorId = professorId;
+            {
+                item.SetRepresentativeProfessor(professorId);
+                foreach (var (section, combo) in sectionProfessorCombos)
+                {
+                    if (!Equals(combo.SelectedValue, section.ProfessorId))
+                        combo.SelectedValue = section.ProfessorId;
+                }
+            }
         };
         return professorCombo;
     }
@@ -476,6 +498,8 @@ public sealed partial class CourseManagementPage : Page
             _context.InvalidateReadinessIssues();
             if (item.IsEditing && !string.IsNullOrWhiteSpace(Input.StatusMessage))
                 await ShowMessageAsync("저장 불가", Input.StatusMessage);
+            else
+                SuccessToastService.Show("교과목 정보가 수정되었습니다.");
             RefreshList(item.BaseId);
         }
         catch (Exception ex)
@@ -517,7 +541,7 @@ public sealed partial class CourseManagementPage : Page
             var impact = Input.PreviewCourseDeletion(item);
             var impactText = impact == null
                 ? ""
-                : $"\n\n시간표 배정 {impact.TimetableAssignmentCount}개, 수동 Cross {impact.ManualCrossLinkCount}개, 관련 조건 {impact.RelatedConstraintCount}개도 함께 정리됩니다.";
+                : $"\n\n시간표 배정 {impact.TimetableAssignmentCount}개, 수동 교차 과목 연결 {impact.ManualCrossLinkCount}개, 관련 조건 {impact.RelatedConstraintCount}개도 함께 정리됩니다.";
             if (!await ConfirmAsync("삭제 확인", $"교과목 '{Fallback(item.HeaderName, item.BaseId)}'을 삭제할까요?{impactText}", "삭제"))
                 return;
 
@@ -541,7 +565,11 @@ public sealed partial class CourseManagementPage : Page
         }
     }
 
-    private UIElement BuildSectionProfessorRow(Course section, bool isSchoolFixed, bool isRepresentativeSection)
+    private UIElement BuildSectionProfessorRow(
+        Course section,
+        bool isSchoolFixed,
+        bool isRepresentativeSection,
+        List<(Course Section, ComboBox Combo)> sectionProfessorCombos)
     {
         var grid = new Grid { ColumnSpacing = 8 };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(64) });
@@ -567,6 +595,7 @@ public sealed partial class CourseManagementPage : Page
             if (!_isBuildingDetail && professorCombo.SelectedValue is string professorId)
                 section.ProfessorId = professorId;
         };
+        sectionProfessorCombos.Add((section, professorCombo));
         Grid.SetColumn(professorCombo, 1);
         grid.Children.Add(professorCombo);
         return grid;
@@ -697,7 +726,7 @@ public sealed partial class CourseManagementPage : Page
         panel.Children.Add(new TextBlock
         {
             Text = label,
-            FontSize = 13,
+            FontSize = UiScale.Font(13),
             Foreground = ThemeBrushes.Get(this, "InkSecondaryBrush"),
         });
         panel.Children.Add(editor);
@@ -739,7 +768,7 @@ public sealed partial class CourseManagementPage : Page
         new()
         {
             Text = text,
-            FontSize = 13,
+            FontSize = UiScale.Font(13),
             FontWeight = FontWeights.SemiBold,
             Foreground = ThemeBrushes.Get(this, "InkSecondaryBrush"),
         };
@@ -750,7 +779,7 @@ public sealed partial class CourseManagementPage : Page
             Text = text,
             TextWrapping = TextWrapping.WrapWholeWords,
             Foreground = ThemeBrushes.Get(this, "ErrorBrush"),
-            FontSize = 12,
+            FontSize = UiScale.Font(12),
         };
 
     // The inspector card around this panel is already the white surface, so sections are
@@ -849,6 +878,18 @@ public sealed partial class CourseManagementPage : Page
     private async void AddCourseFloatingButton_Click(object sender, RoutedEventArgs e)
     {
         var nameTextBox = new TextBox { Header = "교과목명 (필수)", PlaceholderText = "예: 자료구조" };
+        var originalBorderBrush = nameTextBox.BorderBrush;
+        var originalBorderThickness = nameTextBox.BorderThickness;
+        void UpdateDuplicateNameBorder()
+        {
+            var name = nameTextBox.Text.Trim();
+            var isDuplicate = name.Length > 0 && Input.Workspace.Courses.Any(course =>
+                string.Equals(course.Name?.Trim(), name, StringComparison.OrdinalIgnoreCase));
+            nameTextBox.BorderBrush = isDuplicate ? ThemeBrushes.Get(this, "ErrorBrush") : originalBorderBrush;
+            nameTextBox.BorderThickness = isDuplicate ? new Thickness(2) : originalBorderThickness;
+        }
+
+        nameTextBox.TextChanged += (_, _) => UpdateDuplicateNameBorder();
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
@@ -857,15 +898,47 @@ public sealed partial class CourseManagementPage : Page
             PrimaryButtonText = "추가",
             CloseButtonText = "취소",
         };
-        dialog.PrimaryButtonClick += (_, args) => args.Cancel = string.IsNullOrWhiteSpace(nameTextBox.Text);
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+        var submittedByEnter = false;
+        nameTextBox.KeyDown += (_, args) =>
+        {
+            if (args.Key != Windows.System.VirtualKey.Enter)
+                return;
+
+            args.Handled = true;
+            UpdateDuplicateNameBorder();
+            var name = nameTextBox.Text.Trim();
+            if (name.Length == 0 || Input.Workspace.Courses.Any(course =>
+                    string.Equals(course.Name?.Trim(), name, StringComparison.OrdinalIgnoreCase)))
+                return;
+
+            submittedByEnter = true;
+            dialog.Hide();
+        };
+        dialog.PrimaryButtonClick += (_, args) =>
+        {
+            UpdateDuplicateNameBorder();
+            args.Cancel = string.IsNullOrWhiteSpace(nameTextBox.Text)
+                || Input.Workspace.Courses.Any(course => string.Equals(
+                    course.Name?.Trim(),
+                    nameTextBox.Text.Trim(),
+                    StringComparison.OrdinalIgnoreCase));
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary && !submittedByEnter)
             return;
 
+        var courseIds = Input.Workspace.Courses
+            .Select(course => course.Id)
+            .ToHashSet(StringComparer.Ordinal);
         Input.SelectCourseCommand.Execute(null);
         Input.NewName = nameTextBox.Text.Trim();
         Execute(Input.AddNewCommand, null);
+        var addedCourse = Input.Workspace.Courses.FirstOrDefault(course => !courseIds.Contains(course.Id));
         _context.InvalidateReadinessIssues();
-        RefreshList();
+        CourseSearchBox.Text = string.Empty;
+        RefreshList(addedCourse is null ? null : DomainHelpers.BaseId(addedCourse.Id), force: true);
+        if (CourseListView.SelectedItem is not null)
+            CourseListView.ScrollIntoView(CourseListView.SelectedItem);
+        SuccessToastService.Show("교과목이 추가되었습니다.");
     }
 
     private void CompleteInputButton_Click(object sender, RoutedEventArgs e) =>
@@ -886,6 +959,13 @@ public sealed partial class CourseManagementPage : Page
         public string HeaderBlockStructure => Item.HeaderBlockStructure;
         public string HeaderHours => Item.HeaderHours;
         public string HeaderCourseType => Item.HeaderCourseType;
+        public string HeaderCourseTypeVariant => HeaderCourseType switch
+        {
+            "전필" => "Info",
+            "전선" => "Success",
+            "교양" => "Warning",
+            _ => "Neutral",
+        };
 
         public CourseGroupListRow(CourseGroupItem item)
         {

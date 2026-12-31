@@ -39,7 +39,7 @@ public sealed partial class FixedSlotEditorControl : UserControl
         RootPanel.Children.Add(new TextBlock
         {
             Text = editor.BlockSummary,
-            FontSize = 11,
+            FontSize = UiScale.Font(11),
             FontWeight = FontWeights.SemiBold,
             Foreground = ThemeBrushes.Get(this, "InkSecondaryBrush"),
         });
@@ -72,14 +72,14 @@ public sealed partial class FixedSlotEditorControl : UserControl
         grid.Children.Add(new TextBlock
         {
             Text = block.BlockLabel,
-            FontSize = 11,
+            FontSize = UiScale.Font(11),
             VerticalAlignment = VerticalAlignment.Center,
         });
 
         var dayLabel = new TextBlock
         {
             Text = "요일",
-            FontSize = 11,
+            FontSize = UiScale.Font(11),
             VerticalAlignment = VerticalAlignment.Center,
         };
         Grid.SetColumn(dayLabel, 1);
@@ -102,7 +102,7 @@ public sealed partial class FixedSlotEditorControl : UserControl
         var periodLabel = new TextBlock
         {
             Text = "시간",
-            FontSize = 11,
+            FontSize = UiScale.Font(11),
             VerticalAlignment = VerticalAlignment.Center,
         };
         Grid.SetColumn(periodLabel, 3);

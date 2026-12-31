@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using Microsoft.UI.Xaml;
+using Microsoft.Win32;
+using Windows.UI.ViewManagement;
 
 namespace TimetableScheduler.Services;
 
@@ -56,5 +58,43 @@ public static class AppAppearanceSettings
             AppThemePreference.Dark => ElementTheme.Dark,
             _ => ElementTheme.Default,
         };
+    }
+
+    public static ElementTheme ResolveStartupTheme()
+    {
+        return LoadTheme() switch
+        {
+            AppThemePreference.Light => ElementTheme.Light,
+            AppThemePreference.Dark => ElementTheme.Dark,
+            _ => IsSystemThemeDark() ? ElementTheme.Dark : ElementTheme.Light,
+        };
+    }
+
+    // Windows mode (taskbar/Start), which can differ from the app mode UISettings reports.
+    public static bool IsWindowsThemeDark()
+    {
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(
+                @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+            return key?.GetValue("SystemUsesLightTheme") is int value && value == 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool IsSystemThemeDark()
+    {
+        try
+        {
+            var background = new UISettings().GetColorValue(UIColorType.Background);
+            return background.R + background.G + background.B < 384;
+        }
+        catch
+        {
+            return false;
+        }
     }
 }

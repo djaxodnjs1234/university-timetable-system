@@ -255,14 +255,29 @@ public sealed class FeatureAuditRegressionTests : IDisposable
     }
 
     [Fact]
-    public void SaveRefusalNamesTheProblem()
+    public void UpdatedEditorPreservesMainManualCrossSaveAndExportValidation()
+    {
+        var workspace = CreateTwoCourseWorkspace();
+        var link = new SavedManualCrossLinkRow("C1", 1, "1", 0, 1, "R1", "C2", 1, "1", 0, 1, "R2", "HC11_ONLY_EXCEPTION", "A1", "A2");
+        var saved = workspace.SaveTimetable("cross", OverlappingSameGrade, new[] { link });
+        var editor = new ManualEditViewModel(workspace, new NullConflictDialogService());
+        editor.LoadFromSavedTimetable(saved);
+
+        Assert.True(editor.ValidateBeforeExport(), editor.StatusMessage);
+        Assert.True(editor.TrySaveTimetable(), editor.StatusMessage);
+        Assert.Single(Assert.Single(workspace.SavedTimetables).ManualCrossLinks!);
+    }
+
+    [Fact]
+    public void SaveRefusalNamesMissingReference()
     {
         var workspace = CreateTwoCourseWorkspace();
 
-        var ex = Assert.Throws<InvalidOperationException>(() => workspace.SaveTimetable("no-cross", OverlappingSameGrade));
+        var ex = Assert.Throws<InvalidOperationException>(() => workspace.SaveTimetable("missing-room",
+            OverlappingSameGrade.Select(row => row with { RoomId = "missing" }).ToArray()));
 
         Assert.StartsWith("시간표 검증 오류가 있어 저장할 수 없습니다: ", ex.Message);
-        Assert.Contains("중복", ex.Message);
+        Assert.Contains("강의실", ex.Message);
     }
 
     // ---- Generation run: an unexpected error must leave the user able to continue ----

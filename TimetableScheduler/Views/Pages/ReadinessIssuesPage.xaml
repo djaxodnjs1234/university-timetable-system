@@ -57,8 +57,8 @@
                                             </Grid.RowDefinitions>
                                             <c:StatusBadge Value="{Binding Severity}" HorizontalAlignment="Left" />
                                             <TextBlock Grid.Column="1" Text="{Binding TargetTypeLabel}" Style="{StaticResource TableSecondaryTextStyle}" VerticalAlignment="Center" />
-                                            <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Title}" Style="{StaticResource TablePrimaryTextStyle}" TextWrapping="Wrap" MaxLines="2" />
-                                            <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Description}" Style="{StaticResource TableSecondaryTextStyle}" TextWrapping="Wrap" MaxLines="2" />
+                                            <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding TitleDisplay}" Style="{StaticResource TablePrimaryTextStyle}" TextWrapping="Wrap" MaxLines="2" />
+                                            <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding DescriptionDisplay}" Style="{StaticResource TableSecondaryTextStyle}" TextWrapping="Wrap" MaxLines="2" />
                                             <!-- Reference puts an inline fix link on each issue card. Its
                                                  padding is one-sided: the link hangs off the row text, flush left. -->
                                             <HyperlinkButton

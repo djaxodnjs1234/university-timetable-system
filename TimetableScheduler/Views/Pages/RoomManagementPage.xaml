@@ -13,6 +13,7 @@
             <c:PageHeader Title="강의실 관리" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space8}" VerticalAlignment="Center">
                 <Button Content="＋  새 강의실 추가" Style="{StaticResource AccentButtonStyle}" Click="AddRoomFloatingButton_Click" />
+                <Button x:Name="CompleteInputButton" Content="돌아가기" Style="{StaticResource PrimaryButtonStyle}" Click="CompleteInputButton_Click" Visibility="Collapsed" />
             </StackPanel>
         </Grid>
 
@@ -122,14 +123,16 @@
                                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                                 <c:FormField Label="강의실 코드">
                                     <c:FormField.FieldContent>
-                                        <Border Style="{StaticResource InsetSurfaceStyle}">
-                                            <TextBlock x:Name="RoomCodeText" Style="{StaticResource BodyTextStyle}" TextTrimming="CharacterEllipsis" />
+                                        <Border Style="{StaticResource InsetSurfaceStyle}" MinHeight="56">
+                                            <TextBlock x:Name="RoomCodeText" Style="{StaticResource BodyTextStyle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                         </Border>
                                     </c:FormField.FieldContent>
                                 </c:FormField>
                                 <c:FormField Grid.Column="1" Label="수용 인원">
                                     <c:FormField.FieldContent>
-                                        <NumberBox x:Name="RoomCapacityNumberBox" Minimum="0" SpinButtonPlacementMode="Compact" AutomationProperties.Name="강의실 수용 인원" />
+                                        <Border Style="{StaticResource InsetSurfaceStyle}" MinHeight="56">
+                                            <NumberBox x:Name="RoomCapacityNumberBox" Minimum="0" SpinButtonPlacementMode="Hidden" Padding="0" Background="Transparent" BorderThickness="0" AutomationProperties.Name="강의실 수용 인원" />
+                                        </Border>
                                     </c:FormField.FieldContent>
                                 </c:FormField>
                                 <c:FormField Grid.Row="1" Label="강의실 유형">
@@ -147,8 +150,5 @@
                     </ScrollViewer>
                 </Border>
             </Grid>
-        <StackPanel Grid.Row="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Orientation="Horizontal" Spacing="{StaticResource Space8}" Canvas.ZIndex="1">
-            <Button x:Name="CompleteInputButton" Content="완료" Style="{StaticResource PrimaryButtonStyle}" Click="CompleteInputButton_Click" Visibility="Collapsed" />
-        </StackPanel>
     </Grid>
 </Page>

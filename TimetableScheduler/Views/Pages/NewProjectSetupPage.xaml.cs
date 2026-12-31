@@ -6,6 +6,8 @@ using TimetableScheduler.Data;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
 using TimetableScheduler.ViewModel;
+using Windows.Storage.Pickers;
+using WinRT.Interop;
 
 namespace TimetableScheduler.Views.Pages;
 
@@ -42,7 +44,12 @@ public sealed partial class NewProjectSetupPage : Page
             _request = request;
             _projectNameEditedByUser = false;
         }
-        if (!_termInitialized)
+        var draft = _context.NewProjectDraft;
+        if (draft is not null && draft.Request == _request)
+        {
+            RestoreDraft(draft);
+        }
+        else if (!_termInitialized)
         {
             AcademicYearNumberBox.Value = DateTime.Now.Year;
             SemesterComboBox.SelectedIndex = DateTime.Now.Month switch
@@ -54,13 +61,22 @@ public sealed partial class NewProjectSetupPage : Page
             _termInitialized = true;
         }
         _context.RefreshWorkspace();
-        ApplyDefaultProjectName();
+        if (draft is null || draft.Request != _request)
+            ApplyDefaultProjectName();
         Render();
+    }
+
+    protected override void OnNavigatedFrom(NavigationEventArgs e)
+    {
+        if (!_isCreating)
+            SaveDraft();
+
+        base.OnNavigatedFrom(e);
     }
 
     private void ApplyDefaultProjectName()
     {
-        if (double.IsNaN(AcademicYearNumberBox.Value)
+        if (_isApplyingProjectNameSuggestion || double.IsNaN(AcademicYearNumberBox.Value)
             || SemesterComboBox.SelectedItem is not ComboBoxItem semesterItem)
         {
             return;
@@ -81,6 +97,7 @@ public sealed partial class NewProjectSetupPage : Page
         {
             var isDuplicate = _request.Method == NewProjectStartMethod.Duplicate;
             var isExcel = _request.Method == NewProjectStartMethod.Excel;
+            ReselectExcelFileButton.Visibility = Visibility.Collapsed;
             CloneScopePanel.Visibility = isDuplicate || isExcel ? Visibility.Visible : Visibility.Collapsed;
             NextSetupButton.Content = "프로젝트 만들기";
             NextSetupButton.IsEnabled = _request.Method switch
@@ -93,7 +110,7 @@ public sealed partial class NewProjectSetupPage : Page
             if (_request.Method == NewProjectStartMethod.Blank)
             {
                 SelectedStartMethodText.Text = "빈 프로젝트를 만들고 해당 프로젝트의 시간표 목록으로 이동합니다.";
-                SetupDataScopeText.Text = "교과목, 교수, 강의실, Cross 그룹, 재수강 조건은 모두 빈 상태에서 시작합니다.";
+                SetupDataScopeText.Text = "교과목, 교수, 강의실, 교차 과목 그룹, 재수강 조건은 모두 빈 상태에서 시작합니다.";
                 SetupDataStatusBadge.Value = "빈 프로젝트";
                 SetupDataStatusBadge.Variant = "Info";
                 return;
@@ -107,6 +124,7 @@ public sealed partial class NewProjectSetupPage : Page
                     SetupDataScopeText.Text = "선택한 Excel 파일을 찾을 수 없습니다.";
                     SetupDataStatusBadge.Value = "파일 선택 필요";
                     SetupDataStatusBadge.Variant = "Warning";
+                    ReselectExcelFileButton.Visibility = Visibility.Visible;
                     NextSetupButton.IsEnabled = false;
                     return;
                 }
@@ -164,7 +182,7 @@ public sealed partial class NewProjectSetupPage : Page
                 $"교과목: {source.Courses.Count}개\n" +
                 $"교수: {source.Professors.Count}명 (불가 시간 {unavailableSlots}개)\n" +
                 $"강의실: {source.Rooms.Count}개\n" +
-                $"Cross 그룹: {source.CrossGroups.Count}개\n" +
+                $"교차 과목 그룹: {source.CrossGroups.Count}개\n" +
                 $"재수강 시나리오: {source.RetakeScenarios.Count}개";
             SetupDataStatusBadge.Value = "원본 데이터 복제";
             SetupDataStatusBadge.Variant = "Success";
@@ -173,7 +191,7 @@ public sealed partial class NewProjectSetupPage : Page
             CopyProfessorAvailabilityCheckBox.Content = $"교수 불가 시간 ({unavailableSlots})";
             CopyRoomsCheckBox.Content = $"강의실 ({source.Rooms.Count})";
             CopyRulesCheckBox.Content = "프로젝트별 시간·강의실 조건";
-            CopyCrossRelationsCheckBox.Content = $"Cross 그룹 ({source.CrossGroups.Count})";
+            CopyCrossRelationsCheckBox.Content = $"교차 과목 그룹 ({source.CrossGroups.Count})";
             CopyLunchPolicyCheckBox.Content = $"점심시간 정책 ({source.SchedulePolicy.LunchMode})";
             ShowAllCopyScopeItems();
         }
@@ -249,6 +267,57 @@ public sealed partial class NewProjectSetupPage : Page
         }
     }
 
+    private void RestoreDraft(NewProjectSetupDraft draft)
+    {
+        _isApplyingProjectNameSuggestion = true;
+        try
+        {
+            _projectNameEditedByUser = draft.ProjectNameEditedByUser;
+            AcademicYearNumberBox.Value = draft.AcademicYear;
+            SemesterComboBox.SelectedItem = SemesterComboBox.Items.OfType<ComboBoxItem>()
+                .FirstOrDefault(item => string.Equals(
+                    item.Content?.ToString(), draft.SemesterName, StringComparison.Ordinal));
+            ProjectNameTextBox.Text = draft.ProjectName;
+            _termInitialized = true;
+        }
+        finally
+        {
+            _isApplyingProjectNameSuggestion = false;
+        }
+    }
+
+    private void SaveDraft()
+    {
+        var semesterName = (SemesterComboBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
+        if (double.IsNaN(AcademicYearNumberBox.Value) || string.IsNullOrWhiteSpace(semesterName))
+            return;
+
+        _context.SaveNewProjectDraft(new NewProjectSetupDraft(
+            _request,
+            ProjectNameTextBox.Text?.Trim() ?? string.Empty,
+            (int)AcademicYearNumberBox.Value,
+            semesterName,
+            _projectNameEditedByUser));
+    }
+
+    private async void ReselectExcelFileButton_Click(object sender, RoutedEventArgs e)
+    {
+        var picker = new FileOpenPicker();
+        picker.FileTypeFilter.Add(".xlsx");
+        if (App.MainWindow is not null)
+            InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(App.MainWindow));
+
+        var file = await picker.PickSingleFileAsync();
+        if (file is null)
+            return;
+
+        _request = _request with { ExcelFilePath = file.Path };
+        _excelPreviewPath = null;
+        _excelPreview = null;
+        Render();
+        SaveDraft();
+    }
+
     private void NextSetupButton_Click(object sender, RoutedEventArgs e)
     {
         if (_isCreating)
@@ -307,10 +376,12 @@ public sealed partial class NewProjectSetupPage : Page
             {
                 case NewProjectStartMethod.Blank:
                     _context.StartBlankProject(projectName, academicYear, semesterName);
+                    _context.ClearNewProjectDraft();
                     NavigationService.Instance.NavigateReplacingCurrent(AppRoute.SavedTimetable);
                     break;
                 case NewProjectStartMethod.Duplicate:
                     _context.CloneProject(sourceProjectId!, projectName, academicYear, semesterName);
+                    _context.ClearNewProjectDraft();
                     NavigationService.Instance.NavigateReplacingCurrent(AppRoute.SavedTimetable);
                     break;
                 case NewProjectStartMethod.Excel:
@@ -326,6 +397,7 @@ public sealed partial class NewProjectSetupPage : Page
                     }
                     _context.RefreshInput();
                     _context.InvalidateReadinessIssues();
+                    _context.ClearNewProjectDraft();
                     NavigationService.Instance.NavigateReplacingCurrent(AppRoute.SavedTimetable);
                     break;
             }

@@ -87,7 +87,7 @@
                 FontFamily="{StaticResource AppFontRegular}"
                 Width="180"
                 MinHeight="56"
-                CornerRadius="28"
+                CornerRadius="{StaticResource RadiusInput}"
                 Click="CompleteButton_Click" />
             </StackPanel>
         </StackPanel>

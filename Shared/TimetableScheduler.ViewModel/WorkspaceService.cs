@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using TimetableScheduler.Data;
 using TimetableScheduler.Domain;
 using TimetableScheduler.Solver;
@@ -60,7 +60,7 @@ public sealed class WorkspaceService
 
     private void LoadFrom(AppData data)
     {
-        SchedulePolicy = data.SchedulePolicy;
+        SchedulePolicy = NormalizeSchedulePolicy(data.SchedulePolicy);
         Courses.Clear();
         foreach (var c in data.Courses) Courses.Add(c.Clone());
         Professors.Clear();
@@ -79,7 +79,7 @@ public sealed class WorkspaceService
     {
         if (_repo == null) return;
         var data = _repo.LoadAll(ActiveProjectId);
-        SchedulePolicy = data.SchedulePolicy;
+        SchedulePolicy = NormalizeSchedulePolicy(data.SchedulePolicy);
         Courses.Clear();
         foreach (var c in data.Courses) Courses.Add(c);
         Professors.Clear();
@@ -97,7 +97,7 @@ public sealed class WorkspaceService
         RaiseChanged();
     }
 
-    // SaveTimetable / DeleteSavedTimetable / Export/ImportDatabase are global-only:
+    // SaveTimetable / DeleteSavedTimetable / database import are global-only:
     // a session workspace (_repo == null) is never expected to call them.
     public SavedTimetableRecord SaveTimetable(
         string name,
@@ -105,20 +105,25 @@ public sealed class WorkspaceService
         IReadOnlyList<SavedManualCrossLinkRow>? manualCrossLinks = null,
         AppData? snapshot = null,
         string? id = null,
-        IReadOnlyDictionary<int, int>? lunchPeriodsByDay = null)
+        IReadOnlyDictionary<int, int>? lunchPeriodsByDay = null,
+        IReadOnlyList<SavedStagedBlockRecord>? stagedBlocks = null)
     {
         if (TimetableNameValidator.ContainsEmoji(name))
             throw new InvalidOperationException("시간표 이름에는 이모지를 사용할 수 없습니다.");
-        var validation = TimetableValidator.Validate(this, assignments, lunchPeriodsByDay, snapshot, requireComplete: false,
-            manualCrossLinks: manualCrossLinks);
-        var errors = validation.Where(issue => issue.IsError).Select(issue => issue.Description).Distinct().ToList();
+        stagedBlocks ??= Array.Empty<SavedStagedBlockRecord>();
+        var validation = TimetableValidator.Validate(this, assignments, lunchPeriodsByDay, snapshot,
+            manualCrossLinks: manualCrossLinks, stagedBlocks: stagedBlocks);
+        var errors = validation.Where(issue => issue.IsError && issue.Code is
+                "INVALID_SLOT" or "INVALID_ASSIGNMENT_ID" or "UNKNOWN_ROOM" or "UNKNOWN_COURSE" or "UNKNOWN_PROFESSOR")
+            .Select(issue => issue.Description).Distinct().ToList();
         if (errors.Count > 0)
             throw new InvalidOperationException("시간표 검증 오류가 있어 저장할 수 없습니다: "
                 + string.Join(" / ", errors.Take(3)) + (errors.Count > 3 ? $" 외 {errors.Count - 3}건" : ""));
         var rows = assignments
             .Select(a => new TimetableAssignmentRow(a.CourseId, a.Day, a.Period, a.RoomId, a.AssignmentId))
             .ToList();
-        var snapshotJson = System.Text.Json.JsonSerializer.Serialize(snapshot ?? Snapshot());
+        var snapshotJson = SavedTimetableSnapshot.Serialize(snapshot ?? Snapshot(), stagedBlocks,
+            validation.Any(issue => issue.IsError));
         var recordId = string.IsNullOrWhiteSpace(id) ? Guid.NewGuid().ToString() : id;
         var existingRecord = SavedTimetables.FirstOrDefault(item => item.Id == recordId);
         var record = new SavedTimetableRecord(
@@ -132,6 +137,8 @@ public sealed class WorkspaceService
                 ? null
                 : new Dictionary<int, int>(lunchPeriodsByDay));
         record = _repo!.UpsertSavedTimetable(record, ActiveProjectId);
+        if (record.IsDraft && FinalizedTimetableId == record.Id)
+            FinalizedTimetableId = null;
         var existing = SavedTimetables.FirstOrDefault(t => t.Id == record.Id);
         if (existing == null)
         {
@@ -162,6 +169,8 @@ public sealed class WorkspaceService
 
         var timetable = SavedTimetables.FirstOrDefault(item => item.Id == id)
             ?? throw new InvalidOperationException("확정할 저장 시간표를 찾을 수 없습니다.");
+        if (ValidateSavedTimetable(timetable).Any(issue => issue.IsError))
+            throw new InvalidOperationException("시간표 검증 오류를 해결한 뒤 확정할 수 있습니다.");
         if (string.Equals(FinalizedTimetableId, id, StringComparison.Ordinal))
             return;
         if (!string.IsNullOrWhiteSpace(FinalizedTimetableId))
@@ -169,21 +178,20 @@ public sealed class WorkspaceService
         var assignments = timetable.Assignments
             .Select(row => new SolutionAssignment(row.CourseId, row.Day, row.Period, row.RoomId, row.AssignmentId ?? ""))
             .ToList();
-        if (ValidateSavedTimetable(timetable).Any(issue => issue.IsError))
-            throw new InvalidOperationException("시간표 검증 오류를 해결한 뒤 확정할 수 있습니다.");
-
         _repo.FinalizeSavedTimetable(ActiveProjectId, id);
         Reload();
     }
 
-    public IReadOnlyList<TimetableValidationIssue> ValidateSavedTimetable(SavedTimetableRecord timetable)
+    public IReadOnlyList<TimetableValidationIssue> ValidateSavedTimetable(
+        SavedTimetableRecord timetable, bool checkProfessorPreferences = true)
     {
         var snapshot = string.IsNullOrWhiteSpace(timetable.SnapshotJson) ? null
             : System.Text.Json.JsonSerializer.Deserialize<AppData>(timetable.SnapshotJson);
         var assignments = timetable.Assignments.Select(row => new SolutionAssignment(
             row.CourseId, row.Day, row.Period, row.RoomId, row.AssignmentId ?? "")).ToList();
         return TimetableValidator.Validate(this, assignments, timetable.LunchPeriodsByDay, snapshot,
-            manualCrossLinks: timetable.ManualCrossLinks);
+            manualCrossLinks: timetable.ManualCrossLinks, stagedBlocks: timetable.StagedBlocks,
+            checkProfessorPreferences: checkProfessorPreferences);
     }
 
     public void UnfinalizeSavedTimetable(string id)
@@ -191,7 +199,7 @@ public sealed class WorkspaceService
         if (_repo is null)
             throw new InvalidOperationException("세션 작업공간에서는 시간표 확정을 취소할 수 없습니다.");
         if (!string.Equals(FinalizedTimetableId, id, StringComparison.Ordinal))
-            throw new InvalidOperationException("현재 프로젝트의 확정 시간표만 확정을 취소할 수 있습니다.");
+            throw new InvalidOperationException("현재 프로젝트의 과거 시간표만 확정을 취소할 수 있습니다.");
 
         _repo.UnfinalizeSavedTimetable(ActiveProjectId, id);
         Reload();
@@ -303,6 +311,7 @@ public sealed class WorkspaceService
         IEnumerable<SchedulingCandidateAssignmentRecord> assignments) =>
         _repo!.CompleteSchedulingRun(runId, status, candidates, assignments);
     public SchedulingRunBundle? GetLatestSchedulingRun() => _repo?.LoadLatestSchedulingRun(ActiveProjectId);
+    public SchedulingRunBundle? GetSchedulingRun(string runId) => _repo?.LoadSchedulingRun(ActiveProjectId, runId);
     public IReadOnlyList<TimetableVersionRecord> GetTimetableVersions(string savedTimetableId) =>
         _repo?.LoadTimetableVersions(savedTimetableId) ?? Array.Empty<TimetableVersionRecord>();
     public SavedTimetableRecord PromoteSchedulingCandidate(string runId, string candidateId, string name)
@@ -335,11 +344,16 @@ public sealed class WorkspaceService
     {
         if (_repo == null)
             throw new InvalidOperationException("세션 작업공간에서는 교수 시간 상태를 저장할 수 없습니다.");
-        _repo.SaveProfessorTimePreferences(ActiveProjectId, professorId, preferences);
+        var rows = preferences.ToList();
+        _repo.SaveProfessorTimePreferences(ActiveProjectId, professorId, rows);
+        var professor = Professors.FirstOrDefault(item => item.Id == professorId);
+        if (professor != null)
+            professor.UnavailableSlots = rows
+                .Where(row => row.State == ProjectInputState.Unavailable)
+                .Select(row => new TimeSlot((int)row.Day, (int)row.Period))
+                .ToList();
         RaiseChanged();
     }
-
-    public void ExportDatabase(string destPath) => _repo!.ExportTo(destPath);
 
     public Task ExportProjectAsync(string projectId, string destinationPath) =>
         Task.Run(() => _repo!.ExportProject(projectId, destinationPath));
@@ -465,7 +479,7 @@ public sealed class WorkspaceService
     {
         try
         {
-            var loaded = XlsxLoader.Load(path);
+            var loaded = XlsxLoader.Load(path, AcademicLevels.Normalize(SchedulePolicy.AcademicLevels));
             return new ExcelImportPreview(loaded, loaded.Courses.Count, loaded.Professors.Count, loaded.Rooms.Count,
                 Array.Empty<ExcelImportIssue>());
         }
@@ -635,8 +649,85 @@ public sealed class WorkspaceService
 
     public void UpdateSchedulePolicy(SchedulePolicy policy)
     {
-        SchedulePolicy = policy;
+        SchedulePolicy = NormalizeSchedulePolicy(policy);
         Persist();
+    }
+
+    public AcademicLevelDefinition AddAcademicLevel(string displayName, string colorHex)
+    {
+        var name = ValidateAcademicLevelName(displayName, null);
+        var definitions = AcademicLevels.Normalize(SchedulePolicy.AcademicLevels).ToList();
+        var grade = Math.Max(6, SchedulePolicy.NextAcademicLevelId);
+        var graduateIndex = definitions.FindIndex(item => item.Kind == AcademicLevelKind.Graduate);
+        var regularCount = definitions.Count(item => item.Kind == AcademicLevelKind.Undergraduate);
+        var definition = new AcademicLevelDefinition(
+            grade,
+            name,
+            AcademicLevels.NormalizeColor(colorHex),
+            AcademicLevelKind.Undergraduate,
+            regularCount + 1);
+        definitions.Insert(graduateIndex < 0 ? definitions.Count : graduateIndex, definition);
+        UpdateSchedulePolicy(SchedulePolicy with
+        {
+            AcademicLevels = definitions,
+            NextAcademicLevelId = grade + 1,
+        });
+        return definition;
+    }
+
+    public void UpdateAcademicLevel(int grade, string displayName, string colorHex)
+    {
+        var name = ValidateAcademicLevelName(displayName, grade);
+        var definitions = AcademicLevels.Normalize(SchedulePolicy.AcademicLevels).ToList();
+        var index = definitions.FindIndex(item => item.Grade == grade);
+        if (index < 0)
+            throw new InvalidOperationException("수정할 학년을 찾을 수 없습니다.");
+        definitions[index] = definitions[index] with
+        {
+            DisplayName = name,
+            ColorHex = AcademicLevels.NormalizeColor(colorHex),
+        };
+        UpdateSchedulePolicy(SchedulePolicy with { AcademicLevels = definitions });
+    }
+
+    public void DeleteAcademicLevel(int grade)
+    {
+        var definitions = AcademicLevels.Normalize(SchedulePolicy.AcademicLevels).ToList();
+        var definition = definitions.FirstOrDefault(item => item.Grade == grade)
+            ?? throw new InvalidOperationException("삭제할 학년을 찾을 수 없습니다.");
+        if (definition.Kind == AcademicLevelKind.Graduate)
+            throw new InvalidOperationException("대학원 학년은 삭제할 수 없습니다.");
+
+        var courseCount = Courses.Count(course => course.Grade == grade || course.SchoolFixedTargetGrade == grade);
+        var retakeCount = RetakeScenarios.Count(item => item.CurrentGrade == grade);
+        if (courseCount + retakeCount > 0)
+            throw new InvalidOperationException($"이 학년을 사용하는 교과목 또는 재수강 설정이 {courseCount + retakeCount}개 있어 삭제할 수 없습니다.");
+
+        definitions.Remove(definition);
+        UpdateSchedulePolicy(SchedulePolicy with { AcademicLevels = definitions });
+    }
+
+    private string ValidateAcademicLevelName(string displayName, int? currentGrade)
+    {
+        var name = (displayName ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(name))
+            throw new InvalidOperationException("학년 이름을 입력해 주세요.");
+        if (AcademicLevels.Normalize(SchedulePolicy.AcademicLevels).Any(item =>
+                item.Grade != currentGrade
+                && string.Equals(item.DisplayName, name, StringComparison.CurrentCultureIgnoreCase)))
+            throw new InvalidOperationException("같은 이름의 학년이 이미 있습니다.");
+        return name;
+    }
+
+    private static SchedulePolicy NormalizeSchedulePolicy(SchedulePolicy? policy)
+    {
+        policy ??= SchedulePolicy.Default;
+        var levels = AcademicLevels.Normalize(policy.AcademicLevels).ToList();
+        return policy with
+        {
+            AcademicLevels = levels,
+            NextAcademicLevelId = Math.Max(policy.NextAcademicLevelId, levels.Max(item => item.Grade) + 1),
+        };
     }
 
     public IReadOnlyList<Course> ExpandedCourses => Courses.ToList();

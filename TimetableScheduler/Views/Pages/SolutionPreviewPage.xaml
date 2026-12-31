@@ -12,46 +12,30 @@
             <c:PageHeader Title="자동 편성 진행 및 후보 미리보기" />
             <c:StatusBadge x:Name="SolutionTotalScoreBadge" Grid.Column="1" Value="총점 -" Variant="Info" VerticalAlignment="Center" />
         </Grid>
-        <Grid Grid.Row="1" ColumnSpacing="{StaticResource Space24}">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-        <c:DataPanel Title="시간표 미리보기" Description="">
-            <c:RealTimetableGrid x:Name="SolutionPreviewGrid" />
+        <c:DataPanel Grid.Row="1" Title="시간표 미리보기" Description="" HeaderTextVerticalAlignment="Center">
+            <c:DataPanel.HeaderContent>
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space6}" VerticalAlignment="Center">
+                    <Button x:Name="PreviousSolutionButton" Content="‹" MinWidth="36" Style="{StaticResource OutlineButtonStyle}" ToolTipService.ToolTip="이전 후보" />
+                    <TextBlock x:Name="SolutionPreviewPositionText" Width="92" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" TextAlignment="Center" />
+                    <Button x:Name="NextSolutionButton" Content="›" MinWidth="36" Style="{StaticResource OutlineButtonStyle}" ToolTipService.ToolTip="다음 후보" />
+                    <Button x:Name="KeepCurrentSolutionButton" Content="저장" MinWidth="0" Style="{StaticResource SecondaryButtonStyle}" />
+                    <Button x:Name="SelectCurrentSolutionButton" Content="저장 후 수정" MinWidth="0" Style="{StaticResource AccentButtonStyle}" />
+                    <Button x:Name="CompleteSavedTimetableButton" Content="시간표 목록" MinWidth="0" Style="{StaticResource SecondaryButtonStyle}" Click="CompleteSavedTimetableButton_Click" Visibility="Collapsed" />
+                    <Button x:Name="BackToAutoScheduleSettingsButton" Content="재생성" MinWidth="0" Style="{StaticResource GhostButtonStyle}" />
+                </StackPanel>
+            </c:DataPanel.HeaderContent>
+            <Grid RowSpacing="{StaticResource Space8}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0" HorizontalAlignment="Right" ColumnSpacing="{StaticResource Space8}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <ProgressRing x:Name="SaveProgressRing" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                    <TextBlock x:Name="SaveStatusText" Grid.Column="1" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </Grid>
+                <c:RealTimetableGrid x:Name="SolutionPreviewGrid" Grid.Row="1" />
+            </Grid>
         </c:DataPanel>
-        <StackPanel Grid.Column="1" Spacing="{StaticResource Space16}">
-            <Border Style="{StaticResource InspectorPanelBorderStyle}">
-                <StackPanel Spacing="{StaticResource Space12}">
-                    <TextBlock Text="후보 품질 요약" Style="{StaticResource SectionTitleTextStyle}" />
-                    <TextBlock x:Name="SolutionPreviewQualityText" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
-                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
-                        <c:StatusBadge x:Name="SolutionPreviewErrorBadge" Variant="Success" />
-                        <c:StatusBadge x:Name="SolutionPreviewWarningBadge" Variant="Info" />
-                    </StackPanel>
-                    <Border Style="{StaticResource InsetSurfaceStyle}">
-                        <TextBlock x:Name="SolutionPreviewContextText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                    </Border>
-                </StackPanel>
-            </Border>
-            <Border Style="{StaticResource InspectorPanelBorderStyle}">
-                <StackPanel Spacing="{StaticResource Space12}">
-                    <TextBlock Text="후보 작업" Style="{StaticResource SectionTitleTextStyle}" />
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space8}">
-                        <Button x:Name="PreviousSolutionButton" Content="‹" Style="{StaticResource OutlineButtonStyle}" ToolTipService.ToolTip="이전 후보" />
-                        <TextBlock x:Name="SolutionPreviewPositionText" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
-                        <Button x:Name="NextSolutionButton" Content="›" Style="{StaticResource OutlineButtonStyle}" ToolTipService.ToolTip="다음 후보" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space8}">
-                        <Button x:Name="KeepCurrentSolutionButton" Content="저장" Style="{StaticResource SecondaryButtonStyle}" />
-                        <Button x:Name="SelectCurrentSolutionButton" Content="저장 후 수정" Style="{StaticResource AccentButtonStyle}" />
-                        <Button x:Name="CompleteSavedTimetableButton" Content="완료" Style="{StaticResource SecondaryButtonStyle}" Click="CompleteSavedTimetableButton_Click" Visibility="Collapsed" />
-                        <Button x:Name="BackToAutoScheduleSettingsButton" Content="재생성" Style="{StaticResource GhostButtonStyle}" />
-                    </StackPanel>
-                    <Grid HorizontalAlignment="Right" ColumnSpacing="{StaticResource Space8}">
-                        <ProgressRing x:Name="SaveProgressRing" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
-                        <TextBlock x:Name="SaveStatusText" Grid.Column="1" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
-                    </Grid>
-                </StackPanel>
-            </Border>
-        </StackPanel>
-        </Grid>
     </Grid>
 </Page>

@@ -34,7 +34,7 @@
 
             <Grid RowSpacing="{StaticResource Space16}">
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                <c:DataPanel Title="현재 진행 상황" Description="편성 서비스의 실시간 상태입니다.">
+                <c:DataPanel Title="현재 진행 상황" Description="생성 상태와 남은 시간을 확인하세요.">
                     <StackPanel Spacing="{StaticResource Space12}">
                         <Border Style="{StaticResource InsetSurfaceStyle}">
                             <StackPanel Spacing="{StaticResource Space8}">

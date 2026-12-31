@@ -139,7 +139,7 @@ public class TimetableDiagnosticsTests
             diagnostic.Message.Contains("교수 관리 > P1") &&
             diagnostic.Message.Contains("월 1교시"));
         Assert.Contains(diagnostics, diagnostic =>
-            diagnostic.Id == "IE-033" && diagnostic.Message.Contains("Cross 설정 > X001 (A, Missing)"));
+            diagnostic.Id == "IE-033" && diagnostic.Message.Contains("교차 과목 설정 > X001 (A, Missing)"));
     }
 
     [Fact]
@@ -362,7 +362,7 @@ public class TimetableDiagnosticsTests
         Assert.Contains(inputDiagnostics, diagnostic => diagnostic.Id == "IE-035");
         Assert.Contains(generationDiagnostics, diagnostic => diagnostic.Id == "GE-026");
         Assert.Contains(generationDiagnostics, diagnostic =>
-            diagnostic.Id == "GE-026" && diagnostic.Message.Contains("블록구조가 다릅니다"));
+            diagnostic.Id == "GE-026" && diagnostic.Message.Contains("블록 구조가 다릅니다"));
     }
 
     [Fact]

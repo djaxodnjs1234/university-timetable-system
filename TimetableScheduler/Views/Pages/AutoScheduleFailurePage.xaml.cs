@@ -26,7 +26,52 @@ public sealed partial class AutoScheduleFailurePage : Page
 
     private void Render()
     {
-        var issues = _context.GetReadinessIssues(force: true);
+        var wasCancelled = string.Equals(_context.CurrentSchedulingRun?.Run.Status, "CANCELLED", StringComparison.OrdinalIgnoreCase);
+        var runErrors = _context.CurrentSchedulingRun?.Logs
+            .Where(log => log.Level == "ERROR")
+            .OrderBy(log => log.Sequence)
+            .Select(log => log.Message)
+            .ToList() ?? new List<string>();
+        var generationErrors = runErrors.Where(message => message.StartsWith("후보 ", StringComparison.Ordinal)).ToList();
+        if (generationErrors.Count == 0)
+            generationErrors = runErrors;
+        var issues = _context.GetReadinessIssues(force: true)
+            .Where(issue => issue.Severity is "오류" or "경고")
+            .ToList();
+        FailurePageHeader.Title = wasCancelled ? "자동 편성을 중단했습니다" : "시간표 후보를 생성하지 못했습니다";
+        if (wasCancelled && issues.Count == 0 && generationErrors.Count == 0)
+        {
+            FailureIssues.Clear();
+            FailureInfoBar.IsOpen = false;
+            FailureStatusBadge.Value = "사용자가 중단했습니다";
+            FailureStatusBadge.Variant = "Info";
+            FailureDetailText.Text = "사용자가 자동 편성 실행을 중단했습니다.";
+            FailureGuidanceText.Text = "중단은 준비 문제 건수에 포함하지 않습니다.";
+            FailureRunLogText.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
+            FailureIssueListView.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
+            FailureEmptyState.Title = "오류가 없습니다";
+            FailureEmptyState.Description = "사용자가 실행을 중단했습니다. 확인할 오류는 없습니다.";
+            FailureEmptyState.Visibility = Microsoft.UI.Xaml.Visibility.Visible;
+            return;
+        }
+
+        if (generationErrors.Count > 0)
+        {
+            FailureIssues.Clear();
+            FailureInfoBar.IsOpen = true;
+            FailureInfoBar.Severity = InfoBarSeverity.Error;
+            FailureInfoBar.Message = "자동 편성 실행 중 오류가 발견되었습니다. 아래 생성 로그에서 내용을 확인하세요.";
+            FailureStatusBadge.Value = $"편성 오류 {generationErrors.Count}건";
+            FailureStatusBadge.Variant = "Error";
+            FailureDetailText.Text = "자동 편성 실행과 후보 검증 중 발견한 실제 오류입니다.";
+            FailureGuidanceText.Text = "입력 조건과 생성 결과를 확인한 뒤 다시 시도하세요.";
+            FailureRunLogText.Text = string.Join("\n", generationErrors.Select(SchedulerDisplayText.UserFacingSchedulerText));
+            FailureRunLogText.Visibility = Microsoft.UI.Xaml.Visibility.Visible;
+            FailureIssueListView.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
+            FailureEmptyState.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
+            return;
+        }
+
         FailureIssues.Clear();
         foreach (var issue in issues)
             FailureIssues.Add(issue);
@@ -36,6 +81,8 @@ public sealed partial class AutoScheduleFailurePage : Page
         // The run's own reason (solver diagnosis or blocking input check) comes first: the readiness
         // list below only holds checklist items and may be empty or warnings-only.
         var runReason = FormatRunReason(_context.LastSchedulingFailureMessage);
+        FailureInfoBar.IsOpen = runReason is not null || issues.Count > 0;
+        FailureInfoBar.Severity = runReason is not null || errors.Count > 0 ? InfoBarSeverity.Error : InfoBarSeverity.Warning;
         FailureInfoBar.Message = runReason is not null
             ? $"실패 원인: {Headline(runReason)}"
             : issues.Count == 0
@@ -49,6 +96,15 @@ public sealed partial class AutoScheduleFailurePage : Page
         FailureDetailText.Text = runReason is not null
             ? issues.Count == 0 ? runReason : $"{runReason}\n\n준비 상태 점검 ({issues.Count}건)\n{checklist}"
             : issues.Count == 0 ? "이전 실행에서 DB에 남은 실패 기록이 없습니다." : checklist;
+        FailureRunLogText.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
+        FailureGuidanceText.Text = wasCancelled
+            ? "실행 중단과 별개로 발견한 입력 문제입니다. 관련 입력을 확인하세요."
+            : "영향을 받은 입력 데이터를 수정하고 준비 상태를 다시 확인한 뒤 자동 편성으로 돌아가세요.";
+        if (issues.Count == 0)
+        {
+            FailureEmptyState.Title = "오류가 없습니다";
+            FailureEmptyState.Description = "확인할 입력 오류나 경고가 없습니다.";
+        }
         FailureEmptyState.Visibility = issues.Count == 0 ? Microsoft.UI.Xaml.Visibility.Visible : Microsoft.UI.Xaml.Visibility.Collapsed;
         FailureIssueListView.Visibility = issues.Count == 0 ? Microsoft.UI.Xaml.Visibility.Collapsed : Microsoft.UI.Xaml.Visibility.Visible;
     }
