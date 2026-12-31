@@ -22,6 +22,7 @@ public sealed partial class SavedTimetablePage : Page
     private bool _isTimetableListCollapsed;
     private bool _isFinalizedCollection;
     private readonly Dictionary<string, SavedTimetableDisplayRow> _rowCache = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _checkedTimetableIds = new(StringComparer.Ordinal);
     private long _rowCacheRevision = -1;
 
     public ObservableCollection<SavedTimetableDisplayRow> FilteredTimetables { get; } = new();
@@ -130,6 +131,9 @@ public sealed partial class SavedTimetablePage : Page
             _isApplyingFilters = true;
             var previous = SelectedTimetable?.Id ?? _context.Selection.SelectedTimetable?.Id;
             var rows = Rows();
+            _checkedTimetableIds.IntersectWith(rows.Where(row => row.CanModify).Select(row => row.Id));
+            foreach (var row in rows)
+                row.IsChecked = _checkedTimetableIds.Contains(row.Id);
             var query = rows.Where(row => Contains(row.SearchText, SavedTimetableSearchBox.Text));
 
             FilteredTimetables.Clear();
@@ -137,6 +141,7 @@ public sealed partial class SavedTimetablePage : Page
                 FilteredTimetables.Add(row);
 
             SavedTimetableResultCountText.Text = $"전체 {rows.Count}개 중 {FilteredTimetables.Count}개";
+            UpdateTimetableDeleteButton();
             var selected = FilteredTimetables.FirstOrDefault(row => row.Id == previous)
                 ?? FilteredTimetables.FirstOrDefault();
             _isRestoringSelection = true;
@@ -292,6 +297,7 @@ public sealed partial class SavedTimetablePage : Page
     {
         SavedTimetablePageHeader.Title = _isFinalizedCollection ? "과거 시간표 모아보기" : "전체 시간표";
         CreateTimetableButton.Visibility = _isFinalizedCollection ? Visibility.Collapsed : Visibility.Visible;
+        DeleteCheckedTimetablesButton.Visibility = _isFinalizedCollection ? Visibility.Collapsed : Visibility.Visible;
         CreateFirstTimetableButton.Visibility = _isFinalizedCollection ? Visibility.Collapsed : Visibility.Visible;
         EditProjectInfoButton.Visibility = _isFinalizedCollection ? Visibility.Collapsed : Visibility.Visible;
         ToggleSavedTimetableListButton.Visibility = _isFinalizedCollection ? Visibility.Collapsed : Visibility.Visible;
@@ -348,9 +354,26 @@ public sealed partial class SavedTimetablePage : Page
     private void ShowSelectedTimetableUnavailable() =>
         SavedTimetablePreviewDetailText.Text = "선택한 시간표가 삭제되었거나 더 이상 존재하지 않습니다. 목록에서 다시 선택해 주세요.";
 
-    private async void DeleteSavedTimetableButton_Click(object sender, RoutedEventArgs e)
+    private void TimetableDeleteCheckBox_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not FrameworkElement { DataContext: SavedTimetableDisplayRow row })
+        if (sender is not CheckBox { DataContext: SavedTimetableDisplayRow row } checkBox)
+            return;
+        if (checkBox.IsChecked == true)
+            _checkedTimetableIds.Add(row.Id);
+        else
+            _checkedTimetableIds.Remove(row.Id);
+        UpdateTimetableDeleteButton();
+    }
+
+    private void UpdateTimetableDeleteButton()
+    {
+        DeleteCheckedTimetablesButton.IsEnabled = !_isFinalizedCollection && _checkedTimetableIds.Count > 0;
+    }
+
+    private async void DeleteCheckedTimetablesButton_Click(object sender, RoutedEventArgs e)
+    {
+        var rows = Rows().Where(row => _checkedTimetableIds.Contains(row.Id) && row.CanModify).ToList();
+        if (rows.Count == 0)
             return;
 
         if (_isFinalizedCollection)
@@ -368,7 +391,7 @@ public sealed partial class SavedTimetablePage : Page
                 Title = "시간표 삭제",
                 Content = new TextBlock
                 {
-                    Text = $"‘{row.Name}’ 시간표를 삭제할까요? 이 작업은 되돌릴 수 없습니다.",
+                    Text = $"선택한 시간표 {rows.Count}개를 삭제할까요? 이 작업은 되돌릴 수 없습니다.",
                     TextWrapping = TextWrapping.WrapWholeWords,
                 },
                 PrimaryButtonText = "삭제",
@@ -379,13 +402,18 @@ public sealed partial class SavedTimetablePage : Page
             if (await dialog.ShowAsync() != ContentDialogResult.Primary)
                 return;
 
-            _context.Workspace.DeleteSavedTimetable(row.Id);
-            if (_context.Selection.SelectedTimetable?.Id == row.Id)
-                _context.Selection.SelectedTimetable = null;
+            foreach (var row in rows)
+            {
+                _context.Workspace.DeleteSavedTimetable(row.Id);
+                _checkedTimetableIds.Remove(row.Id);
+                if (_context.Selection.SelectedTimetable?.Id == row.Id)
+                    _context.Selection.SelectedTimetable = null;
+            }
             Apply();
         }
         catch (Exception ex)
         {
+            Apply();
             await ShowMessageAsync("삭제 실패", $"시간표를 삭제할 수 없습니다.\n상세: {ex.Message}");
         }
         finally

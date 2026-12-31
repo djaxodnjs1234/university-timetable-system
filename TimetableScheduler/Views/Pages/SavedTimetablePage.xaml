@@ -38,13 +38,14 @@
 
                         <StackPanel Margin="16,16,16,12" Spacing="{StaticResource Space12}">
                             <Grid ColumnSpacing="{StaticResource Space8}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                 <Button
                                     x:Name="CreateTimetableButton"
                                     Content="＋  새 시간표 생성"
                                     Style="{StaticResource AccentButtonStyle}"
                                     HorizontalAlignment="Stretch"
                                     Click="CreateTimetableButton_Click" />
+                                <Button x:Name="DeleteCheckedTimetablesButton" Grid.Column="1" Content="선택 삭제" Style="{StaticResource DangerButtonStyle}" IsEnabled="False" Click="DeleteCheckedTimetablesButton_Click" />
                             </Grid>
                             <Grid ColumnSpacing="{StaticResource Space12}">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
@@ -74,28 +75,21 @@
                                     <DataTemplate>
                                         <Grid Padding="{StaticResource StripPadding}" ColumnSpacing="{StaticResource Space8}">
                                                 <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="32" />
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding Name}" Style="{StaticResource TablePrimaryTextStyle}" VerticalAlignment="Center" />
-                                                <c:StatusBadge Grid.Column="1" Value="{Binding FinalizedStatus}" Variant="Success" Visibility="{Binding FinalizedStatusVisibility}" VerticalAlignment="Center" />
+                                                <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" IsEnabled="{Binding CanModify}" Click="TimetableDeleteCheckBox_Click" VerticalAlignment="Center" AutomationProperties.Name="시간표 삭제 선택" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Name}" Style="{StaticResource TablePrimaryTextStyle}" VerticalAlignment="Center" />
+                                                <c:StatusBadge Grid.Column="2" Value="{Binding FinalizedStatus}" Variant="Success" Visibility="{Binding FinalizedStatusVisibility}" VerticalAlignment="Center" />
                                                 <Button
-                                                    Grid.Column="2"
+                                                    Grid.Column="3"
                                                     Style="{StaticResource OutlineButtonStyle}"
                                                     IsEnabled="{Binding CanModify}"
                                                     Click="CloneSavedTimetableButton_Click"
                                                     AutomationProperties.Name="시간표 복제"
                                                     ToolTipService.ToolTip="시간표 복제"><FontIcon Glyph="&#xE8C8;" FontSize="{StaticResource IconSizeControl}" /></Button>
-                                                <Button
-                                                    Grid.Column="3"
-                                                    Style="{StaticResource OutlineButtonStyle}"
-                                                    Foreground="{ThemeResource ErrorBrush}"
-                                                    IsEnabled="{Binding CanModify}"
-                                                    Click="DeleteSavedTimetableButton_Click"
-                                                    AutomationProperties.Name="시간표 삭제"
-                                                    ToolTipService.ToolTip="시간표 삭제"><FontIcon Glyph="&#xE74D;" FontSize="{StaticResource IconSizeControl}" /></Button>
                                         </Grid>
                                     </DataTemplate>
                                 </ListView.ItemTemplate>

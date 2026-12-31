@@ -62,7 +62,11 @@ public sealed class SchedulerAppContext
 
     public void RefreshSelection() => Selection.OnNavigatedTo();
 
-    public void BeginTimetableCreationWorkflow() => IsTimetableCreationWorkflowActive = true;
+    public void BeginTimetableCreationWorkflow()
+    {
+        Input.UseProjectWorkspace();
+        IsTimetableCreationWorkflowActive = true;
+    }
 
     public void EndTimetableCreationWorkflow() => IsTimetableCreationWorkflowActive = false;
 
@@ -163,6 +167,9 @@ public sealed class SchedulerAppContext
     public SchedulingRunRecord BeginSchedulingRun()
     {
         LastSchedulingFailureMessage = null;
+        Input.UseProjectWorkspace();
+        Input.PrepareForSchedulingRun();
+        Results.SetSolutions(Array.Empty<RankedSolution>(), Workspace.SchedulingSnapshot());
         var run = new SchedulingRunRecord(
             Guid.NewGuid().ToString(), Workspace.ActiveProjectId, DateTime.UtcNow, null, "RUNNING",
             Math.Max(1, Input.TotalSolutions), Math.Max(1, Input.TimeLimitSec),

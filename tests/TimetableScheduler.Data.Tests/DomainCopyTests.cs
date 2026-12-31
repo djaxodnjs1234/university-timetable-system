@@ -56,8 +56,8 @@ public sealed class DomainCopyTests
             FixedSlots = [new TimeSlot(0, 1), new TimeSlot(0, 2)], IsSchoolFixed = true,
             SchoolFixedTargetGrade = 3, CoteachProfs = ["P2"],
         }],
-        [new Professor { Id = "P1", Name = "교수", UnavailableSlots = [new TimeSlot(1, 3)], UnavailableRooms = ["R2"] }],
-        [new Room { Id = "R1", Name = "강의실", IsLab = true, Capacity = 60, IsImportedFromExcel = true }],
+        [new Professor { Id = "P1", Name = "교수", IsActive = false, UnavailableSlots = [new TimeSlot(1, 3)], UnavailableRooms = ["R2"] }],
+        [new Room { Id = "R1", Name = "강의실", IsLab = true, Capacity = 60, IsImportedFromExcel = true, UnavailableSlots = [new TimeSlot(3, 13)] }],
         [new CrossGroup { Id = "X1", BaseIds = ["A", "B"] }],
         [new RetakeScenario { CurrentGrade = 3, RetakeBaseId = "A" }])
     {

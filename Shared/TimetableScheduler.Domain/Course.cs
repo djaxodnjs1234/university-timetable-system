@@ -1,5 +1,12 @@
 ﻿namespace TimetableScheduler.Domain;
 
+public enum CourseUnavailableRoomRule
+{
+    Manual = 0,
+    Lab = 1,
+    NonLab = 2,
+}
+
 public class Course
 {
     public string Id { get; set; } = "";
@@ -26,6 +33,31 @@ public class Course
     public List<string> FixedRooms { get; set; } = new();
 
     public List<string> UnavailableRooms { get; set; } = new();
+
+    public CourseUnavailableRoomRule UnavailableRoomRule { get; set; }
+
+    public void RefreshUnavailableRooms(IEnumerable<Room> rooms)
+    {
+        if (FixedRooms.Count > 0)
+        {
+            if (UnavailableRoomRule != CourseUnavailableRoomRule.Manual)
+            {
+                UnavailableRooms.Clear();
+                UnavailableRoomRule = CourseUnavailableRoomRule.Manual;
+            }
+            return;
+        }
+
+        if (UnavailableRoomRule == CourseUnavailableRoomRule.Manual)
+            return;
+
+        var matchingRoomIds = rooms
+            .Where(room => UnavailableRoomRule == CourseUnavailableRoomRule.Lab ? room.IsLab : !room.IsLab)
+            .Select(room => room.Id)
+            .ToList();
+        UnavailableRooms.Clear();
+        UnavailableRooms.AddRange(matchingRoomIds);
+    }
 
     private List<int> blockStructure = new();
     // Block lengths describe a composition, not a weekday ordering.
@@ -59,6 +91,7 @@ public class Course
         Department = Department,
         FixedRooms = new List<string>(FixedRooms),
         UnavailableRooms = new List<string>(UnavailableRooms),
+        UnavailableRoomRule = UnavailableRoomRule,
         BlockStructure = new List<int>(BlockStructure),
         IsFixed = IsFixed,
         FixedSlots = new List<TimeSlot>(FixedSlots),

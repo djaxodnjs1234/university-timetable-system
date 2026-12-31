@@ -68,7 +68,8 @@
                                                  row; it lives in the detail panel and is still searchable. -->
                                             <TextBlock Text="{Binding Name}" Style="{StaticResource TablePrimaryTextStyle}" VerticalAlignment="Center" />
                                             <c:StatusBadge Grid.Column="1" Value="{Binding CategoryLabel}" Variant="{Binding CategoryVariant}" HorizontalAlignment="Left" />
-                                            <c:StatusBadge Grid.Column="2" Value="{Binding Status}" Variant="Neutral" HorizontalAlignment="Left" />
+                                            <c:StatusBadge Grid.Column="2" Value="{Binding Status}" Variant="Neutral" HorizontalAlignment="Left" Visibility="{Binding FixedStatusVisibility}" />
+                                            <ToggleSwitch Grid.Column="2" IsOn="{Binding IsEnabled, Mode=OneWay}" OnContent="" OffContent="" HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="{Binding ToggleVisibility}" AutomationProperties.Name="{Binding Name}" Toggled="SoftRuleToggle_Toggled" />
                                         </Grid>
                                     </Border>
                                 </DataTemplate>

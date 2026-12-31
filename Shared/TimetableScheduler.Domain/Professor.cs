@@ -4,6 +4,7 @@ public class Professor
 {
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
+    public bool IsActive { get; set; } = true;
 
     public List<TimeSlot> UnavailableSlots { get; set; } = new();
 
@@ -14,6 +15,7 @@ public class Professor
     {
         Id = Id,
         Name = Name,
+        IsActive = IsActive,
         UnavailableSlots = new List<TimeSlot>(UnavailableSlots),
         UnavailableRooms = new List<string>(),
     };

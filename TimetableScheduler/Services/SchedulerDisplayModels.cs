@@ -26,6 +26,8 @@ public sealed class RuleDisplayRow
     public string WeightDisplay => Weight?.ToString("0.###") ?? "해당 없음";
     public string Source { get; set; } = "";
     public string Status { get; set; } = "적용";
+    public Visibility ToggleVisibility => Category == "Soft" ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility FixedStatusVisibility => Category == "Soft" ? Visibility.Collapsed : Visibility.Visible;
     // Badge tints for the rule table: Hard reads as a blocking constraint, Soft as a preference.
     public string CategoryVariant => Category switch
     {
@@ -111,6 +113,7 @@ public sealed class SolutionDisplayRow
 
 public sealed class SavedTimetableDisplayRow
 {
+    public bool IsChecked { get; set; }
     public SavedTimetableRecord Record { get; }
     public string Id => Record.Id;
     public string ProjectId { get; }

@@ -377,6 +377,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
     private static string KoreanLabel(ConflictType type) => type switch
     {
         ConflictType.RoomConflict => "강의실 중복",
+        ConflictType.RoomUnavailable => "강의실 불가시간",
         ConflictType.ProfessorConflict => "교수 중복",
         ConflictType.ProfUnavailable => "교수 불가시간",
         ConflictType.LunchConflict => "점심시간 배치",
@@ -389,7 +390,7 @@ public sealed class WinUiConflictDialogService : IConflictDialogService
         ConflictType.SameCourseSameDayConflict => "같은 요일 중복",
         ConflictType.ProfRoomInconsistent => "강의실 불일치",
         ConflictType.AcademicLevelTimeBandViolation => "시간대 위반",
-        ConflictType.RetakeConflict => "재수강생 고려",
+        ConflictType.RetakeConflict => "학년별 전필 충돌 회피",
         ConflictType.CourseRoomInconsistent => "교과목별 동일 강의실",
         _ => "제약조건 위반",
     };

@@ -1,10 +1,12 @@
-Pretendard (https://github.com/orioncactus/pretendard)
-Licensed under the SIL Open Font License 1.1.
+Bundled fonts
 
-Bundled faces: Pretendard Bold, ExtraLight, Light and Regular.
-Full copyright and license text: Pretendard-OFL.txt.
+Pretendard-Bold.otf, Pretendard-ExtraLight.otf, Pretendard-Light.otf,
+Pretendard-Regular.otf
+Source: https://github.com/orioncactus/pretendard
+License: SIL Open Font License 1.1; see Pretendard-OFL.txt.
 
-Wanted Sans (https://github.com/wanteddev/wanted-sans)
-Bundled face: WantedSans-SemiBold.otf.
-Licensed under the SIL Open Font License 1.1.
-Full copyright and license text: WantedSans-OFL.txt.
+WantedSans-SemiBold.otf
+Source: https://github.com/wanteddev/wanted-sans
+License: SIL Open Font License 1.1; see WantedSans-OFL.txt.
+
+These fonts retain their own licenses and are not covered by the app's MIT license.

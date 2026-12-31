@@ -2,7 +2,9 @@ using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using TimetableScheduler.Data;
 using TimetableScheduler.Domain;
+using TimetableScheduler.Scoring;
 using TimetableScheduler.ViewModel;
+using TimetableScheduler.ViewModel.Pages;
 using TimetableScheduler.ViewModel.Services;
 
 namespace TimetableScheduler.Data.Tests;
@@ -38,6 +40,62 @@ public sealed class ProjectSessionRegressionTests : IDisposable
         Assert.Empty(manual.WorkingCrossGroups);
         Assert.False(manual.UndoCommand.CanExecute(null));
         Assert.False(manual.RedoCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void NewSchedulingAfterSavedEditUsesCurrentProjectCrossAndCourses()
+    {
+        var workspace = CreateWorkspace();
+        workspace.AddProfessor(new Professor { Id = "P", Name = "P" });
+        workspace.AddCourse(new Course { Id = "A", Name = "A", ProfessorId = "P" });
+        workspace.AddCourse(new Course { Id = "B", Name = "B", ProfessorId = "P" });
+        workspace.AddCrossGroup(new CrossGroup
+        {
+            Id = "X1", BaseIds = new List<string> { "A", "B" },
+        });
+        var saved = new SavedTimetableRecord("old", "old", DateTime.UtcNow,
+            Array.Empty<TimetableAssignmentRow>(),
+            SnapshotJson: JsonSerializer.Serialize(workspace.Snapshot()));
+        var input = new DataInputViewModel(workspace, new SolverService());
+        input.LoadForExistingTimetable(saved);
+
+        workspace.DeleteCrossGroup("X1");
+        workspace.AddCourse(new Course { Id = "C", Name = "C", ProfessorId = "P" });
+
+        Assert.True(input.IsSessionMode);
+        Assert.Single(input.CurrentSnapshot().CrossGroups);
+
+        input.UseProjectWorkspace();
+
+        Assert.False(input.IsSessionMode);
+        Assert.Empty(input.CurrentSnapshot().CrossGroups);
+        Assert.Contains(input.CurrentSnapshot().Courses, course => course.Id == "C");
+        var solverInput = new SchedulerInputBuilder().Build(input.Workspace);
+        Assert.Empty(solverInput.CrossGroups);
+        Assert.Contains(solverInput.Courses, course => course.Id == "C");
+    }
+
+    [Fact]
+    public void StartingNewRunClearsPreviousCandidatesAndProgress()
+    {
+        var input = new DataInputViewModel(CreateWorkspace(), new SolverService());
+        input.RankedResults.Add(new RankedSolution(
+            Array.Empty<TimetableScheduler.Solver.SolutionAssignment>(),
+            new SolutionScore(0, 0, 0, 0, 0)));
+        input.IsSolveComplete = true;
+        input.StatusMessage = "이전 실행 완료";
+        input.ProgressCurrent = 3;
+        input.ProgressTotal = 3;
+        input.UniqueSolutionsFound = 1;
+
+        input.PrepareForSchedulingRun();
+
+        Assert.Empty(input.RankedResults);
+        Assert.False(input.IsSolveComplete);
+        Assert.Equal("", input.StatusMessage);
+        Assert.Equal(0, input.ProgressCurrent);
+        Assert.Equal(0, input.ProgressTotal);
+        Assert.Equal(0, input.UniqueSolutionsFound);
     }
 
     [Fact]

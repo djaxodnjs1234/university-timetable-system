@@ -108,6 +108,50 @@ public sealed class ManualCrossManagerTests : IDisposable
     }
 
     [Fact]
+    public void TryAddCross_RejectsSharedFixedRoomAcrossNonCorrespondingSections()
+    {
+        var workspace = CreateWorkspace(
+            Section("A", 1, "강의실A", fixedRooms: new[] { "R1" }),
+            Section("A", 2, "강의실A", fixedRooms: new[] { "R2" }),
+            Section("B", 1, "강의실B", fixedRooms: new[] { "R1" }),
+            Section("B", 2, "강의실B", fixedRooms: new[] { "R3" }));
+        var manager = new ManualCrossManager(workspace);
+
+        var result = manager.TryAddCross("A", "B");
+
+        Assert.False(result.Success);
+        Assert.Equal("IE-039", result.DiagnosticId);
+        Assert.Empty(workspace.CrossGroups);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TryAddCross_RejectsSharedProfessorAcrossNonCorrespondingSections(bool coteaching)
+    {
+        var first = Section("A", 1, "교수A");
+        var second = Section("B", 1, "교수B");
+        if (coteaching)
+            second.CoteachProfs.Add(first.ProfessorId);
+        else
+            second.ProfessorId = first.ProfessorId;
+
+        var workspace = CreateWorkspace(
+            first,
+            Section("A", 2, "교수A"),
+            second,
+            Section("B", 2, "교수B"));
+        var manager = new ManualCrossManager(workspace);
+
+        var result = manager.TryAddCross("A", "B");
+
+        Assert.False(result.Success);
+        Assert.Contains("같은 교수", result.Message);
+        Assert.Empty(workspace.CrossGroups);
+        Assert.DoesNotContain(manager.GetSecondCourseOptions(2, "A"), option => option.BaseId == "B");
+    }
+
+    [Fact]
     public void AutomaticScheduling_ManualCrossSyncsCorrespondingSections()
     {
         var courses = new[]

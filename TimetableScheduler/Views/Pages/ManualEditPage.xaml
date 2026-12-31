@@ -104,7 +104,12 @@
 
                                 <Border Width="1" Height="24" Background="{ThemeResource BorderBrush}" Margin="2,0" VerticalAlignment="Center" />
 
-                                <Button x:Name="OpenValidationStatusButton" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="위반사항" AutomationProperties.Name="위반사항 열기"><FontIcon x:Name="OpenValidationStatusIcon" Glyph="&#xE73E;" FontSize="{StaticResource IconSizeToolbar}" /></Button>
+                                <Grid Width="40" Height="40" VerticalAlignment="Center">
+                                    <Button x:Name="OpenValidationStatusButton" Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="위반사항" AutomationProperties.Name="위반사항 열기"><FontIcon x:Name="OpenValidationStatusIcon" Glyph="&#xE73E;" FontSize="{StaticResource IconSizeToolbar}" /></Button>
+                                    <Border x:Name="OpenValidationCountBadge" Width="28" Height="18" Background="#B91C1C" CornerRadius="9" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-4,-6,0" Visibility="Collapsed" IsHitTestVisible="False">
+                                        <TextBlock x:Name="OpenValidationCountText" Foreground="White" FontSize="10" FontWeight="SemiBold" TextAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                </Grid>
                                 <Button x:Name="OpenBlockEditorButton" Content="블럭 편집기" MinWidth="0" Style="{StaticResource OutlineButtonStyle}" />
                                 <Button x:Name="RunFullValidationButton" Content="검증 실행" MinWidth="0" Style="{StaticResource OutlineButtonStyle}" />
                                 <Button x:Name="SaveManualTimetableButton" Content="저장" MinWidth="0" Style="{StaticResource AccentButtonStyle}" />

@@ -234,6 +234,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     private bool _lastCrossCleanupExecuted;
     private string _lastCrossCleanupSkipReason = "";
     private ManualEditSnapshot? _resetBaselineSnapshot;
+    private ManualEditSnapshot? _savedBaselineSnapshot;
     private sealed class ManualEditSnapshot
     {
         public List<SolutionAssignment> Assignments { get; init; } = new();
@@ -317,7 +318,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                 stagedMessage,
                 validationConflicts,
                 BuildValidationCheckItems(validationConflicts, StagedBlocks.Count));
-            StatusMessage = $"최종 검증: 1건 에러 - {stagedMessage}";
+            StatusMessage = $"최종 검증: 오류 {StagedBlocks.Count}건 - {stagedMessage}";
             return;
         }
 
@@ -674,7 +675,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                 "보관함 블록 배치",
                 ValidationCheckTier.Critical,
                 false,
-                1,
+                stagedBlockCount,
                 0,
                 $"보관함에 빠져 있는 블록 {stagedBlockCount}개를 시간표에 다시 넣어야 합니다.",
                 Tooltip: "보관함에 빠진 블록이 남아 있는지 확인합니다."));
@@ -711,10 +712,11 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             ("분반 중복", ValidationCheckTier.Critical, new[] { ConflictType.SectionConflict }, "같은 과목의 여러 분반이 같은 시간에 겹치는지 확인합니다."),
             ("학년 중복", ValidationCheckTier.Critical, new[] { ConflictType.GradeConflict }, "같은 학년 수업이 같은 시간에 겹치는지 확인합니다."),
             ("같은 요일 중복", ValidationCheckTier.Critical, new[] { ConflictType.SameCourseSameDayConflict }, "같은 과목/분반/교수의 블록이 같은 요일에 반복되는지 확인합니다."),
-            ("재수강생 고려", ValidationCheckTier.Critical, new[] { ConflictType.RetakeConflict }, "재수강 대상 전필과 현재 학년 전필이 같은 시간에 겹치는지 확인합니다."),
+            ("학년별 전필 충돌 회피", ValidationCheckTier.Critical, new[] { ConflictType.RetakeConflict }, "재수강 대상 전필과 현재 학년 전필이 같은 시간에 겹치는지 확인합니다."),
             ("교과목별 동일 강의실", ValidationCheckTier.Critical, new[] { ConflictType.CourseRoomInconsistent }, "방을 직접 고정하지 않은 같은 교과목이 여러 강의실로 흩어졌는지 확인합니다."),
             ("점심시간 배치", ValidationCheckTier.Important, new[] { ConflictType.LunchConflict }, "점심시간으로 비워야 하는 교시에 수업이 들어갔는지 확인합니다."),
             ("교수 불가시간", ValidationCheckTier.Important, new[] { ConflictType.ProfUnavailable }, "교수님이 수업할 수 없다고 지정한 시간에 배치됐는지 확인합니다."),
+            ("강의실 불가시간", ValidationCheckTier.Important, new[] { ConflictType.RoomUnavailable }, "강의실이 사용할 수 없는 시간에 배치됐는지 확인합니다."),
             ("고정시간 이탈", ValidationCheckTier.Important, new[] { ConflictType.FixedTimeViolation }, "시간 고정 과목이 원래 고정된 요일·교시를 벗어났는지 확인합니다."),
             ("고정 강의실 위반", ValidationCheckTier.Important, new[] { ConflictType.FixedRoomViolation }, "강의실을 고정한 과목이 지정된 강의실 밖에 배치됐는지 확인합니다."),
             ("과목 불가강의실", ValidationCheckTier.Important, new[] { ConflictType.CourseUnavailableRoomViolation }, "과목에서 사용할 수 없다고 막은 강의실에 배치됐는지 확인합니다."),
@@ -818,7 +820,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     public string SaveButtonText => IsEditingSavedTimetable ? "변경사항 저장" : "저장";
 
     public bool HasUnsavedChanges =>
-        _resetBaselineSnapshot != null && !SnapshotContentEquals(_resetBaselineSnapshot, CaptureSnapshot());
+        _savedBaselineSnapshot != null && !SnapshotContentEquals(_savedBaselineSnapshot, CaptureSnapshot());
 
     public string ExportFileNameBase => string.IsNullOrWhiteSpace(SaveName) ? "시간표" : SaveName.Trim();
 
@@ -1383,6 +1385,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             record.LunchPeriodsByDay));
         RestoreSavedStagedBlocks(record.StagedBlocks);
         _resetBaselineSnapshot = CaptureSnapshot();
+        _savedBaselineSnapshot = _resetBaselineSnapshot;
         EditingSavedTimetableId = record.Id;
         SaveName = record.Name;
     }
@@ -1431,6 +1434,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             suppressSavedCrossValidation: manualCrossLinks is { Count: > 0 });
         RestoreSavedStagedBlocks(stagedBlocks ?? Array.Empty<SavedStagedBlockRecord>());
         _resetBaselineSnapshot = CaptureSnapshot();
+        _savedBaselineSnapshot = _resetBaselineSnapshot;
         SaveName = saveName;
     }
 
@@ -1466,6 +1470,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         if (manualCrossLinks != null)
             RestoreSavedManualCrossLinks(manualCrossLinks);
         _resetBaselineSnapshot = CaptureSnapshot();
+        _savedBaselineSnapshot = _resetBaselineSnapshot;
         Rerender();
         ClearSelectionCore();
         OnPropertyChanged(nameof(HasUnsavedChanges));
@@ -1625,6 +1630,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             var ignored = RestoreSavedManualCrossLinks(timetable.ManualCrossLinks ?? Array.Empty<SavedManualCrossLinkRow>());
             RestoreSavedStagedBlocks(timetable.StagedBlocks);
             _resetBaselineSnapshot = CaptureSnapshot();
+            _savedBaselineSnapshot = _resetBaselineSnapshot;
             Rerender();
             ClearSelectionCore();
             OnPropertyChanged(nameof(HasUnsavedChanges));
@@ -3695,10 +3701,9 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     {
         if (_resetBaselineSnapshot == null) return;
         PushUndoSnapshot();
-        RestoreResetBaseline();
+        RestoreSnapshot(_resetBaselineSnapshot);
         ClearSelectionCore();
-        Rerender();
-        StatusMessage = "베이스 시간표로 초기화했습니다.";
+        StatusMessage = "시간표 배정과 입력을 수동 편집 시작 전 상태로 초기화했습니다.";
     }
 
     public void ResetSession()
@@ -3734,7 +3739,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     {
         var originalSnapshot = CaptureSnapshot();
         var originalEditingSavedTimetableId = EditingSavedTimetableId;
-        var originalBaselineSnapshot = _resetBaselineSnapshot;
+        var originalSavedBaselineSnapshot = _savedBaselineSnapshot;
         var name = saveAsCopy
             ? NextCopySaveName(SaveName.Trim())
             : SaveName.Trim();
@@ -3763,7 +3768,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                 ToSavedStagedBlocks());
             EditingSavedTimetableId = record.Id;
             SaveName = record.Name;
-            _resetBaselineSnapshot = CaptureSnapshot();
+            _savedBaselineSnapshot = CaptureSnapshot();
             BaseSolution = new RankedSolution(
                 _working.ToList(),
                 BaseSolution?.Score ?? new SolutionScore(0, 0, 0, 0),
@@ -3785,7 +3790,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         {
             RestoreSnapshot(originalSnapshot);
             EditingSavedTimetableId = originalEditingSavedTimetableId;
-            _resetBaselineSnapshot = originalBaselineSnapshot;
+            _savedBaselineSnapshot = originalSavedBaselineSnapshot;
             StatusMessage = ex.Message;
             // Some rules (lunch, block start, fixed/unavailable room) are only listed under full
             // validation, so say why the save was refused instead of leaving a one-line status.
@@ -6837,6 +6842,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     private static string CompactConflictLabel(ConflictType type) => type switch
     {
         ConflictType.RoomConflict => "강의실 중복",
+        ConflictType.RoomUnavailable => "강의실 불가시간",
         ConflictType.ProfessorConflict => "교수 중복",
         ConflictType.SectionConflict => "분반 중복",
         ConflictType.GradeConflict => "학년 중복",
@@ -6849,7 +6855,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         ConflictType.ProfRoomInconsistent => "강의실 불일치",
         ConflictType.SameCourseSameDayConflict => "같은 요일 중복",
         ConflictType.AcademicLevelTimeBandViolation => "시간대 위반",
-        ConflictType.RetakeConflict => "재수강생 고려",
+        ConflictType.RetakeConflict => "학년별 전필 충돌 회피",
         ConflictType.CourseRoomInconsistent => "교과목별 동일 강의실",
         _ => "제약 위반",
     };
@@ -6857,6 +6863,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     private static int ConflictSortOrder(ConflictType type) => type switch
     {
         ConflictType.RoomConflict => 10,
+        ConflictType.RoomUnavailable => 15,
         ConflictType.ProfessorConflict => 20,
         ConflictType.SectionConflict => 30,
         ConflictType.GradeConflict => 40,
@@ -6872,6 +6879,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
     private static bool IsManualEditDisplayConflictType(ConflictType type) =>
         type is ConflictType.RoomConflict
+            or ConflictType.RoomUnavailable
             or ConflictType.ProfessorConflict
             or ConflictType.SectionConflict
             or ConflictType.GradeConflict
@@ -7224,6 +7232,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
     private static string ConflictDisplayLabel(ConflictType type) => type switch
     {
         ConflictType.RoomConflict => "강의실 중복",
+        ConflictType.RoomUnavailable => "강의실 불가시간",
         ConflictType.ProfessorConflict => "교수 중복",
         ConflictType.ProfUnavailable => "교수 불가시간",
         ConflictType.SectionConflict => "분반 중복",
@@ -7236,7 +7245,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         ConflictType.SameCourseSameDayConflict => "같은 요일 중복",
         ConflictType.ProfRoomInconsistent => "강의실 불일치",
         ConflictType.AcademicLevelTimeBandViolation => "시간대 위반",
-        ConflictType.RetakeConflict => "재수강생 고려",
+        ConflictType.RetakeConflict => "학년별 전필 충돌 회피",
         ConflictType.CourseRoomInconsistent => "교과목별 동일 강의실",
         _ => "제약조건 위반",
     };
@@ -8130,7 +8139,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             strictManualCrossValidation ? IsManualGradeOverlapAllowedStrict : IsManualGradeOverlapAllowed,
             AllowGraduateDaytimeOverflow,
             SessionSchedulePolicy,
-            _lunchPeriodsByDay);
+            _lunchPeriodsByDay,
+            SessionRooms);
 
     private IReadOnlyList<ConflictItem> DetectConflicts(
         IReadOnlyList<SolutionAssignment> assignment,
@@ -8300,7 +8310,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                 Add(professor);
         }
 
-        foreach (var professor in _workspace.Professors)
+        foreach (var professor in _workspace.Professors.Where(professor => professor.IsActive))
             Add(professor);
 
         if (SelectedCourse != null)
@@ -8999,6 +9009,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                 c.Department,
                 string.Join("|", c.FixedRooms),
                 string.Join("|", c.UnavailableRooms),
+                c.UnavailableRoomRule,
                 string.Join("|", c.BlockStructure),
                 c.IsFixed,
                 string.Join("|", c.FixedSlots.Select(s => $"{s.Day}:{s.Period}")),
@@ -9007,7 +9018,9 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                 string.Join("|", c.CoteachProfs)))
             .OrderBy(x => x, StringComparer.Ordinal);
         var rooms = sessionData.Rooms
-            .Select(r => string.Join("\u001d", r.Id, r.Name, r.IsLab, r.Capacity, r.IsImportedFromExcel))
+            .Select(r => string.Join("\u001d", r.Id, r.Name, r.IsLab, r.Capacity, r.IsImportedFromExcel,
+                string.Join("|", r.UnavailableSlots.OrderBy(slot => slot.Day).ThenBy(slot => slot.Period)
+                    .Select(slot => $"{slot.Day}:{slot.Period}"))))
             .OrderBy(x => x, StringComparer.Ordinal);
 
         return string.Join("\u001e", courses)
@@ -9045,21 +9058,22 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
     private void RestoreBaselineForDiscard()
     {
-        if (_resetBaselineSnapshot == null) return;
+        var snapshot = _savedBaselineSnapshot;
+        if (snapshot == null) return;
 
-        _sessionData = _resetBaselineSnapshot.SessionData?.DeepCopy();
+        _sessionData = snapshot.SessionData?.DeepCopy();
         NotifyManualBlockCatalogChanged();
-        _working = _resetBaselineSnapshot.Assignments
+        _working = snapshot.Assignments
             .Select(a => new SolutionAssignment(a.CourseId, a.Day, a.Period, a.RoomId, a.AssignmentId))
             .ToList();
         StagedBlocks.Clear();
-        foreach (var item in _resetBaselineSnapshot.StagedBlocks.Select(CloneStagedBlock))
+        foreach (var item in snapshot.StagedBlocks.Select(CloneStagedBlock))
             StagedBlocks.Add(item);
         SelectedStagedBlock = StagedBlocks.FirstOrDefault(item =>
-            string.Equals(item.Id, _resetBaselineSnapshot.SelectedStagedBlockId, StringComparison.Ordinal));
+            string.Equals(item.Id, snapshot.SelectedStagedBlockId, StringComparison.Ordinal));
         NotifyStagedBlocksChanged();
-        RestoreCrossLinks(_resetBaselineSnapshot.CrossLinks);
-        ShowRoomAdditionalInfo = _resetBaselineSnapshot.ShowRoomAdditionalInfo;
+        RestoreCrossLinks(snapshot.CrossLinks);
+        ShowRoomAdditionalInfo = snapshot.ShowRoomAdditionalInfo;
         new ManualEditUserSettings { ShowRoomAdditionalInfo = ShowRoomAdditionalInfo }.Save();
         _redoStack.Clear();
         Rerender();
@@ -9101,17 +9115,6 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         OnPropertyChanged(nameof(SelectedSlotDisplayText));
         NotifySelectionDetailChanged();
         Grid.SetEditState(_selectedGridCell, BuildMoveStates(cell.Assignment, cell.Day, cell.Period));
-    }
-
-    private void RestoreResetBaseline()
-    {
-        if (_resetBaselineSnapshot == null) return;
-
-        _working = _resetBaselineSnapshot.Assignments
-            .Select(a => new SolutionAssignment(a.CourseId, a.Day, a.Period, a.RoomId, a.AssignmentId))
-            .ToList();
-        RestoreCrossLinks(_resetBaselineSnapshot.CrossLinks);
-        ShowRoomAdditionalInfo = _resetBaselineSnapshot.ShowRoomAdditionalInfo;
     }
 
     private void NotifyUndoRedoCanExecuteChanged()
