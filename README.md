@@ -1,6 +1,6 @@
 # TIMETABLE AI
 
-공개 설치 파일은 **1.2.3**입니다. 현재 `main`은 브랜치 통합을 반영한 **1.2.4 개발본(아직 미배포)**이며, 추가 내용은 [통합 내역](docs/reports/2026-12-31-branch-consolidation.md)에 정리했습니다.
+현재 버전은 **1.2.4**입니다. [변경 내용과 다른 PC 테스트 순서](docs/releases/1.2.4.md)를 확인하세요.
 
 교과목·교수·강의실과 수업 조건을 입력하면 시간표를 만들어 주는 Windows 프로그램입니다. 만들어진 시간표를 직접 수정하고, 교수별·강의실별로 확인하거나 Excel 파일로 내보낼 수 있습니다.
 
@@ -9,18 +9,18 @@
 ## 1. 설치 파일 받기
 
 1. **[설치 파일 다운로드 페이지](https://github.com/djaxodnjs1234/university-timetable-system/releases/latest)**를 엽니다. 다운로드에는 GitHub 로그인이 필요 없습니다.
-2. 페이지 아래 **Assets**에서 이름이 **`TIMETABLE-AI-<버전>-Setup-x64.exe`**인 파일을 받습니다. 예: `TIMETABLE-AI-1.2.3-Setup-x64.exe`.
+2. 페이지 아래 **Assets**에서 이름이 **`TIMETABLE-AI-<버전>-Setup-x64.exe`**인 파일을 받습니다. 예: `TIMETABLE-AI-1.2.4-Setup-x64.exe`.
 3. `.sha256`은 파일 확인용이고, **Source code**는 개발용입니다. 설치하려면 **Setup-x64.exe**를 선택하세요.
 
-사용할 PC는 **Windows 11, 64비트 Intel/AMD PC**여야 합니다. Windows의 **설정 → 시스템 → 정보 → 시스템 종류**에서 확인할 수 있습니다. macOS·휴대폰에서는 실행되지 않으며, Windows 10·ARM PC는 이번 배포의 확인 대상이 아닙니다.
+대상은 **Windows 10(1809 이상) 또는 Windows 11, 64비트 Intel/AMD PC**입니다. Windows의 **설정 → 시스템 → 정보**에서 확인하세요. Windows 11에서 설치·실행을 검증했으며, **Windows 10의 실제 사용자 PC 실행은 재확인이 필요합니다.** macOS·휴대폰·ARM PC는 대상이 아닙니다.
 
-**배포받아 사용하는 분은 .NET을 따로 설치하지 않아도 됩니다.** 설치 파일에 필요한 .NET 10 실행 구성요소가 포함되어 있습니다. 1.2.3에 포함된 세부 버전은 **.NET Runtime 10.0.15**입니다.
+**배포받아 사용하는 분은 .NET을 따로 설치하지 않아도 됩니다.** 설치 파일에 필요한 .NET 10 실행 구성요소가 포함되어 있습니다. 1.2.4에 포함된 세부 버전은 **.NET Runtime 10.0.16**입니다.
 
 | 사용 목적 | 따로 설치할 것 |
 |---|---|
 | Setup으로 설치해 프로그램 사용 | **.NET Runtime·Desktop Runtime·SDK 별도 설치 불필요.** Visual Studio도 필요 없음 |
-| 프로그램 코드를 직접 수정·빌드 | **.NET 10 SDK, Windows x64** 필요. `10.0.100` 이상의 `10.0.x` SDK를 사용하며, 1.2.2 배포 빌드는 `10.0.404`로 확인 |
-| Microsoft Visual C++ x64 구성요소 | 없으면 Setup이 함께 설치 |
+| 프로그램 코드를 직접 수정·빌드 | **.NET 10 SDK, Windows x64** 필요. `10.0.100` 이상의 `10.0.x` SDK를 사용하며, 1.2.4 배포 빌드는 `10.0.405`로 확인 |
+| Microsoft Visual C++ x64 구성요소 | 없거나 필요한 버전보다 오래되면 Setup이 함께 설치. 이 과정은 관리자 허용을 요구할 수 있음 |
 
 개발용 SDK는 [Microsoft .NET 10 다운로드](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)에서 **Build apps → SDK → Windows x64**를 선택합니다. 필요한 실행 구성요소를 앱에 포함하는 배포 방식은 [Microsoft 배포 안내](https://learn.microsoft.com/en-us/dotnet/core/deploying/)에서도 확인할 수 있습니다.
 
@@ -28,7 +28,7 @@
 
 1. 받은 **Setup-x64.exe**를 두 번 누릅니다.
 2. 한국어 설치 안내에 따라 진행합니다. 관리자 권한 없이 내 Windows 계정에 설치됩니다. 바탕화면 바로가기는 원할 때 선택하세요.
-3. 필요한 Microsoft Visual C++ 구성요소가 없으면 함께 설치됩니다. 재시작 안내가 나오면 PC를 재시작하세요.
+3. 필요한 Microsoft Visual C++ 구성요소가 없거나 오래되면 함께 설치됩니다. 이때 관리자 허용이 필요할 수 있습니다. 재시작 안내가 나오면 PC를 재시작하세요.
 4. 설치가 끝나면 **TIMETABLE AI 실행**을 선택하거나 Windows 시작 메뉴에서 **TIMETABLE AI**를 엽니다.
 
 설치 파일에는 개발자 서명이 없어 Windows가 ‘알 수 없는 게시자’ 경고를 표시할 수 있습니다. 배포 페이지의 SHA-256 값으로 파일을 확인한 뒤 **추가 정보 → 실행**을 선택하세요. 학교 PC에서 실행이 차단되면 차단 화면을 PC 관리자에게 전달하세요.
@@ -72,19 +72,19 @@
 
 | 증상 | 이렇게 해 보세요 |
 |---|---|
-| 앱이 열리지 않음 | 지원하는 PC인지 확인하고 Setup을 다시 실행하세요. 필수 구성요소 설치 후 재시작 안내가 있었다면 재시작합니다. |
+| 앱이 열리지 않음 | 최신 Setup을 다시 실행하고 재시작 안내가 있었다면 재시작하세요. 계속 창이 뜨지 않으면 시작 메뉴의 **TIMETABLE AI 실행 점검**을 실행하고 기록 폴더를 담당 개발자에게 전달하세요. |
 | 저장이 거부되거나 확정할 수 없음 | 배치 오류와 보관함 수업은 임시 저장할 수 있습니다. 저장 자체가 거부되면 안내된 과목·교수·강의실 참조를 확인하세요. 확정 전에는 오류를 고치고 보관함 수업을 모두 배치해야 합니다. |
 | 백업 파일을 불러올 수 없음 | 파일을 다시 전달받고 두 PC의 앱 버전을 확인하세요. 새 버전에서 만든 파일은 앱을 업데이트한 뒤 불러옵니다. |
 | 같은 오류가 반복됨 | **도움말 및 지원**에서 앱 버전을 확인하고, 발생 순서와 오류 화면을 설치 파일을 전달한 담당자에게 보내 주세요. |
 
-오류 기록은 **앱 설정 → 오류 기록 폴더 열기**에서 확인할 수 있습니다. 개인 정보나 파일 경로가 포함될 수 있으므로 공개 게시판에 그대로 올리지 마세요. 개발 문의는 **[GitHub Issues](https://github.com/djaxodnjs1234/university-timetable-system/issues)**에 남길 수 있으며, 글을 작성하려면 GitHub 로그인이 필요합니다.
+오류 기록은 **앱 설정 → 오류 기록 폴더 열기** 또는 `%LOCALAPPDATA%\TimetableScheduler\logs`에서 확인할 수 있습니다. 실행 점검은 Windows·실행 구성요소 버전, 파일 누락, 시작 과정과 종료 코드를 이 PC에만 기록하며 자동 전송하지 않습니다. 개인 정보나 파일 경로가 포함될 수 있으므로 공개 게시판에 그대로 올리지 마세요. 개발 문의는 **[GitHub Issues](https://github.com/djaxodnjs1234/university-timetable-system/issues)**에 남길 수 있으며, 글을 작성하려면 GitHub 로그인이 필요합니다.
 
 ## 더 자세히 보기
 
 - [현재 버전의 제약조건과 검토 대기 항목](docs/constraints.md)
 - [담당자용 제약조건 안내 PDF](output/pdf/TIMETABLE_AI_제약조건_안내.pdf)
 - [상세 사용 안내와 Excel 입력 양식 설명](docs/user-guide.md)
-- [이번 버전의 수정 사항과 다른 PC 테스트 순서](docs/releases/1.2.3.md)
+- [이번 버전의 수정 사항과 다른 PC 테스트 순서](docs/releases/1.2.4.md)
 - [예시 자료 출처](docs/example-sources.md)
 - 개발 문서: [구조](docs/architecture.md) · [개발·테스트](docs/development.md) · [데이터 보관](docs/data.md) · [배포 방법](docs/release.md)
 

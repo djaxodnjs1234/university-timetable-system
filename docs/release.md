@@ -7,7 +7,7 @@
 ```
 
 Steps: build the manual (`scripts/build-manual.ps1`: `docs/manual/manual.html` + `shots/` → PDF with Edge) → Release tests → `ReleaseExample --create` + `--verify` → `dotnet publish` (win-x64, self-contained) →
-copy guides and third-party licenses → verify the Microsoft signature of `VC_redist.x64.exe` (cached in
+copy guides, the current constraints PDF, startup-check.cmd and third-party licenses → verify the Microsoft signature of `VC_redist.x64.exe` (cached in
 `artifacts\releases\prerequisites`) → ISCC compiles `installer\TimetableScheduler.iss` → SHA-256.
 Output (gitignored): `artifacts\releases\TIMETABLE-AI-<version>-Setup-x64.exe` and `.sha256`.
 Keep the output path short: deep paths break the license copy step (Windows path limit).
@@ -24,7 +24,7 @@ Inno Setup license (free, redistribution of produced installers allowed). `ISCC.
 ## Installer behavior
 
 Per-user (no admin), Korean wizard, fixed `AppId` (never change it: updates replace the same app), Start Menu
-shortcut, optional desktop shortcut, VC++ 2015-2022 x64 runtime installed only if its registry key is missing.
+shortcut, optional desktop shortcut, VC++ x64 runtime installed if missing or older than the bundled Microsoft installer version. This machine-wide prerequisite may require administrator approval. The Start Menu startup-check shortcut records local host startup diagnostics; it does not read databases or upload files.
 No `[UninstallDelete]`: databases/backups in `%LOCALAPPDATA%\TimetableScheduler` survive update and uninstall.
 **The installer is not code-signed.** Do not describe it as signed unless a certificate is added to the pipeline.
 

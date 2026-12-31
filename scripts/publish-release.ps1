@@ -12,8 +12,9 @@ $releaseRoot = [System.IO.Path]::GetFullPath($OutputDirectory)
 $releaseStaging = Join-Path $releaseRoot ($releaseName + '-' + [Guid]::NewGuid().ToString('N'))
 $releaseExample = Join-Path $releaseRepository 'docs\examples\2026-1학기_예시프로젝트.db'
 $releaseManual = Join-Path $releaseRepository 'output\pdf\TIMETABLE_AI_사용설명서.pdf'
+$releaseConstraints = Join-Path $releaseRepository 'output\pdf\TIMETABLE_AI_제약조건_안내.pdf'
 & (Join-Path $PSScriptRoot 'build-manual.ps1') -Output $releaseManual
-foreach ($releaseRequiredFile in @($releaseExample, $releaseManual)) {
+foreach ($releaseRequiredFile in @($releaseExample, $releaseManual, $releaseConstraints)) {
     if (-not (Test-Path -LiteralPath $releaseRequiredFile -PathType Leaf)) {
         throw "Required release content is missing: $releaseRequiredFile"
     }
@@ -31,6 +32,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Release publish failed.' }
 Copy-Item -LiteralPath (Join-Path $releaseRepository 'docs\user-guide.md') -Destination (Join-Path $releaseStaging '사용안내.md')
 Copy-Item -LiteralPath (Join-Path $releaseRepository 'docs\install-guide.txt') -Destination (Join-Path $releaseStaging '먼저 읽어주세요.txt')
 Copy-Item -LiteralPath $releaseManual -Destination (Join-Path $releaseStaging '사용설명서.pdf')
+Copy-Item -LiteralPath $releaseConstraints -Destination (Join-Path $releaseStaging '제약조건안내.pdf')
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'startup-check.cmd') -Destination (Join-Path $releaseStaging '실행점검.cmd')
 # Keep Microsoft's installer intact and verify its publisher before redistribution.
 $releasePrerequisiteCache = Join-Path $releaseRoot 'prerequisites'
 New-Item -ItemType Directory -Path $releasePrerequisiteCache -Force | Out-Null

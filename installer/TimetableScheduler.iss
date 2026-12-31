@@ -7,6 +7,8 @@
   #error AppVersion is required (use scripts\publish-release.ps1)
 #endif
 
+#define RequiredVCRuntimeVersion GetFileVersion(Prerequisite)
+
 [Setup]
 AppId={{6E0B7C3A-4F1D-4C55-9B7A-2D8F5A1C93E4}
 AppName=TIMETABLE AI
@@ -19,6 +21,7 @@ PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
+MinVersion=10.0.17763
 OutputDir={#OutputDir}
 OutputBaseFilename=TIMETABLE-AI-{#AppVersion}-Setup-x64
 SetupIconFile={#SourceDir}\Assets\app.ico
@@ -41,6 +44,7 @@ Source: "{#Prerequisite}"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: N
 
 [Icons]
 Name: "{autoprograms}\TIMETABLE AI"; Filename: "{app}\TimetableScheduler.exe"
+Name: "{autoprograms}\TIMETABLE AI 실행 점검"; Filename: "{app}\실행점검.cmd"; WorkingDir: "{app}"
 Name: "{autodesktop}\TIMETABLE AI"; Filename: "{app}\TimetableScheduler.exe"; Tasks: desktopicon
 
 [Run]
@@ -50,10 +54,27 @@ Filename: "{app}\TimetableScheduler.exe"; Description: "TIMETABLE AI 실행"; Fl
 ; No [UninstallDelete] on purpose: databases, backups and exports under %LOCALAPPDATA%\TimetableScheduler stay.
 
 [Code]
+function IsVCRuntimeVersionSufficient(Version: String): Boolean;
+var
+  InstalledVersion, RequiredVersion: Int64;
+begin
+  Result := False;
+  if Uppercase(Copy(Version, 1, 1)) = 'V' then
+    Delete(Version, 1, 1);
+  if StrToVersion(Version, InstalledVersion)
+    and StrToVersion('{#RequiredVCRuntimeVersion}', RequiredVersion) then
+    Result := ComparePackedVersion(InstalledVersion, RequiredVersion) >= 0;
+end;
+
 function NeedsVCRedist: Boolean;
 var
   Installed: Cardinal;
+  Version: String;
 begin
-  // Microsoft documents this key for the VC++ 2015-2022 x64 runtime.
-  Result := not (RegQueryDWordValue(HKLM64, 'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64', 'Installed', Installed) and (Installed = 1));
+  // Older v14 runtimes can be installed yet lack exports required by bundled native libraries.
+  Result := True;
+  if RegQueryDWordValue(HKLM64, 'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64', 'Installed', Installed)
+    and (Installed = 1)
+    and RegQueryStringValue(HKLM64, 'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64', 'Version', Version) then
+    Result := not IsVCRuntimeVersionSufficient(Version);
 end;

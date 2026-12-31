@@ -7,10 +7,10 @@
 - First start copies a legacy DB (`<app>\data\timetable.db`, then `Documents\TIMETABLE AI\timetable.db`) if the new
   location is empty; originals are never deleted.
 - Schema: `Shared/TimetableScheduler.Data/SqliteSchema.cs`; documented in `docs/database/current-sqlite-schema.dbml`.
-  Current main version: 19 (unreleased app 1.2.4); published app 1.2.3 uses version 16. Migrations 17-19 add professor active status, course room-type exclusion rules and room unavailable slots. The first-run guide migration remains version 16. Migrations are additive; a backup is written before migrating an existing DB.
+  Current release 1.2.4 uses schema 19; app 1.2.3 used version 16. Migrations 17-19 add professor active status, course room-type exclusion rules and room unavailable slots. The first-run guide migration remains version 16. Migrations are additive; a backup is written before migrating an existing DB.
   A DB (or backup) newer than the app's version is refused.
 
-- Files upgraded by the 1.2.4 development build require a version supporting schema 19. Keep an original project backup when testing development builds; the published 1.2.3 installer and its data format remain unchanged.
+- Files upgraded by app 1.2.4 require a version supporting schema 19. Keep a project backup before updating. An older app refuses newer data instead of silently dropping fields.
 
 - Saved input snapshot format 2 (app 1.2.3) adds staged-block data and a draft flag inside the existing JSON. Format 1 remains readable; no database-table migration is needed. Version history, timetable copies and project transfers preserve these fields. Apps through 1.2.2 reject new format-2 snapshots instead of silently dropping staged work. Resolve scheduling errors and staged blocks before finalization; structurally invalid references still refuse saves.
 
