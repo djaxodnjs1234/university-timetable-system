@@ -49,4 +49,19 @@ Verify both saved-timetable and manual-editor export paths, including cancel.
 - Computer Use permission for this app was denied. No alternate UI automation was
   used; newly added GUI clicks are not claimed as manually tested. Functional CLI,
   build and isolated install/update/export checks are used for this release.
-- Packaging, installed-payload checks and publication are in progress.
+- Packaging, installed-payload checks and publication are complete.
+
+## Completion
+
+- Published v1.2.5 from 67be55abdfba84c044bac656e8dac5cd9bbe7a06 as the latest
+  public stable release. App and standalone diagnostics use bundled .NET 10.0.16.
+- Actual 1.2.4-to-1.2.5 upgrade/repeat install, isolated app startup, independent
+  diagnostic ZIP generation before/after startup, and uninstall passed. The test
+  database hash was preserved through install/update/uninstall.
+- Downloaded all three published assets without authentication. The full
+  117,615,304-byte installer matches SHA-256
+  c0aa2adf9507069746a1000ef180ce0f02e8571978d00f8f8c42e95133791f6f.
+  The checksum file and constraints PDF also match their local files.
+- Confirmed anonymous latest-release API, public README and all four README image
+  URLs. Release tag resolves to the tested source. See
+  docs/reports/2026-12-31-release-1.2.5-verification.md for results and UI-test limits.
