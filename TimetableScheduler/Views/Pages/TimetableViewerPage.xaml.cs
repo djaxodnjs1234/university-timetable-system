@@ -124,7 +124,9 @@ public sealed partial class TimetableViewerPage : Page
         var isFinalizedCollection = _context.IsFinalizedTimetableCollectionActive;
         ViewerChangeHistoryButton.IsEnabled = !isFinalizedCollection;
         OpenValidationReportButton.IsEnabled = !isFinalizedCollection;
-        ExportViewerExcelButton.IsEnabled = true;
+        ExportViewerExcelButton.IsEnabled = record.StagedBlocks.Count == 0;
+        ToolTipService.SetToolTip(ExportViewerExcelButton,
+            record.StagedBlocks.Count == 0 ? "Excel 내보내기" : "보관함 수업을 배치한 뒤 내보낼 수 있습니다.");
         ViewerEditButton.IsEnabled = !isFinalizedCollection;
         _snapshot = SchedulerDisplayText.ResolveSavedSnapshot(record.SnapshotJson);
         if (_snapshot.Courses.Count == 0)
