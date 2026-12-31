@@ -24,3 +24,11 @@ The owner requested ahead/behind review, preservation of worthwhile missing chan
 - Full Release suite: 456 passed, 0 failed/skipped. Debug/x64 app build with SDK 10.0.405: 0 warnings/errors.
 - Isolated app checks: first startup/example import, data schema 19 and retained migration 16, management checkboxes/professor status, day/night room availability controls, SC-01–04 toggles, license information and version display. No production database was used.
 - Detailed branch comparison and integration decisions: `docs/reports/2026-12-31-branch-consolidation.md`.
+
+## Completion
+
+- Committed the verified source as `cffff5b3ce568a2dc8a8015c167319d4a170c764`, fast-forwarded main, and connected the audited release/successor parent histories as `436fbbe19075b2e8a358fcdd227441fd36c73372` without changing its tree. Pushed main normally.
+- Verified every retiring branch tip is an ancestor of main. Created and verified `before-retirement.bundle` in the independent branch-consolidation backup directory.
+- Detached both branch-bound auxiliary worktrees at their original HEADs; their before/after source statuses were identical and their files/databases remain present.
+- Atomically deleted the four audited remote branches with exact-tip leases; removed ten already-preserved local branches. Local and remote branch lists now contain only main.
+- Remote default remains main. The five published release tags retain their original targets; public 1.2.3 assets remain separate from the unpublished 1.2.4 development source.
