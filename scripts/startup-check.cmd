@@ -7,7 +7,7 @@ set "CHECKFILE=%CHECKDIR%\startup-check.txt"
 >"%CHECKFILE%" echo TIMETABLE AI startup check
 ver >>"%CHECKFILE%" 2>&1
 reg query "HKLM\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64" /v Version /reg:64 >>"%CHECKFILE%" 2>&1
-for %%F in (TimetableScheduler.exe TimetableScheduler.runtimeconfig.json hostfxr.dll hostpolicy.dll coreclr.dll Microsoft.WindowsAppRuntime.dll Microsoft.UI.Xaml.dll resources.pri) do (
+for %%F in (TimetableScheduler.exe TimetableScheduler.runtimeconfig.json hostfxr.dll hostpolicy.dll coreclr.dll Microsoft.WindowsAppRuntime.dll Microsoft.UI.Xaml.dll TimetableScheduler.pri) do (
   if not exist "%~dp0%%F" echo MISSING: %%F >>"%CHECKFILE%"
 )
 if not exist "%~dp0TimetableScheduler.exe" (
