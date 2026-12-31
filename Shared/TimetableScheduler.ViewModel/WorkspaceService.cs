@@ -105,20 +105,25 @@ public sealed class WorkspaceService
         IReadOnlyList<SavedManualCrossLinkRow>? manualCrossLinks = null,
         AppData? snapshot = null,
         string? id = null,
-        IReadOnlyDictionary<int, int>? lunchPeriodsByDay = null)
+        IReadOnlyDictionary<int, int>? lunchPeriodsByDay = null,
+        IReadOnlyList<SavedStagedBlockRecord>? stagedBlocks = null)
     {
         if (TimetableNameValidator.ContainsEmoji(name))
             throw new InvalidOperationException("시간표 이름에는 이모지를 사용할 수 없습니다.");
-        var validation = TimetableValidator.Validate(this, assignments, lunchPeriodsByDay, snapshot, requireComplete: false,
-            manualCrossLinks: manualCrossLinks);
-        var errors = validation.Where(issue => issue.IsError).Select(issue => issue.Description).Distinct().ToList();
+        stagedBlocks ??= Array.Empty<SavedStagedBlockRecord>();
+        var validation = TimetableValidator.Validate(this, assignments, lunchPeriodsByDay, snapshot,
+            manualCrossLinks: manualCrossLinks, stagedBlocks: stagedBlocks);
+        var errors = validation.Where(issue => issue.IsError && issue.Code is
+                "INVALID_SLOT" or "INVALID_ASSIGNMENT_ID" or "UNKNOWN_ROOM" or "UNKNOWN_COURSE" or "UNKNOWN_PROFESSOR")
+            .Select(issue => issue.Description).Distinct().ToList();
         if (errors.Count > 0)
             throw new InvalidOperationException("시간표 검증 오류가 있어 저장할 수 없습니다: "
                 + string.Join(" / ", errors.Take(3)) + (errors.Count > 3 ? $" 외 {errors.Count - 3}건" : ""));
         var rows = assignments
             .Select(a => new TimetableAssignmentRow(a.CourseId, a.Day, a.Period, a.RoomId, a.AssignmentId))
             .ToList();
-        var snapshotJson = System.Text.Json.JsonSerializer.Serialize(snapshot ?? Snapshot());
+        var snapshotJson = SavedTimetableSnapshot.Serialize(snapshot ?? Snapshot(), stagedBlocks,
+            validation.Any(issue => issue.IsError));
         var recordId = string.IsNullOrWhiteSpace(id) ? Guid.NewGuid().ToString() : id;
         var existingRecord = SavedTimetables.FirstOrDefault(item => item.Id == recordId);
         var record = new SavedTimetableRecord(
@@ -132,6 +137,8 @@ public sealed class WorkspaceService
                 ? null
                 : new Dictionary<int, int>(lunchPeriodsByDay));
         record = _repo!.UpsertSavedTimetable(record, ActiveProjectId);
+        if (record.IsDraft && FinalizedTimetableId == record.Id)
+            FinalizedTimetableId = null;
         var existing = SavedTimetables.FirstOrDefault(t => t.Id == record.Id);
         if (existing == null)
         {
@@ -162,6 +169,8 @@ public sealed class WorkspaceService
 
         var timetable = SavedTimetables.FirstOrDefault(item => item.Id == id)
             ?? throw new InvalidOperationException("확정할 저장 시간표를 찾을 수 없습니다.");
+        if (ValidateSavedTimetable(timetable).Any(issue => issue.IsError))
+            throw new InvalidOperationException("시간표 검증 오류를 해결한 뒤 확정할 수 있습니다.");
         if (string.Equals(FinalizedTimetableId, id, StringComparison.Ordinal))
             return;
         if (!string.IsNullOrWhiteSpace(FinalizedTimetableId))
@@ -169,9 +178,6 @@ public sealed class WorkspaceService
         var assignments = timetable.Assignments
             .Select(row => new SolutionAssignment(row.CourseId, row.Day, row.Period, row.RoomId, row.AssignmentId ?? ""))
             .ToList();
-        if (ValidateSavedTimetable(timetable).Any(issue => issue.IsError))
-            throw new InvalidOperationException("시간표 검증 오류를 해결한 뒤 확정할 수 있습니다.");
-
         _repo.FinalizeSavedTimetable(ActiveProjectId, id);
         Reload();
     }
@@ -183,7 +189,7 @@ public sealed class WorkspaceService
         var assignments = timetable.Assignments.Select(row => new SolutionAssignment(
             row.CourseId, row.Day, row.Period, row.RoomId, row.AssignmentId ?? "")).ToList();
         return TimetableValidator.Validate(this, assignments, timetable.LunchPeriodsByDay, snapshot,
-            manualCrossLinks: timetable.ManualCrossLinks);
+            manualCrossLinks: timetable.ManualCrossLinks, stagedBlocks: timetable.StagedBlocks);
     }
 
     public void UnfinalizeSavedTimetable(string id)

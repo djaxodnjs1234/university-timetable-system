@@ -255,14 +255,15 @@ public sealed class FeatureAuditRegressionTests : IDisposable
     }
 
     [Fact]
-    public void SaveRefusalNamesTheProblem()
+    public void SaveRefusalNamesMissingReference()
     {
         var workspace = CreateTwoCourseWorkspace();
 
-        var ex = Assert.Throws<InvalidOperationException>(() => workspace.SaveTimetable("no-cross", OverlappingSameGrade));
+        var ex = Assert.Throws<InvalidOperationException>(() => workspace.SaveTimetable("missing-room",
+            OverlappingSameGrade.Select(row => row with { RoomId = "missing" }).ToArray()));
 
         Assert.StartsWith("시간표 검증 오류가 있어 저장할 수 없습니다: ", ex.Message);
-        Assert.Contains("중복", ex.Message);
+        Assert.Contains("강의실", ex.Message);
     }
 
     // ---- Generation run: an unexpected error must leave the user able to continue ----

@@ -21,11 +21,13 @@ public sealed class ValidationPersistenceRegressionTests : IDisposable
     }
 
     [Fact]
-    public void InvalidTimetableCannotSave()
+    public void InvalidTimetableCanSaveAsDraftButCannotFinalize()
     {
         var workspace = CreateWorkspace();
-        Assert.Throws<InvalidOperationException>(() => workspace.SaveTimetable("invalid", InvalidAssignments()));
-        Assert.Empty(workspace.SavedTimetables);
+        var saved = workspace.SaveTimetable("invalid", InvalidAssignments());
+        Assert.True(saved.IsDraft);
+        Assert.Single(workspace.SavedTimetables);
+        Assert.Throws<InvalidOperationException>(() => workspace.FinalizeSavedTimetable(saved.Id));
     }
 
     [Fact]
@@ -55,7 +57,8 @@ public sealed class ValidationPersistenceRegressionTests : IDisposable
         var saved = workspace.SaveTimetable("valid", Array.Empty<SolutionAssignment>());
         var before = workspace.GetTimetableVersions(saved.Id).Count;
 
-        Assert.Throws<InvalidOperationException>(() => workspace.SaveTimetable("invalid", InvalidAssignments()));
+        Assert.Throws<InvalidOperationException>(() => workspace.SaveTimetable("invalid",
+            InvalidAssignments().Select(row => row with { RoomId = "missing" }).ToArray()));
         Assert.Equal(before, workspace.GetTimetableVersions(saved.Id).Count);
     }
 
@@ -66,7 +69,8 @@ public sealed class ValidationPersistenceRegressionTests : IDisposable
         var saved = workspace.SaveTimetable("valid", Array.Empty<SolutionAssignment>());
         var before = workspace.GetSavedTimetableActivities(saved.Id).Count;
 
-        Assert.Throws<InvalidOperationException>(() => workspace.SaveTimetable("invalid", InvalidAssignments()));
+        Assert.Throws<InvalidOperationException>(() => workspace.SaveTimetable("invalid",
+            InvalidAssignments().Select(row => row with { RoomId = "missing" }).ToArray()));
         Assert.Equal(before, workspace.GetSavedTimetableActivities(saved.Id).Count);
     }
 

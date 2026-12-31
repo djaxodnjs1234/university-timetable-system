@@ -139,7 +139,8 @@ public sealed partial class TimetableViewerPage : Page
         ViewerPageHeader.Title = record.Name;
         var savedRow = new SavedTimetableDisplayRow(record, _context.Workspace);
         ViewerSummaryText.Text =
-            $"최근 편집 일시 {savedRow.UpdatedAtDisplay} · 수업 {savedRow.AssignmentCount}개";
+            $"최근 편집 일시 {savedRow.UpdatedAtDisplay} · 수업 {savedRow.AssignmentCount}개"
+            + (record.IsDraft ? $" · 임시 저장 · 보관함 {record.StagedBlocks.Count}개" : "");
 
         PopulateFilterOptions();
         RenderCurrentView();
@@ -526,7 +527,7 @@ public sealed partial class TimetableViewerPage : Page
         SavedTimetableRecord renamed;
         try
         {
-            renamed = _context.Workspace.SaveTimetable(input.Text.Trim(), _assignments, _currentTimetable.ManualCrossLinks, _snapshot, _currentTimetable.Id, _currentTimetable.LunchPeriodsByDay);
+            renamed = _context.Workspace.SaveTimetable(input.Text.Trim(), _assignments, _currentTimetable.ManualCrossLinks, _snapshot, _currentTimetable.Id, _currentTimetable.LunchPeriodsByDay, _currentTimetable.StagedBlocks);
         }
         catch (InvalidOperationException ex)
         {

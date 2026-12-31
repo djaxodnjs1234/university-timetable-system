@@ -147,13 +147,14 @@ public sealed class DStageRegressionTests : IDisposable
     }
 
     [Fact]
-    public void InvalidManualEditDoesNotCreateVersion()
+    public void BrokenReferenceDoesNotCreateVersion()
     {
         var workspace = CreateWorkspace();
         var saved = workspace.SaveTimetable("valid", new[] { Assignment(0, 1) });
         var before = workspace.GetTimetableVersions(saved.Id).Count;
 
-        Assert.Throws<InvalidOperationException>(() => workspace.SaveTimetable("invalid", new[] { Assignment(0, 1), Assignment(0, 1, "C2", "A2") }));
+        Assert.Throws<InvalidOperationException>(() => workspace.SaveTimetable("invalid",
+            new[] { Assignment(0, 1) with { RoomId = "missing" } }));
         Assert.Equal(before, workspace.GetTimetableVersions(saved.Id).Count);
     }
 

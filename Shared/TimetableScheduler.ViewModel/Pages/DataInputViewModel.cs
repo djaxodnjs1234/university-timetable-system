@@ -16,7 +16,8 @@ public sealed record ManualEditHandoff(
     RankedSolution Solution,
     IReadOnlyList<SavedManualCrossLinkRow> ManualCrossLinks,
     string? SavedTimetableId,
-    string SaveName);
+    string SaveName,
+    IReadOnlyList<SavedStagedBlockRecord>? StagedBlocks = null);
 
 public sealed record ManualConstraintEditContext(
     AppData Snapshot,
@@ -592,6 +593,9 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         _editBaseAssignments = _editBaseAssignments!
             .Where(assignment => !courseIds.Contains(assignment.CourseId))
             .ToList();
+        _editBaseStagedBlocks = _editBaseStagedBlocks
+            .Where(block => !courseIds.Contains(block.Course.Id))
+            .ToList();
         _editBaseManualCrossLinks = _editBaseManualCrossLinks
             .Where(link => !courseIds.Contains(link.SourceCourseId)
                 && !courseIds.Contains(link.TargetCourseId))
@@ -1089,7 +1093,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
             _editBaseAssignments,
             new SolutionScore(0, 0, 0, 0),
             _editBaseLunchPeriodsByDay);
-        return new ManualEditHandoff(solution, _editBaseManualCrossLinks, _editBaseId, _editBaseName);
+        return new ManualEditHandoff(solution, _editBaseManualCrossLinks, _editBaseId, _editBaseName, _editBaseStagedBlocks);
     }
 
     public AppData CurrentSnapshot() => _workspace.SchedulingSnapshot();
@@ -1165,6 +1169,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         _editBaseAssignments = null;
         _editBaseLunchPeriodsByDay = null;
         _editBaseManualCrossLinks = Array.Empty<SavedManualCrossLinkRow>();
+        _editBaseStagedBlocks = Array.Empty<SavedStagedBlockRecord>();
         _editBaseId = null;
         _editBaseName = "";
         SelectedCategory = InputCategory.Course;
@@ -1188,7 +1193,8 @@ public sealed partial class DataInputViewModel : PageViewModelBase
                     record.LunchPeriodsByDay),
                 (record.ManualCrossLinks ?? Array.Empty<SavedManualCrossLinkRow>()).ToList(),
                 record.Id,
-                record.Name)));
+                record.Name,
+                record.StagedBlocks)));
     }
 
     public void LoadForManualConstraintEdit(ManualConstraintEditContext context) =>
@@ -1204,6 +1210,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
         _editBaseAssignments = context.Handoff.Solution.Assignment.ToList();
         _editBaseLunchPeriodsByDay = context.Handoff.Solution.LunchPeriodsByDay;
         _editBaseManualCrossLinks = context.Handoff.ManualCrossLinks.ToList();
+        _editBaseStagedBlocks = context.Handoff.StagedBlocks?.ToList() ?? new List<SavedStagedBlockRecord>();
         _editBaseId = context.Handoff.SavedTimetableId;
         _editBaseName = context.Handoff.SaveName;
     }
@@ -1211,6 +1218,7 @@ public sealed partial class DataInputViewModel : PageViewModelBase
     private IReadOnlyList<SolutionAssignment>? _editBaseAssignments;
     private IReadOnlyDictionary<int, int>? _editBaseLunchPeriodsByDay;
     private IReadOnlyList<SavedManualCrossLinkRow> _editBaseManualCrossLinks = Array.Empty<SavedManualCrossLinkRow>();
+    private IReadOnlyList<SavedStagedBlockRecord> _editBaseStagedBlocks = Array.Empty<SavedStagedBlockRecord>();
     private string? _editBaseId;
     private string _editBaseName = "";
 

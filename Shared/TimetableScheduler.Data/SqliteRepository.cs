@@ -33,7 +33,7 @@ public sealed partial class SqliteRepository
     private const int SchoolContactSettingsVersion = 15;
     private const int FirstRunGuideVersion = 16;
     private const int LatestSchemaVersion = FirstRunGuideVersion;
-    private const int SnapshotSchemaVersion = 1;
+    private const int SnapshotSchemaVersion = 2;
     private const string LegacyProjectId = ProjectScope.LegacyProjectId;
     private const string LegacyDepartmentId = "legacy-department";
     private const string LegacySemesterId = "legacy-semester";
@@ -2111,6 +2111,9 @@ public sealed partial class SqliteRepository
             "SELECT MAX(Version) FROM TimetableVersions WHERE SavedTimetableId = @SavedTimetableId",
             new { SavedTimetableId = t.Id }, tx) ?? 0;
         var now=updatedAt.ToString("O");
+        if (t.IsDraft)
+            conn.Execute(@"DELETE FROM FinalizedTimetables WHERE ProjectId=@P AND TimetableVersionId IN
+                (SELECT Id FROM TimetableVersions WHERE SavedTimetableId=@Id)", new { P=projectId,t.Id },tx);
         conn.Execute(@"INSERT INTO SavedTimetables(Id,ProjectId,Name,NameKey,CreatedAt,UpdatedAt,CurrentVersionId)
             VALUES(@Id,@P,@Name,@NameKey,@Created,@Now,NULL)
             ON CONFLICT(Id) DO UPDATE SET Name=excluded.Name,NameKey=excluded.NameKey,UpdatedAt=excluded.UpdatedAt",
@@ -2470,7 +2473,7 @@ public sealed partial class SqliteRepository
         if (json is null) return null;
         return schemaVersion switch
         {
-            SnapshotSchemaVersion => json,
+            1 or SnapshotSchemaVersion => json,
             _ => throw new NotSupportedException($"Snapshot schema version {schemaVersion?.ToString() ?? "<null>"} is not supported."),
         };
     }

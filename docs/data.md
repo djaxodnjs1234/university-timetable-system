@@ -10,6 +10,8 @@
   Current version: 16. Migrations are additive; a backup is written before migrating an existing DB.
   A DB (or backup) newer than the app's version is refused.
 
+- Saved input snapshot format 2 (app 1.2.3) adds staged-block data and a draft flag inside the existing JSON. Format 1 remains readable; no database-table migration is needed. Version history, timetable copies and project transfers preserve these fields. Apps through 1.2.2 reject new format-2 snapshots instead of silently dropping staged work. Resolve scheduling errors and staged blocks before finalization; structurally invalid references still refuse saves.
+
 ## Project transfer
 
 `SqliteRepository.ExportProject` / `ImportProject` (`SqliteProjectTransfer.cs`): import stages a copy of the source

@@ -1339,6 +1339,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             assignments,
             new SolutionScore(0, 0, 0, 0),
             record.LunchPeriodsByDay));
+        RestoreSavedStagedBlocks(record.StagedBlocks);
+        _resetBaselineSnapshot = CaptureSnapshot();
         EditingSavedTimetableId = record.Id;
         SaveName = record.Name;
     }
@@ -1355,7 +1357,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             solution,
             ToSavedManualCrossLinks(),
             EditingSavedTimetableId,
-            SaveName);
+            SaveName,
+            ToSavedStagedBlocks());
         return new ManualConstraintEditContext(snapshotCopy, handoff);
     }
 
@@ -1375,7 +1378,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         RankedSolution solution,
         string saveName,
         IReadOnlyList<SavedManualCrossLinkRow>? manualCrossLinks = null,
-        string? savedTimetableId = null)
+        string? savedTimetableId = null,
+        IReadOnlyList<SavedStagedBlockRecord>? stagedBlocks = null)
     {
         _sessionData = snapshot?.DeepCopy();
         EditingSavedTimetableId = savedTimetableId;
@@ -1383,6 +1387,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             solution,
             manualCrossLinks,
             suppressSavedCrossValidation: manualCrossLinks is { Count: > 0 });
+        RestoreSavedStagedBlocks(stagedBlocks ?? Array.Empty<SavedStagedBlockRecord>());
+        _resetBaselineSnapshot = CaptureSnapshot();
         SaveName = saveName;
     }
 
@@ -1575,6 +1581,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
             NotifyUndoRedoCanExecuteChanged();
 
             var ignored = RestoreSavedManualCrossLinks(timetable.ManualCrossLinks ?? Array.Empty<SavedManualCrossLinkRow>());
+            RestoreSavedStagedBlocks(timetable.StagedBlocks);
             _resetBaselineSnapshot = CaptureSnapshot();
             Rerender();
             ClearSelectionCore();
@@ -3409,12 +3416,11 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
     public bool TrySaveCopy() => SaveTimetableCore(saveAsCopy: true);
 
-    public bool SaveCurrentForExport() => SaveTimetableCore(saveAsCopy: false, notifySaved: false);
+    public bool SaveCurrentForExport() => ValidateBeforeExport()
+        && SaveTimetableCore(saveAsCopy: false, notifySaved: false);
 
     private bool SaveTimetableCore(bool saveAsCopy, bool notifySaved = true)
     {
-        if (!ValidateBeforeSave()) return false;
-
         var originalSnapshot = CaptureSnapshot();
         var originalEditingSavedTimetableId = EditingSavedTimetableId;
         var originalBaselineSnapshot = _resetBaselineSnapshot;
@@ -3431,7 +3437,8 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                 ToSavedManualCrossLinks(),
                 saveSnapshot,
                 saveAsCopy ? null : EditingSavedTimetableId,
-                _lunchPeriodsByDay);
+                _lunchPeriodsByDay,
+                ToSavedStagedBlocks());
             EditingSavedTimetableId = record.Id;
             SaveName = record.Name;
             _resetBaselineSnapshot = CaptureSnapshot();
@@ -3440,9 +3447,9 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
                 BaseSolution?.Score ?? new SolutionScore(0, 0, 0, 0),
                 _lunchPeriodsByDay);
             OnPropertyChanged(nameof(HasUnsavedChanges));
-            StatusMessage = saveAsCopy
-                ? $"'{record.Name}' 복사본 저장 완료"
-                : $"'{record.Name}' 저장 완료";
+            StatusMessage = record.IsDraft
+                ? $"'{record.Name}' 임시 저장 완료 (보관함 {StagedBlocks.Count}개). 오류와 미배치 수업을 해결한 뒤 확정하세요."
+                : saveAsCopy ? $"'{record.Name}' 복사본 저장 완료" : $"'{record.Name}' 저장 완료";
             if (notifySaved)
                 SavedRequested?.Invoke(this, record);
             return true;
@@ -3498,7 +3505,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
         }
 
         _working = normalizedAssignments;
-        foreach (var roomId in _working
+        foreach (var roomId in _working.Concat(StagedBlocks.SelectMany(block => block.Assignments))
             .Select(a => a.RoomId)
             .Where(roomId => !string.IsNullOrWhiteSpace(roomId))
             .Distinct(StringComparer.Ordinal))
@@ -3546,6 +3553,48 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
     private static bool IsManualBlockCourse(Course course) =>
         course.Id.StartsWith(ManualBlockCourseIdPrefix, StringComparison.Ordinal);
+
+    private IReadOnlyList<SavedStagedBlockRecord> ToSavedStagedBlocks() =>
+        StagedBlocks.Select(block => new SavedStagedBlockRecord(
+            block.Id,
+            new Course
+            {
+                Id = block.CourseId, Name = block.Assignment.CourseName,
+                ProfessorId = block.Assignment.ProfessorId, Grade = block.Grade,
+                Section = block.Assignment.Section, HoursPerWeek = block.Assignment.HoursPerWeek,
+                CourseType = block.Assignment.CourseType, IsFixed = block.Assignment.IsFixed,
+                IsSchoolFixed = block.Assignment.IsSchoolFixed,
+                SchoolFixedTargetGrade = block.Assignment.SchoolFixedTargetGrade,
+                CoteachProfs = block.Assignment.CoteachProfIds.ToList(),
+            },
+            block.SourceDay, block.SourcePeriod, block.RowSpan,
+            block.Assignments.Select(row => new TimetableAssignmentRow(row.CourseId, row.Day, row.Period,
+                NormalizeRoomIdForSaveSnapshot(row.RoomId, SessionRooms), row.AssignmentId)).ToList(),
+            block.Assignment.AssignmentId, block.Assignment.CourseKey, block.Assignment.ShowSectionLabel)).ToList();
+
+    private void RestoreSavedStagedBlocks(IReadOnlyList<SavedStagedBlockRecord> blocks)
+    {
+        foreach (var block in blocks)
+        {
+            var rows = block.Assignments.Select(row => new SolutionAssignment(
+                row.CourseId, row.Day, row.Period, row.RoomId, row.AssignmentId ?? "")).ToList();
+            var assignment = CellAssignment.FromCourse(block.Course,
+                rows.Select(row => row.RoomId).Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(),
+                block.RowSpan, BuildProfessorNameMap(), BuildRoomNameMap(), block.AssignmentId,
+                block.CourseKey, block.ShowSectionLabel);
+            var course = ResolveCourseForCellAssignment(assignment);
+            if (course != null)
+            {
+                assignment = CellAssignment.FromCourse(course, assignment.Rooms, block.RowSpan,
+                    BuildProfessorNameMap(), BuildRoomNameMap(), block.AssignmentId,
+                    block.CourseKey, block.ShowSectionLabel);
+                if (course.IsSchoolFixed)
+                    assignment = assignment with { Grade = block.Course.Grade, HoursPerWeek = block.Course.HoursPerWeek };
+            }
+            StagedBlocks.Add(BuildStagedBlockItem(assignment, block.SourceDay, block.SourcePeriod, rows) with { Id = block.Id });
+        }
+        NotifyStagedBlocksChanged();
+    }
 
     private static void EnsureManualBlockCourseType(Course course)
     {

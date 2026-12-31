@@ -66,7 +66,7 @@ public sealed class FinalAuditRegressionTests : IDisposable
     }
 
     [Fact]
-    public void InvalidStateDoesNotPartiallyPersist()
+    public void UnresolvableStateDoesNotPartiallyPersist()
     {
         var workspace = CreateWorkspace();
         CompleteRun(workspace, "run", "candidate", DateTime.UtcNow);
@@ -78,7 +78,7 @@ public sealed class FinalAuditRegressionTests : IDisposable
 
         Assert.Throws<InvalidOperationException>(() => workspace.SaveTimetable(
             "invalid",
-            new[] { Assignment("C1", "A1", 0, 1), Assignment("C1", "A2", 0, 1) },
+            new[] { Assignment("C1", "A1", 0, 1), Assignment("C1", "A2", 0, 1) with { RoomId = "missing" } },
             id: saved.Id));
 
         var reloaded = new WorkspaceService(new SqliteRepository(_db));

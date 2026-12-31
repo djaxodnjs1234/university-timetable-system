@@ -23,14 +23,16 @@ public sealed class LaunchHardeningTests : IDisposable
     }
 
     [Fact]
-    public void CapacityOverflowAndUnknownReferencesBlockSaving()
+    public void CapacityOverflowCanSaveAsDraftButUnknownReferencesStillBlock()
     {
         var workspace = CreateWorkspace();
         Assert.Contains(TimetableValidator.Validate(workspace, Assign("R1")), issue => issue.Code == "ROOM_CAPACITY");
-        Assert.Throws<InvalidOperationException>(() => workspace.SaveTimetable("정원 초과", Assign("R1")));
+        var draft = workspace.SaveTimetable("정원 초과", Assign("R1"));
+        Assert.True(draft.IsDraft);
+        Assert.Throws<InvalidOperationException>(() => workspace.FinalizeSavedTimetable(draft.Id));
         Assert.Throws<InvalidOperationException>(() => workspace.SaveTimetable("없는 강의실", Assign("missing")));
         Assert.Throws<InvalidOperationException>(() => workspace.SaveTimetable("없는 교과목", new[] { new SolutionAssignment("missing", 0, 1, "R1") }));
-        Assert.Empty(workspace.SavedTimetables);
+        Assert.Single(workspace.SavedTimetables);
     }
 
     [Fact]

@@ -8,7 +8,14 @@ public sealed record SavedTimetableRecord(
     IReadOnlyList<SavedManualCrossLinkRow>? ManualCrossLinks = null,
     string? SnapshotJson = null,
     IReadOnlyDictionary<int, int>? LunchPeriodsByDay = null,
-    DateTime UpdatedAt = default);
+    DateTime UpdatedAt = default)
+{
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyList<SavedStagedBlockRecord> StagedBlocks => SavedTimetableSnapshot.LoadStagedBlocks(SnapshotJson);
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsDraft => SavedTimetableSnapshot.IsDraft(SnapshotJson);
+}
 
 public sealed record SavedTimetableActivityRecord(
     string Id,

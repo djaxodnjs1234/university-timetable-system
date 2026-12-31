@@ -13,7 +13,8 @@ public static class TimetableValidator
         WorkspaceService workspace, IReadOnlyList<SolutionAssignment> assignments,
         IReadOnlyDictionary<int, int>? lunchPeriodsByDay = null,
         AppData? snapshot = null, bool requireComplete = true,
-        IReadOnlyList<SavedManualCrossLinkRow>? manualCrossLinks = null)
+        IReadOnlyList<SavedManualCrossLinkRow>? manualCrossLinks = null,
+        IReadOnlyList<SavedStagedBlockRecord>? stagedBlocks = null)
     {
         snapshot ??= workspace.SchedulingSnapshot();
         var issues = ConflictDetector.Detect(assignments, snapshot.Courses, snapshot.Professors,
@@ -27,8 +28,12 @@ public static class TimetableValidator
             .ToList();
 
         var rooms = snapshot.Rooms.ToDictionary(room => room.Id);
+        var professors = snapshot.Professors.Select(professor => professor.Id).ToHashSet();
         var resolved = assignments.Select(assignment => (Assignment: assignment,
             Course: ConflictDetector.ResolveCourseForAssignment(assignment, snapshot.Courses))).ToList();
+        if (assignments.Where(row => !string.IsNullOrWhiteSpace(row.AssignmentId))
+            .GroupBy(row => row.AssignmentId).Any(group => group.Select(row => row.CourseId).Distinct().Count() > 1))
+            issues.Add(new("INVALID_ASSIGNMENT_ID", "서로 다른 수업이 같은 배치 식별자를 사용하고 있습니다.", true));
         foreach (var (assignment, course) in resolved)
         {
             if (assignment.Day < 0 || assignment.Day >= Constants.Days || !SchedulePeriods.All.Contains(assignment.Period))
@@ -41,10 +46,14 @@ public static class TimetableValidator
                 continue;
             }
             foreach (var professorId in DomainHelpers.CourseProfIds(course))
+            {
+                if (!professors.Contains(professorId))
+                    issues.Add(new("UNKNOWN_PROFESSOR", "수업의 담당 교수가 등록되어 있지 않습니다.", true, course.Id));
                 if (workspace.GetProfessorTimePreferences(professorId).Any(row =>
                     row.State == ProjectInputState.Unavailable && row.Day == assignment.Day && row.Period == assignment.Period))
                     issues.Add(new TimetableValidationIssue("PROFESSOR_UNAVAILABLE", "교수 불가시간에 배치되었습니다.", true,
                         assignment.CourseId, assignment.RoomId, assignment.Day, assignment.Period));
+            }
         }
         foreach (var course in snapshot.Courses)
         {
@@ -63,6 +72,21 @@ public static class TimetableValidator
         }
         if (requireComplete && assignments.Count == 0)
             issues.Add(new("EMPTY_TIMETABLE", "수업이 없는 시간표는 확정할 수 없습니다.", true));
+        if (stagedBlocks is { Count: > 0 })
+        {
+            issues.Add(new("UNPLACED_BLOCKS", $"보관함에 배치하지 않은 수업 {stagedBlocks.Count}개가 남아 있습니다.", true));
+            foreach (var block in stagedBlocks)
+            {
+                if (!snapshot.Courses.Any(course => course.Id == block.Course.Id && course.Section == block.Course.Section))
+                    issues.Add(new("UNKNOWN_COURSE", "보관함 수업의 교과목을 확인할 수 없습니다.", true, block.Course.Id));
+                foreach (var roomId in block.Assignments.Select(row => row.RoomId).Where(id => !string.IsNullOrWhiteSpace(id)).Distinct())
+                    if (!rooms.ContainsKey(roomId))
+                        issues.Add(new("UNKNOWN_ROOM", "보관함 수업의 강의실이 등록되어 있지 않습니다.", true, block.Course.Id, roomId));
+                foreach (var professorId in DomainHelpers.CourseProfIds(block.Course))
+                    if (!professors.Contains(professorId))
+                        issues.Add(new("UNKNOWN_PROFESSOR", "보관함 수업의 담당 교수가 등록되어 있지 않습니다.", true, block.Course.Id));
+            }
+        }
         return issues;
     }
 

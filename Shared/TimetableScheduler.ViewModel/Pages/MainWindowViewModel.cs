@@ -58,7 +58,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
                     handoff.Solution,
                     handoff.SaveName,
                     handoff.ManualCrossLinks,
-                    handoff.SavedTimetableId);
+                    handoff.SavedTimetableId,
+                    handoff.StagedBlocks);
                 CaptureManualBackBaseline();
             }
             _inputBackTarget = null;
