@@ -14,3 +14,10 @@ The owner requested an updated installer/release and reported that 1.2.3 would n
    - Verify: installed app starts, schema-16 project data upgrades safely to 19, repeat setup/uninstall preserve data, and stated acceptance limits are accurate.
 6. Publish 1.2.4 as latest with the installer/checksum/current PDF and verify anonymous public downloads. Record results and archive this plan.
    - Verify: main is clean and pushed, only main remains, remote artifacts match local files, and the reported cross-PC outcome is not overstated.
+
+## Completion
+
+- Release tests: 456 passed. Actual app startup, isolated 1.2.3-to-1.2.4 upgrade/repeat install/uninstall, schema-16-to-19 migration and local startup diagnostics passed.
+- Published v1.2.4 from f716f73b746ee4850c701889949060aa2b4ef377. All three remote assets match local sizes/digests, including a full anonymous installer download.
+- Current constraints PDF (4 pages) and manual (6 pages) were rendered and visually checked. Only main remains locally and remotely.
+- See docs/reports/2026-12-31-release-1.2.4-verification.md for evidence and limitations. The owner's Windows 10 failure still requires target-PC retesting; no direct cause or resolution is claimed without those results.
