@@ -14,7 +14,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
-parser.add_argument("--version", default="1.2.4")
+parser.add_argument("--version", default="1.2.5")
 parser.add_argument("--output", type=Path, default=ROOT / "output/pdf/TIMETABLE_AI_제약조건_안내.pdf")
 args = parser.parse_args()
 args.output.parent.mkdir(parents=True, exist_ok=True)

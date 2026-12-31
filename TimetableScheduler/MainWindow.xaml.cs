@@ -29,7 +29,11 @@ public sealed partial class MainWindow : Window
         // Unstyled text inherits this instead of the WinUI 14px default.
         RootFrame.FontSize = (double)Application.Current.Resources["ControlContentThemeFontSize"];
         _uiSettings.ColorValuesChanged += UiSettings_ColorValuesChanged;
-        Closed += (_, _) => _uiSettings.ColorValuesChanged -= UiSettings_ColorValuesChanged;
+        Closed += (_, _) =>
+        {
+            _uiSettings.ColorValuesChanged -= UiSettings_ColorValuesChanged;
+            AppDiagnostics.RecordEvent("창 닫힘");
+        };
         AppAppearanceSettings.ApplyTheme(this, AppAppearanceSettings.LoadTheme());
         RootFrame.Loaded += RootFrame_Loaded;
         RootFrame.Navigate(typeof(ShellPage));

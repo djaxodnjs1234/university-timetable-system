@@ -4,6 +4,8 @@ using Microsoft.UI.Xaml.Navigation;
 using TimetableScheduler.Dialogs;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
+using Windows.Storage.Pickers;
+using WinRT.Interop;
 
 namespace TimetableScheduler.Views.Pages;
 
@@ -101,6 +103,32 @@ public sealed partial class AppSettingsPage : Page
     {
         System.IO.Directory.CreateDirectory(AppDiagnostics.DirectoryPath);
         await Windows.System.Launcher.LaunchFolderPathAsync(AppDiagnostics.DirectoryPath);
+    }
+
+    private async void SaveDiagnosticsButton_Click(object sender, RoutedEventArgs e)
+    {
+        SaveDiagnosticsButton.IsEnabled = false;
+        try
+        {
+            var picker = new FileSavePicker
+            {
+                SuggestedStartLocation = PickerLocationId.Desktop,
+                SuggestedFileName = $"TIMETABLE-AI-진단기록-{DateTime.Now:yyyyMMdd-HHmmss}"
+            };
+            picker.FileTypeChoices.Add("진단 기록 ZIP", new List<string> { ".zip" });
+            InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(App.MainWindow));
+            var file = await picker.PickSaveFileAsync();
+            if (file is null) return;
+            DiagnosticsStatusText.Text = "진단 기록을 모으고 있습니다…";
+            await AppDiagnostics.SaveBundleAsync(file.Path);
+            DiagnosticsStatusText.Text = "진단 기록을 저장했습니다. 저장한 ZIP 파일을 담당 개발자에게 직접 전달해 주세요.";
+        }
+        catch (Exception exception)
+        {
+            AppDiagnostics.Record(exception, "진단 기록 저장 실패");
+            DiagnosticsStatusText.Text = $"진단 기록을 저장하지 못했습니다. 다른 위치에 다시 저장해 주세요. {exception.Message}";
+        }
+        finally { SaveDiagnosticsButton.IsEnabled = true; }
     }
 
     private static string ThemeDescription(AppThemePreference theme) =>

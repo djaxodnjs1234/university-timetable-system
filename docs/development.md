@@ -2,10 +2,10 @@
 
 ## Environment
 
-- Windows 11, **.NET 10 SDK for Windows x64**. `global.json` requires SDK `10.0.100` with `latestFeature` roll-forward, so use a `10.0.x` SDK at least that version. Release 1.2.4 was built and verified with SDK `10.0.405`; SDK 9 cannot build this project. Download **Build apps → SDK → Windows x64** from the [official .NET 10 page](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
+- Windows 11, **.NET 10 SDK for Windows x64**. `global.json` requires SDK `10.0.100` with `latestFeature` roll-forward, so use a `10.0.x` SDK at least that version. Release 1.2.5 was built and verified with SDK `10.0.405`; SDK 9 cannot build this project. Download **Build apps → SDK → Windows x64** from the [official .NET 10 page](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
 - If the default `dotnet` is older, point to the 10.x SDK:
   `DOTNET_ROOT=<sdk dir>`, `PATH=<sdk dir>;...`, `DOTNET_MULTILEVEL_LOOKUP=0`.
-- This SDK requirement is for developers. The distributed installer includes the .NET 10 runtime (release 1.2.4: `Microsoft.NETCore.App` `10.0.16`) and Windows App SDK components. End users do not install .NET Runtime, Desktop Runtime, the SDK, or Visual Studio separately. The publish profile has `SelfContained=true`; the app project has `WindowsAppSDKSelfContained=true`.
+- This SDK requirement is for developers. The distributed installer includes the .NET 10 runtime (release 1.2.5: `Microsoft.NETCore.App` `10.0.16`) and Windows App SDK components. End users do not install .NET Runtime, Desktop Runtime, the SDK, or Visual Studio separately. The publish profile has `SelfContained=true`; the app project has `WindowsAppSDKSelfContained=true`.
 - Local tools (`dotnet tool restore`): JetBrains ReSharper command line tools, pinned in `dotnet-tools.json`.
 
 ## Commands (repo root, PowerShell)

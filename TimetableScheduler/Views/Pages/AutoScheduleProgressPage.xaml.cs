@@ -65,6 +65,7 @@ public sealed partial class AutoScheduleProgressPage : Page
 
     private async Task RunGenerationAsync()
     {
+        AppDiagnostics.RecordEvent("자동 편성 시작");
         try
         {
             AutoScheduleProgressRing.IsActive = true;
@@ -80,6 +81,7 @@ public sealed partial class AutoScheduleProgressPage : Page
             }
 
             await solveCommand.ExecuteAsync(null);
+            AppDiagnostics.RecordEvent("자동 편성 계산 종료", $"Completed={_context.Input.IsSolveComplete}; Candidates={_context.Results.Solutions.Count}");
             foreach (var message in _context.Input.CandidateValidationLogMessages)
                 _context.AddSchedulingRunLog("ERROR", message);
             ReloadRunLogs();

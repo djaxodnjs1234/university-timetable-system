@@ -45,6 +45,7 @@ Source: "{#Prerequisite}"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: N
 [Icons]
 Name: "{autoprograms}\TIMETABLE AI"; Filename: "{app}\TimetableScheduler.exe"
 Name: "{autoprograms}\TIMETABLE AI 실행 점검"; Filename: "{app}\실행점검.cmd"; WorkingDir: "{app}"
+Name: "{autoprograms}\TIMETABLE AI 진단 기록 저장"; Filename: "{app}\진단기록저장.cmd"; WorkingDir: "{app}"
 Name: "{autodesktop}\TIMETABLE AI"; Filename: "{app}\TimetableScheduler.exe"; Tasks: desktopicon
 
 [Run]

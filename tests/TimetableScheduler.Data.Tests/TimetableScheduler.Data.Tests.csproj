@@ -26,6 +26,8 @@
   <ItemGroup>
     <Compile Include="..\..\TimetableScheduler\Navigation\AppRoute.cs" Link="Navigation\AppRoute.cs" />
     <Compile Include="..\..\TimetableScheduler\Navigation\AppBackPolicy.cs" Link="Navigation\AppBackPolicy.cs" />
+    <Compile Include="..\..\TimetableScheduler\Services\AppDiagnosticLog.cs" Link="Diagnostics\AppDiagnosticLog.cs" />
+    <Compile Include="..\..\TimetableScheduler\Services\WindowsCrashEvents.cs" Link="Diagnostics\WindowsCrashEvents.cs" />
   </ItemGroup>
 
   <ItemGroup>

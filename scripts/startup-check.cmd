@@ -2,6 +2,7 @@
 setlocal
 chcp 65001 >nul
 set "CHECKDIR=%LOCALAPPDATA%\TimetableScheduler\logs"
+if defined TIMETABLE_DATA_DIRECTORY set "CHECKDIR=%TIMETABLE_DATA_DIRECTORY%\logs"
 if not exist "%CHECKDIR%" mkdir "%CHECKDIR%"
 set "CHECKFILE=%CHECKDIR%\startup-check.txt"
 >"%CHECKFILE%" echo TIMETABLE AI startup check
@@ -26,6 +27,7 @@ echo 기록 폴더: "%CHECKDIR%"
 start "" /wait "%~dp0TimetableScheduler.exe"
 set "APP_EXIT=%ERRORLEVEL%"
 echo App exit code: %APP_EXIT% >>"%CHECKFILE%"
+if exist "%~dp0실행오류수집.cmd" call "%~dp0실행오류수집.cmd" /quiet
 echo 프로그램 종료 코드: %APP_EXIT%
 echo 기록 폴더: "%CHECKDIR%"
 pause

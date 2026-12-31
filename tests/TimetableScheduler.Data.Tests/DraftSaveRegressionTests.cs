@@ -78,6 +78,43 @@ public sealed class DraftSaveRegressionTests : IDisposable
     }
 
     [Fact]
+    public void InvalidDraftExportsRealExcelAndRemainsUnfinalizable()
+    {
+        var (_, workspace) = CreateWorkspace();
+        var saved = workspace.SaveTimetable("오류가 있는 시간표", new[]
+        {
+            new SolutionAssignment("C1", 0, 5, "R1", "A1"),
+            new SolutionAssignment("C1", 0, 6, "R1", "A1"),
+        });
+        var editor = Open(workspace, saved);
+        Assert.True(editor.SaveCurrentForExport(), editor.StatusMessage);
+        var output = _db + ".xlsx";
+        _additionalFiles.Add(output);
+        editor.ExportXlsxCommand.Execute(output);
+        Assert.Contains("오류", editor.StatusMessage);
+        Assert.Equal(2, TimetableXlsxService.Import(output).Count);
+        Assert.Throws<InvalidOperationException>(() => workspace.FinalizeSavedTimetable(saved.Id));
+    }
+
+    [Fact]
+    public void ExportWithStagedClassPreservesDraftAndWritesOnlyPlacedRows()
+    {
+        var (_, workspace) = CreateWorkspace();
+        var editor = Open(workspace, SaveInitial(workspace));
+        StageFirst(editor);
+        Assert.True(editor.SaveCurrentForExport(), editor.StatusMessage);
+        var output = _db + ".staged.xlsx";
+        _additionalFiles.Add(output);
+        editor.ExportXlsxCommand.Execute(output);
+        Assert.Empty(TimetableXlsxService.Import(output));
+        Assert.Single(editor.StagedBlocks);
+        var saved = Assert.Single(workspace.SavedTimetables);
+        Assert.Single(saved.StagedBlocks);
+        Assert.True(saved.IsDraft);
+        Assert.Throws<InvalidOperationException>(() => workspace.FinalizeSavedTimetable(saved.Id));
+    }
+
+    [Fact]
     public void StagedMultiRoomBlockSurvivesSaveReloadPlacementUndoAndRedo()
     {
         var (_, workspace) = CreateWorkspace(multiRoom: true);
@@ -87,7 +124,8 @@ public sealed class DraftSaveRegressionTests : IDisposable
 
         Assert.True(editor.TrySaveTimetable(), editor.StatusMessage);
         Assert.False(editor.HasUnsavedChanges);
-        Assert.False(editor.ValidateBeforeExport());
+        Assert.True(editor.ValidateBeforeExport());
+        Assert.Contains("미배치", editor.StatusMessage);
 
         var reloaded = new WorkspaceService(new SqliteRepository(_db));
         var saved = Assert.Single(reloaded.SavedTimetables);

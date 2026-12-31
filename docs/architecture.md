@@ -13,6 +13,7 @@ Everything uses one solution: `TimetableScheduler/TimetableScheduler.sln`.
 | `TimetableScheduler` | WinUI views, dialogs, navigation, DI composition (`Services/SchedulerAppContext.cs`) | all |
 | `tests/TimetableScheduler.Data.Tests` | xUnit 2 tests for all Shared libraries, incl. `ArchitectureTests` | Shared |
 | `scripts/ReleaseExample` | Console tool that creates/verifies the bundled example DB | Data, ViewModel |
+| `scripts/Diagnostics` | Independent diagnostic ZIP collector, usable without WinUI startup | linked dependency-free app diagnostic files |
 
 ## Enforced rules (`ArchitectureTests.cs`, ArchUnitNET)
 
@@ -29,6 +30,10 @@ Everything uses one solution: `TimetableScheduler/TimetableScheduler.sln`.
 2. `MainWindow.RootFrame_Loaded` shows the school dialog if needed, then the guided tour if due
    (`Tutorial/GuidedTourOverlay` on top of `ShellPage`; steps in `Tutorial/GuidedTour`).
 3. Pages talk to `WorkspaceService` (current project data + saved timetables). Solver runs through `SolverService`.
+4. `AppDiagnostics` records bounded session/navigation/error logs through `AppDiagnosticLog`.
+   Settings and the standalone `TimetableDiagnostics.exe` share the ZIP builder and
+   scoped `WindowsCrashEvents` query. Diagnostic bundles are saved locally for users
+   to share; they never include project databases or upload themselves.
 
 ## Conventions
 

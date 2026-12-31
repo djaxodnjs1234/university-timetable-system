@@ -3732,8 +3732,7 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
     public bool TrySaveCopy() => SaveTimetableCore(saveAsCopy: true);
 
-    public bool SaveCurrentForExport() => ValidateBeforeExport()
-        && SaveTimetableCore(saveAsCopy: false, notifySaved: false);
+    public bool SaveCurrentForExport() => SaveTimetableCore(saveAsCopy: false, notifySaved: false);
 
     private bool SaveTimetableCore(bool saveAsCopy, bool notifySaved = true)
     {
@@ -3999,26 +3998,15 @@ public sealed partial class ManualEditViewModel : PageViewModelBase
 
     public bool ValidateBeforeExport()
     {
-        if (!ValidateBeforeSave("내보내기 차단")) return false;
         var snapshot = BuildSaveSnapshot();
-        var errorCount = TimetableValidator.Validate(_workspace, _working, _lunchPeriodsByDay, snapshot,
-                manualCrossLinks: ToSavedManualCrossLinks())
-            .Count(issue => issue.IsError);
-        if (errorCount == 0) return true;
-        StatusMessage = $"내보내기 차단: 시간표 오류 {errorCount}건을 해결해야 합니다.";
-        return false;
-    }
-
-    private bool ValidateBeforeSave(string blockTitle = "저장 차단")
-    {
-        if (StagedBlocks.Count > 0)
+        var issues = TimetableValidator.Validate(_workspace, _working, _lunchPeriodsByDay, snapshot,
+            manualCrossLinks: ToSavedManualCrossLinks(), stagedBlocks: ToSavedStagedBlocks());
+        var warning = TimetableExportWarning.BuildMessage(issues, StagedBlocks.Count);
+        if (warning is not null)
         {
-            var message = $"보관함에 남은 수업 {StagedBlocks.Count}개를 배치한 뒤 내보낼 수 있습니다. 편집 내용은 임시 저장할 수 있습니다.";
-            _dialog.ShowValidationResult(blockTitle, message, Array.Empty<ConflictItem>());
-            StatusMessage = $"{blockTitle}: {message}";
-            return false;
+            StatusMessage = warning;
+            _dialog.ShowValidationResult("Excel 내보내기 경고", warning, Array.Empty<ConflictItem>());
         }
-
         return true;
     }
 

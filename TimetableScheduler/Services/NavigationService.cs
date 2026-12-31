@@ -325,6 +325,7 @@ public sealed class NavigationService
 
     private void RaiseNavigated(AppRouteDefinition route)
     {
+        AppDiagnostics.RecordEvent("화면 이동", route.Key);
         Navigated?.Invoke(this, new NavigationChangedEventArgs
         {
             RouteKey = route.Key,

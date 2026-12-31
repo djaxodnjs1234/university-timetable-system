@@ -10,6 +10,7 @@ using TimetableScheduler.Domain;
 using TimetableScheduler.Navigation;
 using TimetableScheduler.Services;
 using TimetableScheduler.ViewModel.Grid;
+using TimetableScheduler.ViewModel;
 using Windows.System;
 using Windows.Storage.Pickers;
 using WinRT.Interop;
@@ -82,9 +83,9 @@ public sealed partial class ExportPage : Page
             _record, checkProfessorPreferences: !_context.IsFinalizedTimetableCollectionActive)
             .Count(issue => issue.IsError);
         ExportStatusText.Text = blockingCount > 0
-            ? $"시간표 오류 {blockingCount}건을 해결한 뒤 내보낼 수 있습니다."
+            ? $"시간표 오류 {blockingCount}건이 있습니다. 경고를 확인한 뒤 내보낼 수 있습니다."
             : $"{_record.Name}를 Excel 통합 문서로 내보낼 수 있습니다.";
-        ExecuteExportButton.IsEnabled = blockingCount == 0;
+        ExecuteExportButton.IsEnabled = true;
         PreviewExportButton.IsEnabled = !_context.IsFinalizedTimetableCollectionActive;
         ExportInfoBar.IsOpen = false;
     }
@@ -109,30 +110,45 @@ public sealed partial class ExportPage : Page
 
     private async void ExecuteExportButton_Click(object sender, RoutedEventArgs e)
     {
-        if (!HasRecord(out var record))
+        if (!ExecuteExportButton.IsEnabled || !HasRecord(out var record))
             return;
-        if (_context.Workspace.ValidateSavedTimetable(
-                record, checkProfessorPreferences: !_context.IsFinalizedTimetableCollectionActive)
-            .Any(issue => issue.IsError))
-        {
-            ExportStatusText.Text = "시간표 오류를 해결한 뒤 내보낼 수 있습니다.";
-            return;
-        }
-
-        var picker = new FileSavePicker
-        {
-            SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
-            SuggestedFileName = SafeFileBaseName(ExportFileNameTextBox.Text)
-        };
-        picker.FileTypeChoices.Add("Excel 통합 문서", new List<string> { ".xlsx" });
-        InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(App.MainWindow));
-
-        var file = await picker.PickSaveFileAsync();
-        if (file is null)
-            return;
-
+        ExecuteExportButton.IsEnabled = false;
         try
         {
+            var warning = TimetableExportWarning.BuildMessage(_context.Workspace.ValidateSavedTimetable(
+                record, checkProfessorPreferences: !_context.IsFinalizedTimetableCollectionActive), record.StagedBlocks.Count);
+            if (warning is not null)
+            {
+                var result = await new ContentDialog
+                {
+                    Title = "오류가 있는 시간표를 내보냅니다",
+                    Content = new ScrollViewer
+                    {
+                        MaxHeight = 360, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                        Content = new TextBlock { Text = warning, TextWrapping = TextWrapping.Wrap }
+                    },
+                    PrimaryButtonText = "계속 내보내기", CloseButtonText = "취소",
+                    DefaultButton = ContentDialogButton.Close, XamlRoot = XamlRoot
+                }.ShowAsync();
+                if (result != ContentDialogResult.Primary)
+                {
+                    AppDiagnostics.RecordEvent("Excel 내보내기 경고 취소");
+                    return;
+                }
+            }
+
+            var picker = new FileSavePicker
+            {
+                SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
+                SuggestedFileName = SafeFileBaseName(ExportFileNameTextBox.Text)
+            };
+            picker.FileTypeChoices.Add("Excel 통합 문서", new List<string> { ".xlsx" });
+            InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(App.MainWindow));
+
+            var file = await picker.PickSaveFileAsync();
+            if (file is null)
+                return;
+
             FormattedTimetableExporter.Export(
                 record.Name,
                 record.Assignments,
@@ -142,6 +158,7 @@ public sealed partial class ExportPage : Page
                 _snapshot.Rooms,
                 schedulePolicy: _snapshot.SchedulePolicy,
                 lunchPeriodsByDay: record.LunchPeriodsByDay);
+            AppDiagnostics.RecordEvent("Excel 내보내기 완료", $"Assignments={record.Assignments.Count}; Warning={warning is not null}");
 
             var fileName = Path.GetFileName(file.Path);
             ExportStatusText.Text = $"Excel 파일을 저장했습니다: {fileName}";
@@ -164,9 +181,11 @@ public sealed partial class ExportPage : Page
         }
         catch (Exception ex)
         {
+            AppDiagnostics.Record(ex, "Excel 내보내기 실패");
             ExportStatusText.Text = ex.Message;
             ShowInfo($"내보내기 중 오류가 발생했습니다. {ex.Message}", InfoBarSeverity.Error);
         }
+        finally { ExecuteExportButton.IsEnabled = true; }
     }
 
     private void PreviewExportButton_Click(object sender, RoutedEventArgs e)

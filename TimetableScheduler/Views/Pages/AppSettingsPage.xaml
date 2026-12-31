@@ -109,9 +109,14 @@
                     </StackPanel>
 
                     <StackPanel Spacing="{StaticResource Space8}">
-                        <TextBlock Text="오류 기록" Style="{StaticResource SectionTitleTextStyle}" />
-                        <TextBlock Text="오류가 반복되면 이 폴더의 기록과 앱 버전을 담당 개발자에게 전달하세요." TextWrapping="Wrap" Style="{StaticResource CaptionTextStyle}" />
-                        <Button Content="오류 기록 폴더 열기" Click="OpenDiagnosticsButton_Click" HorizontalAlignment="Left" />
+                        <TextBlock Text="진단 기록" Style="{StaticResource SectionTitleTextStyle}" />
+                        <TextBlock Text="실행 과정과 오류를 최근 14일 동안 기록합니다. 문제가 생기면 ZIP 파일로 저장해 담당 개발자에게 전달하세요." TextWrapping="Wrap" Style="{StaticResource CaptionTextStyle}" />
+                        <TextBlock Text="앱·Windows 버전과 오류 내용이 포함됩니다. 프로젝트 파일은 포함하지 않으며 자동 전송하지 않습니다." TextWrapping="Wrap" Style="{StaticResource CaptionTextStyle}" />
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
+                            <Button x:Name="SaveDiagnosticsButton" Content="진단 기록 저장" Click="SaveDiagnosticsButton_Click" Style="{StaticResource AccentButtonStyle}" />
+                            <Button Content="오류 기록 폴더 열기" Click="OpenDiagnosticsButton_Click" />
+                        </StackPanel>
+                        <TextBlock x:Name="DiagnosticsStatusText" TextWrapping="Wrap" Style="{StaticResource CaptionTextStyle}" />
                     </StackPanel>
                     <!-- No save button: the theme is written and applied the moment it is chosen. -->
                     <TextBlock

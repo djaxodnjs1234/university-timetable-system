@@ -26,7 +26,9 @@ public partial class App : Application
     {
         try
         {
+            AppDiagnostics.RecordEvent("데이터 준비 시작");
             Services = SchedulerAppServices.Configure();
+            AppDiagnostics.RecordEvent("화면 준비 시작");
             _window = new MainWindow();
         }
         catch (Exception exception)
@@ -43,6 +45,7 @@ public partial class App : Application
         }
         MainWindow = _window;
         _window.Activate();
+        AppDiagnostics.RecordEvent("창 표시 완료");
     }
 
     public static T GetRequiredService<T>() where T : notnull =>

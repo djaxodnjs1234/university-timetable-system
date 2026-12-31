@@ -29,11 +29,19 @@ dotnet run --project $releaseExampleProject -c Release -- --verify $releaseExamp
 if ($LASTEXITCODE -ne 0) { throw 'Release example verification failed.' }
 dotnet publish $releaseProject -c Release -p:Platform=x64 -p:RuntimeIdentifiers=win-x64 -p:PublishProfile=win-x64 -o $releaseStaging
 if ($LASTEXITCODE -ne 0) { throw 'Release publish failed.' }
+$releaseDiagnostics = Join-Path $releaseRoot ('diagnostics-' + [Guid]::NewGuid().ToString('N'))
+dotnet publish (Join-Path $PSScriptRoot 'Diagnostics\Diagnostics.csproj') -c Release -r win-x64 --self-contained true -o $releaseDiagnostics
+if ($LASTEXITCODE -ne 0) { throw 'Diagnostics tool publish failed.' }
+foreach ($releaseDiagnosticFile in @('TimetableDiagnostics.exe', 'TimetableDiagnostics.dll', 'TimetableDiagnostics.deps.json', 'TimetableDiagnostics.runtimeconfig.json')) {
+    Copy-Item -LiteralPath (Join-Path $releaseDiagnostics $releaseDiagnosticFile) -Destination $releaseStaging
+}
 Copy-Item -LiteralPath (Join-Path $releaseRepository 'docs\user-guide.md') -Destination (Join-Path $releaseStaging '사용안내.md')
 Copy-Item -LiteralPath (Join-Path $releaseRepository 'docs\install-guide.txt') -Destination (Join-Path $releaseStaging '먼저 읽어주세요.txt')
 Copy-Item -LiteralPath $releaseManual -Destination (Join-Path $releaseStaging '사용설명서.pdf')
 Copy-Item -LiteralPath $releaseConstraints -Destination (Join-Path $releaseStaging '제약조건안내.pdf')
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'startup-check.cmd') -Destination (Join-Path $releaseStaging '실행점검.cmd')
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'collect-startup-crash.cmd') -Destination (Join-Path $releaseStaging '실행오류수집.cmd')
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'export-diagnostics.cmd') -Destination (Join-Path $releaseStaging '진단기록저장.cmd')
 # Keep Microsoft's installer intact and verify its publisher before redistribution.
 $releasePrerequisiteCache = Join-Path $releaseRoot 'prerequisites'
 New-Item -ItemType Directory -Path $releasePrerequisiteCache -Force | Out-Null

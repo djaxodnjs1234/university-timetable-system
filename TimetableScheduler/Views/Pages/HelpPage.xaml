@@ -54,7 +54,7 @@
                         <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space8}">
                             <FontIcon Glyph="&#xE715;" FontSize="{StaticResource IconSizeInline}" Foreground="{ThemeResource InkSecondaryBrush}" VerticalAlignment="Center" />
                             <TextBlock
-                                Text="문의 시 앱 버전과 오류 기록을 담당 개발자에게 전달해 주세요."
+                                Text="문의 시 앱 설정의 ‘진단 기록 저장’으로 만든 ZIP 파일과 발생 순서를 담당 개발자에게 전달해 주세요."
                                 Style="{StaticResource CaptionTextStyle}"
                                 VerticalAlignment="Center"
                                 TextWrapping="WrapWholeWords" />
